@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "provider": "salesforce",
+  "units": {
+    "overview": {
+      "hash": "bc9312ea0d87d98ee88288a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Salesforce REST API reads and writes the records in a Salesforce org, covering standard objects such as accounts and opportunities as well as custom objects. This provider targets API version 58.0.",
+        "audience": "Revenue operations engineers and integration developers who sync CRM data with other systems or automate sales and support work.",
+        "capabilities": [
+          "Discover the standard and custom objects available in an org",
+          "Filter and sort records with SOQL queries",
+          "Search text across several objects with SOSL",
+          "Create, read, update, and delete records",
+          "Group up to 25 independent requests into one batch"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "c260d1452659b877f19ab82d",
+      "refs": "d8ed226ceef6b0e7e763b692",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Obtain an access token with the `api` scope through a Salesforce external client app or connected app. Connect it and set `instance` to the part of your org's host before `.salesforce.com`, such as `acme.my` for a My Domain URL.",
+        "call": {
+          "operation": "query",
+          "args": {
+            "q": "SELECT Id, Name FROM Account ORDER BY CreatedDate DESC LIMIT 5"
+          },
+          "description": "Fetches the five newest accounts.",
+          "read": [
+            "totalSize",
+            "records[0].Name"
+          ]
+        },
+        "result": "`totalSize` is the number of records returned and `records[0].Name` is the name of the most recently created account the user can see."
+      }
+    },
+    "authentication": {
+      "hash": "59747518852c36c94535c3f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Salesforce uses OAuth 2.0 access tokens. The token's scopes open the door to the API, while the object and field permissions of the user it acts for decide which data is reachable. API access also depends on your Salesforce edition.",
+        "setup": [
+          "In Salesforce Setup, create an external client app with OAuth enabled, or use an existing connected app.",
+          "Select the `api` scope, plus `refresh_token` if you need long-lived access, and note the consumer key and secret.",
+          "Complete an OAuth flow to obtain an access token. The client credentials flow must use your org's My Domain URL.",
+          "Connect the token and set the `instance` host parameter from the `instance_url` in the token response."
+        ],
+        "scopes": [
+          {
+            "name": "api",
+            "description": "Access the REST API and other Salesforce data APIs on the user's behalf."
+          },
+          {
+            "name": "refresh_token",
+            "description": "Receive a refresh token to renew access without the user signing in again."
+          },
+          {
+            "name": "full",
+            "description": "Full access to everything the signed-in user can reach. Prefer `api`."
+          }
+        ],
+        "docsUrl": "https://help.salesforce.com/s/articleView?id=sf.remoteaccess_oauth_tokens_scopes.htm&type=5"
+      }
+    },
+    "guides": {
+      "hash": "e63c68c113979d4461a4570d",
+      "refs": "0b81247749070065d0fbc002",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "onboard-account",
+            "title": "Create an account and a contact",
+            "summary": "Add a company to the CRM and attach its first contact person.",
+            "steps": [
+              {
+                "title": "Create the account",
+                "body": "`Name` is the only field a standard account requires. Your org may enforce more.",
+                "call": {
+                  "as": "account",
+                  "operation": "createRecord",
+                  "args": {
+                    "sObjectName": "Account",
+                    "body": {
+                      "Name": "Northwind Traders",
+                      "Industry": "Retail"
+                    }
+                  }
+                },
+                "show": [
+                  "account.id"
+                ]
+              },
+              {
+                "title": "Add a contact",
+                "body": "Link the contact to the new account through `AccountId`.",
+                "call": {
+                  "as": "contact",
+                  "operation": "createRecord",
+                  "args": {
+                    "sObjectName": "Contact",
+                    "body": {
+                      "FirstName": "Dana",
+                      "LastName": "Reyes",
+                      "Email": "dana.reyes@example.com"
+                    }
+                  },
+                  "bind": {
+                    "body.AccountId": "account.id"
+                  }
+                },
+                "show": [
+                  "contact.id",
+                  "contact.success"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "advance-opportunity",
+            "title": "Move a deal to the next stage",
+            "summary": "Find the largest open opportunity, advance its stage, and confirm the change.",
+            "inputs": {
+              "objectName": "Opportunity"
+            },
+            "steps": [
+              {
+                "title": "Find the deal",
+                "body": "SOQL sorts and limits the results on the server.",
+                "call": {
+                  "as": "deals",
+                  "operation": "query",
+                  "args": {
+                    "q": "SELECT Id, Name, Amount FROM Opportunity WHERE IsClosed = false ORDER BY Amount DESC NULLS LAST LIMIT 1"
+                  }
+                },
+                "show": [
+                  "deals.records[0].Name"
+                ]
+              },
+              {
+                "title": "Change the stage",
+                "body": "A successful update returns an empty body. Stage names must match your org's picklist.",
+                "call": {
+                  "as": "updated",
+                  "operation": "updateRecord",
+                  "args": {
+                    "body": {
+                      "StageName": "Negotiation/Review"
+                    }
+                  },
+                  "bind": {
+                    "sObjectName": "objectName",
+                    "id": "deals.records[0].Id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the update",
+                "body": "Read back only the fields you care about.",
+                "call": {
+                  "as": "deal",
+                  "operation": "getRecord",
+                  "args": {
+                    "fields": "Name,StageName,Amount"
+                  },
+                  "bind": {
+                    "sObjectName": "objectName",
+                    "id": "deals.records[0].Id"
+                  }
+                },
+                "show": [
+                  "deal.Name",
+                  "deal.StageName"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "log-task-from-search",
+            "title": "Log a follow-up task from a search",
+            "summary": "Search leads by text and schedule a follow-up task for the first match.",
+            "steps": [
+              {
+                "title": "Search leads",
+                "body": "SOSL finds text across a record's fields. List the columns you need in parentheses.",
+                "call": {
+                  "as": "matches",
+                  "operation": "search",
+                  "args": {
+                    "q": "FIND {Northwind} IN ALL FIELDS RETURNING Lead(Id, Name, Company)"
+                  }
+                },
+                "show": [
+                  "matches.searchRecords[0].Name"
+                ]
+              },
+              {
+                "title": "Create a task",
+                "body": "Tasks point at a lead or contact with `WhoId`.",
+                "call": {
+                  "as": "task",
+                  "operation": "createRecord",
+                  "args": {
+                    "sObjectName": "Task",
+                    "body": {
+                      "Subject": "Follow up on demo request",
+                      "Status": "Not Started",
+                      "Priority": "High",
+                      "ActivityDate": "2027-01-12"
+                    }
+                  },
+                  "bind": {
+                    "body.WhoId": "matches.searchRecords[0].Id"
+                  }
+                },
+                "show": [
+                  "task.id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "2c19643b2835d319ed648e7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "A SOQL query returns up to 2,000 records per batch. When `done` is false, take the last path segment of `nextRecordsUrl` and pass it to `queryMore` as `queryLocator`. Repeat until `done` is true. Add `ORDER BY` when you need a stable order.",
+        "errors": "Errors come back as an array of objects with an `errorCode` and a `message`, such as `INVALID_FIELD` or `MALFORMED_QUERY`. A 401 with `INVALID_SESSION_ID` means the token expired. In `compositeBatch`, the outer call succeeds even when subrequests fail, so check `hasErrors`.",
+        "rateLimits": "Salesforce enforces a rolling 24-hour API allowance shared by the whole org, based on edition and license count. Going over it returns 403 with `REQUEST_LIMIT_EXCEEDED`. Concurrent requests that run 20 seconds or longer are also capped.",
+        "webhooks": "The REST API has no general webhook subscriptions. To react to changes, use Change Data Capture or platform events through the Pub/Sub API, or poll with a SOQL filter on `SystemModstamp`."
+      }
+    },
+    "groups": {
+      "hash": "4d7b2bf922e49f0e33a97ab6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "objects",
+            "title": "Objects",
+            "summary": "Discover the objects in an org and their metadata.",
+            "operations": [
+              "listSObjects",
+              "describeSObject"
+            ]
+          },
+          {
+            "id": "records",
+            "title": "Records",
+            "summary": "Create, read, update, and delete records.",
+            "operations": [
+              "createRecord",
+              "getRecord",
+              "updateRecord",
+              "deleteRecord",
+              "compositeBatch"
+            ]
+          },
+          {
+            "id": "query-and-search",
+            "title": "Query and search",
+            "summary": "Find records with SOQL queries and SOSL searches.",
+            "operations": [
+              "query",
+              "queryMore",
+              "search"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listSObjects": {
+      "hash": "b019ea391ac19a376601a0a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every object type available to the user, with its label, key prefix, and supported actions.",
+        "example": {
+          "args": {},
+          "read": [
+            "sobjects[0].name",
+            "maxBatchSize"
+          ]
+        }
+      }
+    },
+    "operations/describeSObject": {
+      "hash": "4bf763af919492348945681a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns basic information about one object type.",
+        "notes": "This operation calls `/sobjects/{sObjectName}`, which in Salesforce returns basic object info under `objectDescribe` and a `recentItems` list. Full field definitions live at the `/describe` subresource.",
+        "example": {
+          "args": {
+            "sObjectName": "Opportunity"
+          },
+          "read": [
+            "name",
+            "label"
+          ]
+        }
+      }
+    },
+    "operations/createRecord": {
+      "hash": "82c3643e1727e244b040d01d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Inserts a record of the given object type and returns its ID.",
+        "notes": "Use field API names in `body`. Custom fields end in `__c`.",
+        "example": {
+          "args": {
+            "sObjectName": "Contact",
+            "body": {
+              "FirstName": "Priya",
+              "LastName": "Nair",
+              "Email": "priya.nair@example.com",
+              "Title": "Head of Operations"
+            }
+          },
+          "read": [
+            "id",
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/getRecord": {
+      "hash": "dd07c36373a05ff62f1e1bd1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one record by its Salesforce ID.",
+        "example": {
+          "args": {
+            "sObjectName": "Account",
+            "id": "0015g00000XyZabAAF",
+            "fields": "Name,Industry,AnnualRevenue"
+          },
+          "read": [
+            "Name",
+            "Industry"
+          ]
+        }
+      }
+    },
+    "operations/updateRecord": {
+      "hash": "d087050603cc5462b58440d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected fields on an existing record.",
+        "notes": "Returns HTTP 204 with no body.",
+        "example": {
+          "args": {
+            "sObjectName": "Case",
+            "id": "5005g00000AbCdEAAV",
+            "body": {
+              "Status": "Working",
+              "Priority": "High"
+            }
+          }
+        }
+      }
+    },
+    "operations/deleteRecord": {
+      "hash": "1e71d02113e10c614c064fda",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a record to the Recycle Bin.",
+        "notes": "Returns HTTP 204. Deleted records are generally recoverable for 15 days.",
+        "example": {
+          "args": {
+            "sObjectName": "Lead",
+            "id": "00Q5g00000FgHiJEAV"
+          }
+        }
+      }
+    },
+    "operations/query": {
+      "hash": "68a0122db1e7716046fd9ac2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a SOQL statement and returns the matching records.",
+        "notes": "Relationship fields such as `Account.Name` pull in parent data. SOQL has no `SELECT *`.",
+        "example": {
+          "args": {
+            "q": "SELECT Id, Subject, Status, Account.Name FROM Case WHERE IsClosed = false AND Priority = 'High' LIMIT 20"
+          },
+          "read": [
+            "totalSize",
+            "records[0].Subject"
+          ]
+        }
+      }
+    },
+    "operations/queryMore": {
+      "hash": "f1c1afd3a7f7fe49964d5e2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the next batch of results for an unfinished SOQL query.",
+        "notes": "Pass only the last segment of `nextRecordsUrl`.",
+        "example": {
+          "args": {
+            "queryLocator": "01gD0000002HU6KIAW-2000"
+          },
+          "read": [
+            "done",
+            "records[0].Id"
+          ]
+        }
+      }
+    },
+    "operations/search": {
+      "hash": "94266175a5c622a0bf2fcae9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a SOSL full-text search across one or more objects.",
+        "example": {
+          "args": {
+            "q": "FIND {Northwind*} IN NAME FIELDS RETURNING Account(Id, Name), Contact(Id, Name, Email)"
+          },
+          "read": [
+            "searchRecords[0].Name",
+            "searchRecords[0].attributes.type"
+          ]
+        }
+      }
+    },
+    "operations/compositeBatch": {
+      "hash": "31d60695da9a31f41246b481",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends up to 25 independent subrequests in a single round trip.",
+        "notes": "Subrequests cannot reference each other's results. Set `richInput` for writes.",
+        "example": {
+          "args": {
+            "haltOnError": true,
+            "batchRequests": [
+              {
+                "method": "GET",
+                "url": "v58.0/sobjects/Account/0015g00000XyZabAAF?fields=Name"
+              },
+              {
+                "method": "POST",
+                "url": "v58.0/sobjects/Task",
+                "richInput": {
+                  "WhatId": "0015g00000XyZabAAF",
+                  "Subject": "Quarterly check-in"
+                }
+              }
+            ]
+          },
+          "read": [
+            "hasErrors",
+            "results[0].statusCode"
+          ]
+        }
+      }
+    }
+  }
+}

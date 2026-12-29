@@ -1,0 +1,2189 @@
+{
+  "schemaVersion": 1,
+  "provider": "pokeapi",
+  "units": {
+    "overview": {
+      "hash": "8a25d12a794c49b5374c2ade",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "PokéAPI is a free, read-only REST API for data from the main series Pokémon games, covering species, moves, abilities, items, locations, and the relationships between them.",
+        "audience": "Developers building Pokédex apps, team builders, and fan tools, and people learning to work with REST APIs.",
+        "capabilities": [
+          "Look up a Pokémon's stats, moves, abilities, and sprites by name or ID",
+          "Browse species details such as capture rates, egg groups, and Pokédex entries",
+          "Check type matchups and move data",
+          "Follow evolution chains and their requirements",
+          "Find where wild Pokémon appear in each game",
+          "Explore items, berries, and TMs",
+          "Compare data across generations and game versions"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "f58039935bd0c77a23267bfc",
+      "refs": "53f0fcc2678a23b13bb04557",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "PokéAPI is public and needs no account or API key, so you can make this call right away.",
+        "call": {
+          "operation": "pokemonRetrieve",
+          "args": {
+            "id": "pikachu"
+          },
+          "description": "Fetches Pikachu's battle data.",
+          "read": [
+            "id",
+            "types[0].type.name"
+          ]
+        },
+        "result": "You get Pikachu's numeric ID and its type. Most resources accept either a lowercase name or a numeric ID in the same way."
+      }
+    },
+    "authentication": {
+      "hash": "b812dd9454bd6a01563eab4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "PokéAPI has no authentication. Every resource is open and read-only.",
+        "setup": [
+          "Call any operation directly. You do not need to register or supply a credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://pokeapi.co/v2/"
+      }
+    },
+    "guides": {
+      "hash": "4a05cf76bbfdf44667237a88",
+      "refs": "d464748a67c5a927340c1f50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "inspect-pokemon",
+            "title": "Inspect a Pokémon",
+            "summary": "Load a Pokémon, then follow its links to check its type weaknesses and species details.",
+            "inputs": {
+              "pokemonName": "bulbasaur"
+            },
+            "steps": [
+              {
+                "title": "Load the Pokémon",
+                "body": "The Pokémon resource holds battle data and links to related types and its species by name.",
+                "call": {
+                  "operation": "pokemonRetrieve",
+                  "as": "pokemon",
+                  "args": {},
+                  "bind": {
+                    "id": "pokemonName"
+                  }
+                },
+                "show": [
+                  "pokemon.stats[0].base_stat"
+                ]
+              },
+              {
+                "title": "Check type weaknesses",
+                "body": "Pass the primary type's name as the `id`. `double_damage_from` lists the attacking types that are super effective against it.",
+                "call": {
+                  "operation": "typeRetrieve",
+                  "as": "primaryType",
+                  "args": {},
+                  "bind": {
+                    "id": "pokemon.types[0].type.name"
+                  }
+                },
+                "show": [
+                  "primaryType.damage_relations.double_damage_from"
+                ]
+              },
+              {
+                "title": "Read species details",
+                "body": "Capture rate, egg groups, and Pokédex text live on the species resource.",
+                "call": {
+                  "operation": "pokemonSpeciesRetrieve",
+                  "as": "species",
+                  "args": {},
+                  "bind": {
+                    "id": "pokemon.species.name"
+                  }
+                },
+                "show": [
+                  "species.capture_rate",
+                  "species.egg_groups[0].name"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "browse-region",
+            "title": "Browse a region's Pokédex",
+            "summary": "Find a region's first Pokédex, open its first entry, and load that Pokémon's sprite.",
+            "inputs": {
+              "regionName": "kanto"
+            },
+            "steps": [
+              {
+                "title": "Load the region",
+                "body": "A region lists the Pokédexes used in its games.",
+                "call": {
+                  "operation": "regionRetrieve",
+                  "as": "region",
+                  "args": {},
+                  "bind": {
+                    "id": "regionName"
+                  }
+                }
+              },
+              {
+                "title": "Open the Pokédex",
+                "body": "Each entry pairs a regional number with a species.",
+                "call": {
+                  "operation": "pokedexRetrieve",
+                  "as": "pokedex",
+                  "args": {},
+                  "bind": {
+                    "id": "region.pokedexes[0].name"
+                  }
+                },
+                "show": [
+                  "pokedex.pokemon_entries[0].entry_number"
+                ]
+              },
+              {
+                "title": "Pick the species' default variety",
+                "body": "Some species use a different name for their default Pokémon variety, so read it from `varieties` before loading battle data.",
+                "call": {
+                  "operation": "pokemonSpeciesRetrieve",
+                  "as": "species",
+                  "args": {},
+                  "bind": {
+                    "id": "pokedex.pokemon_entries[0].pokemon_species.name"
+                  }
+                }
+              },
+              {
+                "title": "Load the sprite",
+                "body": "Fetch the Pokémon to get the URL of its front sprite.",
+                "call": {
+                  "operation": "pokemonRetrieve",
+                  "as": "pokemon",
+                  "args": {},
+                  "bind": {
+                    "id": "species.varieties[0].pokemon.name"
+                  }
+                },
+                "show": [
+                  "pokemon.name",
+                  "pokemon.sprites.front_default"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "find-encounters",
+            "title": "Find where to catch a Pokémon",
+            "summary": "Search the Pokémon list, resolve a name to a numeric ID, and list its wild encounters.",
+            "steps": [
+              {
+                "title": "Skip ahead in the list",
+                "body": "The first 151 entries follow National Pokédex order, so an `offset` of 18 starts at Rattata.",
+                "call": {
+                  "operation": "pokemonList",
+                  "as": "page",
+                  "args": {
+                    "limit": 1,
+                    "offset": 18
+                  }
+                }
+              },
+              {
+                "title": "Resolve its numeric ID",
+                "body": "Look up the Pokémon by name to get the integer ID that the encounters operation needs.",
+                "call": {
+                  "operation": "pokemonRetrieve",
+                  "as": "pokemon",
+                  "args": {},
+                  "bind": {
+                    "id": "page.results[0].name"
+                  }
+                }
+              },
+              {
+                "title": "List wild encounters",
+                "body": "Each result is one area, with the highest encounter chance recorded for each game.",
+                "call": {
+                  "operation": "pokemonEncountersList",
+                  "as": "encounters",
+                  "args": {},
+                  "bind": {
+                    "pokemon_id": "pokemon.id"
+                  }
+                },
+                "show": [
+                  "encounters[0].location_area.name",
+                  "encounters[0].version_details[0].version.name"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inspect-machine",
+            "title": "See who can learn a TM move",
+            "summary": "Look up the move taught by a machine and find a Pokémon that can learn it.",
+            "inputs": {
+              "machineId": "1"
+            },
+            "steps": [
+              {
+                "title": "Load the machine",
+                "body": "A machine ties one TM or HM item to a move within a version group.",
+                "call": {
+                  "operation": "machineRetrieve",
+                  "as": "machine",
+                  "args": {},
+                  "bind": {
+                    "id": "machineId"
+                  }
+                },
+                "show": [
+                  "machine.item.name",
+                  "machine.version_group.name"
+                ]
+              },
+              {
+                "title": "Load the move",
+                "body": "Use the move's name from the machine. `learned_by_pokemon` covers every way of learning the move in any game.",
+                "call": {
+                  "operation": "moveRetrieve",
+                  "as": "move",
+                  "args": {},
+                  "bind": {
+                    "id": "machine.move.name"
+                  }
+                },
+                "show": [
+                  "move.power",
+                  "move.type.name"
+                ]
+              },
+              {
+                "title": "Inspect a learner",
+                "body": "Open the first Pokémon that learns the move to see its own type and base experience.",
+                "call": {
+                  "operation": "pokemonRetrieve",
+                  "as": "learner",
+                  "args": {},
+                  "bind": {
+                    "id": "move.learned_by_pokemon[0].name"
+                  }
+                },
+                "show": [
+                  "learner.name",
+                  "learner.types[0].type.name"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "d70947f2b6fcd73eb0428479",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations return 20 results by default. Set `limit` to change the page size and `offset` to choose the starting index. `count` is the total number of resources, and `next` is `null` on the last page. Characteristics, contest effects, evolution chains, machines, and Super Contest effects are listed only by `url`.",
+        "errors": "An unknown name or ID returns a 404. Names are lowercase and hyphenated, such as `special-attack`. The public API also blocks requests that contain certain punctuation in the URL or query parameters other than `limit` and `offset`.",
+        "rateLimits": "PokéAPI sets no fixed rate limit, but its fair use policy asks you to cache resources locally after you fetch them and to keep request volume modest. Clients that break the policy can have their IP address permanently banned.",
+        "webhooks": "PokéAPI has no webhooks. To keep a local cache current, check `metaRetrieve` periodically and refresh your data when its `hash` changes."
+      }
+    },
+    "groups": {
+      "hash": "a00b7c9f9f38dfb066cfd9a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "pokemon",
+            "title": "Pokémon",
+            "summary": "Pokémon, species, forms, and the traits used to classify species.",
+            "operations": [
+              "pokemonList",
+              "pokemonRetrieve",
+              "pokemonColorList",
+              "pokemonColorRetrieve",
+              "pokemonFormList",
+              "pokemonFormRetrieve",
+              "pokemonHabitatList",
+              "pokemonHabitatRetrieve",
+              "pokemonShapeList",
+              "pokemonShapeRetrieve",
+              "pokemonSpeciesList",
+              "pokemonSpeciesRetrieve",
+              "eggGroupList",
+              "eggGroupRetrieve",
+              "genderList",
+              "genderRetrieve",
+              "growthRateList",
+              "growthRateRetrieve"
+            ]
+          },
+          {
+            "id": "battle",
+            "title": "Types, abilities, and stats",
+            "summary": "Type matchups, abilities, stats, natures, and characteristics.",
+            "operations": [
+              "abilityList",
+              "abilityRetrieve",
+              "characteristicList",
+              "characteristicRetrieve",
+              "natureList",
+              "natureRetrieve",
+              "pokeathlonStatList",
+              "pokeathlonStatRetrieve",
+              "statList",
+              "statRetrieve",
+              "typeList",
+              "typeRetrieve"
+            ]
+          },
+          {
+            "id": "moves",
+            "title": "Moves",
+            "summary": "Moves, the machines that teach them, and their effects and classifications.",
+            "operations": [
+              "moveList",
+              "moveRetrieve",
+              "machineList",
+              "machineRetrieve",
+              "moveAilmentList",
+              "moveAilmentRetrieve",
+              "moveBattleStyleList",
+              "moveBattleStyleRetrieve",
+              "moveCategoryList",
+              "moveCategoryRetrieve",
+              "moveDamageClassList",
+              "moveDamageClassRetrieve",
+              "moveLearnMethodList",
+              "moveLearnMethodRetrieve",
+              "moveTargetList",
+              "moveTargetRetrieve"
+            ]
+          },
+          {
+            "id": "evolution",
+            "title": "Evolution",
+            "summary": "Evolution chains, triggers, and variables.",
+            "operations": [
+              "evolutionChainList",
+              "evolutionChainRetrieve",
+              "evolutionTriggerList",
+              "evolutionTriggerRetrieve",
+              "evolutionVariableList",
+              "evolutionVariableRetrieve"
+            ]
+          },
+          {
+            "id": "items",
+            "title": "Items",
+            "summary": "Items, their categories and traits, bag pockets, and currencies.",
+            "operations": [
+              "itemList",
+              "itemRetrieve",
+              "itemCategoryList",
+              "itemCategoryRetrieve",
+              "itemAttributeList",
+              "itemAttributeRetrieve",
+              "itemFlingEffectList",
+              "itemFlingEffectRetrieve",
+              "itemPocketList",
+              "itemPocketRetrieve",
+              "currencyList",
+              "currencyRetrieve"
+            ]
+          },
+          {
+            "id": "berries",
+            "title": "Berries",
+            "summary": "Berries and their firmness and flavors.",
+            "operations": [
+              "berryList",
+              "berryRetrieve",
+              "berryFirmnessList",
+              "berryFirmnessRetrieve",
+              "berryFlavorList",
+              "berryFlavorRetrieve"
+            ]
+          },
+          {
+            "id": "contests",
+            "title": "Contests",
+            "summary": "Contest types and contest move effects.",
+            "operations": [
+              "contestTypeList",
+              "contestTypeRetrieve",
+              "contestEffectList",
+              "contestEffectRetrieve",
+              "superContestEffectList",
+              "superContestEffectRetrieve"
+            ]
+          },
+          {
+            "id": "world",
+            "title": "Locations and encounters",
+            "summary": "Regions, locations, and the ways wild Pokémon are encountered.",
+            "operations": [
+              "pokemonEncountersList",
+              "regionList",
+              "regionRetrieve",
+              "locationList",
+              "locationRetrieve",
+              "locationAreaList",
+              "locationAreaRetrieve",
+              "palParkAreaList",
+              "palParkAreaRetrieve",
+              "encounterMethodList",
+              "encounterMethodRetrieve",
+              "encounterConditionList",
+              "encounterConditionRetrieve",
+              "encounterConditionValueList",
+              "encounterConditionValueRetrieve"
+            ]
+          },
+          {
+            "id": "games",
+            "title": "Games",
+            "summary": "Generations, Pokédexes, versions, and version groups.",
+            "operations": [
+              "generationList",
+              "generationRetrieve",
+              "pokedexList",
+              "pokedexRetrieve",
+              "versionList",
+              "versionRetrieve",
+              "versionGroupList",
+              "versionGroupRetrieve"
+            ]
+          },
+          {
+            "id": "utility",
+            "title": "Utility",
+            "summary": "Supported languages and API deployment metadata.",
+            "operations": [
+              "languageList",
+              "languageRetrieve",
+              "metaRetrieve"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/metaRetrieve": {
+      "hash": "de1f900d79a669053357adfd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the commit hash, deploy date, and tag of the running API deployment.",
+        "notes": "Compare `hash` between checks to decide whether to refresh cached data.",
+        "example": {
+          "args": {},
+          "read": [
+            "deploy_date",
+            "hash"
+          ]
+        }
+      }
+    },
+    "operations/abilityList": {
+      "hash": "454269708b6acbff4bbaba22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the passive abilities Pokémon can have in battle or in the overworld.",
+        "example": {
+          "args": {
+            "limit": 30
+          },
+          "read": [
+            "count",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/abilityRetrieve": {
+      "hash": "e2453bcedc7c2bf55b0481ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an ability's effect and the Pokémon that can have it.",
+        "example": {
+          "args": {
+            "id": "intimidate"
+          },
+          "read": [
+            "effect_entries[0].short_effect",
+            "pokemon[0].pokemon.name"
+          ]
+        }
+      }
+    },
+    "operations/berryList": {
+      "hash": "3c2e6d98ff3891deee47ddfc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists berries grown and eaten in the games.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/berryRetrieve": {
+      "hash": "9065abbdb758a72b80a77931",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a berry's flavors, firmness, and growth details.",
+        "notes": "Use the bare berry name, such as `sitrus`. The `item` field links to the matching item, `sitrus-berry`.",
+        "example": {
+          "args": {
+            "id": "sitrus"
+          },
+          "read": [
+            "growth_time",
+            "firmness.name"
+          ]
+        }
+      }
+    },
+    "operations/berryFirmnessList": {
+      "hash": "0e394dc84d300c094f9e7c68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the firmness levels assigned to berries.",
+        "example": {
+          "args": {
+            "limit": 5
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/berryFirmnessRetrieve": {
+      "hash": "1b0eaf025a2d1b753d2335ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the berries that share one firmness level.",
+        "example": {
+          "args": {
+            "id": "soft"
+          },
+          "read": [
+            "berries[0].name"
+          ]
+        }
+      }
+    },
+    "operations/berryFlavorList": {
+      "hash": "4aba0582489c296d8fec299a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the five flavors that berries can have.",
+        "example": {
+          "args": {
+            "limit": 5
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/berryFlavorRetrieve": {
+      "hash": "7f9aadd6c77d6d463516ec69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns each berry's potency in one flavor and the contest type tied to that flavor.",
+        "example": {
+          "args": {
+            "id": "spicy"
+          },
+          "read": [
+            "contest_type.name",
+            "berries[0].potency"
+          ]
+        }
+      }
+    },
+    "operations/characteristicList": {
+      "hash": "79ea0d2c79077ea1c0742dc9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists links to the characteristics that hint at a Pokémon's highest IV.",
+        "example": {
+          "args": {
+            "limit": 10,
+            "offset": 5
+          },
+          "read": [
+            "results[0].url"
+          ]
+        }
+      }
+    },
+    "operations/characteristicRetrieve": {
+      "hash": "ee71607112781895a8da45e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the description, highest stat, and possible IV values for a characteristic.",
+        "notes": "Characteristics have no name, so look them up by numeric ID.",
+        "example": {
+          "args": {
+            "id": "1"
+          },
+          "read": [
+            "highest_stat.name",
+            "possible_values"
+          ]
+        }
+      }
+    },
+    "operations/contestTypeList": {
+      "hash": "d72347418a8b18938fd57233",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the categories judged in Pokémon contests.",
+        "example": {
+          "args": {
+            "limit": 5
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/contestTypeRetrieve": {
+      "hash": "eb93543ac95a4eafe77dfecc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a contest type with its related berry flavor and localized names.",
+        "example": {
+          "args": {
+            "id": "cool"
+          },
+          "read": [
+            "berry_flavor.name",
+            "names[0].color"
+          ]
+        }
+      }
+    },
+    "operations/contestEffectList": {
+      "hash": "d421e71d9ca920bdaa3314de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists links to the effects moves can have in contests.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].url"
+          ]
+        }
+      }
+    },
+    "operations/contestEffectRetrieve": {
+      "hash": "393246c6e0233df41eff60d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the appeal and jam scores of a contest effect.",
+        "example": {
+          "args": {
+            "id": "1"
+          },
+          "read": [
+            "appeal",
+            "jam"
+          ]
+        }
+      }
+    },
+    "operations/eggGroupList": {
+      "hash": "02f02349f643cffbf5e37802",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the egg groups that decide which species can breed together.",
+        "example": {
+          "args": {
+            "limit": 15
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/eggGroupRetrieve": {
+      "hash": "1ca4e36c80c7598ace141da4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every species in an egg group.",
+        "notes": "Several identifiers differ from their English names. For example, `ground` is the Field group and `no-eggs` is Undiscovered.",
+        "example": {
+          "args": {
+            "id": "dragon"
+          },
+          "read": [
+            "pokemon_species[0].name"
+          ]
+        }
+      }
+    },
+    "operations/encounterMethodList": {
+      "hash": "1ddee93652ee0a72868bdcbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the ways a player can meet wild Pokémon.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/encounterMethodRetrieve": {
+      "hash": "e77f7911f95c50bcfc3af9f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the localized names and sort order of an encounter method.",
+        "example": {
+          "args": {
+            "id": "super-rod"
+          },
+          "read": [
+            "order",
+            "names[0].name"
+          ]
+        }
+      }
+    },
+    "operations/encounterConditionList": {
+      "hash": "20f72f46c4f95b66a00d5e38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the conditions that change which wild Pokémon appear.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/encounterConditionRetrieve": {
+      "hash": "807e48dd7b1c08bdfdab28e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the possible states of an encounter condition.",
+        "example": {
+          "args": {
+            "id": "time"
+          },
+          "read": [
+            "values[0].name"
+          ]
+        }
+      }
+    },
+    "operations/encounterConditionValueList": {
+      "hash": "41bd711c8e3e11fbbcdc6d9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every state that encounter conditions can take.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "count",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/encounterConditionValueRetrieve": {
+      "hash": "c4c9d8cfea2eab135c87f88d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one state of an encounter condition and the condition it belongs to.",
+        "example": {
+          "args": {
+            "id": "time-night"
+          },
+          "read": [
+            "condition.name"
+          ]
+        }
+      }
+    },
+    "operations/evolutionChainList": {
+      "hash": "137b89e8c20889cba4c64c41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists links to evolution chains, each covering one family of species.",
+        "example": {
+          "args": {
+            "limit": 10,
+            "offset": 0
+          },
+          "read": [
+            "count",
+            "results[0].url"
+          ]
+        }
+      }
+    },
+    "operations/evolutionChainRetrieve": {
+      "hash": "e9887a68eefba47e12f42fb6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full evolution tree of a family and the requirements for each step.",
+        "notes": "Find the chain ID for a species in the `evolution_chain.url` returned by `pokemonSpeciesRetrieve`.",
+        "example": {
+          "args": {
+            "id": "10"
+          },
+          "read": [
+            "chain.species.name",
+            "chain.evolves_to[0].species.name"
+          ]
+        }
+      }
+    },
+    "operations/evolutionTriggerList": {
+      "hash": "fd72e5ad13db2d48100457b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the events that can trigger an evolution.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/evolutionTriggerRetrieve": {
+      "hash": "2778aab6ce32f22b22a13d92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the species that are reached through a given evolution trigger.",
+        "example": {
+          "args": {
+            "id": "trade"
+          },
+          "read": [
+            "pokemon_species[0].name"
+          ]
+        }
+      }
+    },
+    "operations/evolutionVariableList": {
+      "hash": "13dd73b5cac84f99a3813801",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the variables used in expressions for branching evolutions.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/evolutionVariableRetrieve": {
+      "hash": "0deb4df0f22b1aebd8efcd51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the symbol, data type, and source of an evolution variable.",
+        "example": {
+          "args": {
+            "id": "encryption-constant"
+          },
+          "read": [
+            "symbol",
+            "data_type"
+          ]
+        }
+      }
+    },
+    "operations/generationList": {
+      "hash": "728e31d61939daf870689489",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the generations of the main series.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "count",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/generationRetrieve": {
+      "hash": "5c36f3efb50ad26fd0804b94",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the region, species, moves, and abilities introduced in a generation.",
+        "example": {
+          "args": {
+            "id": "generation-iii"
+          },
+          "read": [
+            "main_region.name",
+            "pokemon_species[0].name"
+          ]
+        }
+      }
+    },
+    "operations/genderList": {
+      "hash": "fa58c9f173d46518aeb4c707",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the gender categories Pokémon can have.",
+        "example": {
+          "args": {
+            "limit": 3
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/genderRetrieve": {
+      "hash": "97dc14c2c15ad4a9a73c789e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns how often each species has a given gender and the evolutions that require it.",
+        "notes": "`rate` is the chance in eighths that a member of the species has this gender.",
+        "example": {
+          "args": {
+            "id": "female"
+          },
+          "read": [
+            "pokemon_species_details[0].rate",
+            "required_for_evolution[0].name"
+          ]
+        }
+      }
+    },
+    "operations/growthRateList": {
+      "hash": "587976c054bb6b28c6e2a463",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the growth rates that set how much experience a Pokémon needs to level up.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/growthRateRetrieve": {
+      "hash": "fcdfe5415862440e685a75c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a growth rate's formula and the experience needed at each level.",
+        "example": {
+          "args": {
+            "id": "medium-slow"
+          },
+          "read": [
+            "formula",
+            "levels[49].experience"
+          ]
+        }
+      }
+    },
+    "operations/itemList": {
+      "hash": "d2fb5d99e5e12978a8c4c27f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the items players can collect and use.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "count",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/itemRetrieve": {
+      "hash": "c47eb230b6e4f1a2b95ff5d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an item's category, effects, prices, and sprite.",
+        "notes": "Prices vary by `version_group` and `currency`.",
+        "example": {
+          "args": {
+            "id": "potion"
+          },
+          "read": [
+            "category.name",
+            "prices[0].purchase_price"
+          ]
+        }
+      }
+    },
+    "operations/itemCategoryList": {
+      "hash": "380ec0981aaa497639c9b738",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the categories used to sort items.",
+        "example": {
+          "args": {
+            "limit": 20,
+            "offset": 20
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/itemCategoryRetrieve": {
+      "hash": "339d669c47247e80ba7c64ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the items in a category and the bag pocket it belongs to.",
+        "example": {
+          "args": {
+            "id": "healing"
+          },
+          "read": [
+            "pocket.name",
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/itemAttributeList": {
+      "hash": "2ebce5822a3500e4126be32c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the traits that describe how items behave.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/itemAttributeRetrieve": {
+      "hash": "2b5a743b181d7cf43281183e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the description of an item trait and every item that has it.",
+        "example": {
+          "args": {
+            "id": "usable-in-battle"
+          },
+          "read": [
+            "descriptions[0].description",
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/itemFlingEffectList": {
+      "hash": "2a5f1d49794c90943e1a691c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the side effects the move Fling can cause when an item is thrown.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/itemFlingEffectRetrieve": {
+      "hash": "917074d5124cb483b5d0fcab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns what a Fling effect does and the items that cause it.",
+        "example": {
+          "args": {
+            "id": "burn"
+          },
+          "read": [
+            "effect_entries[0].effect",
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/itemPocketList": {
+      "hash": "a2d22e158a2faccf5f8f7321",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the pockets of the player's bag.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/itemPocketRetrieve": {
+      "hash": "061056054e1dc507627714cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the item categories stored in one bag pocket.",
+        "example": {
+          "args": {
+            "id": "medicine"
+          },
+          "read": [
+            "categories[0].name"
+          ]
+        }
+      }
+    },
+    "operations/currencyList": {
+      "hash": "3a137f4a62709f1d2b3e4718",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the in-game currencies used to buy items.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/currencyRetrieve": {
+      "hash": "c49613c23b0629fa3105fada",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the localized names of a currency.",
+        "example": {
+          "args": {
+            "id": "battle-point"
+          },
+          "read": [
+            "id",
+            "names[0].name"
+          ]
+        }
+      }
+    },
+    "operations/languageList": {
+      "hash": "5dd2a2d2400d47b09c64bd5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the languages available for translated names and text.",
+        "example": {
+          "args": {
+            "limit": 15
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/languageRetrieve": {
+      "hash": "d85af6d110e3c47f67a96bb6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the ISO codes of a language and whether the games officially support it.",
+        "example": {
+          "args": {
+            "id": "fr"
+          },
+          "read": [
+            "iso639",
+            "official"
+          ]
+        }
+      }
+    },
+    "operations/locationList": {
+      "hash": "d4cde57fb85106a1c75f130a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists cities, routes, and other places in the games.",
+        "example": {
+          "args": {
+            "limit": 25,
+            "offset": 50
+          },
+          "read": [
+            "results[0].name",
+            "next"
+          ]
+        }
+      }
+    },
+    "operations/locationRetrieve": {
+      "hash": "9124251bfc9f9502c04a0869",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a location's region and the areas within it.",
+        "example": {
+          "args": {
+            "id": "pallet-town"
+          },
+          "read": [
+            "region.name",
+            "areas[0].name"
+          ]
+        }
+      }
+    },
+    "operations/locationAreaList": {
+      "hash": "7e345c726b4029d8e20c94f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the individual areas inside locations, such as cave floors.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "results[0].name",
+            "next"
+          ]
+        }
+      }
+    },
+    "operations/locationAreaRetrieve": {
+      "hash": "9fd749e52fc2b811d17f24b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the wild Pokémon found in an area and their encounter rates per game.",
+        "notes": "This operation accepts only a numeric area ID, which you can take from the end of an area's `url`.",
+        "example": {
+          "args": {
+            "id": 1
+          },
+          "read": [
+            "name",
+            "pokemon_encounters[0].pokemon.name"
+          ]
+        }
+      }
+    },
+    "operations/machineList": {
+      "hash": "e73cd362fdcc6dd895d63615",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists links to the machines that pair a TM or HM with a move.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "results[0].url"
+          ]
+        }
+      }
+    },
+    "operations/machineRetrieve": {
+      "hash": "3c6979a2ef0f4ecee4a04cc4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the move a machine teaches in a particular version group.",
+        "notes": "The same TM number can teach different moves across games, so check `version_group`.",
+        "example": {
+          "args": {
+            "id": "1"
+          },
+          "read": [
+            "item.name",
+            "move.name"
+          ]
+        }
+      }
+    },
+    "operations/moveList": {
+      "hash": "6c742d5740083718d3e62191",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the moves Pokémon use in and outside battle.",
+        "example": {
+          "args": {
+            "limit": 100,
+            "offset": 100
+          },
+          "read": [
+            "count",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveRetrieve": {
+      "hash": "55ed0a09a681b3af5f182ab4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a move's type, power, accuracy, PP, and effects.",
+        "example": {
+          "args": {
+            "id": "thunderbolt"
+          },
+          "read": [
+            "power",
+            "type.name"
+          ]
+        }
+      }
+    },
+    "operations/moveAilmentList": {
+      "hash": "cb07db944304f66b677cfb02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the status conditions and other ailments that moves inflict.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveAilmentRetrieve": {
+      "hash": "275331ce1f915a7853e855f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the moves that inflict a particular ailment.",
+        "example": {
+          "args": {
+            "id": "paralysis"
+          },
+          "read": [
+            "moves[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveBattleStyleList": {
+      "hash": "1d6f4251d60723c01c9d4c94",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the move styles used in the Battle Palace.",
+        "example": {
+          "args": {
+            "limit": 3
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveBattleStyleRetrieve": {
+      "hash": "666a2694646341b0ff9e3bf2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the localized names of a Battle Palace move style.",
+        "example": {
+          "args": {
+            "id": "defense"
+          },
+          "read": [
+            "id",
+            "names[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveCategoryList": {
+      "hash": "8cf752e48915c549e4761738",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the broad categories that group similar move effects.",
+        "example": {
+          "args": {
+            "limit": 15
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveCategoryRetrieve": {
+      "hash": "56eabcb04b0b7ae6381ee00c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the description of a move effect category and the moves in it.",
+        "example": {
+          "args": {
+            "id": "heal"
+          },
+          "read": [
+            "descriptions[0].description",
+            "moves[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveDamageClassList": {
+      "hash": "e04f096ca8416c30e4c07bbc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the damage classes that moves fall into.",
+        "example": {
+          "args": {
+            "limit": 3
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveDamageClassRetrieve": {
+      "hash": "9b6dafd5d8db35f83d064b95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the moves that belong to one damage class.",
+        "example": {
+          "args": {
+            "id": "special"
+          },
+          "read": [
+            "descriptions[0].description",
+            "moves[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveLearnMethodList": {
+      "hash": "209a58bb2d50d72b6fe69ddf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the ways Pokémon can learn moves.",
+        "example": {
+          "args": {
+            "limit": 15
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveLearnMethodRetrieve": {
+      "hash": "a57c05c4daf4866c14c2903e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns how a learning method works and the games that use it.",
+        "example": {
+          "args": {
+            "id": "tutor"
+          },
+          "read": [
+            "descriptions[0].description",
+            "version_groups[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveTargetList": {
+      "hash": "2db8dc24c5954503e9a84bc8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the kinds of targets a move can affect.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/moveTargetRetrieve": {
+      "hash": "d729c89c7225d10a7949b849",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns what a target kind covers and the moves aimed at it.",
+        "example": {
+          "args": {
+            "id": "all-opponents"
+          },
+          "read": [
+            "descriptions[0].description",
+            "moves[0].name"
+          ]
+        }
+      }
+    },
+    "operations/natureList": {
+      "hash": "2d2ea3959c4a503fa324f1f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the natures that shape a Pokémon's stat growth.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/natureRetrieve": {
+      "hash": "080537760ff96c8040deec19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the stats a nature raises and lowers and the flavors it favors.",
+        "notes": "Neutral natures such as `hardy` have `null` stat and flavor fields.",
+        "example": {
+          "args": {
+            "id": "adamant"
+          },
+          "read": [
+            "increased_stat.name",
+            "decreased_stat.name"
+          ]
+        }
+      }
+    },
+    "operations/palParkAreaList": {
+      "hash": "b9297e46adfa86701c7a00c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the habitat areas of Pal Park.",
+        "example": {
+          "args": {
+            "limit": 5
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/palParkAreaRetrieve": {
+      "hash": "5e79afa7d78beb04790a0844",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the species found in a Pal Park area with their scores and rates.",
+        "example": {
+          "args": {
+            "id": "pond"
+          },
+          "read": [
+            "pokemon_encounters[0].pokemon_species.name",
+            "pokemon_encounters[0].base_score"
+          ]
+        }
+      }
+    },
+    "operations/pokedexList": {
+      "hash": "c09624d88e1af19363ba2c93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the national and regional Pokédexes.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokedexRetrieve": {
+      "hash": "44ac659af6ba848f9d79e46c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the numbered species entries in a Pokédex.",
+        "example": {
+          "args": {
+            "id": "kanto"
+          },
+          "read": [
+            "pokemon_entries[24].entry_number",
+            "pokemon_entries[24].pokemon_species.name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonList": {
+      "hash": "68ad468a86727d2a52108a31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Pokémon, including alternate varieties with different stats or types.",
+        "notes": "The `q` search filter works only on a self-hosted PokéAPI. The public API allows only `limit` and `offset`.",
+        "example": {
+          "args": {
+            "limit": 151
+          },
+          "read": [
+            "count",
+            "results[150].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonRetrieve": {
+      "hash": "91377e6eb9f39bb6d7fcafa7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Pokémon's types, base stats, abilities, moves, and sprites.",
+        "notes": "`height` is in decimetres and `weight` is in hectograms.",
+        "example": {
+          "args": {
+            "id": "charizard"
+          },
+          "read": [
+            "types[0].type.name",
+            "sprites.front_default"
+          ]
+        }
+      }
+    },
+    "operations/pokemonColorList": {
+      "hash": "4a5902b2e4209387803b16ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the colors used to sort species in the Pokédex.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonColorRetrieve": {
+      "hash": "09a35618295c6b09226bee3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the species filed under one Pokédex color.",
+        "example": {
+          "args": {
+            "id": "yellow"
+          },
+          "read": [
+            "pokemon_species[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonFormList": {
+      "hash": "dc0f09e71eb0dc0e6adc809c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the forms Pokémon can take.",
+        "example": {
+          "args": {
+            "limit": 20,
+            "offset": 200
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonFormRetrieve": {
+      "hash": "5458eb3257d4f29d3ce8f9cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a form's appearance, types, and whether it is battle-only or a Mega Evolution.",
+        "example": {
+          "args": {
+            "id": "charizard-mega-x"
+          },
+          "read": [
+            "is_mega",
+            "form_name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonHabitatList": {
+      "hash": "f48c2a289a3973bc03865755",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the kinds of terrain where species live.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonHabitatRetrieve": {
+      "hash": "4ce1eaf6d1efdd6eb6b5bf76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the species associated with a habitat.",
+        "notes": "Habitat data comes from Generation III, so many later species have no habitat.",
+        "example": {
+          "args": {
+            "id": "cave"
+          },
+          "read": [
+            "pokemon_species[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonShapeList": {
+      "hash": "5954494bd13b63651860bf3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the body shapes used to sort species in the Pokédex.",
+        "example": {
+          "args": {
+            "limit": 15
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonShapeRetrieve": {
+      "hash": "f52a9e22dc5f5112706ace5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the species that share a body shape.",
+        "example": {
+          "args": {
+            "id": "quadruped"
+          },
+          "read": [
+            "awesome_names[0].awesome_name",
+            "pokemon_species[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonSpeciesList": {
+      "hash": "f6a938c97d5a55f20b48757f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Pokémon species once each, regardless of how many varieties they have.",
+        "example": {
+          "args": {
+            "limit": 100,
+            "offset": 151
+          },
+          "read": [
+            "count",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonSpeciesRetrieve": {
+      "hash": "3792449d17a2ba4615daf334",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the traits shared by every variety of a species, such as capture rate and Pokédex text.",
+        "notes": "`gender_rate` is the chance in eighths of being female, or -1 for a genderless species.",
+        "example": {
+          "args": {
+            "id": "133"
+          },
+          "read": [
+            "capture_rate",
+            "genera[0].genus"
+          ]
+        }
+      }
+    },
+    "operations/pokeathlonStatList": {
+      "hash": "c4b2a8c90675af31d3e4ee7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the performance stats measured in the Pokéathlon.",
+        "example": {
+          "args": {
+            "limit": 5
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokeathlonStatRetrieve": {
+      "hash": "5b3a8b42178f7f2a060bdd4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the natures that raise or lower a Pokéathlon stat.",
+        "example": {
+          "args": {
+            "id": "jump"
+          },
+          "read": [
+            "affecting_natures.increase[0].nature.name"
+          ]
+        }
+      }
+    },
+    "operations/regionList": {
+      "hash": "26788e360a06996630ccf103",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the regions of the Pokémon world.",
+        "example": {
+          "args": {
+            "limit": 12
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/regionRetrieve": {
+      "hash": "102a0c8c72279658c6814135",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a region's locations, Pokédexes, and games.",
+        "example": {
+          "args": {
+            "id": "sinnoh"
+          },
+          "read": [
+            "main_generation.name",
+            "locations[0].name"
+          ]
+        }
+      }
+    },
+    "operations/statList": {
+      "hash": "27d34e54d61a984a71848cb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the battle stats, including battle-only ones such as accuracy.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/statRetrieve": {
+      "hash": "2ae79b7b04d856611a071410",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the moves, natures, and items that change a stat.",
+        "example": {
+          "args": {
+            "id": "special-attack"
+          },
+          "read": [
+            "affecting_natures.increase[0].name",
+            "affecting_moves.increase[0].move.name"
+          ]
+        }
+      }
+    },
+    "operations/superContestEffectList": {
+      "hash": "6473473a026888bd6f858656",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists links to the effects moves have in Super Contests.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "results[0].url"
+          ]
+        }
+      }
+    },
+    "operations/superContestEffectRetrieve": {
+      "hash": "0a859e9b55be189a3f36ec38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the appeal of a Super Contest effect and the moves that use it.",
+        "example": {
+          "args": {
+            "id": "1"
+          },
+          "read": [
+            "appeal",
+            "moves[0].name"
+          ]
+        }
+      }
+    },
+    "operations/typeList": {
+      "hash": "fcdbfeaa3b0e1c4eaa3e5c0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the elemental types assigned to Pokémon and moves.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/typeRetrieve": {
+      "hash": "a0909807f55a4e93274a7ed1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a type's damage matchups and every Pokémon and move of that type.",
+        "example": {
+          "args": {
+            "id": "fire"
+          },
+          "read": [
+            "damage_relations.double_damage_from[0].name",
+            "damage_relations.double_damage_to[0].name"
+          ]
+        }
+      }
+    },
+    "operations/versionList": {
+      "hash": "b11999145ca4f62d49709bae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists individual game releases.",
+        "example": {
+          "args": {
+            "limit": 40
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/versionRetrieve": {
+      "hash": "112ef3d11144de7474d78e3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a game release and the version group it belongs to.",
+        "example": {
+          "args": {
+            "id": "emerald"
+          },
+          "read": [
+            "version_group.name"
+          ]
+        }
+      }
+    },
+    "operations/versionGroupList": {
+      "hash": "4294c32bc1806cd92e6d959e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the groups of closely related releases that most game data refers to.",
+        "example": {
+          "args": {
+            "limit": 25
+          },
+          "read": [
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/versionGroupRetrieve": {
+      "hash": "ceaf1fd987df923f876ad012",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the releases, regions, and Pokédexes in a version group.",
+        "example": {
+          "args": {
+            "id": "red-blue"
+          },
+          "read": [
+            "generation.name",
+            "versions[0].name"
+          ]
+        }
+      }
+    },
+    "operations/pokemonEncountersList": {
+      "hash": "15f1f16f08b0042ae50d20c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the areas where a Pokémon can be caught and its encounter chance in each game.",
+        "notes": "Pass the numeric `id` from `pokemonRetrieve`. Pokémon with no recorded wild encounters return an empty list.",
+        "example": {
+          "args": {
+            "pokemon_id": 25
+          },
+          "read": [
+            "[0].location_area.name",
+            "[0].version_details[0].max_chance"
+          ]
+        }
+      }
+    }
+  }
+}

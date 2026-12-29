@@ -1,0 +1,2020 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/gmail",
+  "units": {
+    "overview": {
+      "hash": "68356b68d37d56886852a25d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Gmail API lets applications read, send, and organize email and manage mailbox settings for Gmail and Google Workspace users.",
+        "audience": "Developers of email clients, CRM sync tools, inbox assistants, and Workspace administration scripts.",
+        "capabilities": [
+          "Search and read messages and threads",
+          "Send email and manage drafts",
+          "Organize mail with labels and filters",
+          "Download attachments",
+          "Sync mailbox changes and receive push notifications",
+          "Manage vacation replies, signatures, forwarding, and delegates",
+          "Configure S/MIME and client-side encryption"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "b5197d67e458fb3a413e80c2",
+      "refs": "537ecf33b73d8c4f34cfb39e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Enable the Gmail API in a Google Cloud project, authorize an OAuth 2.0 client for a Gmail scope, and connect the resulting credential.",
+        "call": {
+          "operation": "gmailUsersGetProfile",
+          "args": {
+            "userId": "me"
+          },
+          "description": "Reads the signed-in user's mailbox profile.",
+          "read": [
+            "emailAddress",
+            "messagesTotal"
+          ]
+        },
+        "result": "This prints the mailbox's email address and the total number of messages it holds. `me` stands for the authenticated user in every `userId` argument."
+      }
+    },
+    "authentication": {
+      "hash": "4b38eb6f64d8d3c32189dc56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Gmail API uses OAuth 2.0 access tokens. Scopes that read or modify mail are restricted and need Google verification for public apps. Workspace admins can use a service account with domain-wide delegation, which some settings operations require.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the Gmail API.",
+          "Configure the OAuth consent screen with the narrowest Gmail scopes you need.",
+          "Create an OAuth 2.0 client ID for your application.",
+          "Send the user through the consent flow and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/gmail.send",
+            "description": "Send email on the user's behalf."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/gmail.readonly",
+            "description": "Read messages and settings."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/gmail.compose",
+            "description": "Manage drafts and send email."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/gmail.modify",
+            "description": "Read, compose, send, and label email, without permanent deletion."
+          },
+          {
+            "name": "https://mail.google.com/",
+            "description": "Full access, including permanent deletion."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/gmail.metadata",
+            "description": "Read headers and labels without message bodies."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/gmail.labels",
+            "description": "View and edit labels."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/gmail.settings.basic",
+            "description": "Manage settings and filters."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/gmail.settings.sharing",
+            "description": "Manage sensitive settings such as forwarding and delegates."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/workspace/gmail/api/auth/scopes"
+      }
+    },
+    "guides": {
+      "hash": "12c24f2d01cdfd20dc96347c",
+      "refs": "f95835af354c62fcfeaa3c1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "triage-invoices",
+            "title": "Label and archive an invoice email",
+            "summary": "Create a label, find the newest invoice email, and file it.",
+            "inputs": {
+              "mailbox": "me"
+            },
+            "steps": [
+              {
+                "title": "Create a label",
+                "body": "Add a label for invoices.",
+                "call": {
+                  "operation": "gmailUsersLabelsCreate",
+                  "as": "label",
+                  "args": {
+                    "name": "Invoices",
+                    "labelListVisibility": "labelShow",
+                    "messageListVisibility": "show"
+                  },
+                  "bind": {
+                    "userId": "mailbox"
+                  }
+                }
+              },
+              {
+                "title": "Find an invoice",
+                "body": "`q` accepts the same syntax as the Gmail search box.",
+                "call": {
+                  "operation": "gmailUsersMessagesList",
+                  "as": "found",
+                  "args": {
+                    "q": "in:inbox subject:invoice newer_than:7d",
+                    "maxResults": 1
+                  },
+                  "bind": {
+                    "userId": "mailbox"
+                  }
+                }
+              },
+              {
+                "title": "File the message",
+                "body": "Add the new label and remove `INBOX` to archive it.",
+                "call": {
+                  "operation": "gmailUsersMessagesModify",
+                  "as": "filed",
+                  "args": {
+                    "removeLabelIds": [
+                      "INBOX"
+                    ]
+                  },
+                  "bind": {
+                    "userId": "mailbox",
+                    "id": "found.messages[0].id",
+                    "addLabelIds[0]": "label.id"
+                  }
+                },
+                "show": [
+                  "filed.labelIds"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "read-conversation",
+            "title": "Read a customer conversation",
+            "summary": "Find a recent thread with a customer and load its messages.",
+            "inputs": {
+              "mailbox": "me"
+            },
+            "steps": [
+              {
+                "title": "Find the thread",
+                "body": "List results contain only IDs and a snippet.",
+                "call": {
+                  "operation": "gmailUsersThreadsList",
+                  "as": "threads",
+                  "args": {
+                    "q": "from:diego@contoso.dev",
+                    "maxResults": 1
+                  },
+                  "bind": {
+                    "userId": "mailbox"
+                  }
+                },
+                "show": [
+                  "threads.threads[0].snippet"
+                ]
+              },
+              {
+                "title": "Load the thread",
+                "body": "Fetch the headers you need without the full bodies.",
+                "call": {
+                  "operation": "gmailUsersThreadsGet",
+                  "as": "thread",
+                  "args": {
+                    "format": "metadata",
+                    "metadataHeaders": [
+                      "From",
+                      "Subject",
+                      "Date"
+                    ]
+                  },
+                  "bind": {
+                    "userId": "mailbox",
+                    "id": "threads.threads[0].id"
+                  }
+                },
+                "show": [
+                  "thread.messages.length",
+                  "thread.messages[0].payload.headers"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "auto-filter",
+            "title": "Set up an automatic filter",
+            "summary": "Create a label and a filter that applies it to future mail from a vendor.",
+            "inputs": {
+              "mailbox": "me"
+            },
+            "steps": [
+              {
+                "title": "Create the label",
+                "body": "Nest the label under a parent with a slash.",
+                "call": {
+                  "operation": "gmailUsersLabelsCreate",
+                  "as": "label",
+                  "args": {
+                    "name": "Vendors/Cloud"
+                  },
+                  "bind": {
+                    "userId": "mailbox"
+                  }
+                }
+              },
+              {
+                "title": "Create the filter",
+                "body": "Filters apply to mail that arrives from now on.",
+                "call": {
+                  "operation": "gmailUsersSettingsFiltersCreate",
+                  "as": "filter",
+                  "args": {
+                    "criteria": {
+                      "from": "aws-billing@amazon.com"
+                    },
+                    "action": {}
+                  },
+                  "bind": {
+                    "userId": "mailbox",
+                    "action.addLabelIds[0]": "label.id"
+                  }
+                },
+                "show": [
+                  "filter.id"
+                ]
+              },
+              {
+                "title": "Confirm the filter",
+                "body": "Read the saved filter back.",
+                "call": {
+                  "operation": "gmailUsersSettingsFiltersGet",
+                  "as": "saved",
+                  "args": {},
+                  "bind": {
+                    "userId": "mailbox",
+                    "id": "filter.id"
+                  }
+                },
+                "show": [
+                  "saved.criteria"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sync-inbox",
+            "title": "Watch for new mail",
+            "summary": "Subscribe to inbox notifications and fetch the messages that arrived afterward.",
+            "inputs": {
+              "mailbox": "me",
+              "label": "INBOX"
+            },
+            "steps": [
+              {
+                "title": "Start watching",
+                "body": "Grant `gmail-api-push@system.gserviceaccount.com` publish rights on your Pub/Sub topic first.",
+                "call": {
+                  "operation": "gmailUsersWatch",
+                  "as": "watch",
+                  "args": {
+                    "topicName": "projects/northwind-mail/topics/gmail-updates",
+                    "labelFilterAction": "include"
+                  },
+                  "bind": {
+                    "userId": "mailbox",
+                    "labelIds[0]": "label"
+                  }
+                },
+                "show": [
+                  "watch.expiration"
+                ]
+              },
+              {
+                "title": "Fetch new messages",
+                "body": "When a notification arrives, list changes since the stored history ID.",
+                "call": {
+                  "operation": "gmailUsersHistoryList",
+                  "as": "changes",
+                  "args": {
+                    "historyTypes": [
+                      "messageAdded"
+                    ]
+                  },
+                  "bind": {
+                    "userId": "mailbox",
+                    "labelId": "label",
+                    "startHistoryId": "watch.historyId"
+                  }
+                }
+              },
+              {
+                "title": "Read the first new message",
+                "body": "Load the message named in the first change.",
+                "call": {
+                  "operation": "gmailUsersMessagesGet",
+                  "as": "message",
+                  "args": {
+                    "format": "full"
+                  },
+                  "bind": {
+                    "userId": "mailbox",
+                    "id": "changes.history[0].messagesAdded[0].message.id"
+                  }
+                },
+                "show": [
+                  "message.snippet"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "update-signature",
+            "title": "Update your email signature",
+            "summary": "Find your address and set the signature for it.",
+            "inputs": {
+              "mailbox": "me"
+            },
+            "steps": [
+              {
+                "title": "Look up your address",
+                "body": "Read the mailbox profile.",
+                "call": {
+                  "operation": "gmailUsersGetProfile",
+                  "as": "profile",
+                  "args": {},
+                  "bind": {
+                    "userId": "mailbox"
+                  }
+                }
+              },
+              {
+                "title": "Set the signature",
+                "body": "Signatures can contain HTML, which Gmail sanitizes.",
+                "call": {
+                  "operation": "gmailUsersSettingsSendAsPatch",
+                  "as": "alias",
+                  "args": {
+                    "signature": "<b>Maya Chen</b><br>Head of Partnerships, Northwind"
+                  },
+                  "bind": {
+                    "userId": "mailbox",
+                    "pathSendAsEmail": "profile.emailAddress"
+                  }
+                },
+                "show": [
+                  "alias.signature"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "debb51430de329175a17a9b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Message, thread, draft, and history lists take `maxResults` and return `nextPageToken` when more results remain. Pass it as `pageToken` with the same query. Label and filter lists aren't paginated.",
+        "errors": "Errors carry an HTTP status and message. A 403 often means a missing scope. A 404 from `gmailUsersHistoryList` means `startHistoryId` is too old and you need a full sync.",
+        "rateLimits": "Each call costs quota units against per-minute limits for the project and for each user. Sending costs far more than reading. Retry 429 and 403 rate limit errors with exponential backoff. Gmail also caps how much mail an account can send per day.",
+        "webhooks": "`gmailUsersWatch` publishes change notifications to a Google Cloud Pub/Sub topic. Each notification holds only an address and a `historyId`, so follow up with `gmailUsersHistoryList`. Renew the watch at least every seven days, and end it with `gmailUsersStop`."
+      }
+    },
+    "groups": {
+      "hash": "7f8b94f70fe1614f76d99e46",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Search, read, send, and organize individual messages.",
+            "operations": [
+              "gmailUsersMessagesList",
+              "gmailUsersMessagesGet",
+              "gmailUsersMessagesAttachmentsGet",
+              "gmailUsersMessagesSend",
+              "gmailUsersMessagesModify",
+              "gmailUsersMessagesBatchModify",
+              "gmailUsersMessagesTrash",
+              "gmailUsersMessagesUntrash",
+              "gmailUsersMessagesDelete",
+              "gmailUsersMessagesBatchDelete",
+              "gmailUsersMessagesImport",
+              "gmailUsersMessagesInsert"
+            ]
+          },
+          {
+            "id": "threads",
+            "title": "Threads",
+            "summary": "Work with whole conversations.",
+            "operations": [
+              "gmailUsersThreadsList",
+              "gmailUsersThreadsGet",
+              "gmailUsersThreadsModify",
+              "gmailUsersThreadsTrash",
+              "gmailUsersThreadsUntrash",
+              "gmailUsersThreadsDelete"
+            ]
+          },
+          {
+            "id": "drafts",
+            "title": "Drafts",
+            "summary": "Compose messages for later.",
+            "operations": [
+              "gmailUsersDraftsList",
+              "gmailUsersDraftsCreate",
+              "gmailUsersDraftsGet",
+              "gmailUsersDraftsUpdate",
+              "gmailUsersDraftsSend",
+              "gmailUsersDraftsDelete"
+            ]
+          },
+          {
+            "id": "labels",
+            "title": "Labels",
+            "summary": "Manage mailbox labels.",
+            "operations": [
+              "gmailUsersLabelsList",
+              "gmailUsersLabelsCreate",
+              "gmailUsersLabelsGet",
+              "gmailUsersLabelsUpdate",
+              "gmailUsersLabelsPatch",
+              "gmailUsersLabelsDelete"
+            ]
+          },
+          {
+            "id": "sync",
+            "title": "Mailbox and sync",
+            "summary": "Profile, change history, and push notifications.",
+            "operations": [
+              "gmailUsersGetProfile",
+              "gmailUsersHistoryList",
+              "gmailUsersWatch",
+              "gmailUsersStop"
+            ]
+          },
+          {
+            "id": "filters",
+            "title": "Filters",
+            "summary": "Rules applied to incoming mail.",
+            "operations": [
+              "gmailUsersSettingsFiltersList",
+              "gmailUsersSettingsFiltersCreate",
+              "gmailUsersSettingsFiltersGet",
+              "gmailUsersSettingsFiltersDelete"
+            ]
+          },
+          {
+            "id": "settings",
+            "title": "Mailbox settings",
+            "summary": "Auto-replies, forwarding, language, IMAP, and POP.",
+            "operations": [
+              "gmailUsersSettingsGetVacation",
+              "gmailUsersSettingsUpdateVacation",
+              "gmailUsersSettingsGetLanguage",
+              "gmailUsersSettingsUpdateLanguage",
+              "gmailUsersSettingsGetImap",
+              "gmailUsersSettingsUpdateImap",
+              "gmailUsersSettingsGetPop",
+              "gmailUsersSettingsUpdatePop",
+              "gmailUsersSettingsGetAutoForwarding",
+              "gmailUsersSettingsUpdateAutoForwarding",
+              "gmailUsersSettingsForwardingAddressesList",
+              "gmailUsersSettingsForwardingAddressesCreate",
+              "gmailUsersSettingsForwardingAddressesGet",
+              "gmailUsersSettingsForwardingAddressesDelete"
+            ]
+          },
+          {
+            "id": "aliases",
+            "title": "Aliases and delegates",
+            "summary": "Send-as addresses, S/MIME certificates, and delegated access.",
+            "operations": [
+              "gmailUsersSettingsSendAsList",
+              "gmailUsersSettingsSendAsCreate",
+              "gmailUsersSettingsSendAsGet",
+              "gmailUsersSettingsSendAsUpdate",
+              "gmailUsersSettingsSendAsPatch",
+              "gmailUsersSettingsSendAsVerify",
+              "gmailUsersSettingsSendAsDelete",
+              "gmailUsersSettingsSendAsSmimeInfoList",
+              "gmailUsersSettingsSendAsSmimeInfoInsert",
+              "gmailUsersSettingsSendAsSmimeInfoGet",
+              "gmailUsersSettingsSendAsSmimeInfoSetDefault",
+              "gmailUsersSettingsSendAsSmimeInfoDelete",
+              "gmailUsersSettingsDelegatesList",
+              "gmailUsersSettingsDelegatesCreate",
+              "gmailUsersSettingsDelegatesGet",
+              "gmailUsersSettingsDelegatesDelete"
+            ]
+          },
+          {
+            "id": "client-side-encryption",
+            "title": "Client-side encryption",
+            "summary": "Encryption identities and key pairs for Workspace.",
+            "operations": [
+              "gmailUsersSettingsCseIdentitiesList",
+              "gmailUsersSettingsCseIdentitiesCreate",
+              "gmailUsersSettingsCseIdentitiesGet",
+              "gmailUsersSettingsCseIdentitiesPatch",
+              "gmailUsersSettingsCseIdentitiesDelete",
+              "gmailUsersSettingsCseKeypairsList",
+              "gmailUsersSettingsCseKeypairsCreate",
+              "gmailUsersSettingsCseKeypairsGet",
+              "gmailUsersSettingsCseKeypairsDisable",
+              "gmailUsersSettingsCseKeypairsEnable",
+              "gmailUsersSettingsCseKeypairsObliterate"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/gmailUsersDraftsList": {
+      "hash": "3eb50a53c7da52d5b68581a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the drafts in the mailbox.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "maxResults": 10
+          },
+          "read": [
+            "drafts[0].id"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersDraftsCreate": {
+      "hash": "4d8830a86ecd591d2e4c67a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a new draft.",
+        "notes": "`body.message.raw` holds a base64url-encoded RFC 2822 message.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "body": {
+              "message": {
+                "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "message.id"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersDraftsSend": {
+      "hash": "a88b8121f17bedb108b23eaa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an existing draft.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "body": {
+              "id": "r-4821736605129847013"
+            }
+          },
+          "read": [
+            "id",
+            "threadId"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersDraftsGet": {
+      "hash": "d0c5c94e0673ad6060b54339",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one draft and its message.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "r-4821736605129847013",
+            "format": "full"
+          },
+          "read": [
+            "id",
+            "message.snippet"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersDraftsUpdate": {
+      "hash": "0b35dfe0beeba15a09fba046",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the content of a draft.",
+        "notes": "The message inside the draft gets a new ID each time it's replaced.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "r-4821736605129847013",
+            "body": {
+              "message": {
+                "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "message.id"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersDraftsDelete": {
+      "hash": "62875c427d204b1e5ea72b18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a draft.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "r-4821736605129847013"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersHistoryList": {
+      "hash": "053b726a2e9e99a5796d59de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists mailbox changes since a given history ID.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "startHistoryId": "1846203",
+            "historyTypes": [
+              "messageAdded"
+            ]
+          },
+          "read": [
+            "history.length",
+            "historyId"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersLabelsList": {
+      "hash": "7a9a57d5a0f46c890d574b9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the system and user labels in the mailbox.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "labels[0].id",
+            "labels[0].name"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersLabelsCreate": {
+      "hash": "4eaa8d67ba3740bb41029a2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a label.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "name": "Follow up",
+            "labelListVisibility": "labelShow",
+            "messageListVisibility": "show"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersLabelsGet": {
+      "hash": "b1367b3e325a7ecc1f6d4f16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one label with its message and thread counts.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "INBOX"
+          },
+          "read": [
+            "messagesUnread",
+            "threadsTotal"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersLabelsUpdate": {
+      "hash": "355b4b25cca31f14a505ee44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a label's settings.",
+        "notes": "Pass the label ID as `pathId`.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "pathId": "Label_7428319965201847362",
+            "name": "Follow up soon",
+            "labelListVisibility": "labelShow",
+            "messageListVisibility": "show"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersLabelsPatch": {
+      "hash": "cb3e42d4c5ff8f376f7d5293",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected settings of a label.",
+        "notes": "Pass the label ID as `pathId`.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "pathId": "Label_7428319965201847362",
+            "labelListVisibility": "labelShowIfUnread"
+          },
+          "read": [
+            "id",
+            "labelListVisibility"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersLabelsDelete": {
+      "hash": "be700ac325bafe8434185e51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a label and removes it from all mail.",
+        "notes": "The messages themselves are kept.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "Label_7428319965201847362"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersMessagesList": {
+      "hash": "c36ad252dc66e626517ec48d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches messages in the mailbox.",
+        "notes": "Results include only `id` and `threadId`. Call `gmailUsersMessagesGet` for content.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "q": "is:unread from:billing@stripe.com",
+            "maxResults": 10
+          },
+          "read": [
+            "messages[0].id",
+            "resultSizeEstimate"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersMessagesInsert": {
+      "hash": "434d483b103bd8dde3833f50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Inserts a message directly into the mailbox, skipping most scanning.",
+        "notes": "Behaves like IMAP APPEND and sends nothing.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "body": {
+              "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo",
+              "labelIds": [
+                "INBOX"
+              ]
+            }
+          },
+          "read": [
+            "id",
+            "labelIds"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersMessagesBatchDelete": {
+      "hash": "bc8a40371dc5be4334fb0bd3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes many messages at once.",
+        "notes": "IDs that don't exist are ignored, and there is no per-message result.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "ids": [
+              "19b4e7c2a81f3d60",
+              "19b4e1a90c55e2b7"
+            ]
+          }
+        }
+      }
+    },
+    "operations/gmailUsersMessagesBatchModify": {
+      "hash": "1e82c00b4b32a666183e5739",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies the same label changes to many messages.",
+        "notes": "Up to 1,000 message IDs per call.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "ids": [
+              "19b4e7c2a81f3d60",
+              "19b4e1a90c55e2b7"
+            ],
+            "removeLabelIds": [
+              "INBOX",
+              "UNREAD"
+            ]
+          }
+        }
+      }
+    },
+    "operations/gmailUsersMessagesImport": {
+      "hash": "634cb558464a610639e9198c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports a message into the mailbox with normal spam scanning.",
+        "notes": "Import doesn't send anything or trigger filters and forwarding.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "internalDateSource": "dateHeader",
+            "neverMarkSpam": true,
+            "body": {
+              "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
+            }
+          },
+          "read": [
+            "id",
+            "threadId"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersMessagesSend": {
+      "hash": "1fa427691ff648a8cac41f62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an email from the user's mailbox.",
+        "notes": "`body.raw` holds a base64url-encoded RFC 2822 message. To reply in a thread, include `threadId` in `body` and the matching reply headers.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "body": {
+              "raw": "VG86IGRpZWdvQGNvbnRvc28uZGV2DQpTdWJqZWN0OiBLaWNrb2ZmIG9uIFR1ZXNkYXkNCkNvbnRlbnQtVHlwZTogdGV4dC9wbGFpbjsgY2hhcnNldD1VVEYtOA0KDQpIaSBEaWVnbywgZG9lcyAxMGFtIFR1ZXNkYXkgd29yayBmb3IgdGhlIGtpY2tvZmY_DQo"
+            }
+          },
+          "read": [
+            "id",
+            "threadId"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersMessagesGet": {
+      "hash": "60861939f6061a6182682a46",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one message with its headers and body.",
+        "notes": "Body data is base64url-encoded.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e7c2a81f3d60",
+            "format": "metadata",
+            "metadataHeaders": [
+              "From",
+              "Subject"
+            ]
+          },
+          "read": [
+            "snippet",
+            "payload.headers"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersMessagesDelete": {
+      "hash": "0d5b764f2da62b893a1f2309",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a message.",
+        "notes": "This can't be undone and requires full mail access. Prefer `gmailUsersMessagesTrash`.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e7c2a81f3d60"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersMessagesModify": {
+      "hash": "9bfd35e0632f35f570098abf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds and removes labels on a message.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e7c2a81f3d60",
+            "addLabelIds": [
+              "STARRED"
+            ],
+            "removeLabelIds": [
+              "UNREAD"
+            ]
+          },
+          "read": [
+            "id",
+            "labelIds"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersMessagesTrash": {
+      "hash": "7284fbf298520cb4c7237372",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a message to the trash.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e7c2a81f3d60"
+          },
+          "read": [
+            "id",
+            "labelIds"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersMessagesUntrash": {
+      "hash": "625e881c2b2b11ab7cad8a61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a message from the trash.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e7c2a81f3d60"
+          },
+          "read": [
+            "id",
+            "labelIds"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersMessagesAttachmentsGet": {
+      "hash": "13230aa36dd3ed294153607f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads an attachment from a message.",
+        "notes": "Take the attachment ID from `payload.parts[].body.attachmentId`. `data` is base64url-encoded.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "messageId": "19b4e7c2a81f3d60",
+            "id": "ANGjdJ8xKq3LmV7nR2tW9yB4cF6hZ1pD5sG0"
+          },
+          "read": [
+            "data",
+            "size"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersGetProfile": {
+      "hash": "c9b1f0182d63e00b60287253",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the mailbox address, totals, and current history ID.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "emailAddress",
+            "historyId"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsGetAutoForwarding": {
+      "hash": "9fe82cbc65b1943cb342ebda",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the auto-forwarding setting.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "enabled",
+            "emailAddress"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsUpdateAutoForwarding": {
+      "hash": "8e2cc3f46d07c6d6439db7b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns auto-forwarding on or off.",
+        "notes": "Requires a service account with domain-wide delegation. The target must be a verified forwarding address.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "enabled": true,
+            "emailAddress": "archive@northwind.dev",
+            "disposition": "leaveInInbox"
+          },
+          "read": [
+            "enabled",
+            "emailAddress"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseIdentitiesList": {
+      "hash": "11cd5fa7f2fc220e7442f359",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's client-side encryption identities.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "pageSize": 10
+          },
+          "read": [
+            "cseIdentities[0].emailAddress"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseIdentitiesCreate": {
+      "hash": "00aee656ea988253abbc68eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up a client-side encryption identity for sending encrypted mail.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "emailAddress": "maya@northwind.dev",
+            "primaryKeyPairId": "csekeypair_8Rd2XqLm5Tn"
+          },
+          "read": [
+            "emailAddress",
+            "primaryKeyPairId"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseIdentitiesGet": {
+      "hash": "76222addb8bc51119a25807c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one client-side encryption identity.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "cseEmailAddress": "maya@northwind.dev"
+          },
+          "read": [
+            "emailAddress",
+            "primaryKeyPairId"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseIdentitiesDelete": {
+      "hash": "35b132fc952262aa4e824c81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a client-side encryption identity.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "cseEmailAddress": "maya@northwind.dev"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseIdentitiesPatch": {
+      "hash": "d37cb761b43cf22e4aa826cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Switches a client-side encryption identity to another key pair.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "pathEmailAddress": "maya@northwind.dev",
+            "primaryKeyPairId": "csekeypair_3Wn7YbKc9Qd"
+          },
+          "read": [
+            "primaryKeyPairId"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseKeypairsList": {
+      "hash": "b3094e89780ed182b7f9f948",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's client-side encryption key pairs.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "pageSize": 10
+          },
+          "read": [
+            "cseKeyPairs[0].keyPairId",
+            "cseKeyPairs[0].enablementState"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseKeypairsCreate": {
+      "hash": "55ae2511b9d99f973fd3cc9d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a certificate chain and key metadata for a client-side encryption key pair.",
+        "notes": "The private key stays wrapped by your key access service.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "pkcs7": "-----BEGIN PKCS7-----\nEXAMPLE-NOT-A-REAL-CHAIN\n-----END PKCS7-----",
+            "privateKeyMetadata": [
+              {
+                "kaclsKeyMetadata": {
+                  "kaclsUri": "https://kacls.northwind.dev",
+                  "kaclsData": "example-wrapped-key-data"
+                }
+              }
+            ]
+          },
+          "read": [
+            "keyPairId",
+            "enablementState"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseKeypairsGet": {
+      "hash": "4f4ca8997f41d05fc6b64ba0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one client-side encryption key pair.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "keyPairId": "csekeypair_8Rd2XqLm5Tn"
+          },
+          "read": [
+            "enablementState",
+            "subjectEmailAddresses"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseKeypairsDisable": {
+      "hash": "34fa16d7c5232fcf93a645b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns off a client-side encryption key pair.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "keyPairId": "csekeypair_8Rd2XqLm5Tn"
+          },
+          "read": [
+            "enablementState",
+            "disableTime"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseKeypairsEnable": {
+      "hash": "bd02fdbb77f9670d7a3fa65c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns a disabled client-side encryption key pair back on.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "keyPairId": "csekeypair_8Rd2XqLm5Tn"
+          },
+          "read": [
+            "enablementState"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsCseKeypairsObliterate": {
+      "hash": "9523f860b0fb825554d205dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently destroys a client-side encryption key pair.",
+        "notes": "The key pair must have been disabled for more than 30 days. Messages encrypted only with it can no longer be read.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "keyPairId": "csekeypair_8Rd2XqLm5Tn"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsDelegatesList": {
+      "hash": "ce74ec90bd816e829e15715e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the people with delegated access to the mailbox.",
+        "notes": "Requires a service account with domain-wide delegation.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "delegates[0].delegateEmail"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsDelegatesCreate": {
+      "hash": "342131cc81bc3e13e4ff55c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants a colleague in the same organization delegated access to the mailbox.",
+        "notes": "Requires a service account with domain-wide delegation. No verification email is sent.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "delegateEmail": "jordan@northwind.dev"
+          },
+          "read": [
+            "delegateEmail",
+            "verificationStatus"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsDelegatesGet": {
+      "hash": "26a05fe877eccaa6823a5085",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one mailbox delegate.",
+        "notes": "Requires a service account with domain-wide delegation. Use the delegate's primary address.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "delegateEmail": "jordan@northwind.dev"
+          },
+          "read": [
+            "verificationStatus"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsDelegatesDelete": {
+      "hash": "5eb7c248a18f7d3464a34d41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a delegate's access to the mailbox.",
+        "notes": "Requires a service account with domain-wide delegation.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "delegateEmail": "jordan@northwind.dev"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsFiltersList": {
+      "hash": "8a8d3dce9b81653a7f1e4388",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the mailbox's filters.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "filter[0].id",
+            "filter[0].criteria"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsFiltersCreate": {
+      "hash": "de5d6f27b57fa93c79b392bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a filter for incoming mail.",
+        "notes": "A mailbox can have at most 1,000 filters.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "criteria": {
+              "from": "receipts@stripe.com",
+              "hasAttachment": true
+            },
+            "action": {
+              "addLabelIds": [
+                "Label_7428319965201847362"
+              ]
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsFiltersGet": {
+      "hash": "79efbd0f923628ffdd50b190",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one filter.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "ANe1BmgK3xVq8Lr2TnW5yZp0HcJ7sD"
+          },
+          "read": [
+            "criteria",
+            "action"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsFiltersDelete": {
+      "hash": "1b265b9579e8002f36c565f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a filter.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "ANe1BmgK3xVq8Lr2TnW5yZp0HcJ7sD"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsForwardingAddressesList": {
+      "hash": "bf01ab656e691f61dfb911ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists registered forwarding addresses.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "forwardingAddresses[0].forwardingEmail"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsForwardingAddressesCreate": {
+      "hash": "12e7cebbf2f52f82112be897",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a forwarding address.",
+        "notes": "Requires a service account with domain-wide delegation.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "forwardingEmail": "archive@northwind.dev"
+          },
+          "read": [
+            "forwardingEmail",
+            "verificationStatus"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsForwardingAddressesGet": {
+      "hash": "634981a6076631d12718b0a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one forwarding address and its verification status.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "forwardingEmail": "archive@northwind.dev"
+          },
+          "read": [
+            "verificationStatus"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsForwardingAddressesDelete": {
+      "hash": "51b0110fe161540e36bdb358",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a forwarding address.",
+        "notes": "Requires a service account with domain-wide delegation.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "forwardingEmail": "archive@northwind.dev"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsGetImap": {
+      "hash": "c69eae64ccee80d3210dd897",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the mailbox's IMAP settings.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "enabled",
+            "autoExpunge"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsUpdateImap": {
+      "hash": "068d9ec7b533d50b8a6c1fd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the mailbox's IMAP settings.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "enabled": true,
+            "autoExpunge": false,
+            "expungeBehavior": "archive",
+            "maxFolderSize": 1000
+          },
+          "read": [
+            "enabled",
+            "expungeBehavior"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsGetLanguage": {
+      "hash": "a30fe535610fa9393b5898f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Gmail display language.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "displayLanguage"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsUpdateLanguage": {
+      "hash": "7f23e6ce11c35c83447c2588",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the Gmail display language.",
+        "notes": "Gmail may save a close supported variant of the requested language.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "displayLanguage": "es"
+          },
+          "read": [
+            "displayLanguage"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsGetPop": {
+      "hash": "3cb950d572953487a79050ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the mailbox's POP settings.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "accessWindow",
+            "disposition"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsUpdatePop": {
+      "hash": "b8fef503570792d4e0097652",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the mailbox's POP settings.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "accessWindow": "fromNowOn",
+            "disposition": "leaveInInbox"
+          },
+          "read": [
+            "accessWindow",
+            "disposition"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsList": {
+      "hash": "35857afcde7c8566faebc03b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the addresses the user can send from.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "sendAs[0].sendAsEmail",
+            "sendAs[0].isDefault"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsCreate": {
+      "hash": "223d067cb2f5ae1e8bd5dc60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom send-as alias.",
+        "notes": "Requires a service account with domain-wide delegation.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "sales@northwind.dev",
+            "displayName": "Northwind Sales",
+            "treatAsAlias": true
+          },
+          "read": [
+            "sendAsEmail",
+            "verificationStatus"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsGet": {
+      "hash": "e8d277ecc29329fcdd00c2dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one send-as address and its signature.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "maya@northwind.dev"
+          },
+          "read": [
+            "displayName",
+            "signature"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsUpdate": {
+      "hash": "339a020449a27287c841213f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the settings of a send-as address.",
+        "notes": "Changing a non-primary address requires domain-wide delegation.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "pathSendAsEmail": "maya@northwind.dev",
+            "displayName": "Maya Chen",
+            "replyToAddress": "maya@northwind.dev",
+            "isDefault": true
+          },
+          "read": [
+            "sendAsEmail",
+            "displayName"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsPatch": {
+      "hash": "52a1dee9758a01d7d21c22b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected settings of a send-as address.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "pathSendAsEmail": "maya@northwind.dev",
+            "signature": "<p>Maya Chen, Northwind</p>"
+          },
+          "read": [
+            "sendAsEmail",
+            "signature"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsDelete": {
+      "hash": "8406cc8790c7e2d112cb7639",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a send-as alias.",
+        "notes": "Requires a service account with domain-wide delegation.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "sales@northwind.dev"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsSmimeInfoList": {
+      "hash": "6486eced2703272965a49105",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the S/MIME certificates for a send-as address.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "maya@northwind.dev"
+          },
+          "read": [
+            "smimeInfo[0].id"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsSmimeInfoInsert": {
+      "hash": "c110efa48b36b630da7960a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads an S/MIME certificate and key for a send-as address.",
+        "notes": "Supply a real base64url-encoded PKCS #12 bundle.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "maya@northwind.dev",
+            "pkcs12": "ZXhhbXBsZS1wa2NzMTItbm90LXJlYWw",
+            "encryptedKeyPassword": "example-password-not-real"
+          },
+          "read": [
+            "id",
+            "issuerCn"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsSmimeInfoGet": {
+      "hash": "ad72c24951ddba1b32139deb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one S/MIME configuration.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "maya@northwind.dev",
+            "id": "bXNnLWNlcnQ"
+          },
+          "read": [
+            "issuerCn",
+            "expiration"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsSmimeInfoDelete": {
+      "hash": "cd41f06e3417ec9d9a0edb75",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an S/MIME configuration.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "maya@northwind.dev",
+            "id": "bXNnLWNlcnQ"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsSmimeInfoSetDefault": {
+      "hash": "0d46715ce2c5faf2aa63a8f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes an S/MIME configuration the default for a send-as address.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "maya@northwind.dev",
+            "id": "bXNnLWNlcnQ"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsSendAsVerify": {
+      "hash": "0fd7b83d92b1969e44e4859e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resends the verification email for a pending send-as alias.",
+        "notes": "Requires a service account with domain-wide delegation.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "sendAsEmail": "sales@northwind.dev"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersSettingsGetVacation": {
+      "hash": "3e01919fc75cdf665f6c10f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the vacation responder settings.",
+        "example": {
+          "args": {
+            "userId": "me"
+          },
+          "read": [
+            "enableAutoReply",
+            "responseSubject"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersSettingsUpdateVacation": {
+      "hash": "89f064a3498c5a4fb0fb486d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the vacation responder.",
+        "notes": "`startTime` and `endTime` are epoch milliseconds as strings.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "enableAutoReply": true,
+            "responseSubject": "Out of office",
+            "responseBodyPlainText": "I'm away until January 11 and will reply when I'm back.",
+            "endTime": "1799647200000",
+            "restrictToContacts": true
+          },
+          "read": [
+            "enableAutoReply",
+            "endTime"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersStop": {
+      "hash": "1da2bc7c52f26b0a60fd600d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops push notifications for the mailbox.",
+        "example": {
+          "args": {
+            "userId": "me"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersThreadsList": {
+      "hash": "1f110cc7c1f463689387b169",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches conversation threads.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "labelIds": [
+              "INBOX"
+            ],
+            "maxResults": 20
+          },
+          "read": [
+            "threads[0].id",
+            "threads[0].snippet"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersThreadsGet": {
+      "hash": "3380d9c0f8bc9adcec6679d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a thread and its messages.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e1a90c55e2b7",
+            "format": "full"
+          },
+          "read": [
+            "messages.length",
+            "messages[0].snippet"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersThreadsDelete": {
+      "hash": "1f1e916b11be385867aad40c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a thread and all its messages.",
+        "notes": "This can't be undone. Prefer `gmailUsersThreadsTrash`.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e1a90c55e2b7"
+          }
+        }
+      }
+    },
+    "operations/gmailUsersThreadsModify": {
+      "hash": "eae487589c749c3a6e88280d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds and removes labels on every message in a thread.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e1a90c55e2b7",
+            "removeLabelIds": [
+              "UNREAD"
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersThreadsTrash": {
+      "hash": "a291d40001a5f44bf81c5358",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a thread and all its messages to the trash.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e1a90c55e2b7"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersThreadsUntrash": {
+      "hash": "04a053ed39fa2f8f2047de39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a thread and its messages from the trash.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "id": "19b4e1a90c55e2b7"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/gmailUsersWatch": {
+      "hash": "c194c531fca6ac2226d49637",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts or renews push notifications to a Pub/Sub topic.",
+        "notes": "The watch expires after seven days. Google recommends renewing daily.",
+        "example": {
+          "args": {
+            "userId": "me",
+            "topicName": "projects/northwind-mail/topics/gmail-updates",
+            "labelIds": [
+              "INBOX"
+            ],
+            "labelFilterAction": "include"
+          },
+          "read": [
+            "historyId",
+            "expiration"
+          ]
+        }
+      }
+    }
+  }
+}

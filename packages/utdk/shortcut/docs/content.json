@@ -1,0 +1,2991 @@
+{
+  "schemaVersion": 1,
+  "provider": "shortcut",
+  "units": {
+    "overview": {
+      "hash": "88aa9070ce3628be21d265df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Shortcut REST API reads and manages the work planned in a Shortcut workspace, from individual stories and tasks up to epics, iterations, and objectives.",
+        "audience": "Engineering teams and tool builders who automate triage, connect support or CI systems to Shortcut, and report on delivery.",
+        "capabilities": [
+          "Create, update, and move stories one at a time or in bulk",
+          "Search stories, epics, iterations, objectives, and docs",
+          "Plan iterations and organize stories into epics",
+          "Record health updates and key result progress",
+          "Comment on stories and epics and track checklist tasks",
+          "Write docs and link them to epics",
+          "Receive workspace changes through outgoing webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "82b704eaf691db3f4f2fe0de",
+      "refs": "37c96eadcac05c68473d724a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Generate an API token on the **API Tokens** page of your Shortcut account settings, then connect it as this provider's credential.",
+        "call": {
+          "operation": "getCurrentMemberInfo",
+          "args": {},
+          "description": "Fetches the member and workspace behind the token.",
+          "read": [
+            "name",
+            "workspace2.name"
+          ]
+        },
+        "result": "This prints the name of the member who owns the token and the name of their workspace, which confirms the connection works."
+      }
+    },
+    "authentication": {
+      "hash": "aa00191ed2050cc40d86092d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shortcut authenticates requests with an API token in the `Shortcut-Token` header. Tokens have no scopes and act with the full access of the member who created them.",
+        "setup": [
+          "Sign in to Shortcut as the member your integration should act as.",
+          "Open https://app.shortcut.com/settings/account/api-tokens.",
+          "Name the token, generate it, and copy the value.",
+          "Store the token as this provider's credential. Shortcut invalidates tokens it finds exposed publicly."
+        ],
+        "scopes": [],
+        "docsUrl": "https://developer.shortcut.com/api/rest/v3#Authentication"
+      }
+    },
+    "guides": {
+      "hash": "d42b0788dd3f00ad05191847",
+      "refs": "f384a2cd2f024d5d65d53c6b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "file-a-bug",
+            "title": "File a bug in your default workflow",
+            "summary": "Find your workspace's default starting state, open a bug there, and add a comment.",
+            "steps": [
+              {
+                "title": "Identify your workspace",
+                "body": "Read the default workflow from the member who owns the token.",
+                "call": {
+                  "as": "me",
+                  "operation": "getCurrentMemberInfo",
+                  "args": {}
+                },
+                "show": [
+                  "me.workspace2.name"
+                ]
+              },
+              {
+                "title": "Find the starting state",
+                "body": "Load that workflow to get the state new stories start in.",
+                "call": {
+                  "as": "workflow",
+                  "operation": "getWorkflow",
+                  "args": {},
+                  "bind": {
+                    "[\"workflow-public-id\"]": "me.workspace2.default_workflow_id"
+                  }
+                }
+              },
+              {
+                "title": "Create the bug",
+                "body": "Place the story in the default state and attach the support ticket that reported it.",
+                "call": {
+                  "as": "story",
+                  "operation": "createStory",
+                  "args": {
+                    "name": "Payment form times out on slow connections",
+                    "story_type": "bug",
+                    "external_links": [
+                      "https://support.acme.dev/tickets/88412"
+                    ]
+                  },
+                  "bind": {
+                    "workflow_state_id": "workflow.default_state_id"
+                  }
+                },
+                "show": [
+                  "story.app_url"
+                ]
+              },
+              {
+                "title": "Add triage context",
+                "body": "Leave a comment on the new story for whoever picks it up.",
+                "call": {
+                  "as": "comment",
+                  "operation": "createStoryComment",
+                  "args": {
+                    "text": "Three customers reported this since Monday."
+                  },
+                  "bind": {
+                    "[\"story-public-id\"]": "story.id"
+                  }
+                },
+                "show": [
+                  "comment.app_url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "plan-epic-under-objective",
+            "title": "Plan an epic under an objective",
+            "summary": "Create an objective, add an epic to it, and post the epic's first health update.",
+            "steps": [
+              {
+                "title": "Create the objective",
+                "body": "Start with the broader goal the work supports.",
+                "call": {
+                  "as": "objective",
+                  "operation": "createObjective",
+                  "args": {
+                    "name": "Raise checkout conversion",
+                    "state": "in progress"
+                  }
+                }
+              },
+              {
+                "title": "Check the epic workflow",
+                "body": "Look up the state Shortcut assigns to new epics.",
+                "call": {
+                  "as": "epicWorkflow",
+                  "operation": "getEpicWorkflow",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Create the epic",
+                "body": "Attach the epic to the objective and set a deadline.",
+                "call": {
+                  "as": "epic",
+                  "operation": "createEpic",
+                  "args": {
+                    "name": "Checkout redesign",
+                    "deadline": "2026-11-20T17:00:00Z"
+                  },
+                  "bind": {
+                    "objective_ids[0]": "objective.id",
+                    "epic_state_id": "epicWorkflow.default_epic_state_id"
+                  }
+                },
+                "show": [
+                  "epic.app_url"
+                ]
+              },
+              {
+                "title": "Post a health update",
+                "body": "Mark the new epic as on track so its status is visible to the team.",
+                "call": {
+                  "as": "health",
+                  "operation": "createEpicHealth",
+                  "args": {
+                    "status": "On Track",
+                    "text": "Scope agreed and design work has started."
+                  },
+                  "bind": {
+                    "[\"epic-public-id\"]": "epic.id"
+                  }
+                },
+                "show": [
+                  "health.status",
+                  "health.created_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "report-key-result-progress",
+            "title": "Record progress on a key result",
+            "summary": "Find an objective's key result, record a new measurement, and update the objective's health.",
+            "steps": [
+              {
+                "title": "Load the objective",
+                "body": "Pick an objective that already has a numeric or percentage key result.",
+                "call": {
+                  "as": "objective",
+                  "operation": "getObjective",
+                  "args": {
+                    "objective-public-id": 1120
+                  }
+                },
+                "show": [
+                  "objective.name"
+                ]
+              },
+              {
+                "title": "Read the key result",
+                "body": "Check the key result before changing it.",
+                "call": {
+                  "as": "keyResult",
+                  "operation": "getKeyResult",
+                  "args": {},
+                  "bind": {
+                    "[\"key-result-public-id\"]": "objective.key_result_ids[0]"
+                  }
+                },
+                "show": [
+                  "keyResult.name",
+                  "keyResult.progress"
+                ]
+              },
+              {
+                "title": "Record the latest value",
+                "body": "Send the measurement as a decimal string. Shortcut recalculates progress.",
+                "call": {
+                  "as": "updated",
+                  "operation": "updateKeyResult",
+                  "args": {
+                    "observed_value": {
+                      "numeric_value": "64"
+                    }
+                  },
+                  "bind": {
+                    "[\"key-result-public-id\"]": "keyResult.id"
+                  }
+                },
+                "show": [
+                  "updated.progress"
+                ]
+              },
+              {
+                "title": "Update the objective's health",
+                "body": "Share a short status on the objective this key result belongs to.",
+                "call": {
+                  "as": "health",
+                  "operation": "createObjectiveHealth",
+                  "args": {
+                    "status": "On Track",
+                    "text": "This week's numbers are in line with plan."
+                  },
+                  "bind": {
+                    "[\"objective-public-id\"]": "updated.objective_id"
+                  }
+                },
+                "show": [
+                  "health.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "triage-open-bug",
+            "title": "Triage an open bug",
+            "summary": "Find the first unstarted bug, schedule it into an iteration, and add a verification task.",
+            "steps": [
+              {
+                "title": "Find unstarted bugs",
+                "body": "Ask for a single slim result to keep the response small.",
+                "call": {
+                  "as": "bugs",
+                  "operation": "searchStories",
+                  "args": {
+                    "query": "type:bug is:unstarted !is:archived",
+                    "page_size": 1,
+                    "detail": "slim"
+                  }
+                },
+                "show": [
+                  "bugs.data[0].name"
+                ]
+              },
+              {
+                "title": "Schedule the fix",
+                "body": "Assign the bug to an iteration and give it an estimate.",
+                "call": {
+                  "as": "story",
+                  "operation": "updateStory",
+                  "args": {
+                    "iteration_id": 3905,
+                    "estimate": 2
+                  },
+                  "bind": {
+                    "[\"story-public-id\"]": "bugs.data[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Add a checklist task",
+                "body": "Add a verification step to the same story.",
+                "call": {
+                  "as": "task",
+                  "operation": "createTask",
+                  "args": {
+                    "description": "Verify the fix on staging"
+                  },
+                  "bind": {
+                    "[\"story-public-id\"]": "story.id"
+                  }
+                },
+                "show": [
+                  "task.description"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "fe464f2b8a8c256f502d9359",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list calls return every item at once. Search calls take `page_size` up to 250 and return `next`, a path and query string for the following page. Pass the `next` token from that query string to continue, up to the first 1,000 matches. `listEpicsPaginated` uses `page` numbers, and `listGroupStories` uses `limit` and `offset`.",
+        "errors": "A 401 means the token is missing or invalid. A 400 means the request does not match the schema, a 404 means the resource does not exist, and a 422 means a valid-looking request was refused, for example because a label name is taken. Some deletes and toggles succeed with an empty 204 response.",
+        "rateLimits": "Shortcut allows 200 requests per minute. Requests beyond that are dropped with a 429, so wait before retrying and batch story changes with `createMultipleStories` or `updateMultipleStories`.",
+        "webhooks": "Outgoing webhooks post an event whenever stories or epics, including their comments and tasks, change. Register one in Shortcut's settings or with `createGenericIntegration`. If you supply a secret, verify each delivery against the HMAC-SHA-256 digest in the `Payload-Signature` header."
+      }
+    },
+    "groups": {
+      "hash": "9ed81b9562cf215bb2aa6fa8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "stories",
+            "title": "Stories",
+            "summary": "Create, find, update, and link stories.",
+            "operations": [
+              "createStory",
+              "createMultipleStories",
+              "updateMultipleStories",
+              "deleteMultipleStories",
+              "createStoryFromTemplate",
+              "queryStories",
+              "getStory",
+              "updateStory",
+              "deleteStory",
+              "storyHistory",
+              "listStorySubTasks",
+              "createStoryLink",
+              "getStoryLink",
+              "updateStoryLink",
+              "deleteStoryLink",
+              "getExternalLinkStories"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Discuss work on stories and epics.",
+            "operations": [
+              "listStoryComment",
+              "createStoryComment",
+              "getStoryComment",
+              "updateStoryComment",
+              "deleteStoryComment",
+              "createStoryReaction",
+              "deleteStoryReaction",
+              "unlinkCommentThreadFromSlack",
+              "listEpicComments",
+              "createEpicComment",
+              "getEpicComment",
+              "createEpicCommentComment",
+              "updateEpicComment",
+              "deleteEpicComment"
+            ]
+          },
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Manage checklist tasks inside stories.",
+            "operations": [
+              "createTask",
+              "getTask",
+              "updateTask",
+              "deleteTask"
+            ]
+          },
+          {
+            "id": "story-templates",
+            "title": "Story templates",
+            "summary": "Define reusable defaults for new stories.",
+            "operations": [
+              "listEntityTemplates",
+              "createEntityTemplate",
+              "disableStoryTemplates",
+              "enableStoryTemplates",
+              "getEntityTemplate",
+              "updateEntityTemplate",
+              "deleteEntityTemplate"
+            ]
+          },
+          {
+            "id": "epics",
+            "title": "Epics",
+            "summary": "Group stories into epics and follow their states.",
+            "operations": [
+              "getEpicWorkflow",
+              "listEpics",
+              "createEpic",
+              "listEpicsPaginated",
+              "getEpic",
+              "updateEpic",
+              "deleteEpic",
+              "listEpicStories"
+            ]
+          },
+          {
+            "id": "iterations",
+            "title": "Iterations",
+            "summary": "Schedule work into fixed time periods.",
+            "operations": [
+              "listIterations",
+              "createIteration",
+              "disableIterations",
+              "enableIterations",
+              "getIteration",
+              "updateIteration",
+              "deleteIteration",
+              "listIterationStories"
+            ]
+          },
+          {
+            "id": "objectives",
+            "title": "Objectives and key results",
+            "summary": "Set objectives and track measurable results.",
+            "operations": [
+              "listObjectives",
+              "createObjective",
+              "getObjective",
+              "updateObjective",
+              "deleteObjective",
+              "listObjectiveEpics",
+              "getKeyResult",
+              "updateKeyResult"
+            ]
+          },
+          {
+            "id": "health",
+            "title": "Health",
+            "summary": "Report whether epics and objectives are on track.",
+            "operations": [
+              "getEpicHealth",
+              "createEpicHealth",
+              "listEpicHealths",
+              "updateHealth",
+              "getObjectiveHealth",
+              "createObjectiveHealth",
+              "listObjectiveHealths"
+            ]
+          },
+          {
+            "id": "labels-and-categories",
+            "title": "Labels and categories",
+            "summary": "Tag stories, epics, and objectives.",
+            "operations": [
+              "listLabels",
+              "createLabel",
+              "getLabel",
+              "updateLabel",
+              "deleteLabel",
+              "listLabelEpics",
+              "listLabelStories",
+              "listCategories",
+              "createCategory",
+              "getCategory",
+              "updateCategory",
+              "deleteCategory",
+              "listCategoryMilestones",
+              "listCategoryObjectives"
+            ]
+          },
+          {
+            "id": "custom-fields",
+            "title": "Custom fields",
+            "summary": "Inspect and configure custom story fields.",
+            "operations": [
+              "listCustomFields",
+              "getCustomField",
+              "updateCustomField",
+              "deleteCustomField"
+            ]
+          },
+          {
+            "id": "docs",
+            "title": "Docs",
+            "summary": "Write docs and connect them to epics.",
+            "operations": [
+              "listDocs",
+              "createDoc",
+              "getDoc",
+              "updateDoc",
+              "deleteDoc",
+              "listDocumentEpics",
+              "linkDocumentToEpic",
+              "unlinkDocumentFromEpic",
+              "listEpicDocuments"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Upload attachments and link files hosted elsewhere.",
+            "operations": [
+              "listFiles",
+              "uploadFiles",
+              "getFile",
+              "updateFile",
+              "deleteFile",
+              "listLinkedFiles",
+              "createLinkedFile",
+              "getLinkedFile",
+              "updateLinkedFile",
+              "deleteLinkedFile"
+            ]
+          },
+          {
+            "id": "search",
+            "title": "Search",
+            "summary": "Search across the workspace.",
+            "operations": [
+              "search",
+              "searchDocuments",
+              "searchEpics",
+              "searchIterations",
+              "searchMilestones",
+              "searchObjectives",
+              "searchStories"
+            ]
+          },
+          {
+            "id": "people",
+            "title": "Members and teams",
+            "summary": "Look up members and manage the groups that represent teams.",
+            "operations": [
+              "getCurrentMemberInfo",
+              "listMembers",
+              "getMember",
+              "listGroups",
+              "createGroup",
+              "getGroup",
+              "updateGroup",
+              "listGroupStories"
+            ]
+          },
+          {
+            "id": "workflows-and-projects",
+            "title": "Workflows and projects",
+            "summary": "Read story workflows and manage legacy projects.",
+            "operations": [
+              "listWorkflows",
+              "getWorkflow",
+              "listProjects",
+              "createProject",
+              "getProject",
+              "updateProject",
+              "deleteProject",
+              "listStories"
+            ]
+          },
+          {
+            "id": "integrations",
+            "title": "Integrations",
+            "summary": "Manage outgoing webhooks and view connected repositories.",
+            "operations": [
+              "createGenericIntegration",
+              "getGenericIntegration",
+              "deleteGenericIntegration",
+              "listRepositories",
+              "getRepository"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listCategories": {
+      "hash": "5b8fdc6ce915f921845ea6de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every category used to organize objectives in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createCategory": {
+      "hash": "2d0bc8ed0bd5fb39185d9422",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a category for grouping related objectives.",
+        "example": {
+          "args": {
+            "name": "Reliability",
+            "color": "#2f855a"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getCategory": {
+      "hash": "3bcdb42e6f2c69c18a457eac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one objective category.",
+        "example": {
+          "args": {
+            "category-public-id": 1420
+          },
+          "read": [
+            "name",
+            "archived"
+          ]
+        }
+      }
+    },
+    "operations/updateCategory": {
+      "hash": "c6cb88727d54bc753d1500ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames, recolors, or archives a category.",
+        "notes": "Choosing a name another category already uses fails with a 422.",
+        "example": {
+          "args": {
+            "category-public-id": 1420,
+            "name": "Platform reliability"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteCategory": {
+      "hash": "6186f06ce22b8cd6c4862331",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an objective category.",
+        "example": {
+          "args": {
+            "category-public-id": 1420
+          }
+        }
+      }
+    },
+    "operations/listCategoryMilestones": {
+      "hash": "91361b86edc4e99b55c0a322",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the legacy milestones filed under a category.",
+        "notes": "Milestones are deprecated and have become objectives. Use `listCategoryObjectives` for new integrations.",
+        "example": {
+          "args": {
+            "category-public-id": 1420
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listCategoryObjectives": {
+      "hash": "fc3725a2a97a0366a6121376",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the objectives filed under a category.",
+        "example": {
+          "args": {
+            "category-public-id": 1420
+          },
+          "read": [
+            "[0].name",
+            "[0].state"
+          ]
+        }
+      }
+    },
+    "operations/listCustomFields": {
+      "hash": "dfc0e00fd2ac7ad02efdbdb9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspace's custom fields and their allowed values.",
+        "notes": "To set a field on a story, pass the field's `id` and one of its value IDs as `field_id` and `value_id`.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].enabled"
+          ]
+        }
+      }
+    },
+    "operations/getCustomField": {
+      "hash": "827d4302caac1daf859571ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the definition of one custom field.",
+        "example": {
+          "args": {
+            "custom-field-public-id": "5f8d2a17-6e94-4c3b-a1d8-47b9e0c6f251"
+          },
+          "read": [
+            "name",
+            "values[0].id"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomField": {
+      "hash": "644172fba6e95ad2fbc4c982",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a custom field's settings, position, or list of values.",
+        "notes": "`values` sets the full ordered list. Any existing value you leave out is deleted, and an entry without an `id` creates a new one.",
+        "example": {
+          "args": {
+            "custom-field-public-id": "5f8d2a17-6e94-4c3b-a1d8-47b9e0c6f251",
+            "enabled": true,
+            "values": [
+              {
+                "id": "3b7a5e90-1c42-4d86-9e27-f6a0d4b8c135",
+                "value": "High",
+                "color_key": "red"
+              },
+              {
+                "value": "Medium",
+                "color_key": "orange"
+              }
+            ]
+          },
+          "read": [
+            "enabled",
+            "last_edited_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomField": {
+      "hash": "b38d9e6b222f7e31b3b3d149",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a custom field from the workspace.",
+        "example": {
+          "args": {
+            "custom-field-public-id": "5f8d2a17-6e94-4c3b-a1d8-47b9e0c6f251"
+          }
+        }
+      }
+    },
+    "operations/listDocs": {
+      "hash": "dbe130cbf9b02812ef473c2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the titles and links of the docs the current user can read.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].title",
+            "[0].app_url"
+          ]
+        }
+      }
+    },
+    "operations/createDoc": {
+      "hash": "ea58849d4140fb1fa8183191",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Shortcut doc from Markdown or HTML.",
+        "notes": "Set `content_format` to `markdown` for Markdown input, because `content` is treated as HTML by default.",
+        "example": {
+          "args": {
+            "title": "Checkout redesign spec",
+            "content": "## Goals\n\nCut checkout down to a single page.",
+            "content_format": "markdown"
+          },
+          "read": [
+            "id",
+            "app_url"
+          ]
+        }
+      }
+    },
+    "operations/getDoc": {
+      "hash": "3568d1dd37e48905a2274dfa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a doc and its contents.",
+        "notes": "Content comes back as Markdown by default. Request `html` to have HTML included.",
+        "example": {
+          "args": {
+            "doc-public-id": "7c3e91d2-4a6b-4e08-b5f1-92d0c8a7e316",
+            "content_format": "markdown"
+          },
+          "read": [
+            "title",
+            "content_markdown"
+          ]
+        }
+      }
+    },
+    "operations/updateDoc": {
+      "hash": "80419562d0c6f762a1c5551d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a doc's title or body.",
+        "notes": "As with creation, `content` is interpreted as HTML unless you pass `content_format`.",
+        "example": {
+          "args": {
+            "doc-public-id": "7c3e91d2-4a6b-4e08-b5f1-92d0c8a7e316",
+            "content": "## Goals\n\nLaunch single-page checkout in November.",
+            "content_format": "markdown"
+          },
+          "read": [
+            "title",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteDoc": {
+      "hash": "245a2de3acdeeef9a83884cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a doc and its associated data.",
+        "notes": "Only a user with admin access to the doc can delete it.",
+        "example": {
+          "args": {
+            "doc-public-id": "7c3e91d2-4a6b-4e08-b5f1-92d0c8a7e316"
+          }
+        }
+      }
+    },
+    "operations/listDocumentEpics": {
+      "hash": "e0e3d56c94fd6ca3254e22c3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the epics linked to a doc.",
+        "example": {
+          "args": {
+            "doc-public-id": "7c3e91d2-4a6b-4e08-b5f1-92d0c8a7e316"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/linkDocumentToEpic": {
+      "hash": "dcf82004b8c59e9a161c3eea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links an existing doc to an epic.",
+        "example": {
+          "args": {
+            "doc-public-id": "7c3e91d2-4a6b-4e08-b5f1-92d0c8a7e316",
+            "epic-public-id": 3180
+          }
+        }
+      }
+    },
+    "operations/unlinkDocumentFromEpic": {
+      "hash": "c870b1ef3350ebe7a8a972cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the link between a doc and an epic.",
+        "example": {
+          "args": {
+            "doc-public-id": "7c3e91d2-4a6b-4e08-b5f1-92d0c8a7e316",
+            "epic-public-id": 3180
+          }
+        }
+      }
+    },
+    "operations/listEntityTemplates": {
+      "hash": "2c9665186d0d3e48a46809c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the story templates defined in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createEntityTemplate": {
+      "hash": "904fb9c6ec9df3b137e2bf6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a template that prefills new stories.",
+        "example": {
+          "args": {
+            "name": "Bug report",
+            "story_contents": {
+              "story_type": "bug",
+              "description": "Steps to reproduce:\n\nExpected behavior:"
+            }
+          },
+          "read": [
+            "id",
+            "story_contents.story_type"
+          ]
+        }
+      }
+    },
+    "operations/disableStoryTemplates": {
+      "hash": "1240e249a1be1b448b547335",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns off the story templates feature for the whole workspace.",
+        "example": {
+          "args": {}
+        }
+      }
+    },
+    "operations/enableStoryTemplates": {
+      "hash": "042a18a9a7078c29f00c8dbf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns on the story templates feature for the whole workspace.",
+        "example": {
+          "args": {}
+        }
+      }
+    },
+    "operations/getEntityTemplate": {
+      "hash": "8b6cb705b30772dfea7a9335",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one story template and the fields it prefills.",
+        "example": {
+          "args": {
+            "entity-template-public-id": "9e41b7c6-2d58-4a13-8f6e-c05b3a9d7124"
+          },
+          "read": [
+            "name",
+            "story_contents.description"
+          ]
+        }
+      }
+    },
+    "operations/updateEntityTemplate": {
+      "hash": "82dda6bbecb874fe8eb8c643",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a story template's name or prefilled fields.",
+        "example": {
+          "args": {
+            "entity-template-public-id": "9e41b7c6-2d58-4a13-8f6e-c05b3a9d7124",
+            "name": "Production bug report"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteEntityTemplate": {
+      "hash": "4b8c0ef2328accd901b6ee81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a story template.",
+        "example": {
+          "args": {
+            "entity-template-public-id": "9e41b7c6-2d58-4a13-8f6e-c05b3a9d7124"
+          }
+        }
+      }
+    },
+    "operations/getEpicWorkflow": {
+      "hash": "e032aeb6c818875459d18eb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the workflow states epics move through in this workspace.",
+        "notes": "The epic workflow is read-only over the API and can be edited only in the Shortcut UI.",
+        "example": {
+          "args": {},
+          "read": [
+            "default_epic_state_id",
+            "epic_states[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listEpics": {
+      "hash": "631973559cf5cef68ae58516",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every epic in the workspace in one response.",
+        "notes": "Workspaces with many epics can page through them with `listEpicsPaginated`.",
+        "example": {
+          "args": {
+            "includes_description": false
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createEpic": {
+      "hash": "b239f82a5fa292b546fcd137",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an epic to group related stories.",
+        "notes": "Use `epic_state_id`, `objective_ids`, and `group_ids`. The older `state`, `milestone_id`, and `group_id` fields are deprecated.",
+        "example": {
+          "args": {
+            "name": "Checkout redesign",
+            "objective_ids": [
+              1120
+            ],
+            "deadline": "2026-11-20T17:00:00Z"
+          },
+          "read": [
+            "id",
+            "app_url"
+          ]
+        }
+      }
+    },
+    "operations/listEpicsPaginated": {
+      "hash": "f1853538d6714966f744034a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one page of the workspace's epics.",
+        "notes": "`page_size` goes up to 250. `next` holds the following page number, or `null` on the last page.",
+        "example": {
+          "args": {
+            "page": 1,
+            "page_size": 50
+          },
+          "read": [
+            "data[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/getEpic": {
+      "hash": "3ebffd2b82c7235d1f69e440",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full details of an epic, including its comments and progress stats.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180
+          },
+          "read": [
+            "name",
+            "stats.num_points_done"
+          ]
+        }
+      }
+    },
+    "operations/updateEpic": {
+      "hash": "5ddc8815a1cecfb30174d8a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an epic's fields, state, or ordering.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180,
+            "deadline": "2026-12-04T17:00:00Z",
+            "size": "large"
+          },
+          "read": [
+            "deadline",
+            "size"
+          ]
+        }
+      }
+    },
+    "operations/deleteEpic": {
+      "hash": "6e9f476a6224f88abc6c37dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an epic.",
+        "notes": "To hide an epic and keep it recoverable, set `archived` with `updateEpic`.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180
+          }
+        }
+      }
+    },
+    "operations/listEpicComments": {
+      "hash": "9a1673a1efbb7c571e3ccf2d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comment threads on an epic.",
+        "notes": "Replies are nested inside each thread's `comments` array.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180
+          },
+          "read": [
+            "[0].id",
+            "[0].text"
+          ]
+        }
+      }
+    },
+    "operations/createEpicComment": {
+      "hash": "9ade2a935fde41b0b5f368e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a new comment thread on an epic.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180,
+            "text": "Design review is scheduled for Thursday."
+          },
+          "read": [
+            "id",
+            "app_url"
+          ]
+        }
+      }
+    },
+    "operations/getEpicComment": {
+      "hash": "387fcc608d63a2de3ed1efee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one epic comment along with its replies.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180,
+            "comment-public-id": 5210
+          },
+          "read": [
+            "text",
+            "author_id"
+          ]
+        }
+      }
+    },
+    "operations/createEpicCommentComment": {
+      "hash": "ff28bc7735e7ba8caa68f4d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replies to an existing comment thread on an epic.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180,
+            "comment-public-id": 5210,
+            "text": "I'll bring the updated mockups."
+          },
+          "read": [
+            "id",
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/updateEpicComment": {
+      "hash": "e70ed883ca883ea1568164ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the text of an epic comment.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180,
+            "comment-public-id": 5210,
+            "text": "Design review moved to Friday."
+          },
+          "read": [
+            "text",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteEpicComment": {
+      "hash": "7e699ab4663a3fa87840869c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a comment from an epic.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180,
+            "comment-public-id": 5210
+          }
+        }
+      }
+    },
+    "operations/listEpicDocuments": {
+      "hash": "994d7ef65b8d44880237a0db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the docs linked to an epic.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180
+          },
+          "read": [
+            "[0].title",
+            "[0].app_url"
+          ]
+        }
+      }
+    },
+    "operations/getEpicHealth": {
+      "hash": "b95972dc65bacb5c981753af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an epic's current health status.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180
+          },
+          "read": [
+            "status",
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/createEpicHealth": {
+      "hash": "f8dc152b13e96a17ab333810",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a new health update on an epic.",
+        "notes": "Each call adds another entry to the epic's history. To correct the latest entry, edit it with `updateHealth`.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180,
+            "status": "At Risk",
+            "text": "Payment provider sandbox is delayed by a week."
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listEpicHealths": {
+      "hash": "61e809ea6fa19b43904f9e3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an epic's health updates, newest first.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180
+          },
+          "read": [
+            "[0].status",
+            "[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/listEpicStories": {
+      "hash": "13bf82df2ec6e87eb93fa832",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all stories in an epic.",
+        "notes": "Listed stories are slimmed down: comments, tasks, and files appear only as IDs. Call `getStory` for the full record.",
+        "example": {
+          "args": {
+            "epic-public-id": 3180,
+            "includes_description": false
+          },
+          "read": [
+            "[0].name",
+            "[0].completed"
+          ]
+        }
+      }
+    },
+    "operations/getExternalLinkStories": {
+      "hash": "d7e278ff00a7fc0fe229014f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the stories that carry a given external link.",
+        "example": {
+          "args": {
+            "external_link": "https://support.acme.dev/tickets/88412"
+          },
+          "read": [
+            "[0].id",
+            "[0].app_url"
+          ]
+        }
+      }
+    },
+    "operations/listFiles": {
+      "hash": "04f22baa5175ef99d680c147",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every file uploaded to the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].filename",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/uploadFiles": {
+      "hash": "8021926308687b3ab51249a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads up to four files and can attach them to a story.",
+        "notes": "Shortcut receives uploads as multipart form data and takes each file name from its form part.",
+        "example": {
+          "args": {
+            "story_id": 4821,
+            "file0": "2026-10-14 09:12:03 ERROR checkout: payment request timed out"
+          },
+          "read": [
+            "[0].id",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/getFile": {
+      "hash": "f05ba752126c4d8fe32e3165",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an uploaded file's metadata and download URL.",
+        "example": {
+          "args": {
+            "file-public-id": 7340
+          },
+          "read": [
+            "filename",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateFile": {
+      "hash": "dfd4dd45a9b05e917a73f19a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the metadata of an uploaded file.",
+        "notes": "This call cannot replace the file's contents.",
+        "example": {
+          "args": {
+            "file-public-id": 7340,
+            "name": "checkout-timeout.log"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteFile": {
+      "hash": "19be9a467d3ce6c2ec9063ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an uploaded file.",
+        "example": {
+          "args": {
+            "file-public-id": 7340
+          }
+        }
+      }
+    },
+    "operations/listGroups": {
+      "hash": "77550e35ba83a03bbcff35be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the groups in the workspace, which Shortcut's UI calls teams.",
+        "notes": "Without the `archived` filter, archived groups are included too.",
+        "example": {
+          "args": {
+            "archived": false
+          },
+          "read": [
+            "[0].name",
+            "[0].num_stories"
+          ]
+        }
+      }
+    },
+    "operations/createGroup": {
+      "hash": "199db0146174fa1ef1aa5658",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a group for a team of members.",
+        "example": {
+          "args": {
+            "name": "Payments",
+            "mention_name": "payments",
+            "member_ids": [
+              "6512f3a4-8c1e-4d7b-9a52-3e6f0b1c7d84"
+            ],
+            "workflow_ids": [
+              500000005
+            ]
+          },
+          "read": [
+            "id",
+            "mention_name"
+          ]
+        }
+      }
+    },
+    "operations/getGroup": {
+      "hash": "dcc0aea7350a395da84601cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a group's members, workflows, and story counts.",
+        "example": {
+          "args": {
+            "group-public-id": "64a8c2e1-5b37-4f90-8d16-a7c9e2f4b053"
+          },
+          "read": [
+            "name",
+            "num_stories_started"
+          ]
+        }
+      }
+    },
+    "operations/updateGroup": {
+      "hash": "41fe2d7fca09cc4e2ad0b87f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a group's settings or membership, or archives it.",
+        "notes": "Groups have no delete call, so archive one here to retire it. `card_aging_threshold_days` is required with, and allowed only with, the `immediate` aging mode.",
+        "example": {
+          "args": {
+            "group-public-id": "64a8c2e1-5b37-4f90-8d16-a7c9e2f4b053",
+            "card_aging_mode": "immediate",
+            "card_aging_threshold_days": 5
+          },
+          "read": [
+            "card_aging_mode",
+            "card_aging_threshold_days"
+          ]
+        }
+      }
+    },
+    "operations/listGroupStories": {
+      "hash": "409979597b20a6deeed55e34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the stories assigned to a group.",
+        "notes": "Returns at most 1,000 stories per call. Advance `offset` to read the rest.",
+        "example": {
+          "args": {
+            "group-public-id": "64a8c2e1-5b37-4f90-8d16-a7c9e2f4b053",
+            "limit": 100,
+            "offset": 0
+          },
+          "read": [
+            "[0].name",
+            "[0].workflow_state_id"
+          ]
+        }
+      }
+    },
+    "operations/updateHealth": {
+      "hash": "bd9cd1e23edb0e16752fe51d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits an existing health update on an epic or objective.",
+        "notes": "This rewrites the record in place. Use `createEpicHealth` or `createObjectiveHealth` to add a new entry to the history.",
+        "example": {
+          "args": {
+            "health-public-id": "2a9c6f48-7d13-4b5e-8a04-e1f7c3d5926b",
+            "status": "On Track",
+            "text": "Sandbox access is restored."
+          },
+          "read": [
+            "status",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/createGenericIntegration": {
+      "hash": "1667e085350e477faf8151d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an outgoing webhook that receives workspace changes.",
+        "notes": "A successful call returns no body, so it does not hand back the integration ID. When you set `secret`, deliveries carry an HMAC-SHA-256 `Payload-Signature` header.",
+        "example": {
+          "args": {
+            "webhook_url": "https://hooks.acme.dev/shortcut",
+            "secret": "example-webhook-secret-0000"
+          }
+        }
+      }
+    },
+    "operations/getGenericIntegration": {
+      "hash": "8961ab97a1fa6cb41fff1065",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an outgoing webhook integration by its ID.",
+        "example": {
+          "args": {
+            "integration-public-id": 2085
+          }
+        }
+      }
+    },
+    "operations/deleteGenericIntegration": {
+      "hash": "8dfabb351c19ec1213cbc42d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an outgoing webhook so Shortcut stops sending it events.",
+        "example": {
+          "args": {
+            "integration-public-id": 2085
+          }
+        }
+      }
+    },
+    "operations/listIterations": {
+      "hash": "8c908c9c5c696619815dd959",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all iterations in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createIteration": {
+      "hash": "6c4247b58826dca8448bcea8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an iteration with a start and end date.",
+        "notes": "The Shortcut web UI shows only one associated group per iteration.",
+        "example": {
+          "args": {
+            "name": "Sprint 42",
+            "start_date": "2026-10-12",
+            "end_date": "2026-10-23",
+            "group_ids": [
+              "64a8c2e1-5b37-4f90-8d16-a7c9e2f4b053"
+            ]
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/disableIterations": {
+      "hash": "4a2990dfa1e0c0520cf86789",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns off iterations across the workspace.",
+        "example": {
+          "args": {}
+        }
+      }
+    },
+    "operations/enableIterations": {
+      "hash": "1f68bbc0af7fb4d08fab3843",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns on iterations across the workspace.",
+        "example": {
+          "args": {}
+        }
+      }
+    },
+    "operations/getIteration": {
+      "hash": "d470124564a6d51d7b259684",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an iteration's dates, description, and progress stats.",
+        "example": {
+          "args": {
+            "iteration-public-id": 3905
+          },
+          "read": [
+            "status",
+            "stats.num_points_done"
+          ]
+        }
+      }
+    },
+    "operations/updateIteration": {
+      "hash": "e10cbdb231a89e33b2d87fde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an iteration's name, dates, or associations.",
+        "example": {
+          "args": {
+            "iteration-public-id": 3905,
+            "end_date": "2026-10-26"
+          },
+          "read": [
+            "end_date",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteIteration": {
+      "hash": "63fb5208011762d516146634",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an iteration.",
+        "example": {
+          "args": {
+            "iteration-public-id": 3905
+          }
+        }
+      }
+    },
+    "operations/listIterationStories": {
+      "hash": "f082d2cf2efc8f075bc740c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all stories scheduled in an iteration.",
+        "example": {
+          "args": {
+            "iteration-public-id": 3905
+          },
+          "read": [
+            "[0].name",
+            "[0].estimate"
+          ]
+        }
+      }
+    },
+    "operations/getKeyResult": {
+      "hash": "e81b52715a2b7a663cb3a47c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a key result's values and progress.",
+        "notes": "Find key result IDs in an objective's `key_result_ids`.",
+        "example": {
+          "args": {
+            "key-result-public-id": "8d5e1b3f-0a79-4c62-b9e4-5f2a7c8d1039"
+          },
+          "read": [
+            "name",
+            "progress"
+          ]
+        }
+      }
+    },
+    "operations/updateKeyResult": {
+      "hash": "019ec382273698308b11ce9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a key result's name or its starting, current, or target value.",
+        "notes": "Send `numeric_value` as a string with at most two decimal places, or use `boolean_value` for a boolean key result.",
+        "example": {
+          "args": {
+            "key-result-public-id": "8d5e1b3f-0a79-4c62-b9e4-5f2a7c8d1039",
+            "observed_value": {
+              "numeric_value": "72.5"
+            }
+          },
+          "read": [
+            "current_observed_value.numeric_value",
+            "progress"
+          ]
+        }
+      }
+    },
+    "operations/listLabels": {
+      "hash": "a0acca2a6c02f83145e05d3a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all labels in the workspace.",
+        "notes": "With `slim` set, aggregate stats are left out.",
+        "example": {
+          "args": {
+            "slim": true
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createLabel": {
+      "hash": "6d27b0bf1bb45a16c0c57c5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a label for tagging stories, epics, and iterations.",
+        "example": {
+          "args": {
+            "name": "customer-reported",
+            "color": "#c53030"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getLabel": {
+      "hash": "0be9c66669576eabf9ea69ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a label and usage stats for the work tagged with it.",
+        "example": {
+          "args": {
+            "label-public-id": 2750
+          },
+          "read": [
+            "name",
+            "stats.num_stories_total"
+          ]
+        }
+      }
+    },
+    "operations/updateLabel": {
+      "hash": "dad532fa53d9fd2ba8abe638",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames, restyles, or archives a label.",
+        "notes": "Renaming a label to a name already in use returns a 422.",
+        "example": {
+          "args": {
+            "label-public-id": 2750,
+            "name": "reported-by-customer"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteLabel": {
+      "hash": "c7d2a4ff8e8fb9d65e20d564",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a label.",
+        "example": {
+          "args": {
+            "label-public-id": 2750
+          }
+        }
+      }
+    },
+    "operations/listLabelEpics": {
+      "hash": "bd11c1cdbfc7a9e498fbe52a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the epics tagged with a label.",
+        "example": {
+          "args": {
+            "label-public-id": 2750
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listLabelStories": {
+      "hash": "e449df9346a2d6a1d91eba01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the stories tagged with a label.",
+        "example": {
+          "args": {
+            "label-public-id": 2750,
+            "includes_description": false
+          },
+          "read": [
+            "[0].name",
+            "[0].story_type"
+          ]
+        }
+      }
+    },
+    "operations/listLinkedFiles": {
+      "hash": "69b7ed906b85ff213099365e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists files hosted on other services and linked into the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createLinkedFile": {
+      "hash": "ac4be26ee9a3a1a2e95d8257",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a reference to a file stored elsewhere and can attach it to a story.",
+        "example": {
+          "args": {
+            "name": "Q4 payments roadmap",
+            "type": "url",
+            "url": "https://files.acme.dev/roadmap/q4-payments.pdf",
+            "story_id": 4821
+          },
+          "read": [
+            "id",
+            "story_ids"
+          ]
+        }
+      }
+    },
+    "operations/getLinkedFile": {
+      "hash": "5c3016b9694e91b89b84bf0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one linked file.",
+        "example": {
+          "args": {
+            "linked-file-public-id": 6415
+          },
+          "read": [
+            "name",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateLinkedFile": {
+      "hash": "c6150b3946edfd5b80fa0e4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a linked file's name, URL, or other properties.",
+        "example": {
+          "args": {
+            "linked-file-public-id": 6415,
+            "description": "Approved version for Q4 2026."
+          },
+          "read": [
+            "description",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteLinkedFile": {
+      "hash": "4efc24b66407488b05643538",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a linked file from Shortcut.",
+        "example": {
+          "args": {
+            "linked-file-public-id": 6415
+          }
+        }
+      }
+    },
+    "operations/getCurrentMemberInfo": {
+      "hash": "42712ead8661d4c9e53c7fe7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the member who owns the API token and their workspace.",
+        "notes": "The result includes the workspace's `default_workflow_id`, which helps you place new stories.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "workspace2.default_workflow_id"
+          ]
+        }
+      }
+    },
+    "operations/listMembers": {
+      "hash": "d04a25ea0a684f4b98e9f10c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of the workspace.",
+        "example": {
+          "args": {
+            "disabled": false
+          },
+          "read": [
+            "[0].id",
+            "[0].profile.name"
+          ]
+        }
+      }
+    },
+    "operations/getMember": {
+      "hash": "6bfcfb888c9246e6ff498d92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one member's profile and role.",
+        "example": {
+          "args": {
+            "member-public-id": "6512f3a4-8c1e-4d7b-9a52-3e6f0b1c7d84"
+          },
+          "read": [
+            "profile.mention_name",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/listObjectives": {
+      "hash": "7c0d4d324d1d06eb84439bff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all objectives in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].state"
+          ]
+        }
+      }
+    },
+    "operations/createObjective": {
+      "hash": "3c92a0fec5c12bdea2be6d9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an objective for grouping epics around a larger goal.",
+        "example": {
+          "args": {
+            "name": "Raise checkout conversion",
+            "state": "in progress",
+            "categories": [
+              {
+                "name": "Growth"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "app_url"
+          ]
+        }
+      }
+    },
+    "operations/getObjective": {
+      "hash": "65da452254d405164b1064ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one objective with its categories and key result IDs.",
+        "example": {
+          "args": {
+            "objective-public-id": 1120
+          },
+          "read": [
+            "name",
+            "key_result_ids"
+          ]
+        }
+      }
+    },
+    "operations/updateObjective": {
+      "hash": "30c2db0f5c7b23c84c95d283",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an objective's details, state, or position.",
+        "example": {
+          "args": {
+            "objective-public-id": 1120,
+            "state": "done"
+          },
+          "read": [
+            "state",
+            "completed"
+          ]
+        }
+      }
+    },
+    "operations/deleteObjective": {
+      "hash": "79ddd777d585a8cb6acd6ef1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an objective.",
+        "example": {
+          "args": {
+            "objective-public-id": 1120
+          }
+        }
+      }
+    },
+    "operations/listObjectiveEpics": {
+      "hash": "749d15b3536ef1f5f25b8b50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the epics that contribute to an objective.",
+        "example": {
+          "args": {
+            "objective-public-id": 1120
+          },
+          "read": [
+            "[0].name",
+            "[0].deadline"
+          ]
+        }
+      }
+    },
+    "operations/getObjectiveHealth": {
+      "hash": "d67d2c11e2eb6e8171f66160",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an objective's current health status.",
+        "example": {
+          "args": {
+            "objective-public-id": 1120
+          },
+          "read": [
+            "status",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/createObjectiveHealth": {
+      "hash": "44b77e8d635a4df7535301da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a new health update on an objective.",
+        "example": {
+          "args": {
+            "objective-public-id": 1120,
+            "status": "On Track",
+            "text": "Conversion is up two points since the pilot."
+          },
+          "read": [
+            "status",
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/listObjectiveHealths": {
+      "hash": "34df3d11d1be855a15b56ff9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an objective's health updates, newest first.",
+        "example": {
+          "args": {
+            "objective-public-id": 1120
+          },
+          "read": [
+            "[0].status",
+            "[0].text"
+          ]
+        }
+      }
+    },
+    "operations/listProjects": {
+      "hash": "52fa9347038580c18f898709",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all projects in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProject": {
+      "hash": "7cf99013efe7fe24679e44cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy project.",
+        "notes": "Shortcut is sunsetting projects. The required `team_id` is a legacy integer that matches the `team_id` on a workflow in `listWorkflows`.",
+        "example": {
+          "args": {
+            "name": "Billing",
+            "team_id": 500000005,
+            "abbreviation": "BIL"
+          },
+          "read": [
+            "id",
+            "app_url"
+          ]
+        }
+      }
+    },
+    "operations/getProject": {
+      "hash": "ae88421cba7b316cc4db6630",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one project and its story and point totals.",
+        "example": {
+          "args": {
+            "project-public-id": 610
+          },
+          "read": [
+            "name",
+            "stats.num_stories"
+          ]
+        }
+      }
+    },
+    "operations/updateProject": {
+      "hash": "34f32aafccfc7a48a89de2b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a project's settings or archives it.",
+        "example": {
+          "args": {
+            "project-public-id": 610,
+            "archived": true
+          },
+          "read": [
+            "name",
+            "archived"
+          ]
+        }
+      }
+    },
+    "operations/deleteProject": {
+      "hash": "cc4a04b5e73afc303513366b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an empty project.",
+        "notes": "Move or delete every story in the project first, or Shortcut responds with a 422.",
+        "example": {
+          "args": {
+            "project-public-id": 610
+          }
+        }
+      }
+    },
+    "operations/listStories": {
+      "hash": "83b428c0a46d7a21589ac6b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all stories in one project.",
+        "notes": "Despite its name, this call covers a single project. Use `queryStories` to find stories across the workspace.",
+        "example": {
+          "args": {
+            "project-public-id": 610
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listRepositories": {
+      "hash": "d6912862e363305d4557c20b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the GitHub, GitLab, and Bitbucket repositories connected to the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].full_name",
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/getRepository": {
+      "hash": "09b8aeecb50b0f6204ce8ad1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one connected version control repository.",
+        "example": {
+          "args": {
+            "repo-public-id": 248
+          },
+          "read": [
+            "full_name",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/search": {
+      "hash": "10768ac24376294d9b87fadb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches several kinds of work at once with a Shortcut search query.",
+        "notes": "Defaults to stories and epics. Add `iteration` or `objective` to `entity_types` to include them.",
+        "example": {
+          "args": {
+            "query": "checkout",
+            "entity_types": [
+              "story",
+              "epic"
+            ],
+            "page_size": 25
+          },
+          "read": [
+            "stories.total",
+            "epics.total"
+          ]
+        }
+      }
+    },
+    "operations/searchDocuments": {
+      "hash": "7c0f8d83d24fc704762fcce5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds docs by fuzzy matching on their titles.",
+        "example": {
+          "args": {
+            "title": "checkout spec",
+            "archived": false
+          },
+          "read": [
+            "data[0].title",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/searchEpics": {
+      "hash": "fd2af5caddc5729737ad4b6f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches epics with Shortcut's search operators.",
+        "example": {
+          "args": {
+            "query": "owner:maya checkout",
+            "detail": "slim"
+          },
+          "read": [
+            "data[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/searchIterations": {
+      "hash": "b4ade1e4ec804e67fe598aec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches iterations with Shortcut's search operators.",
+        "example": {
+          "args": {
+            "query": "sprint",
+            "page_size": 10
+          },
+          "read": [
+            "data[0].name",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/searchMilestones": {
+      "hash": "381c9203cffed3e9d55b8de4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches legacy milestones with a search query.",
+        "notes": "Milestones have been replaced by objectives. Prefer `searchObjectives`.",
+        "example": {
+          "args": {
+            "query": "conversion"
+          },
+          "read": [
+            "data[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/searchObjectives": {
+      "hash": "591576d7e43ca9f2dbee62db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches objectives with Shortcut's search operators.",
+        "example": {
+          "args": {
+            "query": "conversion"
+          },
+          "read": [
+            "data[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/searchStories": {
+      "hash": "3af14d3680f0110dcb073ba7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches stories by keyword and Shortcut search operators.",
+        "notes": "Results default to full detail, so request `slim` for lighter pages. Only the first 1,000 matches can be paged through.",
+        "example": {
+          "args": {
+            "query": "type:bug is:unstarted",
+            "page_size": 50,
+            "detail": "slim"
+          },
+          "read": [
+            "data[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/createStory": {
+      "hash": "9517f4f2e19cbd12525bd532",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a feature, bug, or chore story.",
+        "notes": "Provide exactly one of `workflow_state_id` or `project_id`. Shortcut recommends `workflow_state_id`, found through `getWorkflow`.",
+        "example": {
+          "args": {
+            "name": "Payment form times out on slow connections",
+            "story_type": "bug",
+            "workflow_state_id": 500000008,
+            "epic_id": 3180
+          },
+          "read": [
+            "id",
+            "app_url"
+          ]
+        }
+      }
+    },
+    "operations/createMultipleStories": {
+      "hash": "c526180ce36e699611836105",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates several stories in one request.",
+        "notes": "The response uses the slim story format, and the same workflow-state rule as `createStory` applies to each item.",
+        "example": {
+          "args": {
+            "stories": [
+              {
+                "name": "Add idempotency keys to refunds",
+                "story_type": "feature",
+                "workflow_state_id": 500000008
+              },
+              {
+                "name": "Rotate payment webhook secrets",
+                "story_type": "chore",
+                "workflow_state_id": 500000008
+              }
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/updateMultipleStories": {
+      "hash": "f3383aff6466515fa2989346",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies the same change to a batch of stories.",
+        "notes": "Owners, followers, labels, and custom fields change through `_add` and `_remove` fields, which leave the rest of each list intact.",
+        "example": {
+          "args": {
+            "story_ids": [
+              4821,
+              4822
+            ],
+            "iteration_id": 3905,
+            "labels_add": [
+              {
+                "name": "customer-reported"
+              }
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].iteration_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteMultipleStories": {
+      "hash": "c05438a3af43348b0aa5ac36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a batch of archived stories.",
+        "notes": "This endpoint is meant for archived stories. Archive them with `updateMultipleStories` beforehand.",
+        "example": {
+          "args": {
+            "story_ids": [
+              4821,
+              4822
+            ]
+          }
+        }
+      }
+    },
+    "operations/createStoryFromTemplate": {
+      "hash": "624b3303f82e13a7b08628af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a story from a template, overriding or extending its defaults.",
+        "notes": "Pass `name` if the template has none. For any list field, either replace it outright or adjust it with its `_add` and `_remove` variants.",
+        "example": {
+          "args": {
+            "story_template_id": "9e41b7c6-2d58-4a13-8f6e-c05b3a9d7124",
+            "name": "Receipt emails arrive twice",
+            "labels_add": [
+              {
+                "name": "customer-reported"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "app_url"
+          ]
+        }
+      }
+    },
+    "operations/queryStories": {
+      "hash": "0ab552960c6db7a62fc69aaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Filters stories across the workspace by exact fields such as state, owner, or dates.",
+        "notes": "Structured filters suit sync jobs. Use `searchStories` for keyword queries.",
+        "example": {
+          "args": {
+            "story_type": "bug",
+            "workflow_state_types": [
+              "started"
+            ],
+            "updated_at_start": "2026-10-01T00:00:00Z"
+          },
+          "read": [
+            "[0].name",
+            "[0].updated_at"
+          ]
+        }
+      }
+    },
+    "operations/getStory": {
+      "hash": "ec61a2755f77d5c15c364979",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a story in full, including its comments, tasks, and linked pull requests.",
+        "example": {
+          "args": {
+            "story-public-id": 4821
+          },
+          "read": [
+            "name",
+            "workflow_state_id"
+          ]
+        }
+      }
+    },
+    "operations/updateStory": {
+      "hash": "f91c3ae0df56541a061ced2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a story's fields or moves it to another workflow state.",
+        "notes": "List fields such as `owner_ids` and `labels` set the whole list for the story. Set a nullable field like `estimate` to `null` to clear it.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "workflow_state_id": 500000007,
+            "estimate": 3
+          },
+          "read": [
+            "workflow_state_id",
+            "moved_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteStory": {
+      "hash": "b17c8266811cf4a074936318",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a single story.",
+        "example": {
+          "args": {
+            "story-public-id": 4821
+          }
+        }
+      }
+    },
+    "operations/listStoryComment": {
+      "hash": "cb66954abf3216675c5d277c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comments on a story.",
+        "example": {
+          "args": {
+            "story-public-id": 4821
+          },
+          "read": [
+            "[0].id",
+            "[0].text"
+          ]
+        }
+      }
+    },
+    "operations/createStoryComment": {
+      "hash": "04b315e1c12cc15c7d24eacf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a comment to a story or replies within a thread.",
+        "notes": "Include `parent_id` to reply to an existing comment.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "text": "Reproduced on staging with network throttling."
+          },
+          "read": [
+            "id",
+            "app_url"
+          ]
+        }
+      }
+    },
+    "operations/getStoryComment": {
+      "hash": "47bc6488fc3c15185cdc8fd1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one comment on a story.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "comment-public-id": 5302
+          },
+          "read": [
+            "text",
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/updateStoryComment": {
+      "hash": "07501fa07f745f9abb0ad6c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the text of a story comment.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "comment-public-id": 5302,
+            "text": "Fixed in the latest staging build."
+          },
+          "read": [
+            "text",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteStoryComment": {
+      "hash": "1ae8ee2df74acf0a43887124",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a comment from a story.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "comment-public-id": 5302
+          }
+        }
+      }
+    },
+    "operations/createStoryReaction": {
+      "hash": "e32d29b4bd7f495f4389015d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an emoji reaction to a story comment.",
+        "notes": "Give the emoji as a short code wrapped in colons.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "comment-public-id": 5302,
+            "emoji": ":thumbsup:"
+          },
+          "read": [
+            "[0].emoji",
+            "[0].permission_ids"
+          ]
+        }
+      }
+    },
+    "operations/deleteStoryReaction": {
+      "hash": "a3d5803fcad26a65265357cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes your emoji reaction from a story comment.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "comment-public-id": 5302,
+            "emoji": ":thumbsup:"
+          }
+        }
+      }
+    },
+    "operations/unlinkCommentThreadFromSlack": {
+      "hash": "95d4915a611c52f645ed43f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects a comment thread from the Slack thread it syncs with.",
+        "notes": "Later replies in either place are no longer copied to the other.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "comment-public-id": 5302
+          },
+          "read": [
+            "linked_to_slack"
+          ]
+        }
+      }
+    },
+    "operations/storyHistory": {
+      "hash": "2451dde2be6bb764141f30fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the change history of a story.",
+        "notes": "Each entry groups the actions of one change. Look up names for referenced IDs in `references`.",
+        "example": {
+          "args": {
+            "story-public-id": 4821
+          },
+          "read": [
+            "[0].changed_at",
+            "[0].actions"
+          ]
+        }
+      }
+    },
+    "operations/listStorySubTasks": {
+      "hash": "a880b4193f15c861627921e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the sub-task stories under a parent story.",
+        "notes": "Sub-tasks are full stories and exist only when the sub-task feature is enabled.",
+        "example": {
+          "args": {
+            "story-public-id": 4821
+          },
+          "read": [
+            "[0].name",
+            "[0].completed"
+          ]
+        }
+      }
+    },
+    "operations/createTask": {
+      "hash": "0e6ac37660b49e861c903310",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a checklist task to a story.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "description": "Add a regression check for slow networks"
+          },
+          "read": [
+            "id",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/getTask": {
+      "hash": "4c8af93461b3631c1f43fe6a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one checklist task on a story.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "task-public-id": 6044
+          },
+          "read": [
+            "description",
+            "complete"
+          ]
+        }
+      }
+    },
+    "operations/updateTask": {
+      "hash": "bf49c1e385fbbff2590a8967",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits, completes, or reorders a checklist task.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "task-public-id": 6044,
+            "complete": true
+          },
+          "read": [
+            "complete",
+            "completed_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteTask": {
+      "hash": "6e61933c4cdfc370752875a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a checklist task from a story.",
+        "example": {
+          "args": {
+            "story-public-id": 4821,
+            "task-public-id": 6044
+          }
+        }
+      }
+    },
+    "operations/createStoryLink": {
+      "hash": "14bf1cc45a2d738d54bfa4a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records that one story blocks, duplicates, or relates to another.",
+        "notes": "Read the link as subject, verb, object. With `blocks`, the object story stays blocked until the subject reaches a done state.",
+        "example": {
+          "args": {
+            "subject_id": 4821,
+            "verb": "blocks",
+            "object_id": 4822
+          },
+          "read": [
+            "id",
+            "verb"
+          ]
+        }
+      }
+    },
+    "operations/getStoryLink": {
+      "hash": "c86228039f1a9fe130e48379",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the two stories in a link and how they relate.",
+        "notes": "Link IDs appear in a story's `story_links` array, since there is no call that lists links.",
+        "example": {
+          "args": {
+            "story-link-public-id": 917
+          },
+          "read": [
+            "subject_id",
+            "object_id"
+          ]
+        }
+      }
+    },
+    "operations/updateStoryLink": {
+      "hash": "0dc2ffe7a72b4e2052ea785a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the relationship or the stories in an existing link.",
+        "example": {
+          "args": {
+            "story-link-public-id": 917,
+            "verb": "relates to"
+          },
+          "read": [
+            "verb",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteStoryLink": {
+      "hash": "90644b6416b9412a0ed11946",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a link between two stories.",
+        "example": {
+          "args": {
+            "story-link-public-id": 917
+          }
+        }
+      }
+    },
+    "operations/listWorkflows": {
+      "hash": "63413302d2fd18a0212b43ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspace's workflows and their states.",
+        "notes": "Workflows can only be edited in the Shortcut UI.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].default_state_id"
+          ]
+        }
+      }
+    },
+    "operations/getWorkflow": {
+      "hash": "b8b128f1f27766e43a2be293",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one workflow and the states stories move through.",
+        "example": {
+          "args": {
+            "workflow-public-id": 500000005
+          },
+          "read": [
+            "states[0].id",
+            "states[0].name"
+          ]
+        }
+      }
+    }
+  }
+}

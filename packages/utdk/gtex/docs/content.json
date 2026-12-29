@@ -1,0 +1,1433 @@
+{
+  "schemaVersion": 1,
+  "provider": "gtex",
+  "units": {
+    "overview": {
+      "hash": "ae439e6a408a417f218256bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The GTEx Portal API exposes open-access data from the Genotype-Tissue Expression project: how genes are expressed across human tissues and which genetic variants affect that expression.",
+        "audience": "Bioinformaticians, geneticists, and biomedical researchers who study gene regulation across tissues.",
+        "capabilities": [
+          "Compare gene, transcript, exon, and junction expression across tissues",
+          "Find significant eQTLs and sQTLs for a gene or variant",
+          "Compute an association on demand for any gene and variant pair",
+          "Inspect fine-mapping, multi-tissue, and linkage disequilibrium results",
+          "Look up reference genes, transcripts, and nearby variants",
+          "Browse donor, sample, and histology metadata"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "f3b48c9c30651032b87f89e7",
+      "refs": "964f2dd93a540da20c8bf6b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "The GTEx Portal API is public. No account or credential is needed.",
+        "call": {
+          "operation": "getDatasetInfo",
+          "args": {
+            "datasetId": "gtex_v8"
+          },
+          "description": "Fetches metadata for the GTEx v8 release.",
+          "read": [
+            "[0].displayName",
+            "[0].gencodeVersion"
+          ]
+        },
+        "result": "This prints the name of the GTEx v8 dataset and the GENCODE annotation version it uses. Gene IDs you query in a dataset must match that version."
+      }
+    },
+    "authentication": {
+      "hash": "b1e478a384d932dda4e65415",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The GTEx Portal API serves only open-access data and requires no authentication.",
+        "setup": [
+          "Call any operation directly without a credential.",
+          "Apply through dbGaP if your work needs protected individual-level GTEx data, which this API does not serve."
+        ],
+        "scopes": [],
+        "docsUrl": "https://gtexportal.org/api/v2/docs"
+      }
+    },
+    "guides": {
+      "hash": "792258fb284277f75a218c60",
+      "refs": "e16d99b22ea8c2c873056974",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "gene-expression-profile",
+            "title": "Profile a gene across tissues",
+            "summary": "Resolve a gene symbol to a GENCODE ID and compare its expression between tissues.",
+            "inputs": {
+              "symbol": "ERAP2"
+            },
+            "steps": [
+              {
+                "title": "Resolve the gene",
+                "body": "GENCODE v26 matches the `gtex_v8` dataset, so choose the annotation that fits your release.",
+                "call": {
+                  "operation": "getGenes",
+                  "as": "gene",
+                  "args": {
+                    "gencodeVersion": "v26",
+                    "genomeBuild": "GRCh38/hg38"
+                  },
+                  "bind": {
+                    "geneId[0]": "symbol"
+                  }
+                },
+                "show": [
+                  "gene.data[0].gencodeId"
+                ]
+              },
+              {
+                "title": "Read median expression",
+                "body": "Each row is the median expression in one tissue.",
+                "call": {
+                  "operation": "getMedianGeneExpression",
+                  "as": "expr",
+                  "args": {
+                    "datasetId": "gtex_v8"
+                  },
+                  "bind": {
+                    "gencodeId[0]": "gene.data[0].gencodeId"
+                  }
+                },
+                "show": [
+                  "expr.data[0].tissueSiteDetailId",
+                  "expr.data[0].median"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "follow-up-eqtl",
+            "title": "Follow up on an eQTL",
+            "summary": "Find a variant associated with a gene's expression in liver, then recompute the association with sample-level values.",
+            "steps": [
+              {
+                "title": "Find significant eQTLs",
+                "body": "Fetch precomputed eQTLs for ERAP2 in liver.",
+                "call": {
+                  "operation": "getSignificantSingleTissueEqtls",
+                  "as": "hits",
+                  "args": {
+                    "datasetId": "gtex_v8",
+                    "gencodeId": [
+                      "ENSG00000164308.16"
+                    ],
+                    "tissueSiteDetailId": [
+                      "Liver"
+                    ],
+                    "itemsPerPage": 5
+                  }
+                },
+                "show": [
+                  "hits.data[0].snpId"
+                ]
+              },
+              {
+                "title": "Compute the association",
+                "body": "The on-demand calculation returns per-sample expression and genotypes, suitable for a violin plot.",
+                "call": {
+                  "operation": "calculateExpressionQuantitativeTraitLoci",
+                  "as": "assoc",
+                  "args": {},
+                  "bind": {
+                    "datasetId": "hits.data[0].datasetId",
+                    "gencodeId": "hits.data[0].gencodeId",
+                    "variantId": "hits.data[0].variantId",
+                    "tissueSiteDetailId": "hits.data[0].tissueSiteDetailId"
+                  }
+                },
+                "show": [
+                  "assoc.pValue",
+                  "assoc.nes"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "variant-context",
+            "title": "Put a variant in context",
+            "summary": "Translate an rsID to a GTEx variant and find the genes around it.",
+            "inputs": {
+              "rsid": "rs72772074"
+            },
+            "steps": [
+              {
+                "title": "Look up the variant",
+                "body": "Map the dbSNP identifier to GTEx coordinates.",
+                "call": {
+                  "operation": "getVariant",
+                  "as": "variant",
+                  "args": {
+                    "datasetId": "gtex_v8"
+                  },
+                  "bind": {
+                    "snpId": "rsid"
+                  }
+                },
+                "show": [
+                  "variant.data[0].variantId"
+                ]
+              },
+              {
+                "title": "Find neighboring genes",
+                "body": "Search 100 kilobases around the variant.",
+                "call": {
+                  "operation": "getNeighborGene",
+                  "as": "nearby",
+                  "args": {
+                    "bp_window": 100000,
+                    "gencodeVersion": "v26",
+                    "genomeBuild": "GRCh38/hg38"
+                  },
+                  "bind": {
+                    "chromosome": "variant.data[0].chromosome",
+                    "pos": "variant.data[0].pos"
+                  }
+                },
+                "show": [
+                  "nearby.data[0].geneSymbol",
+                  "nearby.paging_info.totalNumberOfItems"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "be35fe94cbd841d3695ac4b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists use zero-based `page` numbers and `itemsPerPage`. `paging_info.numberOfPages` tells you how many pages exist.",
+        "errors": "Invalid or missing parameters return a 422 with a `detail` field. Queries that match nothing, including a GENCODE ID from the wrong annotation version, usually return an empty `data` list.",
+        "rateLimits": "GTEx does not publish a fixed rate limit. Keep request volume modest, and use the bulk files listed by `getDownloadsPageData` for genome-wide work.",
+        "webhooks": "The API has no webhooks because its datasets are static releases. Check `getDatasetInfo` occasionally for new releases."
+      }
+    },
+    "groups": {
+      "hash": "99d345423c77043b41ee02a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "expression",
+            "title": "Expression",
+            "summary": "Query expression levels for genes and their parts across tissues.",
+            "operations": [
+              "getExpressionPca",
+              "getGeneExpression",
+              "getMedianExonExpression",
+              "getClusteredMedianExonExpression",
+              "getMedianGeneExpression",
+              "getClusteredMedianGeneExpression",
+              "getMedianJunctionExpression",
+              "getClusteredMedianJunctionExpression",
+              "getMedianTranscriptExpression",
+              "getClusteredMedianTranscriptExpression",
+              "getSingleNucleusGex",
+              "getSingleNucleusGexSummary",
+              "getSmallRnaExpression",
+              "getTopExpressedGenes"
+            ]
+          },
+          {
+            "id": "qtl-associations",
+            "title": "QTL associations",
+            "summary": "Retrieve precomputed expression and splicing QTLs.",
+            "operations": [
+              "getEqtlGenes",
+              "getFineMapping",
+              "getIndependentEqtl",
+              "getMultiTissueEqtls",
+              "getSqtlGenes",
+              "getSignificantSingleTissueEqtls",
+              "getSignificantSingleTissueEqtlsByLocation",
+              "getSignificantSingleTissueSqtls",
+              "getSignificantSingleTissueIeqtls",
+              "getSignificantSingleTissueIsqtls"
+            ]
+          },
+          {
+            "id": "on-demand-qtls",
+            "title": "On-demand QTLs",
+            "summary": "Compute associations for any gene or splice phenotype and variant.",
+            "operations": [
+              "calculateExpressionQuantitativeTraitLoci",
+              "bulkCalculateExpressionQuantitativeTraitLoci",
+              "calculateIeqtls",
+              "calculateSplicingQuantitativeTraitLoci",
+              "calculateIsqtls"
+            ]
+          },
+          {
+            "id": "variants",
+            "title": "Variants",
+            "summary": "Look up variants, annotations, and linkage disequilibrium.",
+            "operations": [
+              "getFunctionalAnnotation",
+              "getVariant",
+              "getLinkageDisequilibriumData",
+              "getLinkageDisequilibriumByVariantData",
+              "getGwasCatalogByLocation"
+            ]
+          },
+          {
+            "id": "reference-features",
+            "title": "Reference features",
+            "summary": "Find genes, exons, transcripts, and small RNAs.",
+            "operations": [
+              "getCollapsedGeneModelExon",
+              "getFullGetCollapsedGeneModelExon",
+              "getExons",
+              "getGenomicFeatures",
+              "getGeneSearch",
+              "getGenes",
+              "getNeighborGene",
+              "getSmallRnaInfo",
+              "searchSmallRnas",
+              "getTranscripts"
+            ]
+          },
+          {
+            "id": "samples-and-donors",
+            "title": "Samples and donors",
+            "summary": "Browse donors, samples, tissues, and histology images.",
+            "operations": [
+              "getSample",
+              "download",
+              "getSample2",
+              "getTissueSiteDetail",
+              "getSubject",
+              "getImage"
+            ]
+          },
+          {
+            "id": "datasets",
+            "title": "Datasets",
+            "summary": "Inspect dataset releases, annotations, and downloadable files.",
+            "operations": [
+              "getServiceInfo",
+              "getAnnotation",
+              "getFileList",
+              "getDownloadsPageData",
+              "getDatasetInfo"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getServiceInfo": {
+      "hash": "b24a441a6575bf8c3bbd2849",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns general information about the GTEx API service.",
+        "example": {
+          "args": {},
+          "read": [
+            "name",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/getEqtlGenes": {
+      "hash": "5c653e75abbc2ab740020cfd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists eGenes, the genes with at least one significant eQTL in a tissue.",
+        "example": {
+          "args": {
+            "tissueSiteDetailId": [
+              "Liver"
+            ],
+            "datasetId": "gtex_v8",
+            "itemsPerPage": 20
+          },
+          "read": [
+            "data[0].geneSymbol",
+            "data[0].qValue"
+          ]
+        }
+      }
+    },
+    "operations/getFineMapping": {
+      "hash": "332f3350ec5e6b28dea916f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns fine-mapping results that estimate which variants causally affect a gene.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8",
+            "tissueSiteDetailId": [
+              "Liver"
+            ]
+          },
+          "read": [
+            "data[0].variantId",
+            "data[0].pip"
+          ]
+        }
+      }
+    },
+    "operations/getIndependentEqtl": {
+      "hash": "8880512ddcb40a253be9e837",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns conditionally independent eQTLs for the given genes.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].variantId",
+            "data[0].rank"
+          ]
+        }
+      }
+    },
+    "operations/getMultiTissueEqtls": {
+      "hash": "a335a1a6332dd8fd7fd994ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns Metasoft multi-tissue eQTL results for a gene.",
+        "example": {
+          "args": {
+            "gencodeId": "ENSG00000164308.16",
+            "variantId": "chr5_96856243_C_T_b38",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].metaP",
+            "data[0].tissues"
+          ]
+        }
+      }
+    },
+    "operations/getSqtlGenes": {
+      "hash": "5b1dfc33c91399c3e77511d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists sGenes, the genes with at least one significant splicing QTL in a tissue.",
+        "example": {
+          "args": {
+            "tissueSiteDetailId": [
+              "Whole_Blood"
+            ],
+            "datasetId": "gtex_v8",
+            "itemsPerPage": 20
+          },
+          "read": [
+            "data[0].geneSymbol",
+            "data[0].phenotypeId"
+          ]
+        }
+      }
+    },
+    "operations/getSignificantSingleTissueEqtls": {
+      "hash": "306841b219b12d08fda08218",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists precomputed significant single-tissue eQTLs.",
+        "notes": "Most queries need at least one gene or variant filter.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8",
+            "tissueSiteDetailId": [
+              "Liver"
+            ],
+            "itemsPerPage": 20
+          },
+          "read": [
+            "data[0].variantId",
+            "data[0].pValue"
+          ]
+        }
+      }
+    },
+    "operations/getSignificantSingleTissueEqtlsByLocation": {
+      "hash": "b4ab48f26e9f814e57ea6612",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists significant eQTLs within a genomic interval in one tissue.",
+        "example": {
+          "args": {
+            "tissueSiteDetailId": "Liver",
+            "chromosome": "chr5",
+            "start": 96660000,
+            "end": 96700000,
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "singleTissueEqtl[0].variantId",
+            "singleTissueEqtl[0].geneSymbol"
+          ]
+        }
+      }
+    },
+    "operations/getSignificantSingleTissueSqtls": {
+      "hash": "57616f150a66b881923fec7e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists precomputed significant single-tissue splicing QTLs.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8",
+            "itemsPerPage": 20
+          },
+          "read": [
+            "data[0].variantId",
+            "data[0].phenotypeId"
+          ]
+        }
+      }
+    },
+    "operations/getSignificantSingleTissueIeqtls": {
+      "hash": "bf210c23175c71171e472614",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists significant cell type interaction eQTLs for genes or variants.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].snpId",
+            "data[0].pValueGI"
+          ]
+        }
+      }
+    },
+    "operations/getSignificantSingleTissueIsqtls": {
+      "hash": "118225c3e183455c14322272",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists significant cell type interaction splicing QTLs for genes or variants.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].snpId",
+            "data[0].bGI"
+          ]
+        }
+      }
+    },
+    "operations/calculateExpressionQuantitativeTraitLoci": {
+      "hash": "e8c7cd2cbf28a2807fc2f288",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes the association between any gene and variant in one tissue.",
+        "notes": "Works for pairs that are not significant in the precomputed results.",
+        "example": {
+          "args": {
+            "tissueSiteDetailId": "Liver",
+            "gencodeId": "ENSG00000164308.16",
+            "variantId": "chr5_96662810_A_G_b38",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "pValue",
+            "nes"
+          ]
+        }
+      }
+    },
+    "operations/bulkCalculateExpressionQuantitativeTraitLoci": {
+      "hash": "5930ec6be12b21764ee51e66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes several gene, variant, and tissue associations in one request.",
+        "example": {
+          "args": {
+            "body": [
+              {
+                "gencodeId": "ENSG00000164308.16",
+                "variantId": "chr5_96662810_A_G_b38",
+                "tissueSiteDetailId": "Liver"
+              },
+              {
+                "gencodeId": "ENSG00000164308.16",
+                "variantId": "chr5_96662810_A_G_b38",
+                "tissueSiteDetailId": "Lung"
+              }
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].pValue",
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/calculateIeqtls": {
+      "hash": "5dfb48e12b8b88a372e86d5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes a cell type interaction eQTL for a gene and variant.",
+        "example": {
+          "args": {
+            "cellType": "Neutrophils",
+            "tissueSiteDetailId": "Whole_Blood",
+            "gencodeId": "ENSG00000164308.16",
+            "variantId": "chr5_96662810_A_G_b38",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "enrichmentScores",
+            "regressionCoord"
+          ]
+        }
+      }
+    },
+    "operations/calculateSplicingQuantitativeTraitLoci": {
+      "hash": "5f5515cd34fdcee7b1eab951",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes the association between a splice phenotype and a variant.",
+        "notes": "Find phenotype IDs with `getSignificantSingleTissueSqtls`.",
+        "example": {
+          "args": {
+            "tissueSiteDetailId": "Cells_Cultured_fibroblasts",
+            "phenotypeId": "chr5:96900245:96901506:clu_31797:ENSG00000164308.16",
+            "variantId": "chr5_96659855_A_G_b38",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "pValue",
+            "nes"
+          ]
+        }
+      }
+    },
+    "operations/calculateIsqtls": {
+      "hash": "9ec421f0a16bff338fbe30e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes a cell type interaction splicing QTL for a phenotype and variant.",
+        "example": {
+          "args": {
+            "cellType": "Hepatocytes",
+            "tissueSiteDetailId": "Liver",
+            "phenotypeId": "chr5:96900245:96901506:clu_31797:ENSG00000164308.16",
+            "variantId": "chr5_96662810_A_G_b38",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "enrichmentScores",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getSample": {
+      "hash": "55b7aed0ab37010db9afed4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches specimens available from the GTEx biobank.",
+        "example": {
+          "args": {
+            "materialType": [
+              "RNA:Total RNA"
+            ],
+            "tissueSiteDetailId": [
+              "Liver"
+            ]
+          },
+          "read": [
+            "recordsFiltered",
+            "sample"
+          ]
+        }
+      }
+    },
+    "operations/download": {
+      "hash": "0919382015a28abe67da69ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exports matching GTEx biobank specimens.",
+        "example": {
+          "args": {
+            "materialType": [
+              "Tissue:Fresh Frozen Tissue"
+            ],
+            "tissueSiteDetailId": [
+              "Pancreas"
+            ]
+          },
+          "read": [
+            "[0].sampleId",
+            "[0].aliquotId"
+          ]
+        }
+      }
+    },
+    "operations/getAnnotation": {
+      "hash": "dc9f2ee7c4b2eb80119d9305",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the annotations and values that can be used to subset a dataset.",
+        "example": {
+          "args": {
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].annotation",
+            "data[0].values"
+          ]
+        }
+      }
+    },
+    "operations/getCollapsedGeneModelExon": {
+      "hash": "929b9b9cf95f4bcdd9ebd1fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the exons of the collapsed gene model used to quantify a gene.",
+        "example": {
+          "args": {
+            "gencodeId": "ENSG00000164308.16",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].exonNumber",
+            "data[0].start"
+          ]
+        }
+      }
+    },
+    "operations/getFileList": {
+      "hash": "acab77f2210252f0073b0f5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the downloadable files in the GTEx datasets.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].release"
+          ]
+        }
+      }
+    },
+    "operations/getDownloadsPageData": {
+      "hash": "b658767258d3a47e12f2eb0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns open-access file listings for a GTEx project's downloads page.",
+        "example": {
+          "args": {
+            "project_id": "adult-gtex"
+          },
+          "read": [
+            "data[0].displayName"
+          ]
+        }
+      }
+    },
+    "operations/getFullGetCollapsedGeneModelExon": {
+      "hash": "3fd26f598496f6aa62007059",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full collapsed gene model for one gene.",
+        "example": {
+          "args": {
+            "gencodeId": "ENSG00000164308.16",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].exonId",
+            "data[0].featureType"
+          ]
+        }
+      }
+    },
+    "operations/getFunctionalAnnotation": {
+      "hash": "a13e7828aaaa945e62d99466",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns functional annotations for variants in a genomic interval.",
+        "example": {
+          "args": {
+            "chromosome": "chr5",
+            "start": 96660000,
+            "end": 96700000,
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].variantId",
+            "data[0].enhancer"
+          ]
+        }
+      }
+    },
+    "operations/getSample2": {
+      "hash": "d154f9af03a7c6fd3c87e12d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the samples used in GTEx analyses.",
+        "example": {
+          "args": {
+            "tissueSampleId": [
+              "GTEX-111FC-1226"
+            ]
+          },
+          "read": [
+            "data[0].sampleId",
+            "data[0].dataType"
+          ]
+        }
+      }
+    },
+    "operations/getTissueSiteDetail": {
+      "hash": "50d10e94aacce99912591125",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tissues covered by a dataset and their details.",
+        "example": {
+          "args": {
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].tissueSiteDetailId"
+          ]
+        }
+      }
+    },
+    "operations/getSubject": {
+      "hash": "e4bf3266f0a7b3178e749f1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists donors used in GTEx analyses with their basic demographics.",
+        "example": {
+          "args": {
+            "subjectId": [
+              "GTEX-1117F"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].ageBracket",
+            "data[0].sex"
+          ]
+        }
+      }
+    },
+    "operations/getVariant": {
+      "hash": "f038f8f86419ba1cbc9decb6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up variants and maps between rsIDs and GTEx variant IDs.",
+        "example": {
+          "args": {
+            "snpId": "rs72772074",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].variantId",
+            "data[0].maf01"
+          ]
+        }
+      }
+    },
+    "operations/getLinkageDisequilibriumData": {
+      "hash": "51bcf7044a55294fb0074661",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns linkage disequilibrium among the cis-eQTLs of a gene.",
+        "notes": "Linkage data is available only through the v10 release.",
+        "example": {
+          "args": {
+            "gencodeId": "ENSG00000164308.16",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/getLinkageDisequilibriumByVariantData": {
+      "hash": "26c9e61dfee692ee5938ca5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns variants in linkage disequilibrium with a given variant.",
+        "example": {
+          "args": {
+            "variantId": "chr5_96662810_A_G_b38"
+          },
+          "read": [
+            "data[0]"
+          ]
+        }
+      }
+    },
+    "operations/getExpressionPca": {
+      "hash": "ae627cec1de757e4d61b9e5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns principal components of gene expression for samples in selected tissues.",
+        "example": {
+          "args": {
+            "tissueSiteDetailId": [
+              "Liver",
+              "Lung"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].pc1",
+            "data[0].pc2"
+          ]
+        }
+      }
+    },
+    "operations/getGeneExpression": {
+      "hash": "3cf9120e82c6f9db5d1b0847",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns per-sample normalized expression for genes in each tissue.",
+        "notes": "`attributeSubset` splits the values by sex or age bracket.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8",
+            "tissueSiteDetailId": [
+              "Liver"
+            ]
+          },
+          "read": [
+            "data[0].data",
+            "data[0].unit"
+          ]
+        }
+      }
+    },
+    "operations/getMedianExonExpression": {
+      "hash": "15774001f954797c9c5d8f12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns median read counts for exons in a gene's collapsed model.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8",
+            "tissueSiteDetailId": [
+              "Liver"
+            ]
+          },
+          "read": [
+            "data[0].exonId",
+            "data[0].median"
+          ]
+        }
+      }
+    },
+    "operations/getClusteredMedianExonExpression": {
+      "hash": "e729c04bd4dba6ec31ef3019",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns median exon expression with hierarchical clustering.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "clusters",
+            "medianExonExpression"
+          ]
+        }
+      }
+    },
+    "operations/getMedianGeneExpression": {
+      "hash": "aeadc93b6092c55ce55b9124",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns median gene expression in each tissue.",
+        "notes": "Use a versioned GENCODE ID that matches the chosen dataset.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "data[0].tissueSiteDetailId",
+            "data[0].median"
+          ]
+        }
+      }
+    },
+    "operations/getClusteredMedianGeneExpression": {
+      "hash": "3d7d4d60656573fdcd3f948d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns median gene expression with hierarchical clustering for heatmaps.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16",
+              "ENSG00000223972.5"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "clusters",
+            "medianGeneExpression"
+          ]
+        }
+      }
+    },
+    "operations/getMedianJunctionExpression": {
+      "hash": "87a0891dd3b24ce9323b984a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns median read counts for a gene's splice junctions.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8",
+            "tissueSiteDetailId": [
+              "Liver"
+            ]
+          },
+          "read": [
+            "data[0].junctionId",
+            "data[0].median"
+          ]
+        }
+      }
+    },
+    "operations/getClusteredMedianJunctionExpression": {
+      "hash": "3fdcc0545518780ee0561247",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns median junction expression with hierarchical clustering.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "clusters",
+            "medianJunctionExpression"
+          ]
+        }
+      }
+    },
+    "operations/getMedianTranscriptExpression": {
+      "hash": "841ef8be78043650181ce2f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns median expression for each transcript of a gene.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8",
+            "tissueSiteDetailId": [
+              "Liver"
+            ]
+          },
+          "read": [
+            "data[0].transcriptId",
+            "data[0].median"
+          ]
+        }
+      }
+    },
+    "operations/getClusteredMedianTranscriptExpression": {
+      "hash": "0749f756b66be1951bb44f17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns median transcript expression with hierarchical clustering.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "clusters",
+            "medianTranscriptExpression"
+          ]
+        }
+      }
+    },
+    "operations/getSingleNucleusGex": {
+      "hash": "9002209bf9f111f8d88e55be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns single-nucleus expression of a gene by cell type.",
+        "notes": "Backed by the single-nucleus pilot dataset.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "excludeDataArray": true
+          },
+          "read": [
+            "data[0].tissueSiteDetailId",
+            "data[0].cellTypes"
+          ]
+        }
+      }
+    },
+    "operations/getSingleNucleusGexSummary": {
+      "hash": "a577571cf908c0765e5d4724",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes the number of cells per cell type in the single-nucleus data.",
+        "example": {
+          "args": {
+            "tissueSiteDetailId": [
+              "Lung"
+            ]
+          },
+          "read": [
+            "data[0].cellType",
+            "data[0].numCells"
+          ]
+        }
+      }
+    },
+    "operations/getSmallRnaExpression": {
+      "hash": "983f9ca8435959944e4b8441",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns per-sample expression of small RNAs by RNAcentral ID.",
+        "example": {
+          "args": {
+            "ursIdList": [
+              "URS000075C808"
+            ],
+            "tissueSiteDetailId": [
+              "Liver"
+            ]
+          },
+          "read": [
+            "data[0].mirbaseName",
+            "data[0].data"
+          ]
+        }
+      }
+    },
+    "operations/getTopExpressedGenes": {
+      "hash": "f8139732ff398db9490fcd1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the most highly expressed genes in a tissue.",
+        "notes": "`filterMtGene` removes mitochondrial genes.",
+        "example": {
+          "args": {
+            "tissueSiteDetailId": "Liver",
+            "filterMtGene": true,
+            "itemsPerPage": 10
+          },
+          "read": [
+            "data[0].geneSymbol",
+            "data[0].median"
+          ]
+        }
+      }
+    },
+    "operations/getImage": {
+      "hash": "30b0d71c454cc07badbace71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists histology images and their pathology notes.",
+        "example": {
+          "args": {
+            "itemsPerPage": 10
+          },
+          "read": [
+            "data[0].histologyImageId",
+            "data[0].pathologyNotes"
+          ]
+        }
+      }
+    },
+    "operations/getDatasetInfo": {
+      "hash": "b05d00365c42bd032e990d4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes the available GTEx dataset releases.",
+        "example": {
+          "args": {
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "[0].gencodeVersion",
+            "[0].subjectCount"
+          ]
+        }
+      }
+    },
+    "operations/getExons": {
+      "hash": "b594f4f6453dfd5ac1dd7fa2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists exons from all known transcripts of a gene.",
+        "example": {
+          "args": {
+            "gencodeId": [
+              "ENSG00000164308.16"
+            ],
+            "gencodeVersion": "v26",
+            "genomeBuild": "GRCh38/hg38"
+          },
+          "read": [
+            "data[0].exonId",
+            "data[0].transcriptId"
+          ]
+        }
+      }
+    },
+    "operations/getGenomicFeatures": {
+      "hash": "83c3e74086ef415b1845cb62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resolves an identifier to matching gene or variant features.",
+        "example": {
+          "args": {
+            "featureId": "ERAP2",
+            "datasetId": "gtex_v8"
+          },
+          "read": [
+            "features",
+            "assembly"
+          ]
+        }
+      }
+    },
+    "operations/getGeneSearch": {
+      "hash": "6ddffc438df24c148dd0e568",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds genes whose symbol or ID partially matches a query.",
+        "example": {
+          "args": {
+            "geneId": "ERAP",
+            "gencodeVersion": "v26",
+            "genomeBuild": "GRCh38/hg38"
+          },
+          "read": [
+            "data[0].geneSymbol",
+            "data[0].gencodeId"
+          ]
+        }
+      }
+    },
+    "operations/getGenes": {
+      "hash": "bdaea18ec81725b21670e0aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns reference annotations for genes by symbol or ID.",
+        "example": {
+          "args": {
+            "geneId": [
+              "ERAP2"
+            ],
+            "gencodeVersion": "v26",
+            "genomeBuild": "GRCh38/hg38"
+          },
+          "read": [
+            "data[0].gencodeId",
+            "data[0].chromosome"
+          ]
+        }
+      }
+    },
+    "operations/getGwasCatalogByLocation": {
+      "hash": "4e2ed1028e0309b9baa0f782",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists GWAS Catalog associations in a genomic interval.",
+        "example": {
+          "args": {
+            "chromosome": "chr5",
+            "start": 96800000,
+            "end": 97000000
+          },
+          "read": [
+            "data[0].phenotype",
+            "data[0].snpId"
+          ]
+        }
+      }
+    },
+    "operations/getNeighborGene": {
+      "hash": "91089f46116eb050fb711737",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists genes within a window around a genomic position.",
+        "example": {
+          "args": {
+            "chromosome": "chr5",
+            "pos": 96875939,
+            "bp_window": 50000,
+            "gencodeVersion": "v26",
+            "genomeBuild": "GRCh38/hg38"
+          },
+          "read": [
+            "data[0].geneSymbol"
+          ]
+        }
+      }
+    },
+    "operations/getSmallRnaInfo": {
+      "hash": "88ee5d78ddea410bd2ae4f78",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns annotations for small RNAs.",
+        "example": {
+          "args": {
+            "rnaIdList": [
+              "URS000075C808"
+            ]
+          },
+          "read": [
+            "data[0].ursId",
+            "data[0].type"
+          ]
+        }
+      }
+    },
+    "operations/searchSmallRnas": {
+      "hash": "c85ebcd60859a7b85f768480",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds small RNAs whose ID or name partially matches a query.",
+        "example": {
+          "args": {
+            "rnaId": "URS000075C808",
+            "rnaType": "miRNA"
+          },
+          "read": [
+            "data[0].ursId",
+            "data[0].mirbaseName"
+          ]
+        }
+      }
+    },
+    "operations/getTranscripts": {
+      "hash": "7303bbf585d158014b68b0c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all transcripts of a gene.",
+        "example": {
+          "args": {
+            "gencodeId": "ENSG00000164308.16",
+            "gencodeVersion": "v26",
+            "genomeBuild": "GRCh38/hg38"
+          },
+          "read": [
+            "data[0].transcriptId",
+            "data[0].strand"
+          ]
+        }
+      }
+    }
+  }
+}

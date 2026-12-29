@@ -1,0 +1,1772 @@
+{
+  "schemaVersion": 1,
+  "provider": "airtable",
+  "units": {
+    "overview": {
+      "hash": "89f9c589bdab4a7244f6366e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Airtable Web API gives programmatic access to Airtable bases: the records they hold, the tables and fields that structure them, and the people who can reach them.",
+        "audience": "Operations engineers, internal-tool builders, and integrators who sync data with Airtable, along with enterprise admins who manage access to workspaces and bases.",
+        "capabilities": [
+          "Query, create, update, and upsert records in bulk",
+          "Create bases, tables, and fields and inspect their schema",
+          "Read and post threaded comments on records",
+          "Track changes in a base through webhooks",
+          "Load CSV data into synced tables",
+          "Review who has access to workspaces, bases, and interfaces",
+          "Manage collaborators, share links, and workspaces on enterprise plans"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "0d0654fe13d84d838f5f8ff9",
+      "refs": "eadd2a4a5386e499b011c679",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a personal access token at https://airtable.com/create/tokens with the `schema.bases:read` scope and access to at least one base, then connect it as this provider's credential.",
+        "call": {
+          "operation": "listBases",
+          "args": {},
+          "description": "Lists the bases granted to the token.",
+          "read": [
+            "bases[0].name",
+            "bases[0].id"
+          ]
+        },
+        "result": "This prints the name and ID of the first base the token can reach. Use that ID as `baseId` in later calls."
+      }
+    },
+    "authentication": {
+      "hash": "7928cb8ae3b508e7829ca941",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Airtable accepts a personal access token or an OAuth access token as a bearer token. A token can do only what its scopes allow, on the bases and workspaces granted to it, within the user's own permissions. Legacy API keys no longer work.",
+        "setup": [
+          "Open the personal access tokens page in Airtable's builder hub at https://airtable.com/create/tokens and create a token.",
+          "Name the token and add the scopes your integration needs.",
+          "Add the bases or workspaces the token may access.",
+          "Copy the token when it is shown and store it as this provider's credential.",
+          "For an integration that other people install, register an OAuth integration and use the access token from the OAuth flow."
+        ],
+        "scopes": [
+          {
+            "name": "data.records:read",
+            "description": "Read records."
+          },
+          {
+            "name": "data.records:write",
+            "description": "Create, update, and delete records."
+          },
+          {
+            "name": "data.recordComments:read",
+            "description": "Read comments on records."
+          },
+          {
+            "name": "data.recordComments:write",
+            "description": "Create, edit, and delete comments on records."
+          },
+          {
+            "name": "schema.bases:read",
+            "description": "List bases and read their table and field structure."
+          },
+          {
+            "name": "schema.bases:write",
+            "description": "Create bases and add or edit tables and fields."
+          },
+          {
+            "name": "webhook:manage",
+            "description": "Manage webhooks and fetch their payloads."
+          },
+          {
+            "name": "user.email:read",
+            "description": "Include the user's email in the `whoami` response."
+          },
+          {
+            "name": "workspacesAndBases:read",
+            "description": "Read workspace, base, view, and collaborator metadata."
+          },
+          {
+            "name": "workspacesAndBases:write",
+            "description": "Enterprise accounts only. Manage collaborators, invites, views, and extensions."
+          },
+          {
+            "name": "workspacesAndBases.shares:manage",
+            "description": "Enterprise accounts only. View, toggle, and delete share links."
+          },
+          {
+            "name": "workspacesAndBases:manage",
+            "description": "Enterprise admins only. Create and delete workspaces and move or delete bases."
+          }
+        ],
+        "docsUrl": "https://airtable.com/developers/web/api/authentication"
+      }
+    },
+    "guides": {
+      "hash": "2800a1815184282e6a6b084c",
+      "refs": "df201b8e0909d657c3a8774f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "explore-base",
+            "title": "Explore a base",
+            "summary": "Go from the list of accessible bases to a table's schema and its records.",
+            "steps": [
+              {
+                "title": "Find a base",
+                "body": "Start with the bases the token can reach.",
+                "call": {
+                  "as": "catalog",
+                  "operation": "listBases",
+                  "args": {}
+                },
+                "show": [
+                  "catalog.bases[0].name"
+                ]
+              },
+              {
+                "title": "Read its schema",
+                "body": "Load the tables of the first base to learn their IDs and fields.",
+                "call": {
+                  "as": "schema",
+                  "operation": "listTables",
+                  "args": {},
+                  "bind": {
+                    "baseId": "catalog.bases[0].id"
+                  }
+                },
+                "show": [
+                  "schema.tables[0].name",
+                  "schema.tables[0].fields"
+                ]
+              },
+              {
+                "title": "Preview records",
+                "body": "Fetch a few rows from the first table using its ID.",
+                "call": {
+                  "as": "page",
+                  "operation": "listRecords",
+                  "args": {
+                    "maxRecords": 5
+                  },
+                  "bind": {
+                    "baseId": "catalog.bases[0].id",
+                    "tableIdOrName": "schema.tables[0].id"
+                  }
+                },
+                "show": [
+                  "page.records[0].fields"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "log-request",
+            "title": "Log a request and comment on it",
+            "summary": "Add a record to a tracking table, attach context in a comment, and update its status.",
+            "inputs": {
+              "baseId": "appK3mQ8vT2wLz7Rn",
+              "tableId": "tblR7pN2kW5dGs9Mq"
+            },
+            "steps": [
+              {
+                "title": "Create the record",
+                "body": "Send one entry in `records`. The field names must match those in your table.",
+                "call": {
+                  "as": "created",
+                  "operation": "createRecord",
+                  "args": {
+                    "records": [
+                      {
+                        "fields": {
+                          "Name": "Review launch email",
+                          "Status": "Planned"
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "baseId": "baseId",
+                    "tableIdOrName": "tableId"
+                  }
+                }
+              },
+              {
+                "title": "Add a comment",
+                "body": "Post the background on the new record so reviewers see it.",
+                "call": {
+                  "as": "comment",
+                  "operation": "createComment",
+                  "args": {
+                    "text": "Submitted through the intake form. Needed before the June launch."
+                  },
+                  "bind": {
+                    "baseId": "baseId",
+                    "tableIdOrName": "tableId",
+                    "recordId": "created.records[0].id"
+                  }
+                },
+                "show": [
+                  "comment.id"
+                ]
+              },
+              {
+                "title": "Mark it in progress",
+                "body": "Patch only the `Status` field of that record.",
+                "call": {
+                  "as": "updated",
+                  "operation": "updateRecords",
+                  "args": {
+                    "records": [
+                      {
+                        "fields": {
+                          "Status": "In progress"
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "baseId": "baseId",
+                    "tableIdOrName": "tableId",
+                    "records[0].id": "created.records[0].id"
+                  }
+                },
+                "show": [
+                  "updated.records[0].fields"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "provision-table",
+            "title": "Set up a new table",
+            "summary": "Create a table and extend it with another field.",
+            "inputs": {
+              "baseId": "appK3mQ8vT2wLz7Rn"
+            },
+            "steps": [
+              {
+                "title": "Create the table",
+                "body": "The first field in the list becomes the primary field, and Airtable adds a default grid view.",
+                "call": {
+                  "as": "table",
+                  "operation": "createTable",
+                  "args": {
+                    "name": "Vendors",
+                    "fields": [
+                      {
+                        "name": "Company",
+                        "type": "singleLineText"
+                      },
+                      {
+                        "name": "Contact",
+                        "type": "email"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "baseId": "baseId"
+                  }
+                },
+                "show": [
+                  "table.id"
+                ]
+              },
+              {
+                "title": "Add a field",
+                "body": "Add a notes column to the new table.",
+                "call": {
+                  "as": "field",
+                  "operation": "createField",
+                  "args": {
+                    "body": {
+                      "name": "Notes",
+                      "type": "multilineText"
+                    }
+                  },
+                  "bind": {
+                    "baseId": "baseId",
+                    "tableId": "table.id"
+                  }
+                }
+              },
+              {
+                "title": "Describe the field",
+                "body": "Give the new column a description so teammates know what belongs there.",
+                "call": {
+                  "as": "described",
+                  "operation": "updateField",
+                  "args": {
+                    "description": "Contract terms and points of contact"
+                  },
+                  "bind": {
+                    "baseId": "baseId",
+                    "tableId": "table.id",
+                    "columnId": "field.id"
+                  }
+                },
+                "show": [
+                  "described.name",
+                  "described.description"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "watch-table",
+            "title": "Watch a table for changes",
+            "summary": "Register a webhook for additions and updates in one table, then read its payloads.",
+            "inputs": {
+              "baseId": "appK3mQ8vT2wLz7Rn"
+            },
+            "steps": [
+              {
+                "title": "Register the webhook",
+                "body": "Limit the webhook to record changes in one table. You need creator access to the base.",
+                "call": {
+                  "as": "hook",
+                  "operation": "createAWebhook",
+                  "args": {
+                    "notificationUrl": "https://hooks.example.com/airtable",
+                    "specification": {
+                      "options": {
+                        "filters": {
+                          "dataTypes": [
+                            "tableData"
+                          ],
+                          "changeTypes": [
+                            "add",
+                            "update"
+                          ],
+                          "recordChangeScope": "tblR7pN2kW5dGs9Mq"
+                        }
+                      }
+                    }
+                  },
+                  "bind": {
+                    "baseId": "baseId"
+                  }
+                },
+                "show": [
+                  "hook.id",
+                  "hook.expirationTime"
+                ]
+              },
+              {
+                "title": "Collect payloads",
+                "body": "After each ping, fetch new payloads. Store the returned cursor and pass it on the next call.",
+                "call": {
+                  "as": "changes",
+                  "operation": "listWebhookPayloads",
+                  "args": {
+                    "limit": 50
+                  },
+                  "bind": {
+                    "baseId": "baseId",
+                    "webhookId": "hook.id"
+                  }
+                },
+                "show": [
+                  "changes.payloads",
+                  "changes.cursor"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "74d53e4a01be88ec3c545187",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`listRecords`, `listBases`, and `listComments` return an `offset` when more results exist. Pass it unchanged in the next request and stop once it is missing or null. `pageSize` caps a page at 100 items. `listWebhookPayloads` uses a numeric `cursor` that you keep between sessions and follow while `mightHaveMore` is true.",
+        "errors": "Airtable uses standard HTTP status codes with an `error` body that usually carries a `type` and `message`. A 401 means the token is missing or invalid. A 403 often means the token lacks a scope or access to the base, and it can also hide a resource that does not exist. A 422 points to invalid data, such as an unknown field name or a value of the wrong type.",
+        "rateLimits": "Each base accepts 5 requests per second, and all personal access tokens of one user or service account share a limit of 50 requests per second. After a 429, wait 30 seconds before retrying. Batch record writes to stay under the limit. The Free plan also enforces a cap on total API calls, and `postSyncApiEndpoint` has its own tighter limit.",
+        "webhooks": "Create a webhook on a base with `createAWebhook`. When matching changes happen, Airtable posts a lightweight ping to your URL, signed in the `X-Airtable-Content-MAC` header with the `macSecretBase64` returned at creation. Fetch the actual changes with `listWebhookPayloads`. Pings can be repeated or combined, so track progress by `cursor`. Webhooks expire after 7 days unless you fetch payloads or call `refreshAWebhook`."
+      }
+    },
+    "groups": {
+      "hash": "e4947ea0038ae50d5e42dbe2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "records",
+            "title": "Records",
+            "summary": "Read, write, sync, and delete the rows in a table.",
+            "operations": [
+              "listRecords",
+              "createRecord",
+              "updateRecords",
+              "deleteRecords",
+              "postSyncApiEndpoint",
+              "getRecord",
+              "replaceRecord",
+              "updateRecord",
+              "deleteRecord",
+              "updateDateDependencyMetadata"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Discuss records through comments and replies.",
+            "operations": [
+              "listComments",
+              "createComment",
+              "updateComment",
+              "deleteComment"
+            ]
+          },
+          {
+            "id": "schema",
+            "title": "Tables, fields, and views",
+            "summary": "Inspect and change the structure of a base.",
+            "operations": [
+              "listTables",
+              "createTable",
+              "updateTable",
+              "createField",
+              "updateField",
+              "listViews",
+              "getViewMetadata",
+              "deleteView"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe to base changes and consume the resulting payloads.",
+            "operations": [
+              "listWebhooks",
+              "createAWebhook",
+              "deleteAWebhook",
+              "enableDisableWebhookNotifications",
+              "listWebhookPayloads",
+              "refreshAWebhook"
+            ]
+          },
+          {
+            "id": "bases",
+            "title": "Bases",
+            "summary": "Find, create, move, and delete bases.",
+            "operations": [
+              "listBases",
+              "createBase",
+              "getBaseCollaborators",
+              "deleteBase",
+              "moveBase"
+            ]
+          },
+          {
+            "id": "collaborators",
+            "title": "Collaborators and identity",
+            "summary": "Check the current user, look up groups, and control access to bases and workspaces.",
+            "operations": [
+              "whoami",
+              "getUserGroup",
+              "addBaseCollaborator",
+              "updateCollaboratorBasePermission",
+              "deleteBaseCollaborator",
+              "deleteBaseInvite",
+              "addWorkspaceCollaborator",
+              "updateWorkspaceCollaborator",
+              "deleteWorkspaceCollaborator",
+              "deleteWorkspaceInvite"
+            ]
+          },
+          {
+            "id": "interfaces",
+            "title": "Interfaces and portals",
+            "summary": "Manage access to interfaces for internal collaborators and external portal users.",
+            "operations": [
+              "getInterface",
+              "addInterfaceCollaborator",
+              "updateInterfaceCollaborator",
+              "deleteInterfaceCollaborator",
+              "deleteInterfaceInvite",
+              "addInterfacePortalCollaborators",
+              "updateInterfacePortalCollaborator",
+              "deleteInterfacePortalCollaborator",
+              "listBasePortalCollaborators",
+              "deleteBasePortalCollaborator"
+            ]
+          },
+          {
+            "id": "workspaces",
+            "title": "Workspaces",
+            "summary": "Create, inspect, restrict, and delete workspaces.",
+            "operations": [
+              "createWorkspace",
+              "getWorkspaceCollaborators",
+              "deleteWorkspace",
+              "updateWorkspaceRestrictions"
+            ]
+          },
+          {
+            "id": "shares-and-extensions",
+            "title": "Share links and extensions",
+            "summary": "Audit and disable share links and installed extensions in a base.",
+            "operations": [
+              "listShares",
+              "manageShare",
+              "deleteShare",
+              "listBlockInstallations",
+              "manageBlockInstallation",
+              "deleteBlockInstallation"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listWebhooks": {
+      "hash": "1dfc376dabf09fb0b11ea8b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhooks registered on a base along with their current status.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn"
+          },
+          "read": [
+            "webhooks[0].id",
+            "webhooks[0].isHookEnabled"
+          ]
+        }
+      }
+    },
+    "operations/createAWebhook": {
+      "hash": "62917ad660769e686c8b7bdc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a webhook that records changes to a base and can ping a URL when changes occur.",
+        "notes": "Requires creator access to the base. A base holds at most 10 webhooks, and one OAuth integration can create at most 2 per base. Store `macSecretBase64` from the response to verify later pings.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "notificationUrl": "https://hooks.example.com/airtable",
+            "specification": {
+              "options": {
+                "filters": {
+                  "dataTypes": [
+                    "tableData"
+                  ],
+                  "recordChangeScope": "tblR7pN2kW5dGs9Mq"
+                }
+              }
+            }
+          },
+          "read": [
+            "id",
+            "expirationTime"
+          ]
+        }
+      }
+    },
+    "operations/deleteAWebhook": {
+      "hash": "e00bd1479400af4843b87646",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook from a base.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "webhookId": "achN1vY7cK3tHd5Gb"
+          }
+        }
+      }
+    },
+    "operations/enableDisableWebhookNotifications": {
+      "hash": "db97dd2ddf5644caef4e9c8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns notification pings for a webhook on or off.",
+        "notes": "Airtable turns pings off after repeated delivery failures. Use this call to resume them; payloads keep accumulating while pings are off.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "webhookId": "achN1vY7cK3tHd5Gb",
+            "enable": true
+          }
+        }
+      }
+    },
+    "operations/listWebhookPayloads": {
+      "hash": "099e7cef6986409b8b9d30d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the change payloads a webhook has recorded since a given cursor.",
+        "notes": "Save the returned `cursor` between calls and keep fetching while `mightHaveMore` is true. Each call returns up to 50 payloads and extends an active webhook's life by 7 days.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "webhookId": "achN1vY7cK3tHd5Gb",
+            "cursor": 12,
+            "limit": 25
+          },
+          "read": [
+            "payloads[0].baseTransactionNumber",
+            "cursor"
+          ]
+        }
+      }
+    },
+    "operations/refreshAWebhook": {
+      "hash": "ed60879368de827abd0d8630",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Extends the life of an active webhook so it expires 7 days from now.",
+        "notes": "Only active webhooks that have an expiration time can be refreshed.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "webhookId": "achN1vY7cK3tHd5Gb"
+          },
+          "read": [
+            "expirationTime"
+          ]
+        }
+      }
+    },
+    "operations/listBases": {
+      "hash": "96f3a5b5e0ed99c886a9998a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the bases the token can access and your permission level in each.",
+        "example": {
+          "args": {},
+          "read": [
+            "bases[0].id",
+            "bases[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createBase": {
+      "hash": "f3b7c9cb7a0c34d677618e27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a base in a workspace with its initial tables and fields.",
+        "notes": "Every table needs at least one field. The first field becomes the primary field, so choose a type that supports that role.",
+        "example": {
+          "args": {
+            "name": "Product Launch 2026",
+            "workspaceId": "wspT6kL1xG4pVb8Nd",
+            "tables": [
+              {
+                "name": "Tasks",
+                "fields": [
+                  {
+                    "name": "Name",
+                    "type": "singleLineText"
+                  },
+                  {
+                    "name": "Owner Email",
+                    "type": "email"
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "tables[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getBaseCollaborators": {
+      "hash": "882632ac9e0eae37f64cf29f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about a base, optionally including its collaborators, invite links, and interfaces.",
+        "notes": "Requires both the `schema.bases:read` and `workspacesAndBases:read` scopes.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "include": [
+              "collaborators",
+              "interfaces"
+            ]
+          },
+          "read": [
+            "name",
+            "individualCollaborators.baseCollaborators"
+          ]
+        }
+      }
+    },
+    "operations/deleteBase": {
+      "hash": "b43b5c6a09a568b035798bdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a base to the trash and returns confirmation.",
+        "notes": "Restricted to enterprise admins. A workspace owner can restore the base from the trash until the plan's retention period ends.",
+        "example": {
+          "args": {
+            "baseId": "appD6yH1sF9cJb4Xe"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listBlockInstallations": {
+      "hash": "d8d37b80f6c567195176a804",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the extensions installed in a base and whether each one is enabled.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn"
+          },
+          "read": [
+            "[0].id",
+            "[0].state"
+          ]
+        }
+      }
+    },
+    "operations/manageBlockInstallation": {
+      "hash": "a60a04a5c9190fcf0ffd9d06",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enables or disables an extension installed in a base.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "blockInstallationId": "bliS2eU9wH4jMc7Lg",
+            "state": "disabled"
+          }
+        }
+      }
+    },
+    "operations/deleteBlockInstallation": {
+      "hash": "469778f1d37948e62856c1d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an installed extension from a base.",
+        "notes": "Airtable treats a deleted extension installation as recoverable.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "blockInstallationId": "bliS2eU9wH4jMc7Lg"
+          }
+        }
+      }
+    },
+    "operations/addBaseCollaborator": {
+      "hash": "5c210b9cdc2dfded5db84f9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants a user or group access to a base at a chosen permission level.",
+        "notes": "Add one collaborator per request. Requires the `workspacesAndBases:write` scope, which is available only to users on an enterprise account.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "collaborators": [
+              {
+                "user": {
+                  "id": "usrH8dQ4vA9kTe2Wm"
+                },
+                "permissionLevel": "edit"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/updateCollaboratorBasePermission": {
+      "hash": "0f91b4ef379152cd39a2b8df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the permission level of an existing user or group collaborator on a base.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "userOrGroupId": "usrH8dQ4vA9kTe2Wm",
+            "permissionLevel": "comment"
+          }
+        }
+      }
+    },
+    "operations/deleteBaseCollaborator": {
+      "hash": "891925cabf2a649a0197cb7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user's or group's direct access to a base.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "userOrGroupId": "usrH8dQ4vA9kTe2Wm"
+          }
+        }
+      }
+    },
+    "operations/getInterface": {
+      "hash": "56f5fa59e45ff7bffeb9251a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about an interface in a base, with optional collaborator and invite information.",
+        "notes": "Find the `pageBundleId` in the `interfaces` object that `getBaseCollaborators` returns when you include `interfaces`.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "pageBundleId": "pbdW4jF8aS6uPm2Xk",
+            "include": [
+              "collaborators"
+            ]
+          },
+          "read": [
+            "name",
+            "individualCollaborators.interfaceCollaborators"
+          ]
+        }
+      }
+    },
+    "operations/addInterfaceCollaborator": {
+      "hash": "04abf974816f0033240a6668",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives a user or group access to one interface.",
+        "notes": "Interface access tops out at `edit`, and each request adds a single collaborator.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "pageBundleId": "pbdW4jF8aS6uPm2Xk",
+            "collaborators": [
+              {
+                "group": {
+                  "id": "ugpB3nR7zM2yFc6Js"
+                },
+                "permissionLevel": "read"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/updateInterfaceCollaborator": {
+      "hash": "04e07e09b5b180424c2ff29e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the permission level of an interface-only collaborator.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "pageBundleId": "pbdW4jF8aS6uPm2Xk",
+            "userOrGroupId": "ugpB3nR7zM2yFc6Js",
+            "permissionLevel": "comment"
+          }
+        }
+      }
+    },
+    "operations/deleteInterfaceCollaborator": {
+      "hash": "a132e6d3ab8e5bbc8f832d2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a collaborator's access to an interface.",
+        "notes": "Removing someone else requires collaborator access to the base. Interface-only collaborators can remove themselves.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "pageBundleId": "pbdW4jF8aS6uPm2Xk",
+            "userOrGroupId": "ugpB3nR7zM2yFc6Js"
+          }
+        }
+      }
+    },
+    "operations/deleteInterfaceInvite": {
+      "hash": "80a7ec8fb9db7a456884c5d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an outstanding invitation to an interface.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "pageBundleId": "pbdW4jF8aS6uPm2Xk",
+            "inviteId": "invQ7bD2nR9eLz4Tw"
+          }
+        }
+      }
+    },
+    "operations/addInterfacePortalCollaborators": {
+      "hash": "8c99488f494c46a510db7ea9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites external users by email to an interface through the base's portal.",
+        "notes": "The base must have a portal enabled. The call succeeds partially, so inspect `errors` for addresses that were skipped. Portal seats in use appear in `portalSeats`.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "pageBundleId": "pbdW4jF8aS6uPm2Xk",
+            "collaborators": [
+              {
+                "email": "dana.ortiz@vendor.example.com",
+                "permissionLevel": "comment"
+              },
+              {
+                "email": "lee.park@vendor.example.com",
+                "permissionLevel": "read"
+              }
+            ]
+          },
+          "read": [
+            "addedCollaborators",
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/updateInterfacePortalCollaborator": {
+      "hash": "4d3bb5a5b0912c1105c549eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes what a portal collaborator can do in one interface.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "pageBundleId": "pbdW4jF8aS6uPm2Xk",
+            "collaboratorId": "usrH8dQ4vA9kTe2Wm",
+            "permissionLevel": "edit"
+          }
+        }
+      }
+    },
+    "operations/deleteInterfacePortalCollaborator": {
+      "hash": "df33b66dc5441e53eb4dbe73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a portal collaborator or pending portal invite from one interface.",
+        "notes": "Access to other interfaces through the portal stays in place.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "pageBundleId": "pbdW4jF8aS6uPm2Xk",
+            "collaboratorId": "usrH8dQ4vA9kTe2Wm"
+          },
+          "read": [
+            "hasRemainingPortalAccess"
+          ]
+        }
+      }
+    },
+    "operations/deleteBaseInvite": {
+      "hash": "d445a2c6a540fe7e8c899c7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an outstanding invitation to a base.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "inviteId": "invQ7bD2nR9eLz4Tw"
+          }
+        }
+      }
+    },
+    "operations/listBasePortalCollaborators": {
+      "hash": "d9b7cc2739fad093548a16df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the external users with portal access in a base and any pending portal invites.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn"
+          },
+          "read": [
+            "portalCollaborators[0].email",
+            "pendingInvites"
+          ]
+        }
+      }
+    },
+    "operations/deleteBasePortalCollaborator": {
+      "hash": "d85a8a35fd695777cfcc7127",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from every interface they reach through a base's portal, or cancels a pending portal invite.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "collaboratorId": "usrH8dQ4vA9kTe2Wm"
+          },
+          "read": [
+            "hasRemainingPortalAccess"
+          ]
+        }
+      }
+    },
+    "operations/listShares": {
+      "hash": "5dcfe375497ecebd24f87276",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the share links for a base, its views, and its extensions.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn"
+          },
+          "read": [
+            "shares[0].shareId",
+            "shares[0].state"
+          ]
+        }
+      }
+    },
+    "operations/manageShare": {
+      "hash": "8daf1fd65086b36c27afd866",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enables or disables a share link in a base.",
+        "notes": "Workspace sharing restrictions apply when enabling a share. Disabling one is exempt from them.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "shareId": "shrA8tK6pC2yNf9Ds",
+            "state": "disabled"
+          }
+        }
+      }
+    },
+    "operations/deleteShare": {
+      "hash": "8950b40d25fb85b4a3d1ef2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a share link from a base.",
+        "notes": "Deletion is irreversible. Use `manageShare` to turn the link off temporarily.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "shareId": "shrA8tK6pC2yNf9Ds"
+          }
+        }
+      }
+    },
+    "operations/listTables": {
+      "hash": "43ca6a9027d7e8d45333b911",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the schema of every table in a base, including fields and views.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "include": [
+              "visibleFieldIds"
+            ]
+          },
+          "read": [
+            "tables[0].id",
+            "tables[0].fields"
+          ]
+        }
+      }
+    },
+    "operations/createTable": {
+      "hash": "41c64f7b09ac36da8f2ea633",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a table to a base and returns its new schema.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "name": "Vendors",
+            "description": "Suppliers for the launch event",
+            "fields": [
+              {
+                "name": "Company",
+                "type": "singleLineText"
+              },
+              {
+                "name": "Website",
+                "type": "url"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "primaryFieldId"
+          ]
+        }
+      }
+    },
+    "operations/updateTable": {
+      "hash": "f3f91934cd6ef94a840b302b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a table's name, description, or date dependency settings.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "name": "Launch Tasks"
+          },
+          "read": [
+            "name",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/createField": {
+      "hash": "d8cf4ae362eca9a502b52fce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a new field to a table.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableId": "tblR7pN2kW5dGs9Mq",
+            "body": {
+              "name": "Notes",
+              "type": "multilineText"
+            }
+          },
+          "read": [
+            "id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/updateField": {
+      "hash": "fbff218f167bc83d137869f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name, description, or formula of an existing field.",
+        "notes": "Supply at least one of `name`, `description`, or `options`.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableId": "tblR7pN2kW5dGs9Mq",
+            "columnId": "fldC2zT6mB8rKh5Wv",
+            "name": "Assignee",
+            "description": "Person responsible for this task"
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/listViews": {
+      "hash": "7479d0a65aeedf2b29ed9bf5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all views across the tables in a base.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn"
+          },
+          "read": [
+            "views[0].id",
+            "views[0].type"
+          ]
+        }
+      }
+    },
+    "operations/getViewMetadata": {
+      "hash": "7872b5f539e7b15f19d61533",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name and type of one view, and optionally the fields it shows.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "viewId": "viwP5gS1jD7fNx3Ly",
+            "include": [
+              "visibleFieldIds"
+            ]
+          },
+          "read": [
+            "name",
+            "visibleFieldIds"
+          ]
+        }
+      }
+    },
+    "operations/deleteView": {
+      "hash": "852f52ab3d002d3af13378e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a view from a base.",
+        "notes": "Available on enterprise plans with the `workspacesAndBases:write` scope.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "viewId": "viwP5gS1jD7fNx3Ly"
+          }
+        }
+      }
+    },
+    "operations/getUserGroup": {
+      "hash": "2c96edb3d443be29984bed11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an enterprise user group's details and members.",
+        "notes": "You must be a member of the group or an enterprise admin to include its `collaborations`.",
+        "example": {
+          "args": {
+            "groupId": "ugpB3nR7zM2yFc6Js",
+            "include": [
+              "collaborations"
+            ]
+          },
+          "read": [
+            "name",
+            "members[0].email"
+          ]
+        }
+      }
+    },
+    "operations/whoami": {
+      "hash": "c51f347756150ebe64d148f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the ID of the user behind the token.",
+        "notes": "`email` appears only when the token has `user.email:read`, and `scopes` appears only for OAuth tokens.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/createWorkspace": {
+      "hash": "ddcdc691eaf42f61d416a359",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a workspace inside an enterprise account.",
+        "notes": "The caller must be an active admin of the enterprise account and becomes the owner of the new workspace.",
+        "example": {
+          "args": {
+            "enterpriseAccountId": "entG6rM1zT5qXs3Bv",
+            "name": "Field Marketing"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceCollaborators": {
+      "hash": "d7b094084fc97d1fa12dcfac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a workspace's bases and sharing restrictions, plus collaborators or invites on request.",
+        "example": {
+          "args": {
+            "workspaceId": "wspT6kL1xG4pVb8Nd",
+            "include": [
+              "collaborators"
+            ]
+          },
+          "read": [
+            "baseIds",
+            "individualCollaborators.workspaceCollaborators"
+          ]
+        }
+      }
+    },
+    "operations/deleteWorkspace": {
+      "hash": "b9a26e21f6e995215633f968",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a workspace and cuts off access to every base in it.",
+        "notes": "Move any bases you still need with `moveBase` first. Only workspace owners see the deleted workspace in their trash.",
+        "example": {
+          "args": {
+            "workspaceId": "wspE9sW5hQ2mZr7Cf"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/addWorkspaceCollaborator": {
+      "hash": "c69eefec79049a76d93b8b00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds one user or group to a workspace with a given permission level.",
+        "example": {
+          "args": {
+            "workspaceId": "wspT6kL1xG4pVb8Nd",
+            "collaborators": [
+              {
+                "user": {
+                  "id": "usrH8dQ4vA9kTe2Wm"
+                },
+                "permissionLevel": "create"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/updateWorkspaceCollaborator": {
+      "hash": "a40604da38682c27d2a377f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a collaborator's permission level on a workspace.",
+        "example": {
+          "args": {
+            "workspaceId": "wspT6kL1xG4pVb8Nd",
+            "userOrGroupId": "usrH8dQ4vA9kTe2Wm",
+            "permissionLevel": "owner"
+          }
+        }
+      }
+    },
+    "operations/deleteWorkspaceCollaborator": {
+      "hash": "607fa1d6d3bac68a71e05aef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user or group from a workspace.",
+        "example": {
+          "args": {
+            "workspaceId": "wspT6kL1xG4pVb8Nd",
+            "userOrGroupId": "usrH8dQ4vA9kTe2Wm"
+          }
+        }
+      }
+    },
+    "operations/deleteWorkspaceInvite": {
+      "hash": "f833bf82bee2d08c5b343240",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an invitation to a workspace.",
+        "example": {
+          "args": {
+            "workspaceId": "wspT6kL1xG4pVb8Nd",
+            "inviteId": "invQ7bD2nR9eLz4Tw"
+          }
+        }
+      }
+    },
+    "operations/moveBase": {
+      "hash": "f817aad574cce1306a3bdc53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a base from one enterprise workspace to another.",
+        "notes": "`workspaceId` is the workspace that currently holds the base. Both workspaces must belong to the enterprise.",
+        "example": {
+          "args": {
+            "workspaceId": "wspT6kL1xG4pVb8Nd",
+            "baseId": "appD6yH1sF9cJb4Xe",
+            "targetWorkspaceId": "wspE9sW5hQ2mZr7Cf",
+            "targetIndex": 0
+          }
+        }
+      }
+    },
+    "operations/updateWorkspaceRestrictions": {
+      "hash": "0d814826d215b99e3e7af981",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets whether only owners can create invites and share links in a workspace.",
+        "example": {
+          "args": {
+            "workspaceId": "wspT6kL1xG4pVb8Nd",
+            "inviteCreationRestriction": "onlyOwners",
+            "shareCreationRestriction": "onlyOwners"
+          }
+        }
+      }
+    },
+    "operations/listRecords": {
+      "hash": "b60f5c5340a168b834a08c74",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists records in a table, with optional filtering, sorting, and view selection.",
+        "notes": "Pages hold at most 100 records. Airtable omits empty fields from each record and rejects URLs of 16,000 characters or more.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "filterByFormula": "{Status} = 'In progress'",
+            "sort": [
+              {
+                "field": "Due",
+                "direction": "asc"
+              }
+            ],
+            "pageSize": 50
+          },
+          "read": [
+            "records[0].id",
+            "offset"
+          ]
+        }
+      }
+    },
+    "operations/createRecord": {
+      "hash": "2823e4778dbd46e2adfb1e38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates one or more records in a table.",
+        "notes": "A single record can also go in the top-level `fields` argument, in which case the result is the record itself. Set `typecast` to let Airtable convert string values on a best-effort basis.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "records": [
+              {
+                "fields": {
+                  "Name": "Draft press release",
+                  "Status": "Planned"
+                }
+              },
+              {
+                "fields": {
+                  "Name": "Book venue",
+                  "Status": "Planned"
+                }
+              }
+            ]
+          },
+          "read": [
+            "records[0].id"
+          ]
+        }
+      }
+    },
+    "operations/updateRecords": {
+      "hash": "2fde78d1d2591340c1f6ea79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates several records in one request, or upserts them by matching fields.",
+        "notes": "Each `id` is required unless `performUpsert` is set. An upsert fails if a record matches more than one existing record.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "performUpsert": {
+              "fieldsToMergeOn": [
+                "Name"
+              ]
+            },
+            "records": [
+              {
+                "fields": {
+                  "Name": "Book venue",
+                  "Status": "Done"
+                }
+              },
+              {
+                "fields": {
+                  "Name": "Order signage",
+                  "Status": "Planned"
+                }
+              }
+            ]
+          },
+          "read": [
+            "createdRecords",
+            "updatedRecords"
+          ]
+        }
+      }
+    },
+    "operations/deleteRecords": {
+      "hash": "2ffc5437544e1921c85093ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes several records from a table by ID.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "records": [
+              "recF4hJ8bX1tVc6Za",
+              "recM9wE3qL7nYu2Pd"
+            ]
+          },
+          "read": [
+            "records[0].deleted",
+            "records[0].id"
+          ]
+        }
+      }
+    },
+    "operations/postSyncApiEndpoint": {
+      "hash": "6f37fcdb12f6de8f8b959f3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends CSV data to be synced into a Sync API table.",
+        "notes": "Set up the sync in Airtable first to get its ID. Each request accepts up to 10,000 rows, 500 columns, and 2 MB, with a limit of 20 requests per 5 minutes per base.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "apiEndpointSyncId": "eZS4xN4S"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/getRecord": {
+      "hash": "d380eb188ab44fe03b2a6dae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a single record by ID.",
+        "notes": "If the record is absent from the given table, Airtable searches the whole base and returns the record from wherever it lives.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recF4hJ8bX1tVc6Za"
+          },
+          "read": [
+            "fields",
+            "createdTime"
+          ]
+        }
+      }
+    },
+    "operations/replaceRecord": {
+      "hash": "ca1bd29c28c71c33444429d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a record's cell values and clears every field left out of the request.",
+        "notes": "This PUT call is destructive. Use `updateRecord` to change only the fields you send.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recF4hJ8bX1tVc6Za",
+            "fields": {
+              "Name": "Draft press release",
+              "Status": "In progress",
+              "Due": "2026-06-12"
+            }
+          },
+          "read": [
+            "id",
+            "fields"
+          ]
+        }
+      }
+    },
+    "operations/updateRecord": {
+      "hash": "918b33c36f4d906ea1b10794",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected fields on one record and leaves the others as they are.",
+        "notes": "Without the `data.records:read` scope, the returned record contains only the fields you wrote.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recF4hJ8bX1tVc6Za",
+            "fields": {
+              "Status": "Done"
+            }
+          },
+          "read": [
+            "id",
+            "fields"
+          ]
+        }
+      }
+    },
+    "operations/deleteRecord": {
+      "hash": "d196bc75d8b0e4a37dc5b8fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one record from a table.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recM9wE3qL7nYu2Pd"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listComments": {
+      "hash": "cfaf07b1bc6eefe93149341f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comments on a record, newest first.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recF4hJ8bX1tVc6Za",
+            "pageSize": 20
+          },
+          "read": [
+            "comments[0].text",
+            "comments[0].author.email"
+          ]
+        }
+      }
+    },
+    "operations/createComment": {
+      "hash": "2732762f696400d36cd09c2d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a comment or a threaded reply on a record.",
+        "notes": "Mention a user with `@[userId]` syntax in `text`, and set `parentCommentId` to reply in a thread.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recF4hJ8bX1tVc6Za",
+            "text": "Legal approved the final copy. @[usrH8dQ4vA9kTe2Wm] can you schedule it?"
+          },
+          "read": [
+            "id",
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/updateComment": {
+      "hash": "be3d73f2fb4b6761bdaa49b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the text of a comment you wrote.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recF4hJ8bX1tVc6Za",
+            "rowCommentId": "comJ5mX3gV8wBq1Hr",
+            "text": "Legal approved the final copy this morning."
+          },
+          "read": [
+            "text",
+            "lastUpdatedTime"
+          ]
+        }
+      }
+    },
+    "operations/deleteComment": {
+      "hash": "c27c37c6fcd75153763c40c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a comment from a record.",
+        "notes": "You can delete only your own comments unless you are an enterprise admin.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recF4hJ8bX1tVc6Za",
+            "rowCommentId": "comJ5mX3gV8wBq1Hr"
+          },
+          "read": [
+            "deleted",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateDateDependencyMetadata": {
+      "hash": "46011fd18a82fabaa6a788e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the dependency type and buffer between a record and one of its linked predecessors.",
+        "notes": "Pass the successor as `recordId`. The predecessor must already be linked in the successor's predecessor field.",
+        "example": {
+          "args": {
+            "baseId": "appK3mQ8vT2wLz7Rn",
+            "tableIdOrName": "tblR7pN2kW5dGs9Mq",
+            "recordId": "recM9wE3qL7nYu2Pd",
+            "predecessorRecordId": "recF4hJ8bX1tVc6Za",
+            "dateDependencyMetadata": {
+              "dependencyType": "finishToStart",
+              "buffer": 2
+            }
+          },
+          "read": [
+            "id",
+            "fields"
+          ]
+        }
+      }
+    }
+  }
+}

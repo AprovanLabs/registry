@@ -1,3 +1,4 @@
+import { validateSchema } from "@utdk/docs";
 import { assertProviderManifest } from "@utdk/protocol";
 import { describe, expect, it } from "vitest";
 import { compileProvider } from "./compile.js";
@@ -26,6 +27,58 @@ function compile(paths: Record<string, unknown>, extra: Record<string, unknown> 
 }
 
 describe("compileProvider", () => {
+  describe("additionalProperties: false beside a composition", () => {
+    const closed = (name: string) => ({
+      type: "object",
+      properties: { [name]: { type: "string" } },
+      required: [name],
+      additionalProperties: false,
+    });
+    const inputFor = (schema: unknown) =>
+      compile({
+        "/items": {
+          post: {
+            operationId: "create",
+            responses: ok,
+            requestBody: { required: true, content: { "application/json": { schema } } },
+          },
+        },
+      }).manifest.tools[0]!.inputSchema;
+
+    it("merges closed allOf parts that forbid each other's properties", () => {
+      const input = inputFor({
+        type: "object",
+        additionalProperties: false,
+        allOf: [closed("url"), closed("model")],
+      });
+      expect(validateSchema(input, { body: { url: "u", model: "m" } })).toEqual([]);
+      expect(validateSchema(input, { body: { url: "u", model: "m", extra: 1 } })).toHaveLength(1);
+      expect(validateSchema(input, { body: { url: "u" } })).toHaveLength(1);
+    });
+
+    it("moves the closure onto oneOf options it would otherwise reject", () => {
+      const { additionalProperties: _open, ...byId } = closed("id");
+      const input = inputFor({
+        type: "object",
+        properties: { owner: { additionalProperties: false, oneOf: [byId, closed("slug")] } },
+      });
+      expect(validateSchema(input, { owner: { id: "1" } })).toEqual([]);
+      expect(validateSchema(input, { owner: { slug: "s" } })).toEqual([]);
+      expect(validateSchema(input, { owner: { id: "1", extra: 1 } })).toHaveLength(1);
+    });
+
+    it("leaves satisfiable compositions unchanged", () => {
+      const owner = {
+        type: "object",
+        properties: { id: { type: "string" } },
+        additionalProperties: false,
+        oneOf: [{ required: ["id"] }, { required: ["slug"] }],
+      };
+      const input = inputFor({ type: "object", properties: { owner } });
+      expect((input.properties as Record<string, unknown>).owner).toEqual(owner);
+    });
+  });
+
   it("keeps multi-segment path values and rewrites relocated paths", () => {
     const { clientToolMap } = compile(
       {

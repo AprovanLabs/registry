@@ -1,0 +1,1651 @@
+{
+  "schemaVersion": 1,
+  "provider": "mistral",
+  "units": {
+    "overview": {
+      "hash": "bcff65f502c4f48461ae88ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Mistral AI API gives applications hosted access to Mistral's models for text generation, embeddings, document extraction, speech, and content moderation, plus stored agents and document libraries for building assistants.",
+        "audience": "Developers and product teams adding language, document, and audio intelligence to their applications.",
+        "capabilities": [
+          "Generate chat replies with tool calling and structured output",
+          "Create embeddings for semantic search",
+          "Extract Markdown and tables from PDFs and images with OCR",
+          "Transcribe audio recordings and synthesize speech",
+          "Screen text and conversations with moderation models",
+          "Run large workloads asynchronously with batch jobs",
+          "Build reusable agents and keep multi-turn conversations on the server",
+          "Index documents in libraries that agents can search"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "d25bce7218c998de5be099c9",
+      "refs": "30483cbe3e7e0ce4e332088e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Open Mistral Studio at https://console.mistral.ai/api-keys, create an API key, and copy it before closing the dialog. Connect that key as this provider's credential. Your account needs a plan with API access.",
+        "call": {
+          "operation": "models.list",
+          "args": {},
+          "description": "Lists the models this key can use.",
+          "read": [
+            "data[0].id",
+            "data[0].max_context_length"
+          ]
+        },
+        "result": "This prints the ID of the first available model and the size of its context window in tokens, which confirms the key works."
+      }
+    },
+    "authentication": {
+      "hash": "ff68797b43ad0702ac9e292a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Mistral API accepts an API key sent as a Bearer token in the `Authorization` header. Each key belongs to one workspace and uses that workspace's resources. Keys have no general permission scopes, only a connector access setting chosen at creation.",
+        "setup": [
+          "Sign in to Mistral Studio and open **API Keys** at https://console.mistral.ai/api-keys.",
+          "Select **New key** and give the key a name that identifies the application.",
+          "Set an expiration date. An organization or workspace policy may cap how long keys stay valid.",
+          "Choose a connector access scope. Keep the default for automation.",
+          "Create the key and copy it immediately, because Mistral shows the full value only once.",
+          "Store the key as this provider's credential, then call `whoami.list` to confirm which workspace it uses."
+        ],
+        "scopes": [
+          {
+            "name": "Shared connectors only",
+            "description": "The default. Allows connectors shared with the workspace and excludes private ones."
+          },
+          {
+            "name": "Private and shared connectors",
+            "description": "Adds the key creator's private connectors and allows creating private, user-owned libraries."
+          }
+        ],
+        "docsUrl": "https://docs.mistral.ai/getting-started/quickstarts/studio/activate-and-generate-api-key"
+      }
+    },
+    "guides": {
+      "hash": "4ad9a63ae07d385245a1000b",
+      "refs": "5d537c3149a53185ae0c30b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "summarize-document",
+            "title": "Summarize a PDF with OCR",
+            "summary": "Extract the text of a document page and have a chat model summarize it.",
+            "steps": [
+              {
+                "title": "Extract the first page",
+                "body": "OCR numbers pages from 0 and returns each one as Markdown.",
+                "call": {
+                  "as": "scan",
+                  "operation": "ocr.create",
+                  "args": {
+                    "model": "mistral-ocr-latest",
+                    "document": {
+                      "type": "document_url",
+                      "document_url": "https://arxiv.org/pdf/2410.07073"
+                    },
+                    "pages": [
+                      0
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Summarize the text",
+                "body": "Pass the extracted Markdown to a chat model after a system instruction.",
+                "call": {
+                  "as": "summary",
+                  "operation": "chat.createCompletions",
+                  "args": {
+                    "model": "mistral-small-latest",
+                    "max_tokens": 200,
+                    "messages": [
+                      {
+                        "role": "system",
+                        "content": "Summarize this document page in three bullet points."
+                      },
+                      {
+                        "role": "user"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "messages[1].content": "scan.pages[0].markdown"
+                  }
+                },
+                "show": [
+                  "summary.choices[0].message.content"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "run-batch-job",
+            "title": "Classify support tickets in a batch",
+            "summary": "Confirm the model is available, queue an inline batch job, and check its progress.",
+            "steps": [
+              {
+                "title": "Check the model",
+                "body": "Look up the model first so a misspelled or retired ID fails before you submit the job.",
+                "call": {
+                  "as": "model",
+                  "operation": "models.get",
+                  "args": {
+                    "model_id": "mistral-small-latest"
+                  }
+                },
+                "show": [
+                  "model.max_context_length"
+                ]
+              },
+              {
+                "title": "Queue the job",
+                "body": "Small batches can carry their requests inline. Give each one a `custom_id` so you can match results to tickets. Larger workloads use uploaded `.jsonl` files in `input_files`.",
+                "call": {
+                  "as": "job",
+                  "operation": "batch.createJobs",
+                  "args": {
+                    "endpoint": "/v1/chat/completions",
+                    "timeout_hours": 24,
+                    "requests": [
+                      {
+                        "custom_id": "ticket-1042",
+                        "body": {
+                          "max_tokens": 20,
+                          "messages": [
+                            {
+                              "role": "user",
+                              "content": "Classify as billing or shipping: My parcel arrived damaged."
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "custom_id": "ticket-1043",
+                        "body": {
+                          "max_tokens": 20,
+                          "messages": [
+                            {
+                              "role": "user",
+                              "content": "Classify as billing or shipping: I was charged twice."
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "model": "model.id"
+                  }
+                }
+              },
+              {
+                "title": "Check progress",
+                "body": "Repeat this call until the status reaches `SUCCESS` or another final state. You can then download `output_file` with `files.listContent`.",
+                "call": {
+                  "as": "progress",
+                  "operation": "batch.getJobs",
+                  "args": {},
+                  "bind": {
+                    "job_id": "job.id"
+                  }
+                },
+                "show": [
+                  "progress.status",
+                  "progress.completed_requests"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "chat-with-agent",
+            "title": "Hold a conversation with an agent",
+            "summary": "Create an agent with web search, ask a question, and follow up in the same conversation.",
+            "steps": [
+              {
+                "title": "Create the agent",
+                "body": "The agent stores the model, instructions, and tools so every conversation reuses them.",
+                "call": {
+                  "as": "agent",
+                  "operation": "agents.create",
+                  "args": {
+                    "model": "mistral-medium-latest",
+                    "name": "Travel researcher",
+                    "instructions": "Answer travel questions briefly and cite recent sources.",
+                    "tools": [
+                      {
+                        "type": "web_search"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Start a conversation",
+                "body": "Mistral runs the agent's tools and stores the exchange.",
+                "call": {
+                  "as": "conversation",
+                  "operation": "conversations.create",
+                  "args": {
+                    "inputs": "What is the fastest train from Paris to Lyon?"
+                  },
+                  "bind": {
+                    "agent_id": "agent.id"
+                  }
+                },
+                "show": [
+                  "conversation.outputs"
+                ]
+              },
+              {
+                "title": "Ask a follow-up",
+                "body": "Send only the new question. The stored history supplies the context.",
+                "call": {
+                  "as": "followUp",
+                  "operation": "conversations.update",
+                  "args": {
+                    "inputs": "Which station in Paris does it leave from?"
+                  },
+                  "bind": {
+                    "conversation_id": "conversation.conversation_id"
+                  }
+                },
+                "show": [
+                  "followUp.outputs[0].content"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build-knowledge-library",
+            "title": "Give an agent a document library",
+            "summary": "Create a library, add a document, wait for indexing, and connect the library to an agent.",
+            "steps": [
+              {
+                "title": "Create a library",
+                "body": "A workspace-owned library is available to others in the same workspace.",
+                "call": {
+                  "as": "library",
+                  "operation": "libraries.create",
+                  "args": {
+                    "name": "Support handbook",
+                    "owner_type": "Workspace"
+                  }
+                }
+              },
+              {
+                "title": "Upload a document",
+                "body": "The upload returns right away and indexing happens in the background.",
+                "call": {
+                  "as": "policy",
+                  "operation": "libraries.createDocuments",
+                  "args": {
+                    "file": "Returns policy: damaged books can be returned within 30 days for a full refund or a replacement copy."
+                  },
+                  "bind": {
+                    "library_id": "library.id"
+                  }
+                }
+              },
+              {
+                "title": "Wait for indexing",
+                "body": "Poll until `process_status` is `done`. Search cannot find the document before then.",
+                "call": {
+                  "as": "indexing",
+                  "operation": "libraries.listDocumentsStatus",
+                  "args": {},
+                  "bind": {
+                    "library_id": "library.id",
+                    "document_id": "policy.id"
+                  }
+                },
+                "show": [
+                  "indexing.process_status"
+                ]
+              },
+              {
+                "title": "Connect the library to an agent",
+                "body": "The `document_library` tool lets the agent search the handbook during conversations.",
+                "call": {
+                  "as": "agent",
+                  "operation": "agents.create",
+                  "args": {
+                    "model": "mistral-medium-latest",
+                    "name": "Support assistant",
+                    "instructions": "Answer customer questions using only the support handbook.",
+                    "tools": [
+                      {
+                        "type": "document_library"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "tools[0].library_ids[0]": "library.id"
+                  }
+                },
+                "show": [
+                  "agent.id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "666d9dae8e11c6db55564481",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Pagination depends on the resource. `conversations.list`, `files.list`, `batch.listJobs`, `agents.listVersions`, and `libraries.listDocuments` take a zero-based `page` and a `page_size`. `files.list` and `batch.listJobs` report a `total`, and `libraries.listDocuments` reports `pagination.has_more`. `agents.listPages` and `libraries.list` use cursors: pass `next_page_token` back as `page_token` until no token comes back.",
+        "errors": "Most inference errors include a `message` along with a four-digit `code` and a `type`. A 400 points to a rejected value, such as code `1500` for an unknown model. A 401 means the key is missing, invalid, or expired and carries only a `detail` field. A 402 signals a billing block such as exhausted credits or a reached spending limit. Many endpoints report schema validation failures with 422.",
+        "rateLimits": "Mistral limits tokens per minute and requests per second for each model across your organization. The limits depend on a group based on spend over the last 30 days, and Admin shows them under **Rate limits**. Going over can lower your priority, and fixed limits or a busy model produce 429. Capacity shortages can also return 503. Retry both with exponential backoff, watch the `x-ratelimit-*` headers, and move bulk work to `batch.createJobs`.",
+        "webhooks": "None of the operations in this provider emit webhooks. To follow asynchronous work, poll `batch.getJobs` until a batch job leaves `QUEUED` and `RUNNING`, and poll `libraries.listDocumentsStatus` until a document is processed."
+      }
+    },
+    "groups": {
+      "hash": "d67bc73a0d1e9bb05ae7e993",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "text-generation",
+            "title": "Text generation and embeddings",
+            "summary": "Generate chat replies, responses, code completions, and embedding vectors.",
+            "operations": [
+              "chat.createCompletions",
+              "responses.create",
+              "responses.createInputTokens",
+              "fim.createCompletions",
+              "embeddings.create"
+            ]
+          },
+          {
+            "id": "moderation",
+            "title": "Moderation and classification",
+            "summary": "Score text and conversations for safety or with custom classifiers.",
+            "operations": [
+              "moderations.create",
+              "chat.createModerations",
+              "chat.createClassifications"
+            ]
+          },
+          {
+            "id": "documents-and-audio",
+            "title": "OCR and audio",
+            "summary": "Extract text from documents and convert between speech and text.",
+            "operations": [
+              "ocr.create",
+              "audio.createTranscriptions",
+              "audio.createSpeech"
+            ]
+          },
+          {
+            "id": "batch",
+            "title": "Batch jobs",
+            "summary": "Queue, track, and cancel asynchronous inference jobs.",
+            "operations": [
+              "batch.createJobs",
+              "batch.listJobs",
+              "batch.getJobs",
+              "batch.cancelJobs",
+              "batch.deleteJobs"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Upload and retrieve files used by batch and OCR requests.",
+            "operations": [
+              "files.list",
+              "files.create",
+              "files.get",
+              "files.delete",
+              "files.listContent",
+              "files.listUrl"
+            ]
+          },
+          {
+            "id": "agents",
+            "title": "Agents",
+            "summary": "Create agents and manage their versions and aliases.",
+            "operations": [
+              "agents.create",
+              "agents.listPages",
+              "agents.get",
+              "agents.update",
+              "agents.delete",
+              "agents.updateVersion",
+              "agents.listVersions",
+              "agents.getVersions",
+              "agents.listAliases",
+              "agents.setAliases",
+              "agents.clearAliases",
+              "agents.createCompletions"
+            ]
+          },
+          {
+            "id": "conversations",
+            "title": "Conversations",
+            "summary": "Run and inspect multi-turn conversations stored by Mistral.",
+            "operations": [
+              "conversations.create",
+              "conversations.update",
+              "conversations.list",
+              "conversations.get",
+              "conversations.listHistory",
+              "conversations.listMessages",
+              "conversations.restart",
+              "conversations.delete"
+            ]
+          },
+          {
+            "id": "libraries",
+            "title": "Libraries",
+            "summary": "Manage document libraries and the documents indexed in them.",
+            "operations": [
+              "libraries.list",
+              "libraries.create",
+              "libraries.get",
+              "libraries.update",
+              "libraries.delete",
+              "libraries.listDocuments",
+              "libraries.createDocuments",
+              "libraries.getDocuments",
+              "libraries.updateDocuments",
+              "libraries.deleteDocuments",
+              "libraries.listDocumentsTextContent",
+              "libraries.listDocumentsStatus",
+              "libraries.listDocumentsSignedUrl",
+              "libraries.listDocumentsExtractedTextSignedUrl",
+              "libraries.reprocessDocuments"
+            ]
+          },
+          {
+            "id": "models-and-account",
+            "title": "Models and identity",
+            "summary": "Look up available models and the identity behind the credential.",
+            "operations": [
+              "models.list",
+              "models.get",
+              "models.delete",
+              "whoami.list"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/audio.createSpeech": {
+      "hash": "eec7875b65d6f39498e8ebd3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Synthesizes spoken audio from text in a chosen voice.",
+        "notes": "`audio_data` is Base64-encoded audio, and the format defaults to `mp3`. Choose the voice with either `voice_id` or `ref_audio`, since the two cannot be combined.",
+        "example": {
+          "args": {
+            "model": "voxtral-mini-tts-3-0",
+            "input": "The order has shipped and should arrive on Thursday.",
+            "voice_id": "gb_jane_neutral",
+            "response_format": "mp3"
+          },
+          "read": [
+            "audio_data"
+          ]
+        }
+      }
+    },
+    "operations/models.list": {
+      "hash": "7b5351d70cfe758a3177c83f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the models available to the caller with their capabilities.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].max_context_length"
+          ]
+        }
+      }
+    },
+    "operations/models.get": {
+      "hash": "f0107ad893a5ba86456d97bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the capabilities, context length, and deprecation details of one model.",
+        "notes": "When `deprecation` is set, `deprecation_replacement_model` names the model to move to.",
+        "example": {
+          "args": {
+            "model_id": "mistral-small-latest"
+          },
+          "read": [
+            "max_context_length",
+            "capabilities"
+          ]
+        }
+      }
+    },
+    "operations/models.delete": {
+      "hash": "cf1ea2363797d6deb1be66ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a fine-tuned model.",
+        "notes": "Only custom fine-tuned models can be deleted. Mistral has deprecated its fine-tuning API.",
+        "example": {
+          "args": {
+            "model_id": "ft:open-mistral-7b:587a6b57:20260115:7ee77325"
+          },
+          "read": [
+            "id",
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/responses.create": {
+      "hash": "68fd4ea599ae4388019824cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a stateless model response from text, image, or file input.",
+        "notes": "Mistral does not store responses, so `previous_response_id` is unavailable. For a follow-up turn, resend the full history in `input`, including earlier output items and function results. Only client-executed function tools are supported.",
+        "example": {
+          "args": {
+            "model": "mistral-large-4",
+            "instructions": "You are a concise support assistant for an online bookstore.",
+            "input": "How do I return a damaged hardcover?",
+            "max_output_tokens": 300
+          },
+          "read": [
+            "status",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/responses.createInputTokens": {
+      "hash": "5cd39d94dd37ad6f6c8be549",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the input tokens of a Responses request without generating output.",
+        "notes": "The count covers `instructions` and `tools` as well as `input`.",
+        "example": {
+          "args": {
+            "model": "mistral-large-4",
+            "instructions": "You are a concise support assistant for an online bookstore.",
+            "input": "How do I return a damaged hardcover?"
+          },
+          "read": [
+            "input_tokens"
+          ]
+        }
+      }
+    },
+    "operations/conversations.list": {
+      "hash": "2a467d5d5b7f44650c733534",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists stored conversations in order of creation time.",
+        "example": {
+          "args": {
+            "page": 0,
+            "page_size": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/conversations.create": {
+      "hash": "f94eac2767d611dae593f98d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a stateful conversation with a model or agent and returns its reply.",
+        "notes": "Target either `model` or `agent_id`. Built-in tools run on the server before the call returns. Set `store` to false to keep the conversation off Mistral's servers.",
+        "example": {
+          "args": {
+            "model": "mistral-medium-latest",
+            "name": "Return policy question",
+            "inputs": "How do I return a damaged hardcover?",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          },
+          "read": [
+            "conversation_id",
+            "outputs[0].content"
+          ]
+        }
+      }
+    },
+    "operations/conversations.get": {
+      "hash": "381258f1c8fa5ea120d83db4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata of one stored conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "conv_06835eacdc9c7d5c8000a4cccf04152d"
+          },
+          "read": [
+            "id",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/conversations.update": {
+      "hash": "aee6f6df0a13b49517385662",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Appends new input to an existing conversation and generates the next reply.",
+        "notes": "Send only the new turn, because Mistral keeps the history. Return a client-side function's output as a `function.result` entry in `inputs`.",
+        "example": {
+          "args": {
+            "conversation_id": "conv_06835eacdc9c7d5c8000a4cccf04152d",
+            "inputs": "And how long does the refund take?"
+          },
+          "read": [
+            "outputs[0].content",
+            "usage.total_tokens"
+          ]
+        }
+      }
+    },
+    "operations/conversations.delete": {
+      "hash": "0aa05d2579b15fc32580a148",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "conv_06835eacdc9c7d5c8000a4cccf04152d"
+          }
+        }
+      }
+    },
+    "operations/conversations.listHistory": {
+      "hash": "23d34dc1b14c10ff0f0d853c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every entry in a conversation, including tool executions and function calls.",
+        "example": {
+          "args": {
+            "conversation_id": "conv_06835eacdc9c7d5c8000a4cccf04152d"
+          },
+          "read": [
+            "entries[0].id",
+            "entries[0].type"
+          ]
+        }
+      }
+    },
+    "operations/conversations.listMessages": {
+      "hash": "90e1fad9a5e6f38ebb81d192",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns only the message entries of a conversation.",
+        "example": {
+          "args": {
+            "conversation_id": "conv_06835eacdc9c7d5c8000a4cccf04152d"
+          },
+          "read": [
+            "messages[0].role",
+            "messages[0].content"
+          ]
+        }
+      }
+    },
+    "operations/conversations.restart": {
+      "hash": "28716d1e9ceead5dc57c3d2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Branches into a new conversation from a chosen entry of an existing one.",
+        "notes": "The result carries a new `conversation_id`. Find the entry to branch from with `conversations.listHistory`.",
+        "example": {
+          "args": {
+            "conversation_id": "conv_06835eacdc9c7d5c8000a4cccf04152d",
+            "from_entry_id": "msg_06835eacdcdd75da8000d3870eaf9e0f",
+            "inputs": "Can I get a replacement copy shipped instead?"
+          },
+          "read": [
+            "conversation_id",
+            "outputs[0].content"
+          ]
+        }
+      }
+    },
+    "operations/agents.create": {
+      "hash": "8fa1f9d75fa870e59ef336f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reusable agent with its own model, instructions, and tools.",
+        "notes": "Built-in tools include `web_search`, `code_interpreter`, `image_generation`, and `document_library`. Use the returned ID with `conversations.create`. Mistral now points new agent work toward its Agents SDK.",
+        "example": {
+          "args": {
+            "model": "mistral-medium-latest",
+            "name": "Support assistant",
+            "description": "Answers customer questions about orders and returns.",
+            "instructions": "Answer in two or three friendly sentences.",
+            "tools": [
+              {
+                "type": "web_search"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/agents.listPages": {
+      "hash": "0f86ddb57e970156d2089947",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a page of the agents the caller is allowed to see.",
+        "example": {
+          "args": {
+            "search": "support",
+            "page_size": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/agents.get": {
+      "hash": "938f6e1a7420287308277d38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an agent's current configuration or a version chosen by number or alias.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365",
+            "agent_version": "production"
+          },
+          "read": [
+            "version",
+            "instructions"
+          ]
+        }
+      }
+    },
+    "operations/agents.update": {
+      "hash": "74141059347c503b586a50f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes an agent's configuration and saves the change as a new version.",
+        "notes": "Earlier versions stay available, so you can roll back with `agents.updateVersion`. Record what changed in `version_message`.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365",
+            "instructions": "Answer in two or three friendly sentences and link to the relevant help article.",
+            "version_message": "Ask for help article links"
+          },
+          "read": [
+            "version",
+            "versions"
+          ]
+        }
+      }
+    },
+    "operations/agents.delete": {
+      "hash": "8ae2862c0a50a60b415d21ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an agent.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365"
+          }
+        }
+      }
+    },
+    "operations/agents.updateVersion": {
+      "hash": "8b76a87c48ff57e3b70db731",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Switches the active version of an agent.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365",
+            "version": 0
+          },
+          "read": [
+            "version",
+            "instructions"
+          ]
+        }
+      }
+    },
+    "operations/agents.listVersions": {
+      "hash": "e34c8283c79b06666a5b1a6f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved versions of an agent with their full configuration.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365",
+            "page_size": 10
+          },
+          "read": [
+            "[0].version",
+            "[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/agents.getVersions": {
+      "hash": "b459976c60a5c7a011b7d9cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration an agent had at a specific version number.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365",
+            "version": "1"
+          },
+          "read": [
+            "version",
+            "instructions"
+          ]
+        }
+      }
+    },
+    "operations/agents.listAliases": {
+      "hash": "99e54ff7b4d49fa1e35346db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an agent's aliases and the version each one points to.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365"
+          },
+          "read": [
+            "[0].alias",
+            "[0].version"
+          ]
+        }
+      }
+    },
+    "operations/agents.setAliases": {
+      "hash": "b8b534f9b8d90a1f6e0a4494",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Points a named alias at a specific version of an agent.",
+        "notes": "Calling this again with an existing alias moves that alias to the new version.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365",
+            "alias": "production",
+            "version": 1
+          },
+          "read": [
+            "alias",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/agents.clearAliases": {
+      "hash": "cfa068958f2bfc57a51241f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one alias from an agent.",
+        "example": {
+          "args": {
+            "agent_id": "ag_0684fe0e0a3c74a28000d9232f713365",
+            "alias": "staging"
+          }
+        }
+      }
+    },
+    "operations/files.list": {
+      "hash": "f40935c9e50c2dbb4519b77e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files stored for the organization.",
+        "example": {
+          "args": {
+            "purpose": "batch",
+            "page_size": 20
+          },
+          "read": [
+            "data[0].id",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/files.create": {
+      "hash": "d719e978923802bce1e7648c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file for use by batch, OCR, and other endpoints.",
+        "notes": "Files can be up to 512 MB. Set `purpose` to match the endpoint that will consume the file.",
+        "example": {
+          "args": {
+            "file": "{\"custom_id\": \"ticket-1042\", \"body\": {\"max_tokens\": 100, \"messages\": [{\"role\": \"user\", \"content\": \"Classify this ticket: My parcel arrived damaged.\"}]}}\n",
+            "purpose": "batch"
+          },
+          "read": [
+            "id",
+            "num_lines"
+          ]
+        }
+      }
+    },
+    "operations/files.get": {
+      "hash": "7ec114a7d13284fdb873a858",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata of one stored file.",
+        "example": {
+          "args": {
+            "file_id": "3f2a9c1e-7b4d-4e8a-9c61-2d5f8a0b7e34"
+          },
+          "read": [
+            "filename",
+            "bytes"
+          ]
+        }
+      }
+    },
+    "operations/files.delete": {
+      "hash": "2eee632988f7359a6ec26845",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored file.",
+        "example": {
+          "args": {
+            "file_id": "3f2a9c1e-7b4d-4e8a-9c61-2d5f8a0b7e34"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/files.listContent": {
+      "hash": "1d94958b9dd0f22695c03c3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the raw contents of a stored file, such as batch results.",
+        "example": {
+          "args": {
+            "file_id": "9b1e6d42-5c3a-4f78-a0d2-6e8f1c4b9a57"
+          }
+        }
+      }
+    },
+    "operations/files.listUrl": {
+      "hash": "3d28223e1a80ac9dad0e6285",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a temporary signed URL for a stored file.",
+        "notes": "`expiry` is measured in hours, from 1 to 168, and defaults to 24.",
+        "example": {
+          "args": {
+            "file_id": "3f2a9c1e-7b4d-4e8a-9c61-2d5f8a0b7e34",
+            "expiry": 12
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/batch.listJobs": {
+      "hash": "0e7e1e4a8d989042d0647f76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists batch inference jobs, filtered by model, status, or creation date.",
+        "example": {
+          "args": {
+            "status": [
+              "RUNNING",
+              "SUCCESS"
+            ],
+            "created_after": "2026-11-01T00:00:00Z",
+            "order_by": "-created"
+          },
+          "read": [
+            "total",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batch.createJobs": {
+      "hash": "d192175d228f9ce2967b4864",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a batch of requests for asynchronous inference on one endpoint.",
+        "notes": "Supply requests inline in `requests`, which the spec caps at 10,000, or reference uploaded `.jsonl` files in `input_files`. Mistral runs batch jobs at a 50% discount. `timeout_hours` ranges from 1 to 168.",
+        "example": {
+          "args": {
+            "endpoint": "/v1/chat/completions",
+            "model": "mistral-small-latest",
+            "requests": [
+              {
+                "custom_id": "ticket-1042",
+                "body": {
+                  "max_tokens": 50,
+                  "messages": [
+                    {
+                      "role": "user",
+                      "content": "Classify this ticket as billing, shipping, or account: My parcel arrived damaged."
+                    }
+                  ]
+                }
+              }
+            ],
+            "metadata": {
+              "team": "support"
+            },
+            "timeout_hours": 24
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/batch.getJobs": {
+      "hash": "b5f566b47aec4d64bad0b400",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and progress counts of a batch job.",
+        "notes": "Once the job finishes, download `output_file` and any `error_file` with `files.listContent`. Set `inline` to true to get results in the `outputs` field.",
+        "example": {
+          "args": {
+            "job_id": "5d7c2e90-1a4b-4c8f-b3e6-9f0a2d7c5b18"
+          },
+          "read": [
+            "status",
+            "completed_requests"
+          ]
+        }
+      }
+    },
+    "operations/batch.deleteJobs": {
+      "hash": "59cd83844a85645dd516eb85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests deletion of a batch job.",
+        "example": {
+          "args": {
+            "job_id": "5d7c2e90-1a4b-4c8f-b3e6-9f0a2d7c5b18"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/batch.cancelJobs": {
+      "hash": "a51ffa92dcdefd09210e0527",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests cancellation of a queued or running batch job.",
+        "notes": "The status can read `CANCELLATION_REQUESTED` before it settles on `CANCELLED`.",
+        "example": {
+          "args": {
+            "job_id": "5d7c2e90-1a4b-4c8f-b3e6-9f0a2d7c5b18"
+          },
+          "read": [
+            "status",
+            "completed_requests"
+          ]
+        }
+      }
+    },
+    "operations/chat.createCompletions": {
+      "hash": "639ef5c7fb407e799cf99c97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates the next assistant message for a list of chat messages.",
+        "notes": "If you set `temperature` to 0, also set `top_p` to 1, because some models default to a lower value and the request is rejected. A `finish_reason` of `length` means `max_tokens` cut the reply short.",
+        "example": {
+          "args": {
+            "model": "mistral-small-latest",
+            "messages": [
+              {
+                "role": "system",
+                "content": "You write short, clear replies for a bookstore's support team."
+              },
+              {
+                "role": "user",
+                "content": "Draft a reply telling a customer their delayed order ships tomorrow."
+              }
+            ],
+            "temperature": 0.3,
+            "max_tokens": 150
+          },
+          "read": [
+            "choices[0].message.content",
+            "choices[0].finish_reason"
+          ]
+        }
+      }
+    },
+    "operations/fim.createCompletions": {
+      "hash": "f89f3e14f48ee01c556ad654",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates the code that fills the gap between a prefix and an optional suffix.",
+        "notes": "This needs a model whose capabilities include `completion_fim`. Mistral deprecated `codestral-2508` on November 30, 2026 and scheduled its retirement for December 31, 2026.",
+        "example": {
+          "args": {
+            "model": "codestral-latest",
+            "prompt": "def apply_discount(price, percent):\n",
+            "suffix": "\n    return round(discounted, 2)",
+            "max_tokens": 64
+          },
+          "read": [
+            "model"
+          ]
+        }
+      }
+    },
+    "operations/agents.createCompletions": {
+      "hash": "28bf578dc9191c44d25521c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a chat completion using a legacy agent's preset configuration.",
+        "notes": "Mistral describes the agents behind this endpoint as deprecated. Agents made with `agents.create` run through `conversations.create`.",
+        "example": {
+          "args": {
+            "agent_id": "ag:ecb0490d:20250613:support-assistant:7ae8d3eb",
+            "messages": [
+              {
+                "role": "user",
+                "content": "How do I change my shipping address?"
+              }
+            ],
+            "max_tokens": 150
+          },
+          "read": [
+            "choices[0].message.content"
+          ]
+        }
+      }
+    },
+    "operations/embeddings.create": {
+      "hash": "9553d72ca0284b0e59e5aba2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns input text into an embedding vector for search or clustering.",
+        "notes": "`output_dimension` and `output_dtype` apply only to models that support them, such as `codestral-embed`.",
+        "example": {
+          "args": {
+            "model": "mistral-embed",
+            "input": "How do I return a damaged hardcover?"
+          },
+          "read": [
+            "data[0].embedding",
+            "usage"
+          ]
+        }
+      }
+    },
+    "operations/moderations.create": {
+      "hash": "f938805f6cd8a3f414d9efad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Scores raw text against safety categories.",
+        "example": {
+          "args": {
+            "model": "mistral-moderation-2603",
+            "input": [
+              "This is the third time my order arrived late and nobody answers."
+            ]
+          },
+          "read": [
+            "results[0].categories",
+            "results[0].category_scores"
+          ]
+        }
+      }
+    },
+    "operations/chat.createModerations": {
+      "hash": "3161c4bddeacc0cf37958346",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Scores a chat exchange for safety with its earlier turns as context.",
+        "example": {
+          "args": {
+            "model": "mistral-moderation-2603",
+            "input": [
+              {
+                "role": "user",
+                "content": "Where is my order?"
+              },
+              {
+                "role": "assistant",
+                "content": "It left our warehouse yesterday and arrives on Thursday."
+              }
+            ]
+          },
+          "read": [
+            "results[0].categories",
+            "results[0].category_scores"
+          ]
+        }
+      }
+    },
+    "operations/ocr.create": {
+      "hash": "7bbfe995417736f887eff645",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Extracts Markdown text and images from the pages of a document.",
+        "notes": "Page numbers start at 0. Pass an uploaded file with `type: \"file\"` and its `file_id`. `document_annotation_prompt` requires a `document_annotation_format` of type `json_schema`.",
+        "example": {
+          "args": {
+            "model": "mistral-ocr-latest",
+            "document": {
+              "type": "document_url",
+              "document_url": "https://arxiv.org/pdf/2410.07073"
+            },
+            "pages": "0-2",
+            "table_format": "html"
+          },
+          "read": [
+            "pages[0].markdown",
+            "usage_info.pages_processed"
+          ]
+        }
+      }
+    },
+    "operations/chat.createClassifications": {
+      "hash": "f23e3062c9e64e26da9cc1a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Scores a chat exchange with a custom fine-tuned classifier.",
+        "notes": "Each result is keyed by the targets the classifier was trained on. This relies on Mistral's legacy fine-tuning feature, which is deprecated.",
+        "example": {
+          "args": {
+            "model": "ft:classifier:ministral-3b-latest:587a6b57:20260115:2c9f41ab",
+            "input": {
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "I was charged twice for the same order."
+                }
+              ]
+            }
+          },
+          "read": [
+            "results[0]"
+          ]
+        }
+      }
+    },
+    "operations/audio.createTranscriptions": {
+      "hash": "fad90a41284f6942235f7966",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Transcribes recorded audio into text, optionally with timestamps and speaker labels.",
+        "notes": "Provide exactly one of `file`, `file_url`, or `file_id`. Speaker labeling with `diarize` requires segment timestamps and is not available on every model. Realtime models are rejected here.",
+        "example": {
+          "args": {
+            "model": "voxtral-mini-transcribe-3",
+            "file_url": "https://docs.mistral.ai/audio/obama.mp3",
+            "language": "en",
+            "diarize": true,
+            "timestamp_granularities": [
+              "segment"
+            ]
+          },
+          "read": [
+            "text",
+            "segments[0].speaker_id"
+          ]
+        }
+      }
+    },
+    "operations/libraries.list": {
+      "hash": "b655fa63326cdf4aa691f347",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the document libraries the caller created or can access.",
+        "notes": "Page with `page_token`. The older `page` parameter is deprecated.",
+        "example": {
+          "args": {
+            "page_size": 20,
+            "search": "support"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].nb_documents"
+          ]
+        }
+      }
+    },
+    "operations/libraries.create": {
+      "hash": "fdca2ef6d33af46e6c03fded",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a library that indexes documents for agents to search.",
+        "notes": "Libraries created with an API key belong to the workspace by default. A private `User` library requires the **Private and shared connectors** access scope.",
+        "example": {
+          "args": {
+            "name": "Support handbook",
+            "description": "Return, shipping, and warranty policies.",
+            "owner_type": "Workspace"
+          },
+          "read": [
+            "id",
+            "owner_type"
+          ]
+        }
+      }
+    },
+    "operations/libraries.get": {
+      "hash": "02890a7b65f1c57e750c721d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a library's details, document count, and total size.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c"
+          },
+          "read": [
+            "name",
+            "nb_documents"
+          ]
+        }
+      }
+    },
+    "operations/libraries.update": {
+      "hash": "b8867074b43ecdf7875b42ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the name or description of a library.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "description": "Return, shipping, warranty, and gift card policies."
+          },
+          "read": [
+            "id",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/libraries.delete": {
+      "hash": "47c2afec162a9c777e6e6159",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a library together with all of its documents.",
+        "notes": "Mistral plans to stop returning the deleted library and respond with an empty 204, so avoid depending on the body.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/libraries.listDocuments": {
+      "hash": "b5c9ae73977ddba41a15ebd0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the documents uploaded to a library.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "page_size": 20,
+            "sort_by": "created_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "data[0].name",
+            "pagination.total_items"
+          ]
+        }
+      }
+    },
+    "operations/libraries.createDocuments": {
+      "hash": "e10d19722ac1ef1110640710",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a document to a library and queues it for processing.",
+        "notes": "Library search finds the document only after processing completes. Uploading content that is already in the library returns the existing document.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "file": "Returns policy: damaged books can be returned within 30 days for a full refund or a replacement copy."
+          },
+          "read": [
+            "id",
+            "process_status"
+          ]
+        }
+      }
+    },
+    "operations/libraries.getDocuments": {
+      "hash": "a5cbcdce6529d301601805c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a library document's metadata and processing state.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "document_id": "01954d3c-8e21-7a04-9d6b-3f1c5a7e2b90"
+          },
+          "read": [
+            "name",
+            "process_status"
+          ]
+        }
+      }
+    },
+    "operations/libraries.updateDocuments": {
+      "hash": "44db73f1b57727ea2de2dbce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a library document's name, custom attributes, or expiry date.",
+        "notes": "If you set `expires_at`, Mistral deletes the document automatically after that time.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "document_id": "01954d3c-8e21-7a04-9d6b-3f1c5a7e2b90",
+            "name": "returns-policy-2026.txt",
+            "attributes": {
+              "department": "support",
+              "year": 2026
+            }
+          },
+          "read": [
+            "name",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/libraries.deleteDocuments": {
+      "hash": "e52367b2d261d0008d76861c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a document from its library and the search index.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "document_id": "01954d3c-8e21-7a04-9d6b-3f1c5a7e2b90"
+          }
+        }
+      }
+    },
+    "operations/libraries.listDocumentsTextContent": {
+      "hash": "41a50583a552511ad13f0917",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the text extracted from a library document.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "document_id": "01954d3c-8e21-7a04-9d6b-3f1c5a7e2b90",
+            "page_start": 0,
+            "page_end": 2
+          },
+          "read": [
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/libraries.listDocumentsStatus": {
+      "hash": "78c5ac7e55a8af84cdb5bcf0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports where a library document is in processing.",
+        "notes": "Poll this until `process_status` reaches `done` or `error`. When processing fails for billing reasons, `process_error_code` is `billing_refused`.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "document_id": "01954d3c-8e21-7a04-9d6b-3f1c5a7e2b90"
+          },
+          "read": [
+            "process_status"
+          ]
+        }
+      }
+    },
+    "operations/libraries.listDocumentsSignedUrl": {
+      "hash": "918cf58375065b52d4151ad1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a short-lived signed URL for the original file of a library document.",
+        "notes": "The URL lasts 30 minutes, and anyone holding it can open the file.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "document_id": "01954d3c-8e21-7a04-9d6b-3f1c5a7e2b90"
+          }
+        }
+      }
+    },
+    "operations/libraries.listDocumentsExtractedTextSignedUrl": {
+      "hash": "767450eb35a9c13657208b6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a signed URL for downloading the text extracted from a library document.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "document_id": "01954d3c-8e21-7a04-9d6b-3f1c5a7e2b90"
+          }
+        }
+      }
+    },
+    "operations/libraries.reprocessDocuments": {
+      "hash": "b8d6114394aa0fce0407de7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs processing again on a library document.",
+        "notes": "Reprocessing is billed again.",
+        "example": {
+          "args": {
+            "library_id": "01954d3b-4177-7586-bfb0-8b652e41c91c",
+            "document_id": "01954d3c-8e21-7a04-9d6b-3f1c5a7e2b90"
+          }
+        }
+      }
+    },
+    "operations/whoami.list": {
+      "hash": "5ee7f34312d6fc7b9743613a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Identifies the caller behind the credential, with its organization and workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "principal.principal_type",
+            "workspace.name"
+          ]
+        }
+      }
+    }
+  }
+}

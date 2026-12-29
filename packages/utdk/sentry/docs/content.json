@@ -1,0 +1,4943 @@
+{
+  "schemaVersion": 1,
+  "provider": "sentry",
+  "units": {
+    "overview": {
+      "hash": "5907430898e82ade21776476",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Sentry web API lets you inspect and manage the errors, performance data, and account resources in Sentry. Use it to triage issues, automate releases and project setup, and pull telemetry into your own tools.",
+        "audience": "Software engineers, SREs, and platform teams who build tooling around Sentry, as well as administrators who automate access management.",
+        "capabilities": [
+          "Search issues across projects and resolve, archive, or assign them",
+          "Inspect individual events and query errors, spans, and logs",
+          "Create projects and teams and retrieve DSN client keys",
+          "Record releases and deploys and review release health",
+          "Configure metric monitors, alerts, and cron monitors",
+          "Find session replays and start Seer root cause analysis",
+          "Manage members directly or through SCIM provisioning"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "23b70738be64edd2b1fff326",
+      "refs": "177b02143145296993fdcfbc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an auth token in Sentry, either from an internal integration under **Organization Settings > Custom Integrations** or as a personal token under **Account Settings > Developer Settings > Personal Tokens**. Give it `org:read`, set the region to `us` or `de` to match your organization's data storage location, and connect the token as this provider's credential.",
+        "call": {
+          "operation": "listYourOrganizations",
+          "args": {},
+          "description": "Lists the organizations your token can reach in this region.",
+          "read": [
+            "[0].name",
+            "[0].slug"
+          ]
+        },
+        "result": "This prints the name and slug of the first organization available to your token. Save the slug, because most other operations need it as `organization_id_or_slug`. If the list is empty, check that the region matches where your organization is hosted."
+      }
+    },
+    "authentication": {
+      "hash": "4fefe87c543235f6bb22399b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sentry authenticates API requests with an auth token in the `Authorization` header as a bearer token. Sentry recommends an internal integration token for automation because it belongs to the organization. A few user-specific operations, such as `listAUserSTeamsForAnOrganization` and changes to organization roles, need a personal token from **Account Settings > Developer Settings > Personal Tokens**. Third-party apps can also obtain tokens through OAuth 2. Requests go to the host for your organization's data region, `us.sentry.io` or `de.sentry.io`.",
+        "setup": [
+          "In Sentry, open **Organization Settings** and select **Custom Integrations**.",
+          "Click **Create New Integration** and choose **Internal Integration**.",
+          "Name the integration and grant only the permissions your workflow needs.",
+          "Click **Save Changes**, then copy the generated token from the **Tokens** section.",
+          "Connect the token as this provider's credential and choose your organization's region. You can find the region on the organization settings page."
+        ],
+        "scopes": [
+          {
+            "name": "org:read",
+            "description": "Read organization details."
+          },
+          {
+            "name": "org:write",
+            "description": "Create or change organization-level resources and settings."
+          },
+          {
+            "name": "org:ci",
+            "description": "Run CI workflows such as creating releases and uploading source maps."
+          },
+          {
+            "name": "project:read",
+            "description": "Read projects and their settings."
+          },
+          {
+            "name": "project:write",
+            "description": "Create and update projects and project configuration."
+          },
+          {
+            "name": "project:releases",
+            "description": "Manage releases, deploys, and release files."
+          },
+          {
+            "name": "event:read",
+            "description": "Read issues and events."
+          },
+          {
+            "name": "event:write",
+            "description": "Update issues, including status and assignment."
+          },
+          {
+            "name": "team:read",
+            "description": "Read teams."
+          },
+          {
+            "name": "member:read",
+            "description": "Read organization members."
+          },
+          {
+            "name": "alerts:read",
+            "description": "Read alerts and monitors."
+          },
+          {
+            "name": "alerts:write",
+            "description": "Create and change alerts and monitors."
+          }
+        ],
+        "docsUrl": "https://docs.sentry.io/api/auth/"
+      }
+    },
+    "guides": {
+      "hash": "a97ec679f34ca059f5ef389a",
+      "refs": "3886ee66ab3a044f468966f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "investigate-issue",
+            "title": "Investigate a frequent issue",
+            "summary": "Find the most frequent unresolved issue in production and trace its latest occurrence to a release.",
+            "inputs": {
+              "org": "acme-corp",
+              "projectId": 4507128390
+            },
+            "steps": [
+              {
+                "title": "Find the most frequent issue",
+                "body": "Search production issues for one project and sort by event count. `project` takes the numeric project ID.",
+                "call": {
+                  "operation": "listAnOrganizationSIssues",
+                  "as": "issues",
+                  "args": {
+                    "query": "is:unresolved",
+                    "environment": [
+                      "production"
+                    ],
+                    "sort": "freq",
+                    "limit": 1
+                  },
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "project[0]": "projectId"
+                  }
+                },
+                "show": [
+                  "issues[0].title",
+                  "issues[0].permalink"
+                ]
+              },
+              {
+                "title": "Look up its latest event",
+                "body": "Sentry groups events into an issue by one or more hashes, and each hash carries its most recent event.",
+                "call": {
+                  "operation": "listAnIssueSHashes",
+                  "as": "hashes",
+                  "args": {},
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "issue_id": "issues[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Load the full event",
+                "body": "Fetch that event to inspect its stack trace and context.",
+                "call": {
+                  "operation": "retrieveAnEventForAProject",
+                  "as": "event",
+                  "args": {},
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "project_id_or_slug": "issues[0].project.slug",
+                    "event_id": "hashes[0].latestEvent.eventID"
+                  }
+                },
+                "show": [
+                  "event.dateCreated"
+                ]
+              },
+              {
+                "title": "See when that release shipped",
+                "body": "Follow the release recorded on the event to its deploys. This step assumes your SDK reports a release.",
+                "call": {
+                  "operation": "listAReleaseSDeploys",
+                  "as": "deploys",
+                  "args": {},
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "version": "event.release.version"
+                  }
+                },
+                "show": [
+                  "deploys[0].environment",
+                  "deploys[0].dateFinished"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "set-up-project",
+            "title": "Set up a project and get its DSN",
+            "summary": "Create a team and a project, then read the DSN your SDK needs.",
+            "inputs": {
+              "org": "acme-corp"
+            },
+            "steps": [
+              {
+                "title": "Create a team",
+                "body": "Sentry derives the team slug from its name.",
+                "call": {
+                  "operation": "createANewTeam",
+                  "as": "team",
+                  "args": {
+                    "name": "Payments"
+                  },
+                  "bind": {
+                    "organization_id_or_slug": "org"
+                  }
+                }
+              },
+              {
+                "title": "Create the project",
+                "body": "Attach the new project to that team. The `platform` value tunes the setup guidance Sentry shows.",
+                "call": {
+                  "operation": "createANewProject",
+                  "as": "project",
+                  "args": {
+                    "name": "Billing Worker",
+                    "platform": "python"
+                  },
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "team_id_or_slug": "team.slug"
+                  }
+                }
+              },
+              {
+                "title": "Read the DSN",
+                "body": "Sentry creates a default client key with every project. Configure your SDK with its public DSN.",
+                "call": {
+                  "operation": "listAProjectSClientKeys",
+                  "as": "keys",
+                  "args": {},
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "project_id_or_slug": "project.slug"
+                  }
+                },
+                "show": [
+                  "keys[0].dsn.public"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "record-release",
+            "title": "Record a release from CI",
+            "summary": "Register a release, mark it deployed, and confirm the deploy.",
+            "inputs": {
+              "org": "acme-corp"
+            },
+            "steps": [
+              {
+                "title": "Create the release",
+                "body": "Use the same version string your SDK reports. A token with `org:ci` or `project:releases` can do this.",
+                "call": {
+                  "operation": "createANewReleaseForAnOrganization",
+                  "as": "release",
+                  "args": {
+                    "version": "storefront@2.14.0",
+                    "projects": [
+                      "storefront-web"
+                    ]
+                  },
+                  "bind": {
+                    "organization_id_or_slug": "org"
+                  }
+                }
+              },
+              {
+                "title": "Record the deploy",
+                "body": "Tell Sentry which environment received this version.",
+                "call": {
+                  "operation": "createADeploy",
+                  "as": "deploy",
+                  "args": {
+                    "environment": "production"
+                  },
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "version": "release.version"
+                  }
+                },
+                "show": [
+                  "deploy.id"
+                ]
+              },
+              {
+                "title": "Confirm the release state",
+                "body": "Read the release back to check its latest deploy.",
+                "call": {
+                  "operation": "retrieveAnOrganizationSRelease",
+                  "as": "confirmed",
+                  "args": {},
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "version": "release.version"
+                  }
+                },
+                "show": [
+                  "confirmed.lastDeploy.environment"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "trace-replay-error",
+            "title": "Trace a replay back to its error",
+            "summary": "Find a recent session replay with errors and locate the issue behind one of them.",
+            "inputs": {
+              "org": "acme-corp"
+            },
+            "steps": [
+              {
+                "title": "Find replays with errors",
+                "body": "Search the past week of session replays.",
+                "call": {
+                  "operation": "listAnOrganizationSReplays",
+                  "as": "replays",
+                  "args": {
+                    "query": "count_errors:>0",
+                    "statsPeriod": "7d",
+                    "per_page": 5
+                  },
+                  "bind": {
+                    "organization_id_or_slug": "org"
+                  }
+                }
+              },
+              {
+                "title": "Open the first replay",
+                "body": "The replay's metadata lists the IDs of errors that occurred during the session.",
+                "call": {
+                  "operation": "retrieveAReplayInstance",
+                  "as": "replay",
+                  "args": {},
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "replay_id": "replays[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Resolve the error",
+                "body": "Map the error's event ID to its project and issue.",
+                "call": {
+                  "operation": "resolveAnEventId",
+                  "as": "match",
+                  "args": {},
+                  "bind": {
+                    "organization_id_or_slug": "org",
+                    "event_id": "replay.data.error_ids[0]"
+                  }
+                },
+                "show": [
+                  "match.projectSlug",
+                  "match.groupId",
+                  "match.event.title"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "40785f29cf93038fd8234e1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Sentry paginates lists with cursors carried in the HTTP `Link` header. The body of most lists is a plain array, so the next cursor is only in that header. Follow the `rel=\"next\"` link while its `results` flag is `true`, passing that link's cursor as `cursor`. Some operations size pages with `per_page` or `limit`. When you only have the body, narrow results with filters such as `query` or `statsPeriod`. Test analytics lists instead return cursors in `pageInfo`, and SCIM lists page by `startIndex` and `count`.",
+        "errors": "Sentry uses standard HTTP status codes and usually explains failures in a JSON `detail` field or in per-field validation messages. A 401 points to a missing or invalid token, and a 403 to a missing scope or insufficient role. A 404 can also mean you're calling the wrong regional host. Some bulk issue operations succeed even when none of the given IDs matched.",
+        "rateLimits": "Limits apply per caller and per endpoint, covering both request rate in a fixed window and concurrent requests. Each endpoint has its own allowance. Responses report it in headers such as `X-Sentry-Rate-Limit-Remaining`, `X-Sentry-Rate-Limit-Reset` (a Unix timestamp), and `X-Sentry-Rate-Limit-ConcurrentRemaining`. On a 429, wait for the reset and reduce concurrency. Extra tokens for the same caller share one limit, and Sentry advises webhooks over polling.",
+        "webhooks": "Webhooks come mainly from Sentry's integration platform. Set a webhook URL on a custom integration and subscribe to resources such as `issue`, `error`, `event_alert`, and `comment`; `updateAnExistingCustomIntegration` can change these later. The `Sentry-Hook-Resource` header names the resource. Verify `Sentry-Hook-Signature` by computing an HMAC-SHA256 hex digest of the raw body with the integration's client secret. Projects with the servicehooks feature can also use `registerANewServiceHook` for `event.created` and `event.alert`."
+      }
+    },
+    "groups": {
+      "hash": "504d0be87fc743a4343142a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "organizations",
+            "title": "Organizations",
+            "summary": "View and configure your Sentry organizations.",
+            "operations": [
+              "listYourOrganizations",
+              "retrieveAnOrganization",
+              "updateAnOrganization",
+              "listAnOrganizationSTrustedRelays"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Create and configure projects, environments, inbound filters, ownership rules, and access.",
+            "operations": [
+              "listAnOrganizationSEnvironments",
+              "listAnOrganizationSProjects",
+              "createAProjectForAnOrganization",
+              "retrieveAProject",
+              "updateAProject",
+              "deleteAProject",
+              "listAProjectSEnvironments",
+              "retrieveAProjectEnvironment",
+              "updateAProjectEnvironment",
+              "listAProjectSDataFilters",
+              "updateAnInboundDataFilter",
+              "listAProjectSOrganizationMembers",
+              "retrieveOwnershipConfigurationForAProject",
+              "updateOwnershipConfigurationForAProject",
+              "listAProjectSTeams",
+              "addATeamToAProject",
+              "deleteATeamFromAProject"
+            ]
+          },
+          {
+            "id": "issues",
+            "title": "Issues",
+            "summary": "Search, triage, and remove the grouped errors Sentry calls issues, plus legacy user reports.",
+            "operations": [
+              "listAnOrganizationSIssues",
+              "bulkMutateAnOrganizationSIssues",
+              "bulkRemoveAnOrganizationSIssues",
+              "resolveAShortId",
+              "listAProjectSUserFeedback",
+              "submitUserFeedback",
+              "listAProjectSIssues",
+              "bulkMutateAListOfIssues",
+              "bulkRemoveAListOfIssues",
+              "listAnIssueSHashes",
+              "retrieveAnIssue",
+              "updateAnIssue",
+              "removeAnIssue"
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Events",
+            "summary": "Inspect individual events, tags, and users.",
+            "operations": [
+              "resolveAnEventId",
+              "listAProjectSErrorEvents",
+              "retrieveAnEventForAProject",
+              "debugIssuesRelatedToSourceMapsForAGivenEvent",
+              "listAProjectSUsers",
+              "listATagSValues",
+              "listATagSValuesForAnIssue",
+              "listAnIssueSEvents",
+              "retrieveAnIssueEvent",
+              "retrieveTagDetails"
+            ]
+          },
+          {
+            "id": "seer",
+            "title": "Seer",
+            "summary": "Run Seer's AI root cause analysis and fixes, and see which models it uses.",
+            "operations": [
+              "listSeerAiModels",
+              "retrieveSeerIssueFixState",
+              "startSeerIssueFix"
+            ]
+          },
+          {
+            "id": "monitors-and-alerts",
+            "title": "Monitors and alerts",
+            "summary": "Create monitors that detect problems and alerts that notify your team.",
+            "operations": [
+              "fetchAnOrganizationSMonitors",
+              "mutateAnOrganizationSMonitors",
+              "bulkDeleteMonitors",
+              "fetchAMonitor",
+              "updateAMonitorById",
+              "deleteAMonitor",
+              "createAMonitorForAProject",
+              "fetchAlerts",
+              "createAnAlertForAnOrganization",
+              "mutateAnOrganizationSAlerts",
+              "bulkDeleteAlerts",
+              "fetchAnAlert",
+              "updateAnAlertById",
+              "deleteAnAlert"
+            ]
+          },
+          {
+            "id": "crons",
+            "title": "Cron monitors",
+            "summary": "Watch scheduled jobs for missed, failed, or slow runs.",
+            "operations": [
+              "retrieveMonitorsForAnOrganization",
+              "createAMonitor",
+              "retrieveAMonitor",
+              "updateAMonitor",
+              "deleteAMonitorOrMonitorEnvironments",
+              "retrieveCheckInsForAMonitor",
+              "retrieveAMonitorForAProject",
+              "updateAMonitorForAProject",
+              "deleteAMonitorOrMonitorEnvironmentsForAProject",
+              "retrieveCheckInsForAMonitorByProject"
+            ]
+          },
+          {
+            "id": "releases",
+            "title": "Releases",
+            "summary": "Track releases, deploys, associated commits, release files, and release health.",
+            "operations": [
+              "retrieveStatusesOfReleaseThresholdsAlpha",
+              "retrieveAnOrganizationSRelease",
+              "updateAnOrganizationSRelease",
+              "deleteAnOrganizationSRelease",
+              "listAReleaseSDeploys",
+              "createADeploy",
+              "retrieveReleaseHealthSessionStatistics",
+              "listAnOrganizationSReleases",
+              "createANewReleaseForAnOrganization",
+              "listAnOrganizationSReleaseFiles",
+              "uploadANewOrganizationReleaseFile",
+              "listAProjectSReleaseFiles",
+              "uploadANewProjectReleaseFile",
+              "retrieveAnOrganizationReleaseSFile",
+              "updateAnOrganizationReleaseFile",
+              "deleteAnOrganizationReleaseSFile",
+              "retrieveAProjectReleaseSFile",
+              "updateAProjectReleaseFile",
+              "deleteAProjectReleaseSFile",
+              "listAnOrganizationReleaseSCommits",
+              "listAProjectReleaseSCommits",
+              "retrieveFilesChangedInAReleaseSCommits"
+            ]
+          },
+          {
+            "id": "replays",
+            "title": "Session replays",
+            "summary": "Find, inspect, and delete recorded user sessions.",
+            "operations": [
+              "retrieveACountOfReplaysForAGivenIssueOrTransaction",
+              "listAnOrganizationSSelectors",
+              "listAnOrganizationSReplays",
+              "retrieveAReplayInstance",
+              "deleteAReplayInstance",
+              "listClickedNodes",
+              "listRecordingSegments",
+              "retrieveARecordingSegment",
+              "listUsersWhoHaveViewedAReplay",
+              "listReplayBatchDeletionJobs",
+              "createReplayBatchDeletionJob",
+              "retrieveAReplayBatchDeletionJob"
+            ]
+          },
+          {
+            "id": "dashboards-and-queries",
+            "title": "Queries and dashboards",
+            "summary": "Query telemetry, save Discover queries, and manage custom dashboards.",
+            "operations": [
+              "listAnOrganizationSCustomDashboards",
+              "createANewDashboardForAnOrganization",
+              "retrieveAnOrganizationSCustomDashboard",
+              "editAnOrganizationSCustomDashboard",
+              "deleteAnOrganizationSCustomDashboard",
+              "listAnOrganizationSDiscoverSavedQueries",
+              "createANewSavedQuery",
+              "retrieveAnOrganizationSDiscoverSavedQuery",
+              "editAnOrganizationSDiscoverSavedQuery",
+              "deleteAnOrganizationSDiscoverSavedQuery",
+              "queryExploreEventsInTableFormat",
+              "queryExploreEventsInTimeseriesFormat"
+            ]
+          },
+          {
+            "id": "teams",
+            "title": "Teams",
+            "summary": "Organize members into teams and create projects for them.",
+            "operations": [
+              "listAnOrganizationSTeams",
+              "createANewTeam",
+              "listAUserSTeamsForAnOrganization",
+              "retrieveATeam",
+              "updateATeam",
+              "deleteATeam",
+              "listATeamSMembers",
+              "listATeamSProjects",
+              "createANewProject"
+            ]
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "summary": "Invite organization members and manage their roles and team membership.",
+            "operations": [
+              "listAnOrganizationSMembers",
+              "addAMemberToAnOrganization",
+              "retrieveAnOrganizationMember",
+              "updateAnOrganizationMemberSRoles",
+              "deleteAnOrganizationMember",
+              "addAnOrganizationMemberToATeam",
+              "updateAnOrganizationMemberSTeamRole",
+              "deleteAnOrganizationMemberFromATeam"
+            ]
+          },
+          {
+            "id": "client-keys",
+            "title": "Client keys",
+            "summary": "Manage the DSNs that SDKs use to send data.",
+            "operations": [
+              "listAnOrganizationSClientKeys",
+              "listAProjectSClientKeys",
+              "createANewClientKey",
+              "retrieveAClientKey",
+              "updateAClientKey",
+              "deleteAClientKey"
+            ]
+          },
+          {
+            "id": "integrations",
+            "title": "Integrations and data forwarding",
+            "summary": "Manage installed and custom integrations, external user, team, and issue links, and data forwarders.",
+            "operations": [
+              "getIntegrationProviderInformation",
+              "createAnExternalUser",
+              "updateAnExternalUser",
+              "deleteAnExternalUser",
+              "retrieveDataForwardersForAnOrganization",
+              "createADataForwarderForAnOrganization",
+              "updateADataForwarderForAnOrganization",
+              "deleteADataForwarderForAnOrganization",
+              "listAnOrganizationSAvailableIntegrations",
+              "retrieveAnIntegrationForAnOrganization",
+              "deleteAnIntegrationForAnOrganization",
+              "retrieveTheCustomIntegrationsCreatedByAnOrganization",
+              "retrieveACustomIntegrationByIdOrSlug",
+              "updateAnExistingCustomIntegration",
+              "deleteACustomIntegration",
+              "createAnExternalTeam",
+              "updateAnExternalTeam",
+              "deleteAnExternalTeam",
+              "listAnOrganizationSIntegrationPlatformInstallations",
+              "createOrUpdateAnExternalIssue",
+              "deleteAnExternalIssue",
+              "retrieveCustomIntegrationIssueLinksForTheGivenSentryIssue"
+            ]
+          },
+          {
+            "id": "service-hooks",
+            "title": "Service hooks",
+            "summary": "Register project-level webhooks for events and alerts.",
+            "operations": [
+              "listAProjectSServiceHooks",
+              "registerANewServiceHook",
+              "retrieveAServiceHook",
+              "updateAServiceHook",
+              "removeAServiceHook"
+            ]
+          },
+          {
+            "id": "usage",
+            "title": "Usage and spike protection",
+            "summary": "Measure event volume, guard quota against sudden surges, and get notified about spikes.",
+            "operations": [
+              "listSpikeProtectionNotifications",
+              "createASpikeProtectionNotificationAction",
+              "retrieveASpikeProtectionNotificationAction",
+              "updateASpikeProtectionNotificationAction",
+              "deleteASpikeProtectionNotificationAction",
+              "retrieveAnOrganizationSEventsCountByProject",
+              "retrieveEventCountsForAnOrganizationV2",
+              "retrieveEventCountsForAProject",
+              "enableSpikeProtection",
+              "disableSpikeProtection"
+            ]
+          },
+          {
+            "id": "repositories",
+            "title": "Repositories",
+            "summary": "Browse connected code repositories and link them to projects.",
+            "operations": [
+              "listARepositorySCommits",
+              "linkARepositoryToAProject",
+              "listAnOrganizationSRepositories"
+            ]
+          },
+          {
+            "id": "debug-symbols",
+            "title": "Debug symbols",
+            "summary": "Manage debug information files and external symbol sources.",
+            "operations": [
+              "listAProjectSDebugInformationFiles",
+              "retrieveAProjectSSymbolSources",
+              "addASymbolSourceToAProject",
+              "updateAProjectSSymbolSource",
+              "deleteASymbolSourceFromAProject"
+            ]
+          },
+          {
+            "id": "builds-and-snapshots",
+            "title": "App builds and snapshots",
+            "summary": "Distribute pre-production builds and inspect size analysis and visual snapshots.",
+            "operations": [
+              "retrieveInstallInfoForAGivenArtifact",
+              "retrieveSizeAnalysisResultsForAGivenArtifact",
+              "retrieveSnapshotDetails",
+              "deleteASnapshot",
+              "downloadSnapshotImagesAsZip",
+              "retrieveSnapshotImageDetail",
+              "retrieveLatestBaseSnapshot",
+              "retrieveSizeAnalysisStatusCheckRulesForAProject",
+              "retrieveSnapshotStatusCheckRulesForAProject",
+              "getTheLatestInstallableBuildForAProject",
+              "uploadASnapshot"
+            ]
+          },
+          {
+            "id": "test-analytics",
+            "title": "Test analytics",
+            "summary": "Find flaky, failing, and slow tests and manage the repositories that upload results.",
+            "operations": [
+              "retrievesListOfRepositoriesForAGivenOwner",
+              "getsSyncingStatusForRepositoriesForAnIntegratedOrg",
+              "syncsRepositoriesFromAnIntegratedOrgWithGitHub",
+              "retrievesAPaginatedListOfRepositoryTokensForAGivenOwner",
+              "retrievesASingleRepositoryForAGivenOwner",
+              "retrievesListOfBranchesForAGivenOwnerAndRepository",
+              "retrievePaginatedListOfTestResultsForRepositoryOwnerAndOrganization",
+              "retrieveAggregatedTestResultMetricsForRepositoryOwnerAndOrganization",
+              "retrieveTestSuitesBelongingToARepositorySTestResults",
+              "regeneratesARepositoryUploadTokenAndReturnsTheNewToken"
+            ]
+          },
+          {
+            "id": "scim",
+            "title": "SCIM provisioning",
+            "summary": "Provision members and teams from an identity provider over SCIM 2.0.",
+            "operations": [
+              "listAnOrganizationSPaginatedTeams",
+              "provisionANewTeam",
+              "queryAnIndividualTeam",
+              "updateATeamSAttributes",
+              "deleteAnIndividualTeam",
+              "listAnOrganizationSScimMembers",
+              "provisionANewOrganizationMember",
+              "queryAnIndividualOrganizationMember",
+              "updateAnOrganizationMemberSAttributes",
+              "deleteAnOrganizationMemberViaScim"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listYourOrganizations": {
+      "hash": "f021acacb11ffa21af26399b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Sentry organizations available to your token in the current region.",
+        "notes": "An organization-bound token returns only its own organization.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].slug",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnOrganization": {
+      "hash": "9470a67196a7598907680c34",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the settings, features, and membership access of one organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "name",
+            "status.name"
+          ]
+        }
+      }
+    },
+    "operations/updateAnOrganization": {
+      "hash": "cd9b87829894a8f11e959926",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes organization-wide settings such as default roles, privacy, and data scrubbing.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "require2FA": true,
+            "scrubIPAddresses": true
+          },
+          "read": [
+            "slug",
+            "require2FA"
+          ]
+        }
+      }
+    },
+    "operations/getIntegrationProviderInformation": {
+      "hash": "1e009ebccd8254703deafe84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the integration providers Sentry offers and whether your organization can add them.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "providerKey": "slack"
+          },
+          "read": [
+            "providers[0].name",
+            "providers[0].canAdd"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSCustomDashboards": {
+      "hash": "089f6fffc7d19320990d3724",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom dashboards in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "per_page": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].title"
+          ]
+        }
+      }
+    },
+    "operations/createANewDashboardForAnOrganization": {
+      "hash": "e1cdae338f578a9145c8724b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a dashboard for an organization, optionally with its widgets.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "title": "Checkout health",
+            "environment": [
+              "production"
+            ],
+            "period": "24h"
+          },
+          "read": [
+            "id",
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnOrganizationSCustomDashboard": {
+      "hash": "e49a26c56bf16156a86bfae8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one dashboard and its widgets.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "dashboard_id": 48213
+          },
+          "read": [
+            "title",
+            "widgets[0].title"
+          ]
+        }
+      }
+    },
+    "operations/editAnOrganizationSCustomDashboard": {
+      "hash": "c2ee972f81a0587cb76e01c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rewrites a dashboard's settings and widgets in a single save.",
+        "notes": "Sentry treats this as a full replacement, so send back the widgets you want to keep from `retrieveAnOrganizationSCustomDashboard`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "dashboard_id": 48213,
+            "title": "Checkout and payments health",
+            "period": "7d"
+          },
+          "read": [
+            "title",
+            "period"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnOrganizationSCustomDashboard": {
+      "hash": "61d745675e68b6457826a19f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a custom dashboard from the organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "dashboard_id": 48213
+          }
+        }
+      }
+    },
+    "operations/fetchAnOrganizationSMonitors": {
+      "hash": "13820e7d1f7416bf8d2e772e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the issue-detecting monitors in an organization.",
+        "notes": "These monitors detect problems and create issues. For cron job monitors, use `retrieveMonitorsForAnOrganization`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query": "type:metric_issue",
+            "sortBy": "name"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/mutateAnOrganizationSMonitors": {
+      "hash": "82f634231bc124b56c204f1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns several issue-detecting monitors on or off at once.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "id": [
+              90112,
+              90113
+            ],
+            "enabled": false
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteMonitors": {
+      "hash": "9f649c60774c10d59e901e61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes every issue-detecting monitor that matches your filters.",
+        "notes": "Always pass `id`, `project`, or `query` to limit which monitors are deleted.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "id": [
+              90112,
+              90113
+            ]
+          }
+        }
+      }
+    },
+    "operations/fetchAMonitor": {
+      "hash": "e2f60a7650b3283077e78fb7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one issue-detecting monitor and the alerts connected to it.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "detector_id": 90112
+          },
+          "read": [
+            "name",
+            "workflowIds"
+          ]
+        }
+      }
+    },
+    "operations/updateAMonitorById": {
+      "hash": "21b85980e17af1d7310b5e6a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the conditions, owner, or connected alerts of an issue-detecting monitor.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "detector_id": 90112,
+            "name": "Elevated checkout errors",
+            "type": "metric_issue",
+            "workflow_ids": [
+              31207
+            ],
+            "owner": "team:450712"
+          },
+          "read": [
+            "name",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/deleteAMonitor": {
+      "hash": "33dcc66b44d152d1fc8e5fcd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a single issue-detecting monitor.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "detector_id": 90112
+          }
+        }
+      }
+    },
+    "operations/listAnOrganizationSDiscoverSavedQueries": {
+      "hash": "23f64780f20dbbcd15c7dc71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved Discover queries in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query": "checkout"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createANewSavedQuery": {
+      "hash": "c152e070b565b7b56f696f36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a Discover query so teammates can reopen it later.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "name": "Errors by browser",
+            "queryDataset": "error-events",
+            "fields": [
+              "browser.name",
+              "count()"
+            ],
+            "orderby": "-count()",
+            "range": "7d"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnOrganizationSDiscoverSavedQuery": {
+      "hash": "aa4ca5c1d5ffcb95dbdd411b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the fields and filters of one saved Discover query.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query_id": 15432
+          },
+          "read": [
+            "name",
+            "query"
+          ]
+        }
+      }
+    },
+    "operations/editAnOrganizationSDiscoverSavedQuery": {
+      "hash": "9269dd2a330c2ee5450c4371",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overwrites a saved Discover query with new settings.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query_id": 15432,
+            "name": "Errors by browser on checkout",
+            "fields": [
+              "browser.name",
+              "count()"
+            ],
+            "query": "transaction:/checkout"
+          },
+          "read": [
+            "name",
+            "query"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnOrganizationSDiscoverSavedQuery": {
+      "hash": "49cfd85c928e69d7ae43df12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a saved Discover query.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query_id": 15432
+          }
+        }
+      }
+    },
+    "operations/listAnOrganizationSEnvironments": {
+      "hash": "9bd81980fe2beb04d1398559",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the environments seen across an organization's projects.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "visibility": "visible"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/resolveAnEventId": {
+      "hash": "06611c7f89051b8f456ba298",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the project and issue that an event belongs to.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "event_id": "fc6d8c0c43fc4630ad850ee518f1b9d0"
+          },
+          "read": [
+            "projectSlug",
+            "groupId"
+          ]
+        }
+      }
+    },
+    "operations/queryExploreEventsInTableFormat": {
+      "hash": "44c075b9a726dd22552999d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queries errors, spans, logs, or other telemetry and returns the results as a table.",
+        "notes": "This is meant for exploration and aggregation. It isn't suitable for exporting all of your data.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "dataset": "errors",
+            "field": [
+              "project",
+              "count()"
+            ],
+            "sort": "-count()",
+            "statsPeriod": "24h"
+          },
+          "read": [
+            "data[0].project",
+            "data[0][\"count()\"]"
+          ]
+        }
+      }
+    },
+    "operations/queryExploreEventsInTimeseriesFormat": {
+      "hash": "0f67a5d09ba65606e1335ac9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes an aggregate over telemetry data and returns it as a time series.",
+        "notes": "`interval` is in seconds. When you use `topEvents`, also pass `groupBy` and `sort`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "dataset": "spans",
+            "yAxis": "p95(span.duration)",
+            "statsPeriod": "24h",
+            "interval": 3600
+          },
+          "read": [
+            "timeSeries[0].values"
+          ]
+        }
+      }
+    },
+    "operations/createAnExternalUser": {
+      "hash": "dd9a6425cdf05bc5ab327d92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links a Sentry user to their account in an integrated service such as GitHub.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "user_id": 2843910,
+            "provider": "github",
+            "integration_id": 204417,
+            "external_name": "@mayachen"
+          },
+          "read": [
+            "id",
+            "externalName"
+          ]
+        }
+      }
+    },
+    "operations/updateAnExternalUser": {
+      "hash": "3c8f6bf595a95ac68950a0f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the external account mapped to a Sentry user.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "external_user_id": 5531,
+            "user_id": 2843910,
+            "provider": "github",
+            "integration_id": 204417,
+            "external_name": "@maya-acme"
+          },
+          "read": [
+            "externalName"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnExternalUser": {
+      "hash": "1941d50120f320ac25c1beb9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unlinks a Sentry user from an external account.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "external_user_id": 5531
+          }
+        }
+      }
+    },
+    "operations/retrieveDataForwardersForAnOrganization": {
+      "hash": "abbd95034e9ebb8d43aecb35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the data forwarders that send an organization's errors to other services.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].provider",
+            "[0].isEnabled"
+          ]
+        }
+      }
+    },
+    "operations/createADataForwarderForAnOrganization": {
+      "hash": "5f4ad3580fd7d926d5f4156a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up forwarding of errors to Segment, Amazon SQS, or Splunk.",
+        "notes": "Each organization can have one forwarder per provider.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "organization_id": 1004827,
+            "provider": "segment",
+            "config": {
+              "write_key": "example-write-key"
+            },
+            "project_ids": [
+              4507128390
+            ],
+            "enroll_new_projects": true
+          },
+          "read": [
+            "id",
+            "isEnabled"
+          ]
+        }
+      }
+    },
+    "operations/updateADataForwarderForAnOrganization": {
+      "hash": "2bc11fc5a9a1cecd931288bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the configuration of a data forwarder or edits a project's override.",
+        "notes": "Send the complete configuration. Projects left out of `project_ids` are unenrolled.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "data_forwarder_id": 734,
+            "organization_id": 1004827,
+            "provider": "segment",
+            "config": {
+              "write_key": "example-write-key"
+            },
+            "project_ids": [
+              4507128390,
+              4507128499
+            ],
+            "is_enabled": true
+          },
+          "read": [
+            "isEnabled",
+            "enrolledProjects"
+          ]
+        }
+      }
+    },
+    "operations/deleteADataForwarderForAnOrganization": {
+      "hash": "ea6d0a160ee68a0dc63bc1f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a data forwarder along with all of its project overrides.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "data_forwarder_id": 734
+          }
+        }
+      }
+    },
+    "operations/listAnOrganizationSAvailableIntegrations": {
+      "hash": "c4d93ddf741950582784c2bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the third-party integrations installed in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "providerKey": "github"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnIntegrationForAnOrganization": {
+      "hash": "96068bd65c57d1bbf46a5be5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one installed integration and its configuration.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "integration_id": "204417"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnIntegrationForAnOrganization": {
+      "hash": "032009a7cd671d2b3ed1267e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects an installed integration from the organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "integration_id": "204417"
+          }
+        }
+      }
+    },
+    "operations/listAnOrganizationSIssues": {
+      "hash": "e04cdd66d7ed6c9e0f2b9856",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the issues across an organization's projects.",
+        "notes": "Sentry filters to `is:unresolved` by default. Pass an empty `query` to include every status.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query": "is:unresolved level:error",
+            "environment": [
+              "production"
+            ],
+            "sort": "freq",
+            "limit": 10
+          },
+          "read": [
+            "[0].shortId",
+            "[0].title"
+          ]
+        }
+      }
+    },
+    "operations/bulkMutateAnOrganizationSIssues": {
+      "hash": "d229bb3f71a4e5ce28400ef3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies the same status, assignment, or other change to many issues across an organization.",
+        "notes": "This client's schema requires every body field, although Sentry itself accepts a partial update. `bulkMutateAListOfIssues` lets you send only the fields you want to change within one project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "id": [
+              5601234567,
+              5601234890
+            ],
+            "status": "ignored",
+            "substatus": "archived_until_condition_met",
+            "statusDetails": {
+              "inNextRelease": false,
+              "inRelease": "",
+              "ignoreDuration": 1440,
+              "ignoreCount": 0,
+              "ignoreWindow": 0,
+              "ignoreUserCount": 0,
+              "ignoreUserWindow": 0
+            },
+            "assignedTo": "team:450712",
+            "priority": "low",
+            "inbox": true,
+            "hasSeen": true,
+            "isBookmarked": false,
+            "isPublic": false,
+            "isSubscribed": false,
+            "merge": false,
+            "discard": false
+          },
+          "read": [
+            "status",
+            "priority"
+          ]
+        }
+      }
+    },
+    "operations/bulkRemoveAnOrganizationSIssues": {
+      "hash": "39b201c0d883d24906c06516",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes the selected issues from an organization.",
+        "notes": "When `id` is given, Sentry ignores the other filters.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "id": [
+              5601234567,
+              5601234890
+            ]
+          }
+        }
+      }
+    },
+    "operations/listAnOrganizationSMembers": {
+      "hash": "5083a92e13eecde48a143cea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an organization's members, including invitations still awaiting acceptance.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].email",
+            "[0].orgRole"
+          ]
+        }
+      }
+    },
+    "operations/addAMemberToAnOrganization": {
+      "hash": "65eb97adc15a49c81bbeee23",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites someone to join an organization by email.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "email": "maya.chen@example.com",
+            "orgRole": "member",
+            "teamRoles": [
+              {
+                "teamSlug": "payments",
+                "role": "contributor"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "pending"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnOrganizationMember": {
+      "hash": "de6d39863487ad9eb503c03d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile, roles, and teams of one organization member.",
+        "notes": "`member_id` identifies the membership and differs from the person's Sentry user ID.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791"
+          },
+          "read": [
+            "email",
+            "orgRole"
+          ]
+        }
+      }
+    },
+    "operations/updateAnOrganizationMemberSRoles": {
+      "hash": "8a0e09c5183fd20accb61566",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a member's organization role or their roles on teams.",
+        "notes": "Changing an organization role requires a user auth token, and you can't grant a role above your own.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791",
+            "orgRole": "manager"
+          },
+          "read": [
+            "email",
+            "orgRole"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnOrganizationMember": {
+      "hash": "84567bb590bfc4fa1c46c4f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member from the organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791"
+          }
+        }
+      }
+    },
+    "operations/addAnOrganizationMemberToATeam": {
+      "hash": "bf6fc1f5ae8fb99f548bd080",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an organization member to a team or requests access for them.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791",
+            "team_id_or_slug": "payments"
+          },
+          "read": [
+            "isMember",
+            "isPending"
+          ]
+        }
+      }
+    },
+    "operations/updateAnOrganizationMemberSTeamRole": {
+      "hash": "ca818949264874fc3b50d670",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the role a member holds on a team they already belong to.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791",
+            "team_id_or_slug": "payments",
+            "teamRole": "admin"
+          },
+          "read": [
+            "teamRole"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnOrganizationMemberFromATeam": {
+      "hash": "4db38caa3b74be1f87502b65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member from one team while keeping them in the organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791",
+            "team_id_or_slug": "payments"
+          },
+          "read": [
+            "slug",
+            "isMember"
+          ]
+        }
+      }
+    },
+    "operations/retrieveMonitorsForAnOrganization": {
+      "hash": "eeb8e499cdda5c7b5a013e9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an organization's cron monitors with the status of each environment.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "environment": [
+              "production"
+            ]
+          },
+          "read": [
+            "[0].slug",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createAMonitor": {
+      "hash": "6382d213adf715bd81b9e32b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a cron monitor that watches for missed or failed runs of a scheduled job.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project": "billing-worker",
+            "name": "Nightly invoice sync",
+            "config": {
+              "schedule_type": "crontab",
+              "schedule": "0 2 * * *",
+              "timezone": "America/Chicago",
+              "checkin_margin": 10,
+              "max_runtime": 60
+            }
+          },
+          "read": [
+            "slug",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAMonitor": {
+      "hash": "1a9eaa350e737b96b3b00eac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the configuration and status of one cron monitor.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "monitor_id_or_slug": "nightly-invoice-sync"
+          },
+          "read": [
+            "status",
+            "config.schedule"
+          ]
+        }
+      }
+    },
+    "operations/updateAMonitor": {
+      "hash": "1e2f8d67d16d16457b6c94c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a cron monitor's schedule or settings.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "monitor_id_or_slug": "nightly-invoice-sync",
+            "project": "billing-worker",
+            "name": "Nightly invoice sync",
+            "config": {
+              "schedule_type": "interval",
+              "schedule": [
+                6,
+                "hour"
+              ]
+            }
+          },
+          "read": [
+            "config.schedule"
+          ]
+        }
+      }
+    },
+    "operations/deleteAMonitorOrMonitorEnvironments": {
+      "hash": "b22fac761ae9adadd7710259",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a cron monitor, or only specific environments of it.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "monitor_id_or_slug": "nightly-invoice-sync",
+            "environment": [
+              "staging"
+            ]
+          }
+        }
+      }
+    },
+    "operations/retrieveCheckInsForAMonitor": {
+      "hash": "6c031b56c8f9224b3c2d938d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the check-ins reported to a cron monitor.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "monitor_id_or_slug": "nightly-invoice-sync"
+          },
+          "read": [
+            "[0].status",
+            "[0].duration"
+          ]
+        }
+      }
+    },
+    "operations/listSpikeProtectionNotifications": {
+      "hash": "b3fef0081c1847a5ad30a915",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the notifications configured for spike protection events.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": [
+              "storefront-web"
+            ]
+          }
+        }
+      }
+    },
+    "operations/createASpikeProtectionNotificationAction": {
+      "hash": "e9f6c7a7de28f29293d1ea41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up a notification to send when spike protection activates.",
+        "notes": "`trigger_type` must be `spike-protection`. Slack, PagerDuty, and Opsgenie also need an `integration_id`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "trigger_type": "spike-protection",
+            "service_type": "slack",
+            "integration_id": 204512,
+            "target_identifier": "C05QW8ZK1LM",
+            "target_display": "#oncall-alerts",
+            "projects": [
+              "storefront-web"
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/retrieveASpikeProtectionNotificationAction": {
+      "hash": "f7d638507c6fc5d5fe5fad5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one spike protection notification setup.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "action_id": 836501735
+          },
+          "read": [
+            "serviceType",
+            "targetDisplay"
+          ]
+        }
+      }
+    },
+    "operations/updateASpikeProtectionNotificationAction": {
+      "hash": "4ba07f9783da24466b30dd96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes where or for which projects a spike protection notification is sent.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "action_id": 836501735,
+            "trigger_type": "spike-protection",
+            "service_type": "email",
+            "target_identifier": "default",
+            "target_display": "default",
+            "projects": [
+              "storefront-web",
+              "billing-worker"
+            ]
+          }
+        }
+      }
+    },
+    "operations/deleteASpikeProtectionNotificationAction": {
+      "hash": "7e8cec28f3f06e597dd125f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a spike protection notification.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "action_id": 836501735
+          }
+        }
+      }
+    },
+    "operations/retrieveInstallInfoForAGivenArtifact": {
+      "hash": "08b2cc1f35ffe2b1abbf3bdc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns distribution details and the install link for a pre-production app build.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "artifact_id": "48211"
+          },
+          "read": [
+            "isInstallable",
+            "installUrl"
+          ]
+        }
+      }
+    },
+    "operations/retrieveSizeAnalysisResultsForAGivenArtifact": {
+      "hash": "5b6f60e5dd7781b969676558",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the download and install size of an app build, with an optional comparison to a base build.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "artifact_id": "48211",
+            "baseArtifactId": "48190"
+          },
+          "read": [
+            "downloadSize",
+            "installSize"
+          ]
+        }
+      }
+    },
+    "operations/retrieveSnapshotDetails": {
+      "hash": "7d82bf0234e32dd693fb388c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a visual snapshot with its images and comparison results.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "snapshot_id": "19042",
+            "compact_metadata": "true"
+          },
+          "read": [
+            "state",
+            "image_count"
+          ]
+        }
+      }
+    },
+    "operations/deleteASnapshot": {
+      "hash": "bba1bba210661006094a0980",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a snapshot together with its images and comparisons.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "snapshot_id": "19042"
+          }
+        }
+      }
+    },
+    "operations/downloadSnapshotImagesAsZip": {
+      "hash": "f6c0c132f31a4f2cf3e3bd02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads every image in a snapshot as one ZIP archive.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "snapshot_id": "19042"
+          }
+        }
+      }
+    },
+    "operations/retrieveSnapshotImageDetail": {
+      "hash": "d55f562bb91458ff377f3e47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the before and after details and the diff for one image in a snapshot.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "snapshot_id": "19042",
+            "image_identifier": "home_screen_iphone15.png"
+          },
+          "read": [
+            "comparison_status",
+            "diff_percentage"
+          ]
+        }
+      }
+    },
+    "operations/retrieveLatestBaseSnapshot": {
+      "hash": "5fbff0ec7cb3004fa739ef44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the newest baseline snapshot for an app, such as the latest one from `main`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "app_id": "com.acme.shop",
+            "branch": "main"
+          },
+          "read": [
+            "head_artifact_id",
+            "image_count"
+          ]
+        }
+      }
+    },
+    "operations/retrievesListOfRepositoriesForAGivenOwner": {
+      "hash": "ec3c2c156ffdca9e067d4870",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the repositories available for test analytics under a GitHub owner.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme",
+            "limit": 20
+          },
+          "read": [
+            "results[0].name",
+            "totalCount"
+          ]
+        }
+      }
+    },
+    "operations/getsSyncingStatusForRepositoriesForAnIntegratedOrg": {
+      "hash": "dee5ef4e289b9249177cd96f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether a GitHub owner's repositories are still syncing.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme"
+          },
+          "read": [
+            "isSyncing"
+          ]
+        }
+      }
+    },
+    "operations/syncsRepositoriesFromAnIntegratedOrgWithGitHub": {
+      "hash": "c2c6efa33bed42465bac6086",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a sync of an owner's repositories from GitHub.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme"
+          },
+          "read": [
+            "isSyncing"
+          ]
+        }
+      }
+    },
+    "operations/retrievesAPaginatedListOfRepositoryTokensForAGivenOwner": {
+      "hash": "3ea8011665f13b879eefa8cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the test analytics upload tokens for an owner's repositories.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme",
+            "sortBy": "NAME"
+          },
+          "read": [
+            "results[0].name",
+            "results[0].token"
+          ]
+        }
+      }
+    },
+    "operations/retrievesASingleRepositoryForAGivenOwner": {
+      "hash": "bd454e519c4152038fcca406",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a repository's upload token and whether test analytics is enabled.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme",
+            "repository": "storefront"
+          },
+          "read": [
+            "testAnalyticsEnabled"
+          ]
+        }
+      }
+    },
+    "operations/retrievesListOfBranchesForAGivenOwnerAndRepository": {
+      "hash": "af5c65451084ec30cf0ca37a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the branches of a repository, along with its default branch.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme",
+            "repository": "storefront",
+            "term": "release"
+          },
+          "read": [
+            "defaultBranch",
+            "results[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrievePaginatedListOfTestResultsForRepositoryOwnerAndOrganization": {
+      "hash": "0871d215ca74e377d3f71e31",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists test results for a repository with failure, flake, and duration statistics.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme",
+            "repository": "storefront",
+            "filterBy": "FLAKY_TESTS",
+            "sortBy": "-FLAKE_RATE",
+            "interval": "INTERVAL_7_DAY"
+          },
+          "read": [
+            "results[0].name",
+            "results[0].flakeRate"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAggregatedTestResultMetricsForRepositoryOwnerAndOrganization": {
+      "hash": "44e93844b207e85f3c28ae93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes a repository's test failures, skips, and run times over a period.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme",
+            "repository": "storefront",
+            "interval": "INTERVAL_30_DAY",
+            "branch": "main"
+          },
+          "read": [
+            "totalFails",
+            "totalDuration"
+          ]
+        }
+      }
+    },
+    "operations/retrieveTestSuitesBelongingToARepositorySTestResults": {
+      "hash": "6722ff3072bc0ac1efb6819d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the names of the test suites in a repository's results.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme",
+            "repository": "storefront"
+          },
+          "read": [
+            "testSuites"
+          ]
+        }
+      }
+    },
+    "operations/regeneratesARepositoryUploadTokenAndReturnsTheNewToken": {
+      "hash": "1cc0721520c19de2b3a62dd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a repository's test analytics upload token with a new one.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "owner": "acme",
+            "repository": "storefront"
+          },
+          "read": [
+            "token"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSClientKeys": {
+      "hash": "e7b4e396478ca8e8ceae24ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the client keys and DSNs for every project in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "status": "active"
+          },
+          "read": [
+            "[0].projectId",
+            "[0].dsn.public"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSProjects": {
+      "hash": "49439c2f36b519bf5c957f06",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].slug",
+            "[0].platform"
+          ]
+        }
+      }
+    },
+    "operations/createAProjectForAnOrganization": {
+      "hash": "0e64a52105644eac4d8d62e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project under a personal team that Sentry sets up for the caller.",
+        "notes": "To attach the project to an existing team, use `createANewProject`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "name": "Mobile Checkout",
+            "platform": "react-native"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/createAMonitorForAProject": {
+      "hash": "d9c5e2d8d3c5494ea1e51b27",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a metric monitor that opens an issue when a measured value crosses a threshold.",
+        "notes": "In a condition, a `conditionResult` of 75 opens a high-priority issue and 0 resolves it.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "name": "Elevated checkout errors",
+            "type": "metric_issue",
+            "data_sources": [
+              {
+                "aggregate": "count()",
+                "dataset": "events",
+                "environment": "production",
+                "eventTypes": [
+                  "error"
+                ],
+                "query": "transaction:/checkout",
+                "queryType": 0,
+                "timeWindow": 3600
+              }
+            ],
+            "config": {
+              "detectionType": "static"
+            },
+            "condition_group": {
+              "logic_type": "any",
+              "conditions": [
+                {
+                  "type": "gt",
+                  "comparison": 50,
+                  "conditionResult": 75
+                },
+                {
+                  "type": "lte",
+                  "comparison": 50,
+                  "conditionResult": 0
+                }
+              ]
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSTrustedRelays": {
+      "hash": "dd671bbb44cf6d6a953c767c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the trusted Relay instances that have reported to an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].relayId",
+            "[0].lastSeen"
+          ]
+        }
+      }
+    },
+    "operations/retrieveStatusesOfReleaseThresholdsAlpha": {
+      "hash": "4ea7a27663c1ac4881ef123b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports how releases in a time window performed against their thresholds.",
+        "notes": "Sentry marks this endpoint as experimental alpha, so it may change.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "start": "2026-11-01T00:00:00Z",
+            "end": "2026-11-15T00:00:00Z",
+            "projectSlug": [
+              "storefront-web"
+            ]
+          }
+        }
+      }
+    },
+    "operations/retrieveAnOrganizationSRelease": {
+      "hash": "37f68f962b3ab04cc3177563",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a release's metadata, latest deploy, and optional health stats.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0",
+            "health": true
+          },
+          "read": [
+            "version",
+            "dateReleased"
+          ]
+        }
+      }
+    },
+    "operations/updateAnOrganizationSRelease": {
+      "hash": "56151d4108f78174e517359b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a release's metadata or the commits it contains.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0",
+            "dateReleased": "2026-11-18T17:30:00Z",
+            "url": "https://github.com/acme/storefront/releases/tag/v2.14.0"
+          },
+          "read": [
+            "version",
+            "dateReleased"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnOrganizationSRelease": {
+      "hash": "9ecabeb6295a6591df623173",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a release and its files.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0-rc.1"
+          }
+        }
+      }
+    },
+    "operations/listAReleaseSDeploys": {
+      "hash": "8a36090c96fe33177e727fb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the deploys recorded for a release.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0"
+          },
+          "read": [
+            "[0].environment",
+            "[0].dateFinished"
+          ]
+        }
+      }
+    },
+    "operations/createADeploy": {
+      "hash": "972f54032db00dff91dd85bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records that a release was deployed to an environment.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0",
+            "environment": "production",
+            "name": "Deploy 4812"
+          },
+          "read": [
+            "id",
+            "environment"
+          ]
+        }
+      }
+    },
+    "operations/retrieveACountOfReplaysForAGivenIssueOrTransaction": {
+      "hash": "56811766bc64d27408594d52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the session replays tied to specific issues or transactions.",
+        "notes": "Sentry requires a `query` containing exactly one of `issue.id`, `transaction`, or `replay_id`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query": "issue.id:[5601234567,5601234890]",
+            "statsPeriod": "14d"
+          },
+          "read": [
+            "[\"5601234567\"]"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSSelectors": {
+      "hash": "183e7936005f7910c76774cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists page elements that drew dead clicks or rage clicks in session replays.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "statsPeriod": "7d",
+            "sort": "-count_rage_clicks"
+          },
+          "read": [
+            "data[0].dom_element",
+            "data[0].count_rage_clicks"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSReplays": {
+      "hash": "ea087c3d93922f8ec0f4aed8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the session replays recorded in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query": "count_errors:>0",
+            "statsPeriod": "7d",
+            "per_page": 10
+          },
+          "read": [
+            "[0].id",
+            "[0].duration"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAReplayInstance": {
+      "hash": "dea82fa6e9de9ef21127e7ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the metadata of one session replay.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "replay_id": "7e07485f68f947b883796eb89338198b"
+          },
+          "read": [
+            "data.started_at",
+            "data.count_errors"
+          ]
+        }
+      }
+    },
+    "operations/listARepositorySCommits": {
+      "hash": "956b6ecee450d299b1eda13c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the commits Sentry knows about for a linked repository.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "repo_id": "1517837"
+          },
+          "read": [
+            "[0].id",
+            "[0].message"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSPaginatedTeams": {
+      "hash": "5bc74d7a641dbde326de37f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an organization's teams as SCIM groups.",
+        "notes": "SCIM calls need SCIM provisioning enabled and its dedicated auth token.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "startIndex": 1,
+            "count": 50
+          },
+          "read": [
+            "totalResults",
+            "Resources[0].displayName"
+          ]
+        }
+      }
+    },
+    "operations/provisionANewTeam": {
+      "hash": "28db2014b4d117bff5368df7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty team through SCIM provisioning.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "displayName": "platform-eng"
+          },
+          "read": [
+            "id",
+            "displayName"
+          ]
+        }
+      }
+    },
+    "operations/queryAnIndividualTeam": {
+      "hash": "6b9af58c286199e7d014062a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one team and its members as a SCIM group.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "450712"
+          },
+          "read": [
+            "displayName",
+            "members"
+          ]
+        }
+      }
+    },
+    "operations/updateATeamSAttributes": {
+      "hash": "64bbc505e2a9ef8807f711d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a team or edits its membership with SCIM patch operations.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "450712",
+            "Operations": [
+              {
+                "op": "replace",
+                "value": {
+                  "id": "450712",
+                  "displayName": "payments-core"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/deleteAnIndividualTeam": {
+      "hash": "1f7ec41153f244a4ae5927f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a team through SCIM.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "450712"
+          }
+        }
+      }
+    },
+    "operations/listAnOrganizationSScimMembers": {
+      "hash": "ed9247898c1a10f18a99b223",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an organization's members as SCIM users.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "filter": "userName eq \"maya.chen@example.com\""
+          },
+          "read": [
+            "Resources[0].id",
+            "Resources[0].userName"
+          ]
+        }
+      }
+    },
+    "operations/provisionANewOrganizationMember": {
+      "hash": "bda3fd3fa46148e036801d25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an organization member through SCIM provisioning.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "userName": "luis.ortega@example.com",
+            "sentryOrgRole": "member"
+          },
+          "read": [
+            "id",
+            "active"
+          ]
+        }
+      }
+    },
+    "operations/queryAnIndividualOrganizationMember": {
+      "hash": "3150cf9d632476f3e6a7ad08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one organization member as a SCIM user.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791"
+          },
+          "read": [
+            "userName",
+            "sentryOrgRole"
+          ]
+        }
+      }
+    },
+    "operations/updateAnOrganizationMemberSAttributes": {
+      "hash": "43578bdbe95ac40c95e91f92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deactivates an organization member with a SCIM patch, which permanently removes them.",
+        "notes": "Setting `active` to `false` is the only patch operation Sentry supports here.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791",
+            "Operations": [
+              {
+                "op": "replace",
+                "path": "active",
+                "value": false
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/deleteAnOrganizationMemberViaScim": {
+      "hash": "59d8f1cdb2d31f8ad86a3f60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an organization member through SCIM.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "member_id": "5737791"
+          }
+        }
+      }
+    },
+    "operations/retrieveTheCustomIntegrationsCreatedByAnOrganization": {
+      "hash": "c4e05739256f612a1d436e43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom integrations an organization has built.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].slug",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveReleaseHealthSessionStatistics": {
+      "hash": "ce1f456a5c36aee603485a68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes release health metrics, such as crash-free rates, as totals and time series.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "field": [
+              "crash_free_rate(session)",
+              "sum(session)"
+            ],
+            "groupBy": [
+              "release"
+            ],
+            "statsPeriod": "7d",
+            "interval": "1d"
+          },
+          "read": [
+            "groups[0].by.release",
+            "groups[0].totals[\"crash_free_rate(session)\"]"
+          ]
+        }
+      }
+    },
+    "operations/resolveAShortId": {
+      "hash": "1ebaa533e0be0173312a3b92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up an issue by its readable short ID, such as `STOREFRONT-WEB-4F`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": "STOREFRONT-WEB-4F"
+          },
+          "read": [
+            "groupId",
+            "group.title"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnOrganizationSEventsCountByProject": {
+      "hash": "05bcc24edf55717d5e1ce184",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes how many events each project had accepted, filtered, or dropped.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "field": "sum(quantity)",
+            "category": "error",
+            "statsPeriod": "30d"
+          },
+          "read": [
+            "projects[0].slug",
+            "projects[0].stats[0].outcomes"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEventCountsForAnOrganizationV2": {
+      "hash": "85d8dd62516b7f88ae473360",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts an organization's events over time, grouped by outcome, category, reason, or project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "field": "sum(quantity)",
+            "groupBy": [
+              "outcome"
+            ],
+            "category": "error",
+            "statsPeriod": "7d",
+            "interval": "1d"
+          },
+          "read": [
+            "groups[0].by.outcome",
+            "groups[0].totals[\"sum(quantity)\"]"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSTeams": {
+      "hash": "60668f036d0a8ff0dbaeb900",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].slug",
+            "[0].memberCount"
+          ]
+        }
+      }
+    },
+    "operations/createANewTeam": {
+      "hash": "ffb4e7d1b76c4ac3b81aab28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a team in an organization from a name or slug.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "name": "Payments"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/listAUserSTeamsForAnOrganization": {
+      "hash": "55fee59d2aa4627001cc16b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams the calling user can access in an organization.",
+        "notes": "Available only with a user auth token.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].slug",
+            "[0].teamRole"
+          ]
+        }
+      }
+    },
+    "operations/fetchAlerts": {
+      "hash": "4571839eaf74fad5d7aaac3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the alerts that notify people about issues in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "sortBy": "-dateUpdated"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAnAlertForAnOrganization": {
+      "hash": "a7956e0bd91c4d298710d4fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an alert that notifies people when connected monitors report issue activity.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "name": "New checkout issues",
+            "detector_ids": [
+              90112
+            ],
+            "config": {
+              "frequency": 30
+            },
+            "triggers": {
+              "logic_type": "any-short",
+              "conditions": [
+                {
+                  "type": "first_seen_event",
+                  "comparison": true,
+                  "conditionResult": true
+                }
+              ]
+            },
+            "action_filters": [
+              {
+                "logicType": "all",
+                "conditions": [],
+                "actions": [
+                  {
+                    "type": "email",
+                    "integrationId": null,
+                    "data": {},
+                    "config": {
+                      "targetType": "user",
+                      "targetDisplay": null,
+                      "targetIdentifier": "2843910"
+                    },
+                    "status": "active"
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/mutateAnOrganizationSAlerts": {
+      "hash": "537c8c1f47da61b366aa699b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns several alerts on or off at once.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "id": [
+              31207,
+              31208
+            ],
+            "enabled": false
+          },
+          "read": [
+            "[0].name",
+            "[0].enabled"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteAlerts": {
+      "hash": "849881ad64a75a6c7507c317",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes every alert that matches your filters.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "id": [
+              31207,
+              31208
+            ]
+          }
+        }
+      }
+    },
+    "operations/fetchAnAlert": {
+      "hash": "bedbc8adaa5616621d2183f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an alert's triggers and notification actions.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "workflow_id": 31207
+          },
+          "read": [
+            "name",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/updateAnAlertById": {
+      "hash": "1e51d653d19b51f43df8ae5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits an alert's triggers, actions, or connected monitors.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "workflow_id": 31207,
+            "name": "New and regressed checkout issues",
+            "environment": "production",
+            "config": {
+              "frequency": 60
+            }
+          },
+          "read": [
+            "name",
+            "environment"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnAlert": {
+      "hash": "c6e225295973b29c2eb16957",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one alert.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "workflow_id": 31207
+          }
+        }
+      }
+    },
+    "operations/retrieveAProject": {
+      "hash": "c7aebf040476fdbe814a8e19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details and settings of one project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web"
+          },
+          "read": [
+            "name",
+            "platform"
+          ]
+        }
+      }
+    },
+    "operations/updateAProject": {
+      "hash": "9ec4524cb78f84c40b6d7d2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a project's name, slug, or settings.",
+        "notes": "`resolveAge` is in hours and sets how long an unseen issue waits before Sentry resolves it.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "resolveAge": 168
+          },
+          "read": [
+            "slug",
+            "resolveAge"
+          ]
+        }
+      }
+    },
+    "operations/deleteAProject": {
+      "hash": "7b8920318a8638bf281e8ca6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a project for deletion in the background.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "legacy-admin"
+          }
+        }
+      }
+    },
+    "operations/listAProjectSEnvironments": {
+      "hash": "b0100c6dd3ad0c81e78342dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the environments a project has reported.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "visibility": "all"
+          },
+          "read": [
+            "[0].name",
+            "[0].isHidden"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAProjectEnvironment": {
+      "hash": "cd29335df03156bc826c4aa1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one environment of a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "environment": "staging"
+          },
+          "read": [
+            "name",
+            "isHidden"
+          ]
+        }
+      }
+    },
+    "operations/updateAProjectEnvironment": {
+      "hash": "3d618d976352aa19e5041e57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Hides or shows one of a project's environments.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "environment": "ci-preview",
+            "isHidden": true
+          },
+          "read": [
+            "name",
+            "isHidden"
+          ]
+        }
+      }
+    },
+    "operations/listAProjectSErrorEvents": {
+      "hash": "2dcefba211a57966e8a924be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the error events recorded for a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "statsPeriod": "24h"
+          },
+          "read": [
+            "[0].eventID",
+            "[0].title"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnEventForAProject": {
+      "hash": "48be477eb18bea695ae5b171",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the full details of one event, including its stack trace and tags.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "event_id": "fc6d8c0c43fc4630ad850ee518f1b9d0"
+          },
+          "read": [
+            "title",
+            "groupID"
+          ]
+        }
+      }
+    },
+    "operations/debugIssuesRelatedToSourceMapsForAGivenEvent": {
+      "hash": "6c8a382b722d29ad08148dec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports source map problems for one stack frame of an event.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "event_id": "fc6d8c0c43fc4630ad850ee518f1b9d0",
+            "exception_idx": 0,
+            "frame_idx": 0
+          },
+          "read": [
+            "errors"
+          ]
+        }
+      }
+    },
+    "operations/listAProjectSDebugInformationFiles": {
+      "hash": "8079baaf9479c00ce5672103",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the debug information files uploaded to a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-ios",
+            "query": "AcmeShop"
+          },
+          "read": [
+            "[0].objectName",
+            "[0].debugId"
+          ]
+        }
+      }
+    },
+    "operations/listAProjectSDataFilters": {
+      "hash": "cfd7b44a5c1a5b9cdfac99c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows which inbound data filters are active for a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web"
+          },
+          "read": [
+            "[0].id",
+            "[0].active"
+          ]
+        }
+      }
+    },
+    "operations/updateAnInboundDataFilter": {
+      "hash": "8b9525f8994d766db11dc3e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Toggles an inbound filter that drops unwanted events, such as those from web crawlers.",
+        "notes": "For the `legacy-browser` filter, pass `subfilters` in place of `active`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "filter_id": "web-crawlers",
+            "active": true
+          }
+        }
+      }
+    },
+    "operations/listAProjectSClientKeys": {
+      "hash": "159266c5251d9226a6328e3a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the client keys a project's SDKs use to send events.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "status": "active"
+          },
+          "read": [
+            "[0].name",
+            "[0].dsn.public"
+          ]
+        }
+      }
+    },
+    "operations/createANewClientKey": {
+      "hash": "68c6542f76d4b2155e8b1601",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a new client key and DSN for a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "name": "Staging",
+            "rateLimit": {
+              "count": 1000,
+              "window": 3600
+            }
+          },
+          "read": [
+            "id",
+            "dsn.public"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAClientKey": {
+      "hash": "55cf60486c28dd6b6f70b88b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one client key and its DSN URLs.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "key_id": "60120449b6b1d5e45f75561e6dabd80b"
+          },
+          "read": [
+            "dsn.public",
+            "isActive"
+          ]
+        }
+      }
+    },
+    "operations/updateAClientKey": {
+      "hash": "1e3ecdb2cac1a94720656120",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames, disables, or rate-limits a client key.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "key_id": "60120449b6b1d5e45f75561e6dabd80b",
+            "rateLimit": {
+              "count": 5000,
+              "window": 3600
+            }
+          },
+          "read": [
+            "name",
+            "rateLimit.count"
+          ]
+        }
+      }
+    },
+    "operations/deleteAClientKey": {
+      "hash": "44bce1fffdd801f2b9df6047",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a client key so it can no longer send events.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "key_id": "60120449b6b1d5e45f75561e6dabd80b"
+          }
+        }
+      }
+    },
+    "operations/listAProjectSOrganizationMembers": {
+      "hash": "f699fbc1ef8a66c86a2926c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the active members of the teams assigned to a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web"
+          },
+          "read": [
+            "[0].name",
+            "[0].email"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAMonitorForAProject": {
+      "hash": "9f46a36b4bc35bf5374a4097",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a cron monitor within a specific project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "billing-worker",
+            "monitor_id_or_slug": "nightly-invoice-sync"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateAMonitorForAProject": {
+      "hash": "47620f02535caef71b82957a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a cron monitor addressed through its project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "billing-worker",
+            "monitor_id_or_slug": "nightly-invoice-sync",
+            "project": "billing-worker",
+            "name": "Nightly invoice sync",
+            "config": {
+              "schedule_type": "crontab",
+              "schedule": "30 3 * * *"
+            },
+            "is_muted": true
+          },
+          "read": [
+            "isMuted"
+          ]
+        }
+      }
+    },
+    "operations/deleteAMonitorOrMonitorEnvironmentsForAProject": {
+      "hash": "498078356ced11f87f4b635d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project's cron monitor or selected environments within it.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "billing-worker",
+            "monitor_id_or_slug": "nightly-invoice-sync"
+          }
+        }
+      }
+    },
+    "operations/retrieveCheckInsForAMonitorByProject": {
+      "hash": "42e8401791b131b8dc779fb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the run history of a cron monitor in a given project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "billing-worker",
+            "monitor_id_or_slug": "nightly-invoice-sync"
+          },
+          "read": [
+            "[0].status",
+            "[0].environment"
+          ]
+        }
+      }
+    },
+    "operations/retrieveOwnershipConfigurationForAProject": {
+      "hash": "4531bbb5d34960bc83558328",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the rules that assign a project's issues to owners.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web"
+          },
+          "read": [
+            "raw",
+            "autoAssignment"
+          ]
+        }
+      }
+    },
+    "operations/updateOwnershipConfigurationForAProject": {
+      "hash": "46a877d67b95fa33213af36c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a project's issue ownership rules and auto-assignment behavior.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "raw": "path:src/checkout/* #payments",
+            "autoAssignment": "Auto Assign to Issue Owner"
+          },
+          "read": [
+            "raw",
+            "isActive"
+          ]
+        }
+      }
+    },
+    "operations/retrieveSizeAnalysisStatusCheckRulesForAProject": {
+      "hash": "abf838ad286b7251a2d8da9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the app size thresholds a project uses for its size analysis status checks.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-ios"
+          },
+          "read": [
+            "enabled",
+            "rules[0].metric"
+          ]
+        }
+      }
+    },
+    "operations/retrieveSnapshotStatusCheckRulesForAProject": {
+      "hash": "b74c42f04a11a01345f425fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows which kinds of snapshot changes make a project's status check fail.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-ios"
+          },
+          "read": [
+            "enabled",
+            "rules.failOnChanged"
+          ]
+        }
+      }
+    },
+    "operations/getTheLatestInstallableBuildForAProject": {
+      "hash": "41d70dbca1539896bd09153b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the newest installable pre-production build of an app.",
+        "notes": "Include your installed `buildVersion` to also get details on the current build.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-ios",
+            "appId": "com.acme.shop",
+            "platform": "apple",
+            "buildVersion": "3.2.0"
+          },
+          "read": [
+            "latestArtifact.buildId",
+            "latestArtifact.installUrl"
+          ]
+        }
+      }
+    },
+    "operations/uploadASnapshot": {
+      "hash": "0fe7fe67ddd200a657fd269b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a new visual snapshot and its image metadata for a project.",
+        "notes": "Sentry requires `app_id` and `images` in the request body, but this client's schema doesn't expose those fields, so the example covers only the path.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-ios"
+          },
+          "read": [
+            "artifactId",
+            "snapshotUrl"
+          ]
+        }
+      }
+    },
+    "operations/deleteAReplayInstance": {
+      "hash": "1752a59547491057834be10a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one session replay from a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "replay_id": "7e07485f68f947b883796eb89338198b"
+          }
+        }
+      }
+    },
+    "operations/listClickedNodes": {
+      "hash": "74d18877118a6fa8d7c68336",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the DOM nodes a user clicked during a replay and when each click happened.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "replay_id": "7e07485f68f947b883796eb89338198b"
+          },
+          "read": [
+            "data[0].node_id",
+            "data[0].timestamp"
+          ]
+        }
+      }
+    },
+    "operations/listRecordingSegments": {
+      "hash": "354d8f73a0dd16eddf8ca300",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the recorded rrweb event segments that make up a replay.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "replay_id": "7e07485f68f947b883796eb89338198b",
+            "per_page": 5
+          },
+          "read": [
+            "[0][0].timestamp"
+          ]
+        }
+      }
+    },
+    "operations/retrieveARecordingSegment": {
+      "hash": "bb31c8c6a0f13d3f2b8daf63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the recorded events in one segment of a replay.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "replay_id": "7e07485f68f947b883796eb89338198b",
+            "segment_id": 0
+          },
+          "read": [
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/listUsersWhoHaveViewedAReplay": {
+      "hash": "b3d4e9946b4456f573c440d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teammates who have watched a replay.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "replay_id": "7e07485f68f947b883796eb89338198b"
+          },
+          "read": [
+            "data.viewed_by[0].email"
+          ]
+        }
+      }
+    },
+    "operations/listReplayBatchDeletionJobs": {
+      "hash": "688b7f750042f4034c4d3e16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the bulk replay deletion jobs for a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createReplayBatchDeletionJob": {
+      "hash": "3d6de8bf0e348ffc63dfe0eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background job that deletes replays matching a time range and query.",
+        "notes": "Track progress with `retrieveAReplayBatchDeletionJob`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "data": {
+              "rangeStart": "2026-10-01T00:00:00Z",
+              "rangeEnd": "2026-11-01T00:00:00Z",
+              "environments": [
+                "production"
+              ],
+              "query": "user.email:jordan.lee@example.com"
+            }
+          },
+          "read": [
+            "data.id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAReplayBatchDeletionJob": {
+      "hash": "21e6984d2c61951804dbea4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the status of a bulk replay deletion job.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "job_id": 218
+          },
+          "read": [
+            "data.status",
+            "data.countDeleted"
+          ]
+        }
+      }
+    },
+    "operations/linkARepositoryToAProject": {
+      "hash": "abeda1b06c8f99e8d840469a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Connects one of the organization's repositories to a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "repositoryId": 1517837
+          },
+          "read": [
+            "repositoryId",
+            "created"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAProjectSSymbolSources": {
+      "hash": "a28d51865eb4d54a99bd7a43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the external symbol servers configured for a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-desktop"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addASymbolSourceToAProject": {
+      "hash": "39ea403bcd4b2388a4f8912f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an HTTP, S3, or GCS location where Sentry looks for debug symbols.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-desktop",
+            "type": "http",
+            "name": "Internal symbol server",
+            "url": "https://symbols.example.com/",
+            "layout": {
+              "type": "native",
+              "casing": "default"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateAProjectSSymbolSource": {
+      "hash": "52697e10b7ebff8b3eaea4c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the settings of an existing symbol source.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-desktop",
+            "queryId": "c4a1e0d2-6b7f-4e39-9a15-2d8f3b6c7e90",
+            "type": "http",
+            "name": "Internal symbol server",
+            "url": "https://symbols.example.com/v2/",
+            "layout": {
+              "type": "native",
+              "casing": "default"
+            }
+          },
+          "read": [
+            "name",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/deleteASymbolSourceFromAProject": {
+      "hash": "3598bcd933af1692d0893bae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a project from using an external symbol source.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "shop-desktop",
+            "id": "c4a1e0d2-6b7f-4e39-9a15-2d8f3b6c7e90"
+          }
+        }
+      }
+    },
+    "operations/listAProjectSTeams": {
+      "hash": "20c184161472617517df5cb0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teams that have access to a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web"
+          },
+          "read": [
+            "[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/addATeamToAProject": {
+      "hash": "006c07a58cf3a69d2314314a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives another team access to a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "team_id_or_slug": "payments"
+          },
+          "read": [
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/deleteATeamFromAProject": {
+      "hash": "431b94943993eeb0afeb1ecc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a team's access to a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "team_id_or_slug": "payments"
+          },
+          "read": [
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/listSeerAiModels": {
+      "hash": "faf30ba9f1bbc99d49a298d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the AI models that Seer currently runs in production.",
+        "example": {
+          "args": {},
+          "read": [
+            "models"
+          ]
+        }
+      }
+    },
+    "operations/retrieveACustomIntegrationByIdOrSlug": {
+      "hash": "34dc60ac28b7646db36f60f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the configuration of one custom integration.",
+        "example": {
+          "args": {
+            "sentry_app_id_or_slug": "incident-sync-4f2a9c"
+          },
+          "read": [
+            "name",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/updateAnExistingCustomIntegration": {
+      "hash": "63c0944fd608bd45f6282942",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a custom integration's permissions, webhook URL, or subscribed events.",
+        "example": {
+          "args": {
+            "sentry_app_id_or_slug": "incident-sync-4f2a9c",
+            "name": "Incident Sync",
+            "scopes": [
+              "project:read",
+              "event:read"
+            ],
+            "webhookUrl": "https://hooks.example.com/sentry",
+            "events": [
+              "issue"
+            ]
+          },
+          "read": [
+            "slug",
+            "webhookUrl"
+          ]
+        }
+      }
+    },
+    "operations/deleteACustomIntegration": {
+      "hash": "cc568a32a19c6ff818f60264",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a custom integration and its access.",
+        "example": {
+          "args": {
+            "sentry_app_id_or_slug": "incident-sync-4f2a9c"
+          }
+        }
+      }
+    },
+    "operations/retrieveATeam": {
+      "hash": "457bb24f5c6c4fef80efdd3f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details of one team.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "payments",
+            "expand": "projects"
+          },
+          "read": [
+            "name",
+            "memberCount"
+          ]
+        }
+      }
+    },
+    "operations/updateATeam": {
+      "hash": "96c856cfa26963e23568a0fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the slug that identifies a team.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "payments",
+            "slug": "payments-core"
+          },
+          "read": [
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/deleteATeam": {
+      "hash": "1d022ae1ae7d834586128e33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a team for deletion and frees its slug.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "legacy-ops"
+          }
+        }
+      }
+    },
+    "operations/createAnExternalTeam": {
+      "hash": "6780819c196e3e709e135b47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Maps a Sentry team to a group in an integrated service such as GitHub.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "payments",
+            "provider": "github",
+            "integration_id": 204417,
+            "external_name": "@acme/payments"
+          },
+          "read": [
+            "id",
+            "externalName"
+          ]
+        }
+      }
+    },
+    "operations/updateAnExternalTeam": {
+      "hash": "acebf62c98e6c9d40c489da4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the external group linked to a Sentry team.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "payments",
+            "external_team_id": 6120,
+            "provider": "github",
+            "integration_id": 204417,
+            "external_name": "@acme/payments-core"
+          },
+          "read": [
+            "externalName"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnExternalTeam": {
+      "hash": "38ede0fc636fab1c7b84c00a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the link between a Sentry team and an external group.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "payments",
+            "external_team_id": 6120
+          }
+        }
+      }
+    },
+    "operations/listATeamSMembers": {
+      "hash": "981d079e86b0c5399603d550",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the active members of a team.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "payments"
+          },
+          "read": [
+            "[0].email"
+          ]
+        }
+      }
+    },
+    "operations/listATeamSProjects": {
+      "hash": "12f6f0662703844ecdc58c21",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects that belong to a team.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "payments"
+          },
+          "read": [
+            "[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/createANewProject": {
+      "hash": "79185702fc95d89bbcb9ad52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project owned by an existing team.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "team_id_or_slug": "payments",
+            "name": "Billing Worker",
+            "platform": "python"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSRepositories": {
+      "hash": "d88d23fb24e026f47cb0c53d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the version control repositories connected to an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listAProjectSUsers": {
+      "hash": "2eb0890c7d05fda2ec586ce4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the end users seen in a project's events.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "query": "example.com"
+          },
+          "read": [
+            "[0].email"
+          ]
+        }
+      }
+    },
+    "operations/listATagSValues": {
+      "hash": "bae69d48e0bebe5c1df331b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the values recorded for a tag key in a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "key": "browser"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveEventCountsForAProject": {
+      "hash": "07504a68a4d31961406997d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a series of timestamp and event count pairs for a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "stat": "received",
+            "resolution": "1h"
+          },
+          "read": [
+            "[0][0]",
+            "[0][1]"
+          ]
+        }
+      }
+    },
+    "operations/listAProjectSUserFeedback": {
+      "hash": "ecd0526e1831b020965379cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists legacy user reports attached to a project's events.",
+        "notes": "Feedback from the newer widget appears in `listAnOrganizationSIssues` with the query `issue.category:feedback`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web"
+          },
+          "read": [
+            "[0].email",
+            "[0].comments"
+          ]
+        }
+      }
+    },
+    "operations/submitUserFeedback": {
+      "hash": "e92d836588b5dfd99340cf00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a user's comments to an event through the deprecated User Reports endpoint.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "event_id": "fc6d8c0c43fc4630ad850ee518f1b9d0",
+            "name": "Jordan Lee",
+            "email": "jordan.lee@example.com",
+            "comments": "The page went blank after I applied a discount code."
+          },
+          "read": [
+            "id",
+            "eventID"
+          ]
+        }
+      }
+    },
+    "operations/listAProjectSServiceHooks": {
+      "hash": "be67dedc97a1239f2e02c9e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the service hooks registered on a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web"
+          },
+          "read": [
+            "[0].url",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/registerANewServiceHook": {
+      "hash": "14dcea1233e75b25af5b7eba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a webhook that receives a project's new events or alerts.",
+        "notes": "Requires the servicehooks feature to be enabled for the project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "url": "https://hooks.example.com/sentry-events",
+            "events": [
+              "event.alert"
+            ]
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAServiceHook": {
+      "hash": "67bcb4300b846dfde433da47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one service hook.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "hook_id": "ec0fdcd48de3440fb6dba3234974038a"
+          },
+          "read": [
+            "url",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/updateAServiceHook": {
+      "hash": "fdc191b610ed86a68cadf96e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the destination URL or subscribed events of a service hook.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "hook_id": "ec0fdcd48de3440fb6dba3234974038a",
+            "url": "https://hooks.example.com/sentry-events/v2",
+            "events": [
+              "event.alert",
+              "event.created"
+            ]
+          },
+          "read": [
+            "url",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/removeAServiceHook": {
+      "hash": "3c174b72b921dbf7c7dbc203",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a service hook from a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "hook_id": "ec0fdcd48de3440fb6dba3234974038a"
+          }
+        }
+      }
+    },
+    "operations/listAProjectSIssues": {
+      "hash": "428b7f8f359a8f818ddb482d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the issues in one project through the legacy project endpoint.",
+        "notes": "Sentry has deprecated this endpoint. Prefer `listAnOrganizationSIssues` with a `project` filter.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "query": "is:unresolved"
+          },
+          "read": [
+            "[0].id",
+            "[0].title"
+          ]
+        }
+      }
+    },
+    "operations/bulkMutateAListOfIssues": {
+      "hash": "dc50521f4a5b3507ae312c32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the status, assignee, or other attributes of issues in one project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "id": 5601234567,
+            "status": "resolved"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/bulkRemoveAListOfIssues": {
+      "hash": "e4caa8e0126ff66dab8b3e7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes selected issues from a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "id": 5601234567
+          }
+        }
+      }
+    },
+    "operations/listATagSValuesForAnIssue": {
+      "hash": "e25b177145dbadb58a452245",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the values a tag has taken across an issue's events.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567,
+            "key": "browser",
+            "sort": "count"
+          },
+          "read": [
+            "[0].value",
+            "[0].count"
+          ]
+        }
+      }
+    },
+    "operations/listAnIssueSHashes": {
+      "hash": "6495faba9217ba6ea22d45ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the fingerprints Sentry uses to group events into an issue.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": "5601234567"
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSReleases": {
+      "hash": "ac9d10232a1f5fa518fdb238",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the releases recorded in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "query": "storefront"
+          },
+          "read": [
+            "[0].version",
+            "[0].dateCreated"
+          ]
+        }
+      }
+    },
+    "operations/createANewReleaseForAnOrganization": {
+      "hash": "7a315b237150dc4cf0f88dd7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a release so Sentry can link errors, commits, and artifacts to it.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0",
+            "projects": [
+              "storefront-web"
+            ],
+            "refs": [
+              {
+                "repository": "acme/storefront",
+                "commit": "4ebb4f342e308fda87d6ccb3cced25f2701bd60c"
+              }
+            ]
+          },
+          "read": [
+            "version",
+            "commitCount"
+          ]
+        }
+      }
+    },
+    "operations/listAnOrganizationSReleaseFiles": {
+      "hash": "e569b4ab6a9d59d8226086f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the source maps and other files uploaded for a release.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/uploadANewOrganizationReleaseFile": {
+      "hash": "bcace5e5aec936d027eff9f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file, such as a source map, to a release.",
+        "notes": "Set `name` to the path the file is referenced by, and pass the file's full contents in `file`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0",
+            "file": "{\"version\":3,\"sources\":[\"checkout.js\"],\"names\":[],\"mappings\":\"AAAA\"}",
+            "name": "~/static/checkout.js.map",
+            "header": "Content-Type:application/json"
+          }
+        }
+      }
+    },
+    "operations/listAProjectSReleaseFiles": {
+      "hash": "48c0dc3672568334d0a4a5c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a release's files from within one project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "version": "storefront@2.14.0"
+          },
+          "read": [
+            "[0].name",
+            "[0].size"
+          ]
+        }
+      }
+    },
+    "operations/uploadANewProjectReleaseFile": {
+      "hash": "d1ff29848535debe9a25e2bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a release file scoped to one project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "version": "storefront@2.14.0",
+            "file": "export function total(items){return items.reduce((s,i)=>s+i.price,0)}",
+            "name": "https://shop.example.com/static/cart.js",
+            "dist": "web"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnOrganizationReleaseSFile": {
+      "hash": "4edf4eb971cfe76a1f249f40",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the metadata or contents of a release file.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0",
+            "file_id": "3289014726"
+          },
+          "read": [
+            "name",
+            "sha1"
+          ]
+        }
+      }
+    },
+    "operations/updateAnOrganizationReleaseFile": {
+      "hash": "c2d850efcb18ff743d3db8cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the path or distribution of a release file.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0",
+            "file_id": "3289014726",
+            "name": "~/assets/checkout.js.map"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnOrganizationReleaseSFile": {
+      "hash": "23c57fe08af2902aab2d68ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one file from a release.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0",
+            "file_id": "3289014726"
+          }
+        }
+      }
+    },
+    "operations/retrieveAProjectReleaseSFile": {
+      "hash": "dd2c755aea367846b27e0b14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a release file through its project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "version": "storefront@2.14.0",
+            "file_id": "3289014726"
+          },
+          "read": [
+            "name",
+            "size"
+          ]
+        }
+      }
+    },
+    "operations/updateAProjectReleaseFile": {
+      "hash": "f24e405b14b7898e1a67fc78",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the metadata of a project-scoped release file.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "version": "storefront@2.14.0",
+            "file_id": "3289014726",
+            "dist": "web-eu"
+          },
+          "read": [
+            "name",
+            "dist"
+          ]
+        }
+      }
+    },
+    "operations/deleteAProjectReleaseSFile": {
+      "hash": "7ef47fadb3328a123b0255ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a release file from a project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "version": "storefront@2.14.0",
+            "file_id": "3289014726"
+          }
+        }
+      }
+    },
+    "operations/listAnOrganizationReleaseSCommits": {
+      "hash": "e546349e01f5924bac0af18b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the commits associated with a release.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0"
+          },
+          "read": [
+            "[0].id",
+            "[0].message"
+          ]
+        }
+      }
+    },
+    "operations/listAProjectReleaseSCommits": {
+      "hash": "4c0ab484334421ca130477f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a release's commits in the context of one project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "project_id_or_slug": "storefront-web",
+            "version": "storefront@2.14.0"
+          },
+          "read": [
+            "[0].message"
+          ]
+        }
+      }
+    },
+    "operations/retrieveFilesChangedInAReleaseSCommits": {
+      "hash": "ea6565a3b2c8b02d952ad313",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the source files touched by a release's commits.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "version": "storefront@2.14.0"
+          }
+        }
+      }
+    },
+    "operations/listAnOrganizationSIntegrationPlatformInstallations": {
+      "hash": "6840339936acba1293f9f33c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the integration platform apps installed in an organization.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp"
+          },
+          "read": [
+            "[0].uuid",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createOrUpdateAnExternalIssue": {
+      "hash": "18b22e80e8639eacce6a29a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links a Sentry issue to a ticket in your integration's tracker, or updates that link.",
+        "example": {
+          "args": {
+            "uuid": "7a485448-a9e2-4c85-8a3c-4f44175783c9",
+            "issueId": 5601234567,
+            "project": "PAY",
+            "identifier": "PAY-391",
+            "webUrl": "https://tracker.example.com/issues/PAY-391"
+          },
+          "read": [
+            "id",
+            "displayName"
+          ]
+        }
+      }
+    },
+    "operations/deleteAnExternalIssue": {
+      "hash": "43547c70ed4720af91f0f5be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a link to an external ticket.",
+        "example": {
+          "args": {
+            "uuid": "7a485448-a9e2-4c85-8a3c-4f44175783c9",
+            "external_issue_id": "90871"
+          }
+        }
+      }
+    },
+    "operations/enableSpikeProtection": {
+      "hash": "013ac5d2af98737f2047ab8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns on spike protection for selected projects to guard quota against sudden surges.",
+        "notes": "Pass `$all` to cover every project.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "projects": [
+              "storefront-web",
+              "billing-worker"
+            ]
+          }
+        }
+      }
+    },
+    "operations/disableSpikeProtection": {
+      "hash": "ed712f6eadb01e7946b15ba2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns off spike protection for selected projects.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "projects": [
+              "billing-worker"
+            ]
+          }
+        }
+      }
+    },
+    "operations/retrieveAnIssue": {
+      "hash": "7825f1e38edb3175b59f5a4d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an issue's details, stats, and activity.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567
+          },
+          "read": [
+            "title",
+            "userCount"
+          ]
+        }
+      }
+    },
+    "operations/updateAnIssue": {
+      "hash": "d9812698a2895d3a9d7f1fab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an issue's status, assignee, priority, or flags.",
+        "notes": "Sentry modifies only the attributes you submit, but this client's schema marks every field as required. To change a single field such as status or assignee, use `bulkMutateAListOfIssues`.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567,
+            "status": "unresolved",
+            "substatus": "ongoing",
+            "statusDetails": {
+              "inNextRelease": false,
+              "inRelease": "",
+              "ignoreDuration": 0,
+              "ignoreCount": 0,
+              "ignoreWindow": 0,
+              "ignoreUserCount": 0,
+              "ignoreUserWindow": 0
+            },
+            "assignedTo": "user:2843910",
+            "priority": "high",
+            "inbox": true,
+            "hasSeen": true,
+            "isBookmarked": true,
+            "isPublic": false,
+            "isSubscribed": true,
+            "merge": false,
+            "discard": false
+          },
+          "read": [
+            "status",
+            "priority"
+          ]
+        }
+      }
+    },
+    "operations/removeAnIssue": {
+      "hash": "a30c31c64e588bb6fa3c60f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues an issue and its events for deletion.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567
+          }
+        }
+      }
+    },
+    "operations/retrieveSeerIssueFixState": {
+      "hash": "f93cbb4de109c594c20158a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads the progress and findings of a Seer fix run for an issue.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567
+          },
+          "read": [
+            "autofix.run_id",
+            "autofix.status"
+          ]
+        }
+      }
+    },
+    "operations/startSeerIssueFix": {
+      "hash": "cfc9a3f620f77bfd10c46fc1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts or continues a Seer run that analyzes an issue and can propose or write a fix.",
+        "notes": "The run happens in the background. Check on it with `retrieveSeerIssueFixState`, and pass `run_id` to continue it.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567,
+            "stopping_point": "solution"
+          },
+          "read": [
+            "run_id"
+          ]
+        }
+      }
+    },
+    "operations/listAnIssueSEvents": {
+      "hash": "28c1745f1a763ddb42c3bdb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the individual occurrences grouped into an issue.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567,
+            "statsPeriod": "24h",
+            "environment": [
+              "production"
+            ]
+          },
+          "read": [
+            "[0].eventID",
+            "[0].dateCreated"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnIssueEvent": {
+      "hash": "9760f213908e19882f61ff85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the latest, oldest, or recommended event for an issue.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567,
+            "event_id": "latest"
+          },
+          "read": [
+            "eventID",
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/retrieveCustomIntegrationIssueLinksForTheGivenSentryIssue": {
+      "hash": "4374fa8288b5ac586496b1f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the external tickets that custom integrations have linked to an issue.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567
+          },
+          "read": [
+            "[0].displayName",
+            "[0].webUrl"
+          ]
+        }
+      }
+    },
+    "operations/retrieveTagDetails": {
+      "hash": "c9a1a69d1d7dbcd6573ad515",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes a tag's distribution and most common values within an issue.",
+        "example": {
+          "args": {
+            "organization_id_or_slug": "acme-corp",
+            "issue_id": 5601234567,
+            "key": "release"
+          },
+          "read": [
+            "uniqueValues",
+            "topValues[0].value"
+          ]
+        }
+      }
+    }
+  }
+}

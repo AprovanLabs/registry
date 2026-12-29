@@ -1,0 +1,2266 @@
+{
+  "schemaVersion": 1,
+  "provider": "tailscale",
+  "units": {
+    "overview": {
+      "hash": "bc19dfa30ac1b3cfb21a70a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Tailscale API administers a tailnet, the private network that connects your devices through Tailscale. It covers devices, users, access policy, DNS, and audit logs.",
+        "audience": "IT administrators, platform engineers, and security teams who automate onboarding, network configuration, and compliance on Tailscale.",
+        "capabilities": [
+          "Inventory devices and manage their approval, tags, names, and key expiry",
+          "Enable subnet routes and approve devices that host Services",
+          "Invite users, assign roles, and suspend or restore access",
+          "Validate, preview, and update the tailnet access policy",
+          "Configure nameservers, split DNS, and MagicDNS",
+          "Issue auth keys, OAuth clients, and federated identities",
+          "Read audit and flow logs or stream them to a logging service",
+          "Get notified of device, user, and policy changes with webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "00fcea9d0c063cd2695b9a17",
+      "refs": "43ceb85106e4f40777f52750",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Generate an API access token on the **Keys** page of the Tailscale admin console and connect it as this provider's credential. If you use an OAuth access token, it needs the `devices:core:read` scope.",
+        "call": {
+          "operation": "listTailnetDevices",
+          "args": {
+            "tailnet": "-"
+          },
+          "description": "Lists the devices in the token's default tailnet.",
+          "read": [
+            "devices[0].name",
+            "devices[0].os"
+          ]
+        },
+        "result": "This prints the name and operating system of the first device in your tailnet. The `-` value selects the default tailnet of the token."
+      }
+    },
+    "authentication": {
+      "hash": "b3eb9a7f9f59efd7ec4c1b7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests carry an access token in the `Authorization` bearer header. A personal API access token has the same permissions as its owner and expires after 1 to 90 days. For ongoing automation, a trust credential, either an OAuth client or a federated identity, issues short-lived access tokens limited to the scopes below.",
+        "setup": [
+          "Sign in to the Tailscale admin console and open the **Keys** page in settings.",
+          "Generate an API access token and choose an expiration between 1 and 90 days.",
+          "Copy the token and store it as this provider's credential.",
+          "For scoped, unattended access, create an OAuth client under the trust credentials settings and exchange its client ID and secret for an access token.",
+          "Keep a personal token for creating invites, which OAuth clients cannot do."
+        ],
+        "scopes": [
+          {
+            "name": "devices:core:read",
+            "description": "Read device details."
+          },
+          {
+            "name": "devices:core",
+            "description": "Manage devices, including approval, tags, and key expiry."
+          },
+          {
+            "name": "devices:routes",
+            "description": "Enable or disable subnet routes on devices."
+          },
+          {
+            "name": "users:read",
+            "description": "Read user profiles, roles, and status."
+          },
+          {
+            "name": "users",
+            "description": "Change user roles and approve, suspend, restore, or delete users."
+          },
+          {
+            "name": "policy_file:read",
+            "description": "Read and validate the tailnet policy file."
+          },
+          {
+            "name": "policy_file",
+            "description": "Update the tailnet policy file."
+          },
+          {
+            "name": "auth_keys",
+            "description": "Create and manage auth keys for registering devices."
+          },
+          {
+            "name": "logs:configuration:read",
+            "description": "Read configuration audit logs."
+          },
+          {
+            "name": "feature_settings",
+            "description": "Manage most tailnet settings and posture integrations."
+          },
+          {
+            "name": "webhooks",
+            "description": "Create and manage webhook endpoints."
+          },
+          {
+            "name": "services",
+            "description": "Create and manage Tailscale Services."
+          }
+        ],
+        "docsUrl": "https://tailscale.com/docs/reference/trust-credentials"
+      }
+    },
+    "guides": {
+      "hash": "2d25a1bad826b53289ecdbcf",
+      "refs": "10f353636843544a7e9f4681",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "enable-subnet-routes",
+            "title": "Enable a device's subnet routes",
+            "summary": "Check the routes a subnet router advertises and enable them for the tailnet.",
+            "inputs": {
+              "deviceId": "n7FkQ2mXb11CNTRL"
+            },
+            "steps": [
+              {
+                "title": "Check the device",
+                "body": "Confirm you have the right machine and that it is connected.",
+                "call": {
+                  "operation": "getDevice",
+                  "as": "device",
+                  "args": {},
+                  "bind": {
+                    "deviceId": "deviceId"
+                  }
+                },
+                "show": [
+                  "device.hostname",
+                  "device.connectedToControl"
+                ]
+              },
+              {
+                "title": "Read its routes",
+                "body": "Look at what the device advertises compared with what is already enabled.",
+                "call": {
+                  "operation": "listDeviceRoutes",
+                  "as": "deviceRoutes",
+                  "args": {},
+                  "bind": {
+                    "deviceId": "device.nodeId"
+                  }
+                },
+                "show": [
+                  "deviceRoutes.advertisedRoutes",
+                  "deviceRoutes.enabledRoutes"
+                ]
+              },
+              {
+                "title": "Enable the advertised routes",
+                "body": "This replaces the enabled list with every route the device advertises.",
+                "call": {
+                  "operation": "setDeviceRoutes",
+                  "as": "updatedRoutes",
+                  "args": {},
+                  "bind": {
+                    "deviceId": "device.nodeId",
+                    "routes": "deviceRoutes.advertisedRoutes"
+                  }
+                },
+                "show": [
+                  "updatedRoutes.enabledRoutes"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "approve-service-host",
+            "title": "Publish a Service and approve its host",
+            "summary": "Create a Service for an internal site and approve one device to serve it.",
+            "steps": [
+              {
+                "title": "Choose the host",
+                "body": "Use the device that will serve traffic. Tailscale requires Service hosts to be tagged.",
+                "call": {
+                  "operation": "getDevice",
+                  "as": "host",
+                  "args": {
+                    "deviceId": "n7FkQ2mXb11CNTRL"
+                  }
+                },
+                "show": [
+                  "host.hostname",
+                  "host.tags"
+                ]
+              },
+              {
+                "title": "Define the Service",
+                "body": "Declare the HTTPS port. The name must be unique across the tailnet.",
+                "call": {
+                  "operation": "updateService",
+                  "as": "service",
+                  "args": {
+                    "tailnet": "-",
+                    "serviceName": "svc:intranet",
+                    "name": "svc:intranet",
+                    "displayName": "Company intranet",
+                    "ports": [
+                      "tcp:443"
+                    ]
+                  }
+                },
+                "show": [
+                  "service.addrs"
+                ]
+              },
+              {
+                "title": "Approve the host",
+                "body": "Approval lets the device carry traffic for the Service once the Service is configured on that device.",
+                "call": {
+                  "operation": "updateServiceDeviceApproval",
+                  "as": "approval",
+                  "args": {
+                    "tailnet": "-",
+                    "approved": true
+                  },
+                  "bind": {
+                    "serviceName": "service.name",
+                    "deviceId": "host.nodeId"
+                  }
+                },
+                "show": [
+                  "approval.approved"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "onboard-user",
+            "title": "Approve a new user and assign a role",
+            "summary": "Let a pending user into the tailnet, give them a role, and confirm the result.",
+            "steps": [
+              {
+                "title": "Review the user",
+                "body": "Pending users you find with `listUsers` have the status `needs-approval`.",
+                "call": {
+                  "operation": "getUser",
+                  "as": "user",
+                  "args": {
+                    "userId": "u5TgB1cZr11CNTRL"
+                  }
+                },
+                "show": [
+                  "user.loginName",
+                  "user.status"
+                ]
+              },
+              {
+                "title": "Approve the user",
+                "body": "Approval is needed only when the tailnet has user approval turned on.",
+                "call": {
+                  "operation": "approveUser",
+                  "as": "approval",
+                  "args": {},
+                  "bind": {
+                    "userId": "user.id"
+                  }
+                }
+              },
+              {
+                "title": "Assign a role",
+                "body": "Make sure the account is the one you expect before granting a broader role.",
+                "call": {
+                  "operation": "updateUserRole",
+                  "as": "assignment",
+                  "args": {
+                    "role": "auditor"
+                  },
+                  "bind": {
+                    "userId": "user.id"
+                  }
+                }
+              },
+              {
+                "title": "Confirm access",
+                "body": "Read the user back to check the new role and status.",
+                "call": {
+                  "operation": "getUser",
+                  "as": "updatedUser",
+                  "args": {},
+                  "bind": {
+                    "userId": "user.id"
+                  }
+                },
+                "show": [
+                  "updatedUser.role",
+                  "updatedUser.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "provision-auth-key",
+            "title": "Issue an auth key for CI runners",
+            "summary": "Create a short-lived auth key for ephemeral runners and check its settings.",
+            "steps": [
+              {
+                "title": "Create the key",
+                "body": "Define `tag:ci` in the policy file first. Store the secret now, because Tailscale shows it only once.",
+                "call": {
+                  "operation": "createKey",
+                  "as": "authKey",
+                  "args": {
+                    "tailnet": "-",
+                    "keyType": "auth",
+                    "description": "CI build runners",
+                    "expirySeconds": 86400,
+                    "capabilities": {
+                      "devices": {
+                        "create": {
+                          "reusable": true,
+                          "ephemeral": true,
+                          "tags": [
+                            "tag:ci"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                "show": [
+                  "authKey.key"
+                ]
+              },
+              {
+                "title": "Review the key",
+                "body": "Check when the key expires and what it allows.",
+                "call": {
+                  "operation": "getKey",
+                  "as": "keyInfo",
+                  "args": {
+                    "tailnet": "-"
+                  },
+                  "bind": {
+                    "keyId": "authKey.id"
+                  }
+                },
+                "show": [
+                  "keyInfo.expires",
+                  "keyInfo.capabilities.devices"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "8f86abe17d206013126f1c82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list operations return every result at once. `listOrganizationTailnets` is the exception: set `limit` up to 100 and pass the returned `cursor` on the next call. For logs, split a long period into smaller windows with `start` and `end`.",
+        "errors": "Tailscale uses standard HTTP status codes, and error bodies may include a `message` field. A 403 means the token lacks permission for the action, and a 404 means the resource does not exist. A 402 means the tailnet's plan or billing state blocks the action. `setPolicyFile` returns 412 when `If-Match` is stale, and `validateAndTestPolicyFile` reports failed checks in the body of a 200 response.",
+        "rateLimits": "Tailscale does not publish a general request quota in its API reference. Some operations, such as posture attribute writes, can return 429, so back off and retry. Invite resends are limited to one per minute.",
+        "webhooks": "Register an endpoint with `createWebhook` and subscribe to events about devices, users, policy updates, and routing. Verify each delivery by checking the `Tailscale-Webhook-Signature` header with the endpoint's secret, which is shown only at creation and after `rotateWebhookSecret`. `testWebhook` sends a sample event to confirm your receiver works."
+      }
+    },
+    "groups": {
+      "hash": "aab7ce0d4b3cb7ce7166958b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "devices",
+            "title": "Devices",
+            "summary": "Inspect and manage devices, their routes, and machine identity.",
+            "operations": [
+              "getDevice",
+              "deleteDevice",
+              "expireDeviceKey",
+              "listDeviceRoutes",
+              "setDeviceRoutes",
+              "authorizeDevice",
+              "setDeviceName",
+              "setDeviceTags",
+              "updateDeviceKey",
+              "setDeviceIp",
+              "listTailnetDevices"
+            ]
+          },
+          {
+            "id": "device-posture",
+            "title": "Device posture",
+            "summary": "Manage device posture attributes and posture provider integrations.",
+            "operations": [
+              "getDevicePostureAttributes",
+              "batchUpdateCustomDevicePostureAttributes",
+              "setCustomDevicePostureAttributes",
+              "deleteCustomDevicePostureAttributes",
+              "getPostureIntegrations",
+              "createPostureIntegration",
+              "getPostureIntegration",
+              "updatePostureIntegration",
+              "deletePostureIntegration"
+            ]
+          },
+          {
+            "id": "device-sharing",
+            "title": "Device sharing",
+            "summary": "Share devices with users outside your tailnet.",
+            "operations": [
+              "listDeviceInvites",
+              "createDeviceInvites",
+              "getDeviceInvite",
+              "deleteDeviceInvite",
+              "resendDeviceInvite",
+              "acceptDeviceInvite"
+            ]
+          },
+          {
+            "id": "services",
+            "title": "Services",
+            "summary": "Define Services and control which devices host them.",
+            "operations": [
+              "listServices",
+              "getService",
+              "updateService",
+              "deleteService",
+              "listServiceHosts",
+              "getServiceDeviceApproval",
+              "updateServiceDeviceApproval"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Manage members of a tailnet and their roles.",
+            "operations": [
+              "listUsers",
+              "getUser",
+              "updateUserRole",
+              "approveUser",
+              "restoreUser",
+              "deleteUser",
+              "suspendUser"
+            ]
+          },
+          {
+            "id": "user-invites",
+            "title": "User invites",
+            "summary": "Invite people to join a tailnet.",
+            "operations": [
+              "listUserInvites",
+              "createUserInvites",
+              "getUserInvite",
+              "deleteUserInvite",
+              "resendUserInvite"
+            ]
+          },
+          {
+            "id": "policy",
+            "title": "Access policy",
+            "summary": "Read, check, and update the tailnet policy file.",
+            "operations": [
+              "getPolicyFile",
+              "setPolicyFile",
+              "previewRuleMatches",
+              "validateAndTestPolicyFile"
+            ]
+          },
+          {
+            "id": "dns",
+            "title": "DNS",
+            "summary": "Configure nameservers, split DNS, and MagicDNS.",
+            "operations": [
+              "listDnsNameservers",
+              "setDnsNameservers",
+              "getDnsPreferences",
+              "setDnsPreferences",
+              "listDnsSearchPaths",
+              "setDnsSearchPaths",
+              "getDnsConfiguration",
+              "setDnsConfiguration",
+              "getSplitDns",
+              "setSplitDns",
+              "updateSplitDns"
+            ]
+          },
+          {
+            "id": "keys",
+            "title": "Keys and credentials",
+            "summary": "Manage auth keys, OAuth clients, and federated identities.",
+            "operations": [
+              "createKey",
+              "getKey",
+              "setKey",
+              "deleteKey",
+              "listTailnetKeys"
+            ]
+          },
+          {
+            "id": "oauth-apps",
+            "title": "OAuth apps",
+            "summary": "Register and manage OAuth apps.",
+            "operations": [
+              "listOAuthApps",
+              "createOAuthApp",
+              "getOAuthApp",
+              "updateOAuthApp",
+              "deleteOAuthApp"
+            ]
+          },
+          {
+            "id": "logs",
+            "title": "Logs",
+            "summary": "Read audit and flow logs and stream them to external storage.",
+            "operations": [
+              "listConfigurationAuditLogs",
+              "listNetworkFlowLogs",
+              "getLogStreamingStatus",
+              "getLogStreamingConfiguration",
+              "setLogStreamingConfiguration",
+              "disableLogStreaming",
+              "getAwsExternalId",
+              "validateAwsExternalId"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Send tailnet events to your own endpoints.",
+            "operations": [
+              "listWebhooks",
+              "createWebhook",
+              "getWebhook",
+              "updateWebhook",
+              "deleteWebhook",
+              "testWebhook",
+              "rotateWebhookSecret"
+            ]
+          },
+          {
+            "id": "tailnets",
+            "title": "Tailnets",
+            "summary": "Manage tailnet settings, contacts, and API-only tailnets.",
+            "operations": [
+              "deleteTailnet",
+              "getTailnetSettings",
+              "updateTailnetSettings",
+              "listOrganizationTailnets",
+              "createOrganizationTailnet",
+              "getContacts",
+              "updateContact",
+              "resendContactVerificationEmail"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listTailnetDevices": {
+      "hash": "009280fb5d974b413522de5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the devices in a tailnet.",
+        "notes": "Pass `-` as `tailnet` to use the default tailnet of your access token. Set `fields` to `all` to include routes and connectivity details.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "fields": "default"
+          },
+          "read": [
+            "devices[0].nodeId",
+            "devices[0].name"
+          ]
+        }
+      }
+    },
+    "operations/deleteTailnet": {
+      "hash": "b785a23e1b3c2f68b70b6987",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a tailnet along with its users, devices, and configuration.",
+        "notes": "For an API-only tailnet, authenticate with an access token for that same tailnet. This call requires the `all` scope.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          }
+        }
+      }
+    },
+    "operations/batchUpdateCustomDevicePostureAttributes": {
+      "hash": "56e6f001387f72f7c346c774",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates custom posture attributes on several devices in one request.",
+        "notes": "Set an attribute to `null` to remove it. Every attribute key must start with `custom:`.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "nodes": {
+              "n7FkQ2mXb11CNTRL": {
+                "custom:diskEncrypted": {
+                  "value": true
+                }
+              },
+              "n4Hd9sLpR11CNTRL": {
+                "custom:maintenance": null
+              }
+            },
+            "comment": "Nightly device management sync"
+          }
+        }
+      }
+    },
+    "operations/getDevice": {
+      "hash": "cee20fb02e86c13d143fdcaa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one device.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL"
+          },
+          "read": [
+            "name",
+            "connectedToControl"
+          ]
+        }
+      }
+    },
+    "operations/deleteDevice": {
+      "hash": "3fdf5061384d1846d8d46415",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a device from the tailnet.",
+        "notes": "Devices shared into the tailnet from another tailnet cannot be deleted this way.",
+        "example": {
+          "args": {
+            "deviceId": "n4Hd9sLpR11CNTRL"
+          }
+        }
+      }
+    },
+    "operations/expireDeviceKey": {
+      "hash": "305dd3370a26420c598168f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Expires a device's node key so the device must authenticate again.",
+        "example": {
+          "args": {
+            "deviceId": "n4Hd9sLpR11CNTRL"
+          }
+        }
+      }
+    },
+    "operations/listDeviceRoutes": {
+      "hash": "34c574be37d7908a64d5500e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the subnet routes a device advertises and the routes enabled for it.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL"
+          },
+          "read": [
+            "advertisedRoutes",
+            "enabledRoutes"
+          ]
+        }
+      }
+    },
+    "operations/setDeviceRoutes": {
+      "hash": "e80d80898c3fc5ebd9dedaed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the list of subnet routes enabled on a device.",
+        "notes": "Traffic flows over a route only when the device advertises it and the route is enabled here.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "routes": [
+              "10.20.0.0/16"
+            ]
+          },
+          "read": [
+            "enabledRoutes",
+            "advertisedRoutes"
+          ]
+        }
+      }
+    },
+    "operations/authorizeDevice": {
+      "hash": "03de2f76d0388d14221de68b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants or revokes a device's authorization on tailnets that require device approval.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "authorized": true
+          }
+        }
+      }
+    },
+    "operations/setDeviceName": {
+      "hash": "20e97d6d815c38ff805532fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a device on the tailnet.",
+        "notes": "MagicDNS URLs that use the old name stop working immediately.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "name": "build-server-01"
+          }
+        }
+      }
+    },
+    "operations/setDeviceTags": {
+      "hash": "949b790d9271542d9886fd77",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the tags assigned to a device.",
+        "notes": "Each tag must already be defined with an owner in the tailnet policy file.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "tags": [
+              "tag:server"
+            ]
+          }
+        }
+      }
+    },
+    "operations/updateDeviceKey": {
+      "hash": "3130f8234a950cafa12c04bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns key expiry on or off for a device.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "keyExpiryDisabled": true
+          }
+        }
+      }
+    },
+    "operations/setDeviceIp": {
+      "hash": "406146dde29ea8d2883af060",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a specific Tailscale IPv4 address to a device.",
+        "notes": "Changing the address drops existing connections to the device.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "ipv4": "100.80.0.10"
+          }
+        }
+      }
+    },
+    "operations/getDevicePostureAttributes": {
+      "hash": "4687e0befa706c967fe5cf3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns all posture attributes of a device and any expiry times they have.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL"
+          },
+          "read": [
+            "attributes",
+            "expiries"
+          ]
+        }
+      }
+    },
+    "operations/setCustomDevicePostureAttributes": {
+      "hash": "7b9e16cfdc64438d68e8e9c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates one custom posture attribute on a device.",
+        "notes": "All values for the same attribute key must share the type of the first value written.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "attributeKey": "custom:complianceTier",
+            "value": "managed",
+            "comment": "Verified by IT onboarding"
+          },
+          "read": [
+            "attributes"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomDevicePostureAttributes": {
+      "hash": "fcbda345aa2897e412d017b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one custom posture attribute from a device.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "attributeKey": "custom:maintenance"
+          }
+        }
+      }
+    },
+    "operations/listDeviceInvites": {
+      "hash": "38a492063da6a2bffea22690",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the invitations that share a device with external users.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL"
+          },
+          "read": [
+            "[0].id",
+            "[0].email"
+          ]
+        }
+      }
+    },
+    "operations/createDeviceInvites": {
+      "hash": "30839ac93c27bfacdf71a149",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates invitations that share a device with users outside the tailnet.",
+        "notes": "Use a user-owned API access token. Tokens from OAuth clients cannot create device invites.",
+        "example": {
+          "args": {
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "body": [
+              {
+                "email": "priya.shah@example.org",
+                "allowExitNode": false
+              }
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].inviteUrl"
+          ]
+        }
+      }
+    },
+    "operations/listUserInvites": {
+      "hash": "21f816bd8283baf4638872e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the open invitations to join the tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "[0].email",
+            "[0].role"
+          ]
+        }
+      }
+    },
+    "operations/createUserInvites": {
+      "hash": "59436088ccac13885e9de693",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites people to join the tailnet with a chosen role.",
+        "notes": "Only user-owned tokens can create invites. Omit `email` to get a link you share yourself.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "body": [
+              {
+                "email": "marcus.lee@example.com",
+                "role": "member"
+              }
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getUserInvite": {
+      "hash": "56d9a8e063d810cb907c02a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one invitation to join the tailnet.",
+        "example": {
+          "args": {
+            "userInviteId": "482917"
+          },
+          "read": [
+            "email",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/deleteUserInvite": {
+      "hash": "5de2f34bc936120a04d62d5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels an open invitation to join the tailnet.",
+        "example": {
+          "args": {
+            "userInviteId": "482917"
+          }
+        }
+      }
+    },
+    "operations/resendUserInvite": {
+      "hash": "59fc36cf3d2c7255ca64bc42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends the email for a user invite again.",
+        "notes": "Works only for invites created with an email address, and at most once per minute.",
+        "example": {
+          "args": {
+            "userInviteId": "482917"
+          }
+        }
+      }
+    },
+    "operations/getDeviceInvite": {
+      "hash": "e9425851f6bf7c7a28048b76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one device sharing invitation and whether it was accepted.",
+        "example": {
+          "args": {
+            "deviceInviteId": "915302"
+          },
+          "read": [
+            "email",
+            "accepted"
+          ]
+        }
+      }
+    },
+    "operations/deleteDeviceInvite": {
+      "hash": "86c3eeb7ee09800546e3a27b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an invitation that shares a device.",
+        "example": {
+          "args": {
+            "deviceInviteId": "915302"
+          }
+        }
+      }
+    },
+    "operations/resendDeviceInvite": {
+      "hash": "41b09d97a6f68a9b9f6cf47f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends the email for a device sharing invitation again.",
+        "example": {
+          "args": {
+            "deviceInviteId": "915302"
+          }
+        }
+      }
+    },
+    "operations/acceptDeviceInvite": {
+      "hash": "a2d4e6da1c645f2031f2b45a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Accepts an invitation to add a shared device to your tailnet.",
+        "notes": "You can pass the full invite URL or just its code.",
+        "example": {
+          "args": {
+            "invite": "https://login.tailscale.com/admin/invite/8kq3VnT2xWzR"
+          },
+          "read": [
+            "device.name",
+            "sharer.displayName"
+          ]
+        }
+      }
+    },
+    "operations/listConfigurationAuditLogs": {
+      "hash": "ad42cc6aa3bf3cf2312dac6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists configuration changes and admin activity in a time window.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "start": "2026-12-01T00:00:00Z",
+            "end": "2026-12-08T00:00:00Z",
+            "event": [
+              "API_KEY.CREATE"
+            ]
+          },
+          "read": [
+            "logs[0].action",
+            "logs[0].eventTime"
+          ]
+        }
+      }
+    },
+    "operations/listNetworkFlowLogs": {
+      "hash": "587b6e9906bd763fa42d3cb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the network traffic recorded between devices in a time window.",
+        "notes": "Network flow logging must be turned on, for example through `networkFlowLoggingOn` in `updateTailnetSettings`.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "start": "2026-12-07T14:00:00Z",
+            "end": "2026-12-07T14:15:00Z"
+          },
+          "read": [
+            "logs[0].nodeId",
+            "logs[0].logged"
+          ]
+        }
+      }
+    },
+    "operations/getLogStreamingStatus": {
+      "hash": "ed68861262e57ad53a8c2f59",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns delivery activity and failure counts for a log stream.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "logType": "configuration"
+          },
+          "read": [
+            "lastActivity",
+            "numFailedRequests"
+          ]
+        }
+      }
+    },
+    "operations/getLogStreamingConfiguration": {
+      "hash": "04aa439708fb4452d6dd586f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns where and how a tailnet streams one type of log.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "logType": "configuration"
+          },
+          "read": [
+            "destinationType",
+            "s3Bucket"
+          ]
+        }
+      }
+    },
+    "operations/setLogStreamingConfiguration": {
+      "hash": "a73494a22186384a87e4561f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Configures a destination that receives a tailnet's logs.",
+        "notes": "For role-based S3 access, get an external ID with `getAwsExternalId` and add it to the role's trust policy first.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "pathLogType": "configuration",
+            "destinationType": "s3",
+            "s3Bucket": "acme-tailscale-audit-logs",
+            "s3Region": "us-east-1",
+            "s3AuthenticationType": "rolearn",
+            "s3RoleArn": "arn:aws:iam::123456789012:role/tailscale-log-writer",
+            "compressionFormat": "gzip"
+          }
+        }
+      }
+    },
+    "operations/disableLogStreaming": {
+      "hash": "9303eb6bc94805b9272443a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops streaming one type of log and deletes its configuration.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "logType": "network"
+          }
+        }
+      }
+    },
+    "operations/getAwsExternalId": {
+      "hash": "479c6a3c9077383540d879da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or returns the external ID used for role-based log delivery to S3.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "reusable": true
+          },
+          "read": [
+            "externalId",
+            "tailscaleAwsAccountId"
+          ]
+        }
+      }
+    },
+    "operations/validateAwsExternalId": {
+      "hash": "368a99de4bb081f03184f4d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks that Tailscale can assume an IAM role only with the given external ID.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "id": "3f6c1a9e-82d4-4b7a-9c15-e0a7d2b48f61",
+            "roleArn": "arn:aws:iam::123456789012:role/tailscale-log-writer"
+          }
+        }
+      }
+    },
+    "operations/listDnsNameservers": {
+      "hash": "8905d925b40f1f0a6f211fbf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the global DNS nameservers configured for a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "dns"
+          ]
+        }
+      }
+    },
+    "operations/setDnsNameservers": {
+      "hash": "8f1f99a692e63dab8039fa12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the global DNS nameservers of a tailnet.",
+        "notes": "Removing every nameserver also turns MagicDNS off.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "dns": [
+              "1.1.1.1",
+              "9.9.9.9"
+            ]
+          },
+          "read": [
+            "dns",
+            "magicDNS"
+          ]
+        }
+      }
+    },
+    "operations/getDnsPreferences": {
+      "hash": "aa25c4879013e1050f33d6ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether MagicDNS is enabled for a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "magicDNS"
+          ]
+        }
+      }
+    },
+    "operations/setDnsPreferences": {
+      "hash": "c27fd98ce6a22bf1abe8e937",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns MagicDNS on or off for a tailnet.",
+        "notes": "Enabling MagicDNS fails when the tailnet has no DNS nameserver.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "magicDNS": true
+          },
+          "read": [
+            "magicDNS"
+          ]
+        }
+      }
+    },
+    "operations/listDnsSearchPaths": {
+      "hash": "394607d7c556155db341ed7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the DNS search domains of a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "searchPaths"
+          ]
+        }
+      }
+    },
+    "operations/setDnsSearchPaths": {
+      "hash": "896b5aa376ce1f55f2435fcf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the DNS search domains of a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "searchPaths": [
+              "corp.example.com"
+            ]
+          },
+          "read": [
+            "searchPaths"
+          ]
+        }
+      }
+    },
+    "operations/getSplitDns": {
+      "hash": "736c06ee8bc397952e9fb4ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the split DNS mapping from domains to nameservers.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "[\"corp.example.com\"]"
+          ]
+        }
+      }
+    },
+    "operations/setSplitDns": {
+      "hash": "79f8e711a4795df57f8763cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces every split DNS mapping in a tailnet.",
+        "notes": "Send an empty mapping to clear split DNS for all domains.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "body": {
+              "corp.example.com": [
+                "10.20.0.53"
+              ]
+            }
+          },
+          "read": [
+            "[\"corp.example.com\"]"
+          ]
+        }
+      }
+    },
+    "operations/updateSplitDns": {
+      "hash": "fa5ed1f8dd4cdd78a23b2bbd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds, changes, or clears split DNS mappings for selected domains.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "body": {
+              "lab.example.com": [
+                "10.20.0.54"
+              ]
+            }
+          },
+          "read": [
+            "[\"lab.example.com\"]"
+          ]
+        }
+      }
+    },
+    "operations/getDnsConfiguration": {
+      "hash": "7bb3cbefc5501c9a36fd4f75",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the complete DNS configuration of a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "nameservers[0].address",
+            "preferences.magicDNS"
+          ]
+        }
+      }
+    },
+    "operations/setDnsConfiguration": {
+      "hash": "ad572b993c49a20bb2e2f29b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces nameservers, split DNS, search paths, and preferences in one call.",
+        "notes": "Both `magicDNS` and `overrideLocalDNS` default to `false`, so include every setting you want kept.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "nameservers": [
+              {
+                "address": "1.1.1.1"
+              }
+            ],
+            "splitDNS": {
+              "corp.example.com": [
+                {
+                  "address": "10.20.0.53"
+                }
+              ]
+            },
+            "searchPaths": [
+              "corp.example.com"
+            ],
+            "preferences": {
+              "magicDNS": true,
+              "overrideLocalDNS": false
+            }
+          },
+          "read": [
+            "preferences.magicDNS",
+            "searchPaths"
+          ]
+        }
+      }
+    },
+    "operations/listTailnetKeys": {
+      "hash": "11985cf12fc19ba9dcfd564d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the active auth keys, API access tokens, and trust credentials in a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "all": true
+          },
+          "read": [
+            "keys[0].id",
+            "keys[0].keyType"
+          ]
+        }
+      }
+    },
+    "operations/createKey": {
+      "hash": "3f4dc76e8f949758bfd7e849",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an auth key for registering devices or a trust credential for API access.",
+        "notes": "The secret in `key` appears only in this response. Auth keys expire after 90 days unless you set `expirySeconds`.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "keyType": "auth",
+            "description": "CI build runners",
+            "expirySeconds": 86400,
+            "capabilities": {
+              "devices": {
+                "create": {
+                  "reusable": false,
+                  "ephemeral": true,
+                  "tags": [
+                    "tag:ci"
+                  ]
+                }
+              }
+            }
+          },
+          "read": [
+            "id",
+            "key"
+          ]
+        }
+      }
+    },
+    "operations/getKey": {
+      "hash": "b8a0ac8d6e470d2885989440",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata and capabilities of one key or trust credential.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "keyId": "k8RmT3vWq21CNTRL"
+          },
+          "read": [
+            "expires",
+            "capabilities.devices"
+          ]
+        }
+      }
+    },
+    "operations/setKey": {
+      "hash": "13ac2984b299cd141f45af10",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the configuration of an existing OAuth client or federated identity.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "keyId": "k2NqL6yHd11CNTRL",
+            "keyType": "client",
+            "description": "Inventory sync",
+            "scopes": [
+              "devices:core:read",
+              "users:read"
+            ]
+          },
+          "read": [
+            "id",
+            "scopes"
+          ]
+        }
+      }
+    },
+    "operations/deleteKey": {
+      "hash": "6df5afa509c062d571d8fed5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an API access token, auth key, or trust credential.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "keyId": "k8RmT3vWq21CNTRL"
+          }
+        }
+      }
+    },
+    "operations/getPolicyFile": {
+      "hash": "7f92e8f31569280460a93418",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the tailnet's access policy file.",
+        "notes": "Request `application/json` to get JSON. Otherwise Tailscale returns HuJSON.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "Accept": "application/json"
+          },
+          "read": [
+            "acls"
+          ]
+        }
+      }
+    },
+    "operations/setPolicyFile": {
+      "hash": "ff0ed39311590eff8639c248",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the tailnet's access policy file.",
+        "notes": "Pass the policy's current `ETag` in `If-Match` to avoid overwriting someone else's edits. A stale value fails with 412.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "Accept": "application/json",
+            "body": {
+              "acls": [
+                {
+                  "action": "accept",
+                  "src": [
+                    "autogroup:member"
+                  ],
+                  "dst": [
+                    "tag:intranet:443"
+                  ]
+                }
+              ],
+              "tagOwners": {
+                "tag:intranet": [
+                  "autogroup:admin"
+                ]
+              }
+            }
+          },
+          "read": [
+            "acls"
+          ]
+        }
+      }
+    },
+    "operations/previewRuleMatches": {
+      "hash": "f2ee13a53c2a258c828be0ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows which rules in a proposed policy apply to a user or an address and port.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "type": "user",
+            "previewFor": "maya.chen@example.com",
+            "body": {
+              "acls": [
+                {
+                  "action": "accept",
+                  "src": [
+                    "autogroup:member"
+                  ],
+                  "dst": [
+                    "10.20.0.0/16:443"
+                  ]
+                }
+              ]
+            }
+          },
+          "read": [
+            "matches[0].ports",
+            "matches[0].lineNumber"
+          ]
+        }
+      }
+    },
+    "operations/validateAndTestPolicyFile": {
+      "hash": "b8d0971627eea8031ec6ba7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks a proposed policy or runs access tests against the current policy without saving.",
+        "notes": "An empty response means the checks passed. On failure, `message` and `data` describe what went wrong.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "body": [
+              {
+                "src": "maya.chen@example.com",
+                "accept": [
+                  "10.20.0.15:443"
+                ],
+                "deny": [
+                  "10.20.0.20:5432"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "message",
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getPostureIntegrations": {
+      "hash": "dba4fd3924b94143611314b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the device posture integrations connected to a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "integrations[0].id",
+            "integrations[0].provider"
+          ]
+        }
+      }
+    },
+    "operations/createPostureIntegration": {
+      "hash": "29f9e1a95c9c258d1f611a4e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Connects a device management or security provider as a source of posture data.",
+        "notes": "Include `provider` and `clientSecret`. A tailnet can have one integration per provider.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "provider": "falcon",
+            "cloudId": "us-1",
+            "clientId": "5e1b7c94a0d24f6e8b3a9c7d1f204e68",
+            "clientSecret": "sample_client_secret"
+          },
+          "read": [
+            "id",
+            "status.lastSync"
+          ]
+        }
+      }
+    },
+    "operations/getPostureIntegration": {
+      "hash": "3cf8fdec0079be386207ea44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one posture integration and the status of its latest sync.",
+        "example": {
+          "args": {
+            "id": "p3WdK8sMn11CNTRL"
+          },
+          "read": [
+            "status.lastSync",
+            "status.matchedCount"
+          ]
+        }
+      }
+    },
+    "operations/updatePostureIntegration": {
+      "hash": "744005e6436b524d4c3e7d3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the connection settings of a posture integration.",
+        "notes": "Omit `clientSecret` to keep the stored secret.",
+        "example": {
+          "args": {
+            "id": "p3WdK8sMn11CNTRL",
+            "cloudId": "us-2"
+          },
+          "read": [
+            "cloudId",
+            "configUpdated"
+          ]
+        }
+      }
+    },
+    "operations/deletePostureIntegration": {
+      "hash": "f64781eebaa7bf83f0385670",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects and removes a posture integration.",
+        "example": {
+          "args": {
+            "id": "p3WdK8sMn11CNTRL"
+          }
+        }
+      }
+    },
+    "operations/listUsers": {
+      "hash": "76e3f3e105582479ab5264d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users of a tailnet, optionally filtered by type or role.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "type": "member"
+          },
+          "read": [
+            "users[0].id",
+            "users[0].loginName"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "b33203dc4e87e44c28561935",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one user's profile, role, and status.",
+        "example": {
+          "args": {
+            "userId": "u5TgB1cZr11CNTRL"
+          },
+          "read": [
+            "loginName",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateUserRole": {
+      "hash": "2ae38e7ddc25bc116b5e29d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a different tailnet role to a user.",
+        "example": {
+          "args": {
+            "userId": "u5TgB1cZr11CNTRL",
+            "role": "network-admin"
+          }
+        }
+      }
+    },
+    "operations/approveUser": {
+      "hash": "136fbe16c20c752854251968",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves a user who is waiting for access to the tailnet.",
+        "notes": "Does nothing if user approval is off or the user is already approved.",
+        "example": {
+          "args": {
+            "userId": "u5TgB1cZr11CNTRL"
+          }
+        }
+      }
+    },
+    "operations/suspendUser": {
+      "hash": "bae1d114736e4767a4d273af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Suspends a user's access to the tailnet.",
+        "example": {
+          "args": {
+            "userId": "u9JxP4wQa11CNTRL"
+          }
+        }
+      }
+    },
+    "operations/restoreUser": {
+      "hash": "61b056bbd703a81860e3b291",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives a suspended user access to the tailnet again.",
+        "example": {
+          "args": {
+            "userId": "u9JxP4wQa11CNTRL"
+          }
+        }
+      }
+    },
+    "operations/deleteUser": {
+      "hash": "ab7adb4adb7e6c0a3cf0453a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from the tailnet.",
+        "notes": "Deleting a user also removes the devices that user owns. Use `suspendUser` for a reversible block.",
+        "example": {
+          "args": {
+            "userId": "u9JxP4wQa11CNTRL"
+          }
+        }
+      }
+    },
+    "operations/getContacts": {
+      "hash": "89c397da5b077427837b99a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the account, support, and security contacts for a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "support.email",
+            "security.needsVerification"
+          ]
+        }
+      }
+    },
+    "operations/updateContact": {
+      "hash": "56752ad95a1d47a75c4f7bf3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the email address for one type of tailnet contact.",
+        "notes": "A new address must be confirmed through the verification email Tailscale sends.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "contactType": "support",
+            "email": "it-helpdesk@example.com"
+          }
+        }
+      }
+    },
+    "operations/resendContactVerificationEmail": {
+      "hash": "f05ab3de5a9481a4e293ed81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resends a contact's verification email if verification is still pending.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "contactType": "support"
+          }
+        }
+      }
+    },
+    "operations/listWebhooks": {
+      "hash": "09216e5eca60b5b32b155351",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhook endpoints registered for a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "webhooks[0].endpointId",
+            "webhooks[0].endpointUrl"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "d290bff3ea88d7879b2734f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an endpoint that receives selected tailnet events.",
+        "notes": "Set `providerType` to format events for Slack, Mattermost, Google Chat, or Discord. Save `secret` from the response to verify signatures.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "endpointUrl": "https://ops.example.com/hooks/tailscale",
+            "subscriptions": [
+              "nodeNeedsApproval",
+              "userNeedsApproval"
+            ]
+          },
+          "read": [
+            "endpointId",
+            "secret"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "356e6591ae11cc94e79640b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration of one webhook endpoint.",
+        "example": {
+          "args": {
+            "endpointId": "58204"
+          },
+          "read": [
+            "endpointUrl",
+            "subscriptions"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "7bc5d777dfb37f86f5ef309c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the events a webhook endpoint subscribes to.",
+        "example": {
+          "args": {
+            "endpointId": "58204",
+            "subscriptions": [
+              "nodeNeedsApproval",
+              "nodeKeyExpiringInOneDay"
+            ]
+          },
+          "read": [
+            "subscriptions",
+            "lastModified"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "9e6eceeb399e203b44df9742",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook endpoint so it stops receiving events.",
+        "example": {
+          "args": {
+            "endpointId": "58204"
+          }
+        }
+      }
+    },
+    "operations/testWebhook": {
+      "hash": "7e3e576190e8a4fbd55b810e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a sample event for delivery to a webhook endpoint.",
+        "example": {
+          "args": {
+            "endpointId": "58204"
+          }
+        }
+      }
+    },
+    "operations/rotateWebhookSecret": {
+      "hash": "85a7ccc48771422b0c5527e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a new signing secret for a webhook endpoint.",
+        "notes": "Update your receiver with the new secret so it can verify the `Tailscale-Webhook-Signature` header.",
+        "example": {
+          "args": {
+            "endpointId": "58204"
+          },
+          "read": [
+            "endpointId",
+            "secret"
+          ]
+        }
+      }
+    },
+    "operations/getTailnetSettings": {
+      "hash": "d90c5a025b9aed295a0c8f2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a tailnet's settings, including approval rules and key lifetime.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "devicesApprovalOn",
+            "devicesKeyDurationDays"
+          ]
+        }
+      }
+    },
+    "operations/updateTailnetSettings": {
+      "hash": "ec883f56748f52b22f4ad8f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes one or more settings of a tailnet.",
+        "notes": "`feature_settings` covers most fields. Flow logging needs `logs:network`, HTTPS needs `networking_settings`, and external policy settings need `policy_file`.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "devicesAutoUpdatesOn": true,
+            "devicesKeyDurationDays": 90
+          },
+          "read": [
+            "devicesAutoUpdatesOn",
+            "devicesKeyDurationDays"
+          ]
+        }
+      }
+    },
+    "operations/listServices": {
+      "hash": "477bff0cf8ae7e3e2c3490ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Services configured in a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "vipServices[0].name",
+            "vipServices[0].ports"
+          ]
+        }
+      }
+    },
+    "operations/getService": {
+      "hash": "a740ff05b3047fa52238d452",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the addresses, ports, and tags of one Service.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "serviceName": "svc:intranet"
+          },
+          "read": [
+            "name",
+            "addrs"
+          ]
+        }
+      }
+    },
+    "operations/updateService": {
+      "hash": "4eec3ff388aaa0f8fec346fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Service or updates an existing one.",
+        "notes": "When creating, `name` must match `serviceName`. On an existing Service, a different `name` renames it.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "serviceName": "svc:intranet",
+            "name": "svc:intranet",
+            "displayName": "Company intranet",
+            "ports": [
+              "tcp:443"
+            ]
+          },
+          "read": [
+            "name",
+            "addrs"
+          ]
+        }
+      }
+    },
+    "operations/deleteService": {
+      "hash": "116d957188f45bd68bb21a09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Service from the tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "serviceName": "svc:legacy-wiki"
+          }
+        }
+      }
+    },
+    "operations/listServiceHosts": {
+      "hash": "8a977e39b035fdb6151adbd6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the devices that host a Service and their approval levels.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "serviceName": "svc:intranet"
+          },
+          "read": [
+            "hosts[0].stableNodeID",
+            "hosts[0].approvalLevel"
+          ]
+        }
+      }
+    },
+    "operations/getServiceDeviceApproval": {
+      "hash": "7f17118365c341bfe0b9e886",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether a device is approved to host a Service.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "serviceName": "svc:intranet",
+            "deviceId": "n7FkQ2mXb11CNTRL"
+          },
+          "read": [
+            "approved",
+            "autoApproved"
+          ]
+        }
+      }
+    },
+    "operations/updateServiceDeviceApproval": {
+      "hash": "4186f5c1e11f61d2ba8e320b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves a device to host a Service or withdraws that approval.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "serviceName": "svc:intranet",
+            "deviceId": "n7FkQ2mXb11CNTRL",
+            "approved": true
+          },
+          "read": [
+            "approved"
+          ]
+        }
+      }
+    },
+    "operations/listOAuthApps": {
+      "hash": "5fd1b0fa69e606375dd250ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the OAuth apps registered in a tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-"
+          },
+          "read": [
+            "oauthApps[0].id",
+            "oauthApps[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createOAuthApp": {
+      "hash": "2b0c103e35f8a2cc7a020829",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an OAuth app with its redirect URIs and scopes.",
+        "notes": "`clientSecret` is returned only once. Redirect URIs must use HTTPS except on localhost.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "name": "fleet-dashboard",
+            "redirectURIs": [
+              "https://fleet.example.com/oauth/callback"
+            ],
+            "scopes": [
+              "devices:core:read"
+            ],
+            "description": "Read-only device inventory dashboard"
+          },
+          "read": [
+            "id",
+            "clientSecret"
+          ]
+        }
+      }
+    },
+    "operations/getOAuthApp": {
+      "hash": "90b803874cb13289714c1ef7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration of one OAuth app.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "appId": "a1ZmE7tQx11CNTRL"
+          },
+          "read": [
+            "name",
+            "scopes"
+          ]
+        }
+      }
+    },
+    "operations/updateOAuthApp": {
+      "hash": "df5256a74e29953e74b0e637",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the name, redirect URIs, and scopes of an OAuth app.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "appId": "a1ZmE7tQx11CNTRL",
+            "name": "fleet-dashboard",
+            "redirectURIs": [
+              "https://fleet.example.com/oauth/callback"
+            ],
+            "scopes": [
+              "devices:core:read",
+              "users:read"
+            ]
+          },
+          "read": [
+            "scopes",
+            "updated"
+          ]
+        }
+      }
+    },
+    "operations/deleteOAuthApp": {
+      "hash": "dcae866c02425d0136c0b6f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an OAuth app from the tailnet.",
+        "example": {
+          "args": {
+            "tailnet": "-",
+            "appId": "a1ZmE7tQx11CNTRL"
+          }
+        }
+      }
+    },
+    "operations/listOrganizationTailnets": {
+      "hash": "e8463b68f6d97a58e1aacd67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tailnets that belong to an organization.",
+        "example": {
+          "args": {
+            "organization": "-",
+            "limit": 20
+          },
+          "read": [
+            "totalCount",
+            "tailnets[0].displayName"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationTailnet": {
+      "hash": "49038c5b4d989c646e33b665",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an API-only tailnet in the organization.",
+        "notes": "API-only tailnets have no human users and do not appear in the admin console. Store `oauthClient.secret` from the response, because it cannot be retrieved later.",
+        "example": {
+          "args": {
+            "organization": "-",
+            "displayName": "staging-sandbox"
+          },
+          "read": [
+            "id",
+            "dnsName"
+          ]
+        }
+      }
+    }
+  }
+}

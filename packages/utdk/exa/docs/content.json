@@ -1,0 +1,1692 @@
+{
+  "schemaVersion": 1,
+  "provider": "exa",
+  "units": {
+    "overview": {
+      "hash": "287b0de24a84523be41004ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Exa API provides web search, page content extraction, and cited answers, along with asynchronous tools for deeper research, recurring monitoring, and building verified lists from the web.",
+        "audience": "Developers building AI agents, research tools, and sales or market-intelligence products that need fresh information from the web.",
+        "capabilities": [
+          "Search the web in natural language and get highlights, text, or summaries with each result",
+          "Extract clean content from URLs you already have",
+          "Generate answers grounded in cited web sources",
+          "Delegate multi-step research and list building to Exa Agent",
+          "Monitor topics on a schedule and receive new results by webhook",
+          "Build Websets of companies, people, or articles checked against your criteria",
+          "Run large numbers of requests offline with batches"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "ee10c1b31911d4d9312fd0f8",
+      "refs": "d0a98d65e859ceb8d91c3001",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Sign in to the Exa dashboard, copy an API key from the **API Keys** page, and connect it as this provider's credential.",
+        "call": {
+          "operation": "teamsMeGet",
+          "args": {},
+          "description": "Fetches the team that owns the API key.",
+          "read": [
+            "name",
+            "limits.maxConcurrent"
+          ]
+        },
+        "result": "This prints the name of your Exa team and the number of Websets operations it can run at once, which confirms the key works."
+      }
+    },
+    "authentication": {
+      "hash": "d5199bfc13a23661372aee3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exa authenticates requests with an API key that belongs to a team. The key is sent in the `x-api-key` header, and Exa also accepts it as a bearer token. Keys have no scopes, though you can give an individual key its own spending budget or rate limit.",
+        "setup": [
+          "Sign in at `dashboard.exa.ai` and select the team you want to use.",
+          "Open the **API Keys** page.",
+          "Create a key or copy an existing one, and optionally set a spending budget or rate limit for it.",
+          "Store the key as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://exa.ai/docs/get-started/quickstart"
+      }
+    },
+    "guides": {
+      "hash": "c26a6fc4eb49593e2465777f",
+      "refs": "718f0429583123a6db738258",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "read-top-result",
+            "title": "Read the top search result",
+            "summary": "Search the web and extract the text of the best match.",
+            "steps": [
+              {
+                "title": "Search the web",
+                "body": "Describe what you are looking for in natural language.",
+                "call": {
+                  "operation": "search",
+                  "as": "matches",
+                  "args": {
+                    "query": "Technical guide to sizing residential heat pumps",
+                    "numResults": 5
+                  }
+                },
+                "show": [
+                  "matches.results[0].title"
+                ]
+              },
+              {
+                "title": "Extract the page text",
+                "body": "Pass the first result's URL to `getContents`. Check `statuses` when you request several URLs, because individual failures do not fail the call.",
+                "call": {
+                  "operation": "getContents",
+                  "as": "page",
+                  "args": {
+                    "body": {
+                      "urls": [],
+                      "text": {
+                        "maxCharacters": 5000
+                      },
+                      "summary": {
+                        "query": "Key sizing rules"
+                      }
+                    }
+                  },
+                  "bind": {
+                    "body.urls[0]": "matches.results[0].url"
+                  }
+                },
+                "show": [
+                  "page.results[0].summary",
+                  "page.results[0].text"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "research-with-agent",
+            "title": "Run research with Exa Agent",
+            "summary": "Hand a research question to Exa Agent and follow its progress.",
+            "steps": [
+              {
+                "title": "Start the run",
+                "body": "Describe the outcome you want and choose an `effort` level to balance depth and cost. The call returns while the run is still in progress.",
+                "call": {
+                  "operation": "createAgentRun",
+                  "as": "run",
+                  "args": {
+                    "query": "Compare the three largest European heat pump manufacturers by revenue and product range.",
+                    "effort": "medium"
+                  }
+                },
+                "show": [
+                  "run.id"
+                ]
+              },
+              {
+                "title": "Follow its events",
+                "body": "Inspect the lifecycle events recorded for the run so far.",
+                "call": {
+                  "operation": "listAgentRunEvents",
+                  "as": "events",
+                  "args": {
+                    "limit": 20
+                  },
+                  "bind": {
+                    "id": "run.id"
+                  }
+                },
+                "show": [
+                  "events.data[0].event"
+                ]
+              },
+              {
+                "title": "Collect the output",
+                "body": "Repeat this call until `status` is `completed`, then read the research output and its cost.",
+                "call": {
+                  "operation": "getAgentRun",
+                  "as": "finished",
+                  "args": {},
+                  "bind": {
+                    "id": "run.id"
+                  }
+                },
+                "show": [
+                  "finished.status",
+                  "finished.output.text",
+                  "finished.costDollars.total"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "monitor-topic",
+            "title": "Monitor a topic for new coverage",
+            "summary": "Schedule a recurring search and kick off its first run right away.",
+            "steps": [
+              {
+                "title": "Create the monitor",
+                "body": "Define the search, how often it runs, and the HTTPS endpoint that receives new results. Save `webhookSecret`, since it is shown only once.",
+                "call": {
+                  "operation": "createMonitor",
+                  "as": "monitor",
+                  "args": {
+                    "body": {
+                      "name": "Heat pump rebates",
+                      "search": {
+                        "query": "New state rebates for residential heat pumps",
+                        "numResults": 10
+                      },
+                      "trigger": {
+                        "type": "interval",
+                        "period": "1d"
+                      },
+                      "webhook": {
+                        "url": "https://example.com/webhooks/exa",
+                        "events": [
+                          "monitor.run.completed"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "show": [
+                  "monitor.webhookSecret"
+                ]
+              },
+              {
+                "title": "Trigger a run now",
+                "body": "Start a run without waiting for the schedule. Its results go to your webhook.",
+                "call": {
+                  "operation": "triggerMonitor",
+                  "as": "trigger",
+                  "args": {},
+                  "bind": {
+                    "id": "monitor.id"
+                  }
+                },
+                "show": [
+                  "trigger.triggered"
+                ]
+              },
+              {
+                "title": "Check the latest run",
+                "body": "List runs to confirm the first one started.",
+                "call": {
+                  "operation": "listRuns",
+                  "as": "runs",
+                  "args": {
+                    "limit": 5
+                  },
+                  "bind": {
+                    "id": "monitor.id"
+                  }
+                },
+                "show": [
+                  "runs.data[0].status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build-webset",
+            "title": "Build a verified company list",
+            "summary": "Preview a query, create an enriched Webset from it, and read the matching companies.",
+            "inputs": {
+              "query": "Bootstrapped accounting software companies based in Canada"
+            },
+            "steps": [
+              {
+                "title": "Preview the criteria",
+                "body": "See how Exa breaks your query into criteria before you spend credits on a full search.",
+                "call": {
+                  "operation": "websetsPreview",
+                  "as": "preview",
+                  "args": {
+                    "search": {
+                      "entity": {
+                        "type": "company"
+                      }
+                    }
+                  },
+                  "bind": {
+                    "search.query": "query"
+                  }
+                },
+                "show": [
+                  "preview.search.criteria"
+                ]
+              },
+              {
+                "title": "Create the Webset",
+                "body": "Create the Webset with a target size and one enrichment field. Processing starts immediately.",
+                "call": {
+                  "operation": "websetsCreate",
+                  "as": "webset",
+                  "args": {
+                    "title": "Canadian accounting software",
+                    "search": {
+                      "entity": {
+                        "type": "company"
+                      },
+                      "count": 25,
+                      "criteria": [
+                        {}
+                      ]
+                    },
+                    "enrichments": [
+                      {
+                        "description": "Starting monthly price of the cheapest plan",
+                        "format": "text"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "search.query": "query",
+                    "search.criteria[0].description": "preview.search.criteria[0].description"
+                  }
+                },
+                "show": [
+                  "webset.id"
+                ]
+              },
+              {
+                "title": "List the matched companies",
+                "body": "Items arrive as the search runs. Once the Webset is `idle`, page through them with `cursor`.",
+                "call": {
+                  "operation": "websetsItemsList",
+                  "as": "items",
+                  "args": {
+                    "limit": 25
+                  },
+                  "bind": {
+                    "webset": "webset.id"
+                  }
+                },
+                "show": [
+                  "items.data[0].properties.url"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "f230f517ec03a6379eabca3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations for monitors, Agent runs, batches, and Websets use cursors. Set `limit`, then pass the response's `nextCursor` as `cursor` on the next call until `hasMore` is false. `search` returns a single page sized by `numResults`.",
+        "errors": "Failures return an HTTP status with an error message. A 400 indicates invalid input, 401 a missing or invalid key, 402 exhausted credits or an exceeded budget, 403 a feature your team cannot use, and 409 a conflict such as a reused `externalId`. Retry 503 responses with backoff. In `getContents`, failures for individual URLs appear in `statuses` on a successful response.",
+        "rateLimits": "Limits are measured in queries per second and shared by all of a team's API keys. The allowance depends on your plan and endpoint, with lower limits for deep search and Agent runs. Agent runs and Websets also cap concurrency, and `teamsMeGet` reports current Websets usage. On a 429, wait for `Retry-After` when present or otherwise back off exponentially.",
+        "webhooks": "Monitors deliver results to the webhook URL given in `createMonitor`. For Websets, subscribe to events such as `webset.idle` with `webhooksCreate`. Both return a signing secret only at creation, which you use to verify the `Exa-Signature` header. Agent runs and batches have no webhooks, so poll `getAgentRun` or `getBatch`."
+      }
+    },
+    "groups": {
+      "hash": "5389c8752baa172d9ff20fd0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "search",
+            "title": "Search and content",
+            "summary": "Search the web, extract page content, and get cited answers.",
+            "operations": [
+              "search",
+              "getContents",
+              "answer"
+            ]
+          },
+          {
+            "id": "agent-runs",
+            "title": "Agent runs",
+            "summary": "Start and follow asynchronous research runs with Exa Agent.",
+            "operations": [
+              "listAgentRuns",
+              "createAgentRun",
+              "getAgentRun",
+              "deleteAgentRun",
+              "cancelAgentRun",
+              "stopAgentRun",
+              "listAgentRunEvents"
+            ]
+          },
+          {
+            "id": "monitors",
+            "title": "Monitors",
+            "summary": "Schedule recurring web searches and inspect their runs.",
+            "operations": [
+              "listMonitors",
+              "createMonitor",
+              "batchMonitors",
+              "getMonitor",
+              "updateMonitor",
+              "deleteMonitor",
+              "triggerMonitor",
+              "listRuns",
+              "getRun"
+            ]
+          },
+          {
+            "id": "batches",
+            "title": "Batches",
+            "summary": "Run many search or Agent requests asynchronously.",
+            "operations": [
+              "listBatches",
+              "createBatch",
+              "getBatch",
+              "deleteBatch",
+              "cancelBatch"
+            ]
+          },
+          {
+            "id": "websets",
+            "title": "Websets",
+            "summary": "Build verified lists with Websets, searches, enrichments, and items, and check team concurrency.",
+            "operations": [
+              "websetsList",
+              "websetsCreate",
+              "websetsGet",
+              "websetsUpdate",
+              "websetsDelete",
+              "websetsCancel",
+              "websetsSearchesCreate",
+              "websetsSearchesGet",
+              "websetsSearchesCancel",
+              "websetsEnrichmentsCreate",
+              "websetsEnrichmentsGet",
+              "websetsEnrichmentsUpdate",
+              "websetsEnrichmentsDelete",
+              "websetsEnrichmentsCancel",
+              "websetsItemsGet",
+              "websetsItemsDelete",
+              "websetsItemsList",
+              "websetsPreview",
+              "teamsMeGet"
+            ]
+          },
+          {
+            "id": "webset-monitors",
+            "title": "Webset monitors",
+            "summary": "Refresh a Webset on a recurring schedule and review past runs.",
+            "operations": [
+              "monitorsList",
+              "monitorsCreate",
+              "monitorsGet",
+              "monitorsUpdate",
+              "monitorsDelete",
+              "monitorsRunsList",
+              "monitorsRunsGet"
+            ]
+          },
+          {
+            "id": "imports",
+            "title": "Imports",
+            "summary": "Upload your own records for use in Websets.",
+            "operations": [
+              "importsList",
+              "importsCreate",
+              "importsGet",
+              "importsUpdate",
+              "importsDelete"
+            ]
+          },
+          {
+            "id": "webhooks-events",
+            "title": "Webhooks and events",
+            "summary": "Subscribe to Websets events and inspect events and deliveries.",
+            "operations": [
+              "webhooksList",
+              "webhooksCreate",
+              "webhooksGet",
+              "webhooksUpdate",
+              "webhooksDelete",
+              "webhooksAttemptsList",
+              "eventsList",
+              "eventsGet"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/search": {
+      "hash": "7201c65fd767c09be66b3bd8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the web with a natural-language query and returns ranked results with optional page content.",
+        "notes": "Include `contents` to get text, highlights, or summaries in the same call. Filter sites with `includeDomains` or `excludeDomains`, which also accept path prefixes such as `example.com/docs`.",
+        "example": {
+          "args": {
+            "query": "Open-source tools for profiling Postgres query plans",
+            "type": "auto",
+            "numResults": 5,
+            "contents": {
+              "highlights": true
+            }
+          },
+          "read": [
+            "results[0].url",
+            "results[0].highlights[0]"
+          ]
+        }
+      }
+    },
+    "operations/getContents": {
+      "hash": "0eabeb6437e971dd886c2a70",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Extracts text, highlights, or summaries from a list of known URLs.",
+        "notes": "Send either `urls` or `ids`. A URL that fails to load appears in `statuses` while the overall call still succeeds. Set `maxAgeHours` to control how fresh cached content must be.",
+        "example": {
+          "args": {
+            "body": {
+              "urls": [
+                "https://en.wikipedia.org/wiki/Heat_pump"
+              ],
+              "text": {
+                "maxCharacters": 4000
+              }
+            }
+          },
+          "read": [
+            "results[0].text",
+            "statuses[0].status"
+          ]
+        }
+      }
+    },
+    "operations/answer": {
+      "hash": "7a74659661f66574e19547fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Answers a question from live web search results and cites its sources.",
+        "example": {
+          "args": {
+            "query": "Which countries use the metric system for aviation fuel?",
+            "model": "exa"
+          },
+          "read": [
+            "answer",
+            "citations[0].url"
+          ]
+        }
+      }
+    },
+    "operations/listMonitors": {
+      "hash": "1d9cd0cd60d507270e86085c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the monitors that belong to your team.",
+        "example": {
+          "args": {
+            "status": "active",
+            "limit": 20
+          },
+          "read": [
+            "data[0].name",
+            "hasMore"
+          ]
+        }
+      }
+    },
+    "operations/createMonitor": {
+      "hash": "918b58d61d7b7a70e52f36a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a monitor that reruns a search on a schedule and sends new results to a webhook.",
+        "notes": "`webhookSecret` is returned only in this response, so store it right away. The `trigger.period` must be at least one hour.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "Grid storage funding",
+              "search": {
+                "query": "Funding rounds for grid-scale battery storage startups",
+                "numResults": 10
+              },
+              "trigger": {
+                "type": "interval",
+                "period": "1d"
+              },
+              "webhook": {
+                "url": "https://example.com/webhooks/exa",
+                "events": [
+                  "monitor.run.completed"
+                ]
+              }
+            }
+          },
+          "read": [
+            "id",
+            "webhookSecret"
+          ]
+        }
+      }
+    },
+    "operations/batchMonitors": {
+      "hash": "be9570fb1afea22b38a8638b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pauses, resumes, or deletes every monitor that matches a filter.",
+        "notes": "`dry_run` defaults to `true`, which only previews matches. Repeat the call until `has_more` is false, and include `filter.status` when pausing or unpausing so each repeat moves on to new monitors.",
+        "example": {
+          "args": {
+            "action": "pause",
+            "filter": {
+              "status": "active",
+              "metadata": {
+                "campaign": "q4-research"
+              }
+            },
+            "dry_run": false
+          },
+          "read": [
+            "affected",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/getMonitor": {
+      "hash": "02bc80c7b5721f469670917b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a monitor's configuration and next scheduled run.",
+        "example": {
+          "args": {
+            "id": "01k4d9w6y3h7p2m8n5q1r0s4tv"
+          },
+          "read": [
+            "status",
+            "nextRunAt"
+          ]
+        }
+      }
+    },
+    "operations/updateMonitor": {
+      "hash": "cae55913def6314948b38510",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a monitor's name, status, search, schedule, or webhook.",
+        "notes": "Set `trigger` to `null` to remove the schedule.",
+        "example": {
+          "args": {
+            "id": "01k4d9w6y3h7p2m8n5q1r0s4tv",
+            "body": {
+              "status": "paused"
+            }
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteMonitor": {
+      "hash": "9c39620bdd59ec6afb2c2c67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a monitor.",
+        "example": {
+          "args": {
+            "id": "01k4d9w6y3h7p2m8n5q1r0s4tv"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/triggerMonitor": {
+      "hash": "cb080e2daa1a6c3a5aa25419",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a monitor run immediately, outside its schedule.",
+        "notes": "The monitor must be `active`.",
+        "example": {
+          "args": {
+            "id": "01k4d9w6y3h7p2m8n5q1r0s4tv"
+          },
+          "read": [
+            "triggered"
+          ]
+        }
+      }
+    },
+    "operations/listRuns": {
+      "hash": "1b5248e39abc2467d93b0f0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a monitor's runs, newest first.",
+        "example": {
+          "args": {
+            "id": "01k4d9w6y3h7p2m8n5q1r0s4tv",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getRun": {
+      "hash": "e650cf8c5f75a5a2d61c2dbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one monitor run, including its output once it completes.",
+        "example": {
+          "args": {
+            "id": "01k4d9w6y3h7p2m8n5q1r0s4tv",
+            "runId": "01k5f2a8c4j6n9p3q7r1s5t8wx"
+          },
+          "read": [
+            "status",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/listAgentRuns": {
+      "hash": "297829899bf86993aadf1889",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your team's Agent runs from newest to oldest.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createAgentRun": {
+      "hash": "96301c77bb4a5268f223d619",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an asynchronous Agent run that researches a question or builds a list from the web.",
+        "notes": "Poll `getAgentRun` until the run finishes, or set `Accept` to `text/event-stream` to follow its events. Pass `previousRunId` to continue from an earlier completed run.",
+        "example": {
+          "args": {
+            "query": "Find five European manufacturers of sodium-ion batteries and their headquarters.",
+            "effort": "medium",
+            "metadata": {
+              "project": "battery-landscape"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAgentRun": {
+      "hash": "cb2ecc682949c81934006afd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status, output, and cost of an Agent run.",
+        "example": {
+          "args": {
+            "id": "agent_run_01jx7k3m9p2q5r8s4t6v1w0yza"
+          },
+          "read": [
+            "status",
+            "output.text"
+          ]
+        }
+      }
+    },
+    "operations/deleteAgentRun": {
+      "hash": "a1147c44ea0260390c4dd56f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored Agent run.",
+        "example": {
+          "args": {
+            "id": "agent_run_01jx7k3m9p2q5r8s4t6v1w0yza"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/cancelAgentRun": {
+      "hash": "95b944358a86d0e4f896e61b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a queued or running Agent run and discards its results.",
+        "notes": "Usage before cancellation is still billed. Use `stopAgentRun` to keep partial results.",
+        "example": {
+          "args": {
+            "id": "agent_run_01jx7k3m9p2q5r8s4t6v1w0yza"
+          },
+          "read": [
+            "status",
+            "costDollars.total"
+          ]
+        }
+      }
+    },
+    "operations/stopAgentRun": {
+      "hash": "f2de5737d43554fc6de1ac4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finishes a running Agent run early and keeps the results gathered so far.",
+        "notes": "Available only for `high`, `xhigh`, and `ultra` effort runs.",
+        "example": {
+          "args": {
+            "id": "agent_run_01jx7k3m9p2q5r8s4t6v1w0yza"
+          },
+          "read": [
+            "stopReason",
+            "output.text"
+          ]
+        }
+      }
+    },
+    "operations/listAgentRunEvents": {
+      "hash": "815cab856ad647d48dfb0546",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the lifecycle events recorded for an Agent run.",
+        "example": {
+          "args": {
+            "id": "agent_run_01jx7k3m9p2q5r8s4t6v1w0yza",
+            "limit": 20
+          },
+          "read": [
+            "data[0].event"
+          ]
+        }
+      }
+    },
+    "operations/listBatches": {
+      "hash": "3ae69fc6e4da61a81ad18535",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your team's request batches from newest to oldest.",
+        "example": {
+          "args": {
+            "limit": 10,
+            "Exa-Beta": "batches-2026-06-06"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createBatch": {
+      "hash": "ad66a0514f7d355ae5a100b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues many search or Agent requests to run asynchronously as one batch.",
+        "notes": "The Batch API is in beta and requires the `Exa-Beta` header on every call. Each `customId` must be unique within the batch.",
+        "example": {
+          "args": {
+            "requests": [
+              {
+                "customId": "solar-installers",
+                "method": "POST",
+                "url": "/search",
+                "body": {
+                  "query": "Commercial solar installers in Arizona",
+                  "numResults": 10
+                }
+              },
+              {
+                "customId": "wind-installers",
+                "method": "POST",
+                "url": "/search",
+                "body": {
+                  "query": "Onshore wind installation contractors in Texas",
+                  "numResults": 10
+                }
+              }
+            ],
+            "Exa-Beta": "batches-2026-06-06"
+          },
+          "read": [
+            "id",
+            "requestCounts.total"
+          ]
+        }
+      }
+    },
+    "operations/getBatch": {
+      "hash": "2d6371a47ec4dd2242acd3aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a batch's progress and, once complete, the download link for its results.",
+        "notes": "`resultsUrl` points to a JSONL file that stays available until `expiresAt`.",
+        "example": {
+          "args": {
+            "id": "batch_01j7x9v0m2n4p6q8r0s2t4v6w8",
+            "Exa-Beta": "batches-2026-06-06"
+          },
+          "read": [
+            "status",
+            "resultsUrl"
+          ]
+        }
+      }
+    },
+    "operations/deleteBatch": {
+      "hash": "1a9728817f893f6ce2149c33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a batch that has finished.",
+        "example": {
+          "args": {
+            "id": "batch_01j7x9v0m2n4p6q8r0s2t4v6w8",
+            "Exa-Beta": "batches-2026-06-06"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/cancelBatch": {
+      "hash": "7fdcaf36ca49206a7283b0ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops a batch from scheduling further requests.",
+        "notes": "In-flight requests finish before the batch becomes `cancelled`. Cancelling a `completed` or `expired` batch fails with a 409.",
+        "example": {
+          "args": {
+            "id": "batch_01j7x9v0m2n4p6q8r0s2t4v6w8",
+            "Exa-Beta": "batches-2026-06-06"
+          },
+          "read": [
+            "status",
+            "requestCounts.completed"
+          ]
+        }
+      }
+    },
+    "operations/teamsMeGet": {
+      "hash": "95da41155d3784751436a905",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns your team's current Websets concurrency usage and limits.",
+        "example": {
+          "args": {},
+          "read": [
+            "name",
+            "limits.maxConcurrent"
+          ]
+        }
+      }
+    },
+    "operations/websetsList": {
+      "hash": "afe98ab0871513871b710ab8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your team's Websets, optionally filtered by ID, external ID, or title.",
+        "example": {
+          "args": {
+            "search": "battery",
+            "limit": 20
+          },
+          "read": [
+            "data[0].title",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/websetsCreate": {
+      "hash": "01969e9d6cb22bc8b588bdb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Webset and starts building a verified list of matching items.",
+        "notes": "Processing is asynchronous. `count` is a target, so the final list can be shorter. Use `externalId` to look the Webset up later by your own identifier.",
+        "example": {
+          "args": {
+            "title": "Nordic battery recyclers",
+            "search": {
+              "query": "Lithium battery recycling companies headquartered in the Nordics",
+              "count": 25,
+              "entity": {
+                "type": "company"
+              },
+              "criteria": [
+                {
+                  "description": "The company operates its own recycling facility."
+                }
+              ]
+            },
+            "enrichments": [
+              {
+                "description": "Annual recycling capacity in tonnes",
+                "format": "number"
+              }
+            ],
+            "externalId": "nordic-recyclers"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/websetsGet": {
+      "hash": "4f866eaee3deb675078d3e4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Webset with its searches, imports, enrichments, and monitors.",
+        "example": {
+          "args": {
+            "id": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "expand": [
+              "items"
+            ]
+          },
+          "read": [
+            "title",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/websetsUpdate": {
+      "hash": "ccd7debbbb83816f1d13f8a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the title or metadata of a Webset.",
+        "example": {
+          "args": {
+            "id": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "title": "Nordic battery recyclers (Q1)"
+          },
+          "read": [
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/websetsDelete": {
+      "hash": "a84577978a13e25fa13bc35d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Webset and all of its items.",
+        "example": {
+          "args": {
+            "id": "webset_01kmnrn5e1jr7gp22x8vk53wbz"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/websetsCancel": {
+      "hash": "6cc8536ff272658234ab8102",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops every search and enrichment running on a Webset and marks it `idle`.",
+        "example": {
+          "args": {
+            "id": "webset_01kmnrn5e1jr7gp22x8vk53wbz"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/websetsSearchesCreate": {
+      "hash": "f25582db0b1767d3be9e0e82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts another search to refine or extend a Webset.",
+        "notes": "By default the search reevaluates earlier results against the new criteria. Set `behavior` to `append` to add to the existing items.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "query": "Lithium battery recycling companies in Finland and Norway",
+            "count": 15,
+            "behavior": "append"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/websetsSearchesGet": {
+      "hash": "b1d9ef7841f1aa77ea60139c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and progress of a Webset search.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "id": "wsearch_01kmnrn6b4t8c2xw7k0d9fq3hj"
+          },
+          "read": [
+            "status",
+            "progress.found"
+          ]
+        }
+      }
+    },
+    "operations/websetsSearchesCancel": {
+      "hash": "131ee4945cb13b6f549ad607",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a single running search on a Webset.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "id": "wsearch_01kmnrn6b4t8c2xw7k0d9fq3hj"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/websetsEnrichmentsCreate": {
+      "hash": "750e010f5daf320d436c17cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an enrichment that researches one attribute for every item in a Webset.",
+        "notes": "Provide `options` when `format` is `options`.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "description": "Primary recycling method used",
+            "format": "options",
+            "options": [
+              {
+                "label": "Hydrometallurgical"
+              },
+              {
+                "label": "Pyrometallurgical"
+              },
+              {
+                "label": "Direct recycling"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/websetsEnrichmentsGet": {
+      "hash": "49258e03df28d4e2bf08a73f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration and status of a Webset enrichment.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "id": "wenrich_01kmnrp2c7d9e4f1g6h3j8k5mn"
+          },
+          "read": [
+            "description",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/websetsEnrichmentsUpdate": {
+      "hash": "d9f25246ab5181b54688f1e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the description, format, or metadata of a Webset enrichment.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "id": "wenrich_01kmnrp2c7d9e4f1g6h3j8k5mn",
+            "description": "Total announced recycling capacity in tonnes per year"
+          }
+        }
+      }
+    },
+    "operations/websetsEnrichmentsDelete": {
+      "hash": "ddfb6800331cdc1714d67e74",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an enrichment and removes all results it produced.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "id": "wenrich_01kmnrp2c7d9e4f1g6h3j8k5mn"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/websetsEnrichmentsCancel": {
+      "hash": "4f6d54baca6b897d179f6bbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels an enrichment that is still running.",
+        "notes": "A canceled enrichment cannot be resumed.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "id": "wenrich_01kmnrp2c7d9e4f1g6h3j8k5mn"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/websetsItemsGet": {
+      "hash": "a20df3f3460eee65c3a13946",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one Webset item with its criteria evaluations and enrichment results.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "id": "witem_01kmnrq8x2y5z7a1b3c6d9e0fg"
+          },
+          "read": [
+            "properties.url",
+            "evaluations[0].reasoning"
+          ]
+        }
+      }
+    },
+    "operations/websetsItemsDelete": {
+      "hash": "ccc4eb6b07a0d19c39722965",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an item from a Webset and cancels its pending enrichments.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "id": "witem_01kmnrq8x2y5z7a1b3c6d9e0fg"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/websetsItemsList": {
+      "hash": "da77bb75bb6952c0d64f0685",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the items collected in a Webset.",
+        "example": {
+          "args": {
+            "webset": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "limit": 25
+          },
+          "read": [
+            "data[0].properties.url",
+            "hasMore"
+          ]
+        }
+      }
+    },
+    "operations/websetsPreview": {
+      "hash": "47c8a2ffd2143f740fa6cdfa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows the entity type and criteria Exa infers from a query before you create a Webset.",
+        "notes": "Returns a 422 when Exa cannot infer an entity or criteria from the query.",
+        "example": {
+          "args": {
+            "search": {
+              "query": "Series A climate software startups in Germany",
+              "count": 20
+            }
+          },
+          "read": [
+            "search.entity",
+            "search.criteria[0].description"
+          ]
+        }
+      }
+    },
+    "operations/monitorsList": {
+      "hash": "5db1a05c7ce61ed00a66fdd8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Webset monitors, optionally for a single Webset.",
+        "example": {
+          "args": {
+            "websetId": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/monitorsCreate": {
+      "hash": "ef792363a1ec41707a548121",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules recurring searches that keep a Webset up to date.",
+        "notes": "A Webset monitor can run at most once per day. For hourly searches delivered to a webhook, use `createMonitor`.",
+        "example": {
+          "args": {
+            "websetId": "webset_01kmnrn5e1jr7gp22x8vk53wbz",
+            "cadence": {
+              "cron": "0 9 * * 1",
+              "timezone": "Europe/Stockholm"
+            },
+            "behavior": {
+              "type": "search",
+              "config": {
+                "count": 10,
+                "behavior": "append"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "nextRunAt"
+          ]
+        }
+      }
+    },
+    "operations/monitorsGet": {
+      "hash": "044b11e2a2222b6396cb1eb9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Webset monitor with its schedule and last run.",
+        "example": {
+          "args": {
+            "id": "monitor_01kmnrt4g8h2j6k9m1n5p7q3rs"
+          },
+          "read": [
+            "cadence.cron",
+            "nextRunAt"
+          ]
+        }
+      }
+    },
+    "operations/monitorsUpdate": {
+      "hash": "39f9a04ed5e25a673317b07d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the status, schedule, or search behavior of a Webset monitor.",
+        "example": {
+          "args": {
+            "id": "monitor_01kmnrt4g8h2j6k9m1n5p7q3rs",
+            "cadence": {
+              "cron": "0 8 * * *",
+              "timezone": "Europe/Stockholm"
+            }
+          },
+          "read": [
+            "nextRunAt"
+          ]
+        }
+      }
+    },
+    "operations/monitorsDelete": {
+      "hash": "2c879d6c2666091ecd61c767",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Webset monitor.",
+        "example": {
+          "args": {
+            "id": "monitor_01kmnrt4g8h2j6k9m1n5p7q3rs"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/monitorsRunsList": {
+      "hash": "67c5d382b4a7ea95d4128fc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the past runs of a Webset monitor.",
+        "example": {
+          "args": {
+            "monitor": "monitor_01kmnrt4g8h2j6k9m1n5p7q3rs"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/monitorsRunsGet": {
+      "hash": "5feff009ec3f839d3c5fbedb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the outcome of one Webset monitor run.",
+        "example": {
+          "args": {
+            "monitor": "monitor_01kmnrt4g8h2j6k9m1n5p7q3rs",
+            "id": "mrun_01kmnv1b6c3d8e2f5g9h4j7k0m"
+          },
+          "read": [
+            "status",
+            "completedAt"
+          ]
+        }
+      }
+    },
+    "operations/importsList": {
+      "hash": "8bbab400a8c171d0e10ba63e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the CSV imports your team has created.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].title",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/importsCreate": {
+      "hash": "8bff5bbad6f2db1f0b941a5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a CSV of your own records and returns a URL to upload it to.",
+        "notes": "`size` is the file size in bytes. Upload the file to `uploadUrl` within one hour. A finished import can be enriched, searched with `scope`, or left out of searches with `exclude`.",
+        "example": {
+          "args": {
+            "body": {
+              "title": "Existing customers",
+              "size": 18432,
+              "count": 240,
+              "format": "csv",
+              "entity": {
+                "type": "company"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "uploadUrl"
+          ]
+        }
+      }
+    },
+    "operations/importsGet": {
+      "hash": "4f9d4caab5db8532682eb30d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the processing status of an import.",
+        "example": {
+          "args": {
+            "id": "import_01kmnrjw5p9q2r6s8t1v4w7x0y"
+          },
+          "read": [
+            "status",
+            "count"
+          ]
+        }
+      }
+    },
+    "operations/importsUpdate": {
+      "hash": "bab699741bea6817aa1d2990",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the title or metadata of an import.",
+        "example": {
+          "args": {
+            "id": "import_01kmnrjw5p9q2r6s8t1v4w7x0y",
+            "title": "Existing Nordic customers"
+          },
+          "read": [
+            "title"
+          ]
+        }
+      }
+    },
+    "operations/importsDelete": {
+      "hash": "6a03df0c4e987c0b58e6e953",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an import.",
+        "example": {
+          "args": {
+            "id": "import_01kmnrjw5p9q2r6s8t1v4w7x0y"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/webhooksList": {
+      "hash": "d6adfe19e9d36f33c6806bfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your team's active Websets webhooks.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].url"
+          ]
+        }
+      }
+    },
+    "operations/webhooksCreate": {
+      "hash": "017a3cba0e3b40e0efdc3271",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a webhook that delivers selected Websets events to your endpoint.",
+        "notes": "The signing `secret` is returned only when the webhook is created.",
+        "example": {
+          "args": {
+            "url": "https://example.com/webhooks/websets",
+            "events": [
+              "webset.idle",
+              "webset.item.enriched"
+            ]
+          },
+          "read": [
+            "id",
+            "secret"
+          ]
+        }
+      }
+    },
+    "operations/webhooksGet": {
+      "hash": "38b061c2a06b221407ef5d47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration of a Websets webhook.",
+        "example": {
+          "args": {
+            "id": "webhook_01kmns3d7e1f5g8h2j6k9m4n0p"
+          },
+          "read": [
+            "status",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/webhooksUpdate": {
+      "hash": "78618ae7c658006d69d6f2cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the URL, subscribed events, or metadata of a Websets webhook.",
+        "example": {
+          "args": {
+            "id": "webhook_01kmns3d7e1f5g8h2j6k9m4n0p",
+            "events": [
+              "webset.idle",
+              "monitor.run.completed"
+            ]
+          },
+          "read": [
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/webhooksDelete": {
+      "hash": "5ba1c7c04d0d8eb0bb525557",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deactivates a Websets webhook and stops future deliveries.",
+        "example": {
+          "args": {
+            "id": "webhook_01kmns3d7e1f5g8h2j6k9m4n0p"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/webhooksAttemptsList": {
+      "hash": "933a844d6e2e8ca26c12c26f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists delivery attempts for a webhook, newest first.",
+        "example": {
+          "args": {
+            "id": "webhook_01kmns3d7e1f5g8h2j6k9m4n0p",
+            "successful": false,
+            "limit": 10
+          },
+          "read": [
+            "data[0].responseStatusCode",
+            "data[0].eventType"
+          ]
+        }
+      }
+    },
+    "operations/eventsList": {
+      "hash": "b12f1ee3fe5b4eff60283487",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past Websets events, filtered by type or time range.",
+        "example": {
+          "args": {
+            "types": [
+              "webset.search.completed"
+            ],
+            "createdAfter": "2026-12-01T00:00:00Z",
+            "limit": 20
+          },
+          "read": [
+            "data[0].type",
+            "data[0].createdAt"
+          ]
+        }
+      }
+    },
+    "operations/eventsGet": {
+      "hash": "5a55ad1ee8e79edc40a65697",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single Websets event and its payload.",
+        "example": {
+          "args": {
+            "id": "wevent_01kmns9a3b7c1d5e8f2g6h0j4k"
+          },
+          "read": [
+            "type",
+            "data"
+          ]
+        }
+      }
+    }
+  }
+}

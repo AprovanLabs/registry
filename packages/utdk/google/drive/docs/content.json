@@ -1,0 +1,1302 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/drive",
+  "units": {
+    "overview": {
+      "hash": "78ee08e8c0afb35c0bacc42f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Google Drive API lets applications find, organize, download, and share files stored in Google Drive, and track changes to them.",
+        "audience": "Developers building document automation, backup and sync tools, search integrations, and collaboration features on Google Drive.",
+        "capabilities": [
+          "Search files and folders with Drive query syntax",
+          "Create, copy, move, and download files",
+          "Export Google Docs, Sheets, and Slides to formats such as PDF",
+          "Share files and manage permissions",
+          "Read, post, and resolve comments",
+          "Track changes incrementally and receive push notifications",
+          "Manage shared drives and file revisions"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "782606592ab075d726da014e",
+      "refs": "9844d3b7582c09d28dad62a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Enable the Google Drive API in a Google Cloud project, authorize an OAuth 2.0 client for a Drive scope, and connect the resulting credential.",
+        "call": {
+          "operation": "driveFilesList",
+          "args": {
+            "pageSize": 10,
+            "orderBy": "modifiedTime desc",
+            "q": "trashed = false",
+            "fields": "files(id,name,modifiedTime)"
+          },
+          "description": "Lists the ten most recently modified files.",
+          "read": [
+            "files[0].name",
+            "files[0].id"
+          ]
+        },
+        "result": "This prints the name and ID of your most recently modified file. Use the ID with `driveFilesGet` or any other operation that takes `fileId`."
+      }
+    },
+    "authentication": {
+      "hash": "c4ce8ab12a83b2b5e94c98dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Google Drive uses OAuth 2.0 access tokens. Google recommends `drive.file` for most apps. The broader `drive` and `drive.readonly` scopes are restricted and require verification for public apps.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the Google Drive API.",
+          "Configure the OAuth consent screen with the narrowest scopes that fit your app.",
+          "Create an OAuth 2.0 client ID for your application.",
+          "Send the user through the consent flow and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/drive.file",
+            "description": "Access only the files this app creates or the user opens with it."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/drive",
+            "description": "Full access to all of the user's Drive files."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/drive.readonly",
+            "description": "View and download all of the user's Drive files."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/drive.metadata.readonly",
+            "description": "View file metadata without file contents."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/drive.appdata",
+            "description": "Access the app's hidden configuration folder in Drive."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/workspace/drive/api/guides/api-specific-auth"
+      }
+    },
+    "guides": {
+      "hash": "bc51eafdd33d4757d625186e",
+      "refs": "c58229a443e3d8c975fdcffa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "proposal-from-template",
+            "title": "Create and share a proposal from a template",
+            "summary": "Find a template document, copy it for a client, and share the copy.",
+            "steps": [
+              {
+                "title": "Find the template",
+                "body": "Search for the template by name.",
+                "call": {
+                  "operation": "driveFilesList",
+                  "as": "found",
+                  "args": {
+                    "q": "name = 'Proposal template' and trashed = false",
+                    "pageSize": 1
+                  }
+                }
+              },
+              {
+                "title": "Copy it",
+                "body": "Give the copy its own name.",
+                "call": {
+                  "operation": "driveFilesCopy",
+                  "as": "copy",
+                  "args": {
+                    "name": "Proposal for Contoso",
+                    "fields": "id,webViewLink"
+                  },
+                  "bind": {
+                    "fileId": "found.files[0].id"
+                  }
+                },
+                "show": [
+                  "copy.webViewLink"
+                ]
+              },
+              {
+                "title": "Share the copy",
+                "body": "Grant comment access and send an invitation email.",
+                "call": {
+                  "operation": "drivePermissionsCreate",
+                  "as": "grant",
+                  "args": {
+                    "type": "user",
+                    "role": "commenter",
+                    "emailAddress": "diego@contoso.dev",
+                    "sendNotificationEmail": true,
+                    "emailMessage": "Here's the proposal we discussed."
+                  },
+                  "bind": {
+                    "fileId": "copy.id"
+                  }
+                },
+                "show": [
+                  "grant.id",
+                  "grant.role"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sync-changes",
+            "title": "Keep a local index in sync",
+            "summary": "Record a starting point and then collect everything that changes after it.",
+            "steps": [
+              {
+                "title": "Save a starting token",
+                "body": "Get a page token that marks the current state of the user's Drive, and store it.",
+                "call": {
+                  "operation": "driveChangesGetStartPageToken",
+                  "as": "start",
+                  "args": {
+                    "supportsAllDrives": true
+                  }
+                }
+              },
+              {
+                "title": "Fetch changes",
+                "body": "Later, ask for changes since that token. Store `newStartPageToken` from the last page for the next run.",
+                "call": {
+                  "operation": "driveChangesList",
+                  "as": "delta",
+                  "args": {
+                    "supportsAllDrives": true,
+                    "includeItemsFromAllDrives": true,
+                    "pageSize": 100
+                  },
+                  "bind": {
+                    "pageToken": "start.startPageToken"
+                  }
+                },
+                "show": [
+                  "delta.changes.length",
+                  "delta.newStartPageToken"
+                ]
+              },
+              {
+                "title": "Inspect a changed file",
+                "body": "Load details for the first changed file. Changes for removed files may have no file to load.",
+                "call": {
+                  "operation": "driveFilesGet",
+                  "as": "file",
+                  "args": {
+                    "supportsAllDrives": true,
+                    "fields": "name,modifiedTime,lastModifyingUser/emailAddress"
+                  },
+                  "bind": {
+                    "fileId": "delta.changes[0].fileId"
+                  }
+                },
+                "show": [
+                  "file.name",
+                  "file.modifiedTime"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "resolve-feedback",
+            "title": "Reply to and resolve a comment",
+            "summary": "Read the comments on a file, then answer and close the first thread.",
+            "inputs": {
+              "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0"
+            },
+            "steps": [
+              {
+                "title": "List comments",
+                "body": "Comment operations require `fields`.",
+                "call": {
+                  "operation": "driveCommentsList",
+                  "as": "thread",
+                  "args": {
+                    "fields": "comments(id,content,resolved)"
+                  },
+                  "bind": {
+                    "fileId": "fileId"
+                  }
+                },
+                "show": [
+                  "thread.comments[0].content"
+                ]
+              },
+              {
+                "title": "Reply and resolve",
+                "body": "A reply with `action` set to `resolve` closes the thread.",
+                "call": {
+                  "operation": "driveRepliesCreate",
+                  "as": "reply",
+                  "args": {
+                    "content": "Updated the figures in section 3.",
+                    "action": "resolve",
+                    "fields": "id,action"
+                  },
+                  "bind": {
+                    "fileId": "fileId",
+                    "commentId": "thread.comments[0].id"
+                  }
+                },
+                "show": [
+                  "reply.id",
+                  "reply.action"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "set-up-shared-drive",
+            "title": "Set up a shared drive",
+            "summary": "Create a shared drive for a team, add a member, and check who has access.",
+            "steps": [
+              {
+                "title": "Create the drive",
+                "body": "Choose a unique `requestId` so a retry doesn't create a duplicate.",
+                "call": {
+                  "operation": "driveDrivesCreate",
+                  "as": "drive",
+                  "args": {
+                    "requestId": "c3d9a7e1-4b52-4f08-8a6d-2e7f1b90c534",
+                    "name": "Launch 2027"
+                  }
+                }
+              },
+              {
+                "title": "Add a member",
+                "body": "Pass the drive ID as `fileId` and enable `supportsAllDrives`.",
+                "call": {
+                  "operation": "drivePermissionsCreate",
+                  "as": "member",
+                  "args": {
+                    "type": "user",
+                    "role": "writer",
+                    "emailAddress": "maya@northwind.dev",
+                    "supportsAllDrives": true
+                  },
+                  "bind": {
+                    "fileId": "drive.id"
+                  }
+                }
+              },
+              {
+                "title": "Review access",
+                "body": "Ask for names and roles explicitly, since the default response is minimal.",
+                "call": {
+                  "operation": "drivePermissionsList",
+                  "as": "access",
+                  "args": {
+                    "supportsAllDrives": true,
+                    "fields": "permissions(emailAddress,role)"
+                  },
+                  "bind": {
+                    "fileId": "drive.id"
+                  }
+                },
+                "show": [
+                  "access.permissions"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "9badf2c001a0780b6630aa6b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations accept `pageSize` and return `nextPageToken` while more results remain. Pass it as `pageToken` with the same query. If you set `fields`, include `nextPageToken` in it.",
+        "errors": "Errors carry an HTTP status, a message, and a `reason`. Most resources return only a few fields by default, so add `fields` to get more. `driveAboutGet` and the comment and reply operations require `fields`. Operations on shared drive items need `supportsAllDrives`.",
+        "rateLimits": "Drive meters usage in quota units per minute, both per project and per user per project. Listing and downloading cost more units than reading metadata. On 403 rate limit or 429 errors, retry with exponential backoff.",
+        "webhooks": "`driveChangesWatch` and `driveFilesWatch` open push notification channels to an HTTPS address. Notifications are headers without a body, so call `driveChangesList` afterward. Channels expire and must be recreated, and `driveChannelsStop` ends one early."
+      }
+    },
+    "groups": {
+      "hash": "7c7481abb868d240a5be979c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Find, create, copy, export, and delete files.",
+            "operations": [
+              "driveFilesList",
+              "driveFilesGet",
+              "driveFilesCreate",
+              "driveFilesCopy",
+              "driveFilesUpdate",
+              "driveFilesDelete",
+              "driveFilesEmptyTrash",
+              "driveFilesExport",
+              "driveFilesGenerateIds"
+            ]
+          },
+          {
+            "id": "labels",
+            "title": "Labels",
+            "summary": "View and change labels on files.",
+            "operations": [
+              "driveFilesListLabels",
+              "driveFilesModifyLabels"
+            ]
+          },
+          {
+            "id": "permissions",
+            "title": "Permissions",
+            "summary": "Control sharing for files and shared drives.",
+            "operations": [
+              "drivePermissionsList",
+              "drivePermissionsCreate",
+              "drivePermissionsGet",
+              "drivePermissionsUpdate",
+              "drivePermissionsDelete"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments and replies",
+            "summary": "Discuss files through comment threads.",
+            "operations": [
+              "driveCommentsList",
+              "driveCommentsCreate",
+              "driveCommentsGet",
+              "driveCommentsUpdate",
+              "driveCommentsDelete",
+              "driveRepliesList",
+              "driveRepliesCreate",
+              "driveRepliesGet",
+              "driveRepliesUpdate",
+              "driveRepliesDelete"
+            ]
+          },
+          {
+            "id": "revisions",
+            "title": "Revisions",
+            "summary": "Inspect and manage file versions.",
+            "operations": [
+              "driveRevisionsList",
+              "driveRevisionsGet",
+              "driveRevisionsUpdate",
+              "driveRevisionsDelete"
+            ]
+          },
+          {
+            "id": "changes",
+            "title": "Changes and notifications",
+            "summary": "Track changes and manage push channels.",
+            "operations": [
+              "driveChangesGetStartPageToken",
+              "driveChangesList",
+              "driveChangesWatch",
+              "driveFilesWatch",
+              "driveChannelsStop"
+            ]
+          },
+          {
+            "id": "shared-drives",
+            "title": "Shared drives",
+            "summary": "Manage shared drives, including the deprecated Team Drive operations.",
+            "operations": [
+              "driveDrivesList",
+              "driveDrivesCreate",
+              "driveDrivesGet",
+              "driveDrivesUpdate",
+              "driveDrivesHide",
+              "driveDrivesUnhide",
+              "driveDrivesDelete",
+              "driveTeamdrivesList",
+              "driveTeamdrivesCreate",
+              "driveTeamdrivesGet",
+              "driveTeamdrivesUpdate",
+              "driveTeamdrivesDelete"
+            ]
+          },
+          {
+            "id": "about",
+            "title": "Account",
+            "summary": "Details about the user and their storage.",
+            "operations": [
+              "driveAboutGet"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/driveAboutGet": {
+      "hash": "d1f4da302b6c109abb8d869f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns information about the signed-in user, storage usage, and Drive capabilities.",
+        "notes": "`fields` is required.",
+        "example": {
+          "args": {
+            "fields": "user,storageQuota"
+          },
+          "read": [
+            "user.emailAddress",
+            "storageQuota.usage"
+          ]
+        }
+      }
+    },
+    "operations/driveChangesList": {
+      "hash": "383feb7a54be6a7318864fee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the changes made since a given page token.",
+        "notes": "Store `newStartPageToken` from the final page and use it for your next sync.",
+        "example": {
+          "args": {
+            "pageToken": "4821",
+            "pageSize": 100,
+            "fields": "nextPageToken,newStartPageToken,changes(fileId,removed,file(name))"
+          },
+          "read": [
+            "changes[0].fileId",
+            "newStartPageToken"
+          ]
+        }
+      }
+    },
+    "operations/driveChangesGetStartPageToken": {
+      "hash": "3a5f323b41e6c910bc1e7248",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a token that marks the current point in the change log.",
+        "example": {
+          "args": {
+            "supportsAllDrives": true
+          },
+          "read": [
+            "startPageToken"
+          ]
+        }
+      }
+    },
+    "operations/driveChangesWatch": {
+      "hash": "5e033845962f88ce48639182",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a push notification channel for changes in a user's Drive.",
+        "notes": "Channels last at most one week.",
+        "example": {
+          "args": {
+            "pageToken": "4821",
+            "id": "6b1f0c52-8e3d-4a97-b2c4-91d7e5a03f68",
+            "type": "web_hook",
+            "address": "https://hooks.northwind.dev/drive"
+          },
+          "read": [
+            "id",
+            "resourceId"
+          ]
+        }
+      }
+    },
+    "operations/driveChannelsStop": {
+      "hash": "c29b71c4bbb656be909edb32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops notifications on a watch channel.",
+        "notes": "Use the `id` and `resourceId` returned when the channel was opened.",
+        "example": {
+          "args": {
+            "id": "6b1f0c52-8e3d-4a97-b2c4-91d7e5a03f68",
+            "resourceId": "o3hgv1538sdjfh"
+          }
+        }
+      }
+    },
+    "operations/driveDrivesList": {
+      "hash": "4299446dbdd262daf3f2f07b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the shared drives the user belongs to.",
+        "example": {
+          "args": {
+            "pageSize": 20
+          },
+          "read": [
+            "drives[0].name",
+            "drives[0].id"
+          ]
+        }
+      }
+    },
+    "operations/driveDrivesCreate": {
+      "hash": "a21247cbd16b46e866e130d4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shared drive.",
+        "notes": "`requestId` makes the call idempotent.",
+        "example": {
+          "args": {
+            "requestId": "c3d9a7e1-4b52-4f08-8a6d-2e7f1b90c534",
+            "name": "Launch 2027"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/driveDrivesGet": {
+      "hash": "03beef635d875f657f0ad066",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a shared drive's metadata.",
+        "example": {
+          "args": {
+            "driveId": "0AJm4RkP7tWq2Uk9PVA"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/driveDrivesUpdate": {
+      "hash": "e099012bfc2d62b176e34525",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a shared drive's name, appearance, or restrictions.",
+        "example": {
+          "args": {
+            "driveId": "0AJm4RkP7tWq2Uk9PVA",
+            "name": "Launch 2027 archive"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/driveDrivesDelete": {
+      "hash": "b26a0cfb98776b3dbc577bd5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a shared drive.",
+        "notes": "The caller must be an organizer, and the drive can't contain untrashed items.",
+        "example": {
+          "args": {
+            "driveId": "0AJm4RkP7tWq2Uk9PVA"
+          }
+        }
+      }
+    },
+    "operations/driveDrivesHide": {
+      "hash": "6154f8cdf1623be6393a1bfc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Hides a shared drive from the user's default view.",
+        "example": {
+          "args": {
+            "driveId": "0AJm4RkP7tWq2Uk9PVA"
+          },
+          "read": [
+            "hidden"
+          ]
+        }
+      }
+    },
+    "operations/driveDrivesUnhide": {
+      "hash": "8a62d1d67d19705cc1088c5b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a hidden shared drive to the default view.",
+        "example": {
+          "args": {
+            "driveId": "0AJm4RkP7tWq2Uk9PVA"
+          },
+          "read": [
+            "hidden"
+          ]
+        }
+      }
+    },
+    "operations/driveFilesList": {
+      "hash": "1856a8085c7eac9466f2c592",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches the files and folders the user can access.",
+        "notes": "Trashed files are included unless you filter them out. To search shared drives, set `supportsAllDrives` and `includeItemsFromAllDrives`.",
+        "example": {
+          "args": {
+            "q": "mimeType = 'application/pdf' and trashed = false",
+            "pageSize": 20,
+            "fields": "nextPageToken,files(id,name)"
+          },
+          "read": [
+            "files[0].name",
+            "nextPageToken"
+          ]
+        }
+      }
+    },
+    "operations/driveFilesCreate": {
+      "hash": "3cff3e4970f04fb20fb40f7e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a file, folder, or Google Workspace document.",
+        "notes": "Put the file metadata in `body`. Use `driveFilesGenerateIds` beforehand to make retries safe.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "Client contracts",
+              "mimeType": "application/vnd.google-apps.folder"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/driveFilesGenerateIds": {
+      "hash": "89edd97b0399c6e626b4f6b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reserves file IDs to use in later create or copy requests.",
+        "notes": "Supplying a pre-generated ID makes a retried create fail with 409 instead of duplicating the file.",
+        "example": {
+          "args": {
+            "count": 5,
+            "space": "drive"
+          },
+          "read": [
+            "ids"
+          ]
+        }
+      }
+    },
+    "operations/driveFilesEmptyTrash": {
+      "hash": "ed263b96f6de0d0f90162c61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes every file in the user's trash.",
+        "example": {
+          "args": {}
+        }
+      }
+    },
+    "operations/driveFilesGet": {
+      "hash": "b9f7218d23bb34c73dab1951",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a file's metadata or downloads its content.",
+        "notes": "By default only `id`, `name`, `mimeType`, and `kind` come back. Set `alt` to `media` to download a binary file.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "fields": "id,name,mimeType,webViewLink"
+          },
+          "read": [
+            "name",
+            "webViewLink"
+          ]
+        }
+      }
+    },
+    "operations/driveFilesUpdate": {
+      "hash": "e82b2b84dfe4c3db16a9ae1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected metadata of a file or moves it to another folder.",
+        "notes": "Move a file with `addParents` and `removeParents`. Set `trashed` in `body` to send it to the trash.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "body": {
+              "name": "Signed MSA 2027.pdf",
+              "starred": true
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/driveFilesDelete": {
+      "hash": "7badc1e5604ef5181527d5d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a file without moving it to the trash.",
+        "notes": "Deleting a folder also deletes the descendants the user owns.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0"
+          }
+        }
+      }
+    },
+    "operations/driveCommentsList": {
+      "hash": "21e88f94e73fe84f39a25df9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the comments on a file.",
+        "notes": "`fields` is required.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "fields": "comments(id,content,resolved)",
+            "pageSize": 20
+          },
+          "read": [
+            "comments[0].content"
+          ]
+        }
+      }
+    },
+    "operations/driveCommentsCreate": {
+      "hash": "7c80afe10f2eacbb1381e835",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a new comment on a file.",
+        "notes": "`fields` is required.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "content": "Can we confirm the renewal date?",
+            "fields": "id,content,author/displayName,resolved"
+          },
+          "read": [
+            "id",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/driveCommentsGet": {
+      "hash": "2efb834679e99baff9471f39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one comment on a file.",
+        "notes": "`fields` is required.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "commentId": "AAABGx7kQzM",
+            "fields": "id,content,author/displayName,resolved"
+          },
+          "read": [
+            "content",
+            "resolved"
+          ]
+        }
+      }
+    },
+    "operations/driveCommentsUpdate": {
+      "hash": "aad2bb2f48a80c1f11481837",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the text of a comment.",
+        "notes": "`fields` is required. To resolve a comment, use `driveRepliesCreate`.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "commentId": "AAABGx7kQzM",
+            "content": "Can we confirm the renewal date and notice period?",
+            "fields": "id,content,author/displayName,resolved"
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/driveCommentsDelete": {
+      "hash": "3b0dc0988645dba67e71a0c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a comment from a file.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "commentId": "AAABGx7kQzM"
+          }
+        }
+      }
+    },
+    "operations/driveRepliesList": {
+      "hash": "cede2125dd041e80a4687d4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the replies in a comment thread.",
+        "notes": "`fields` is required.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "commentId": "AAABGx7kQzM",
+            "fields": "replies(id,content,action)"
+          },
+          "read": [
+            "replies[0].content"
+          ]
+        }
+      }
+    },
+    "operations/driveRepliesCreate": {
+      "hash": "11dd051a6a7baae639640467",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replies to a comment, optionally resolving or reopening it.",
+        "notes": "`fields` is required, and the reply needs `content` or an `action`.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "commentId": "AAABGx7kQzM",
+            "action": "resolve",
+            "content": "Confirmed with legal.",
+            "fields": "id,content,action"
+          },
+          "read": [
+            "id",
+            "action"
+          ]
+        }
+      }
+    },
+    "operations/driveRepliesGet": {
+      "hash": "481fbe9665241fd2dd6063f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one reply in a comment thread.",
+        "notes": "`fields` is required.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "commentId": "AAABGx7kQzM",
+            "replyId": "AAABGx7kQzQ",
+            "fields": "id,content,createdTime"
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/driveRepliesUpdate": {
+      "hash": "fcc34f91958dfcc69f5be10a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the text of a reply.",
+        "notes": "`fields` is required.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "commentId": "AAABGx7kQzM",
+            "replyId": "AAABGx7kQzQ",
+            "content": "Confirmed with legal and finance.",
+            "fields": "id,content"
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/driveRepliesDelete": {
+      "hash": "22501e1c3dfdef11155f62fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a reply from a comment thread.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "commentId": "AAABGx7kQzM",
+            "replyId": "AAABGx7kQzQ"
+          }
+        }
+      }
+    },
+    "operations/driveFilesCopy": {
+      "hash": "b28777ef99abc3563dd1a703",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Copies a file and applies any metadata changes to the copy.",
+        "notes": "Folders can't be copied.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "name": "Q2 forecast (draft)"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/driveFilesExport": {
+      "hash": "de7c464b09caa5389a067c64",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exports a Google Workspace document to another format.",
+        "notes": "Exported content is limited to 10 MB. `driveAboutGet` lists supported export formats.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "mimeType": "application/pdf"
+          }
+        }
+      }
+    },
+    "operations/driveFilesListLabels": {
+      "hash": "dce2dd1725e2560a72d4b7cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the labels applied to a file.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "maxResults": 50
+          },
+          "read": [
+            "labels[0].id"
+          ]
+        }
+      }
+    },
+    "operations/driveFilesModifyLabels": {
+      "hash": "3dfc87b1befe9e1a952ffe06",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds, updates, or removes labels on a file.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "labelModifications": [
+              {
+                "labelId": "XvR3mTq8KpW2nL6sYd9BcE4fGj7ZuA1hN5oQ",
+                "removeLabel": true
+              }
+            ]
+          },
+          "read": [
+            "modifiedLabels[0].id"
+          ]
+        }
+      }
+    },
+    "operations/drivePermissionsList": {
+      "hash": "90277ad26a4618cc2982788c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists who has access to a file or shared drive.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "fields": "permissions(id,type,role,emailAddress)"
+          },
+          "read": [
+            "permissions[0].role"
+          ]
+        }
+      }
+    },
+    "operations/drivePermissionsCreate": {
+      "hash": "d811793459007fc44ccd3202",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shares a file or shared drive with a user, group, domain, or anyone.",
+        "notes": "Common roles are `reader`, `commenter`, and `writer`. Transferring ownership also requires `transferOwnership`.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "type": "user",
+            "role": "reader",
+            "emailAddress": "maya@northwind.dev",
+            "sendNotificationEmail": true
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/drivePermissionsGet": {
+      "hash": "47cfd9bf88755bb35d02dac9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one permission on a file.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "permissionId": "08472619374510293847",
+            "fields": "id,role,emailAddress"
+          },
+          "read": [
+            "role",
+            "emailAddress"
+          ]
+        }
+      }
+    },
+    "operations/drivePermissionsUpdate": {
+      "hash": "a0d6a0bec05b81345cc5f864",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the role or expiration of an existing permission.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "permissionId": "08472619374510293847",
+            "role": "writer"
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/drivePermissionsDelete": {
+      "hash": "9e08d037edf073e62821fa7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a permission on a file or shared drive.",
+        "notes": "Inherited permissions can't be removed from the child item.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "permissionId": "08472619374510293847"
+          }
+        }
+      }
+    },
+    "operations/driveRevisionsList": {
+      "hash": "13728b672fb97e697b645a00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved revisions of a file.",
+        "notes": "The list can be incomplete for files with a long history.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "pageSize": 20
+          },
+          "read": [
+            "revisions[0].id",
+            "revisions[0].modifiedTime"
+          ]
+        }
+      }
+    },
+    "operations/driveRevisionsGet": {
+      "hash": "3d37de7508b201e254ea73e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata or content of one revision.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "revisionId": "0B7xKq2LmN8pRtV3cW5yZ1aH4jD6",
+            "fields": "id,modifiedTime,size"
+          },
+          "read": [
+            "modifiedTime",
+            "size"
+          ]
+        }
+      }
+    },
+    "operations/driveRevisionsUpdate": {
+      "hash": "3c75c94aa4dafc4b1fdef449",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a revision's retention or publishing settings.",
+        "notes": "`keepForever` applies to binary files. Publishing settings apply to Google Workspace files.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "revisionId": "0B7xKq2LmN8pRtV3cW5yZ1aH4jD6",
+            "keepForever": true
+          },
+          "read": [
+            "id",
+            "keepForever"
+          ]
+        }
+      }
+    },
+    "operations/driveRevisionsDelete": {
+      "hash": "77abe3070eab8a3a55b5f7b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an older revision of a binary file.",
+        "notes": "You can't delete the last remaining revision or revisions of Google Docs, Sheets, and Slides.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "revisionId": "0B7xKq2LmN8pRtV3cW5yZ1aH4jD6"
+          }
+        }
+      }
+    },
+    "operations/driveFilesWatch": {
+      "hash": "f9fb8abc6eaaa1d32b01a755",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a push notification channel for changes to one file.",
+        "notes": "Channels for a single file last at most one day.",
+        "example": {
+          "args": {
+            "fileId": "1hT8vKp2QwXn6LmR4sYd9BcE3fGj7ZuA0",
+            "id": "6b1f0c52-8e3d-4a97-b2c4-91d7e5a03f68",
+            "type": "web_hook",
+            "address": "https://hooks.northwind.dev/drive"
+          },
+          "read": [
+            "id",
+            "resourceId"
+          ]
+        }
+      }
+    },
+    "operations/driveTeamdrivesList": {
+      "hash": "338422b6037b2da953383d4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Team Drives through the legacy endpoint.",
+        "notes": "Deprecated. Use `driveDrivesList` instead.",
+        "example": {
+          "args": {
+            "pageSize": 10
+          },
+          "read": [
+            "teamDrives[0].name"
+          ]
+        }
+      }
+    },
+    "operations/driveTeamdrivesCreate": {
+      "hash": "33ec19f2da99e7bc045ce8db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Team Drive through the legacy endpoint.",
+        "notes": "Deprecated. Use `driveDrivesCreate` instead.",
+        "example": {
+          "args": {
+            "requestId": "e81b4f60-2c7a-49d3-a5e8-7f0c6d3b1a92",
+            "name": "Finance"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/driveTeamdrivesGet": {
+      "hash": "e937e4a7ab4eaf6f51d39b65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Team Drive's metadata through the legacy endpoint.",
+        "notes": "Deprecated. Use `driveDrivesGet` instead.",
+        "example": {
+          "args": {
+            "teamDriveId": "0AJm4RkP7tWq2Uk9PVA"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/driveTeamdrivesUpdate": {
+      "hash": "91a44b82a6e89f0dd70a1d01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a Team Drive's metadata through the legacy endpoint.",
+        "notes": "Deprecated. Use `driveDrivesUpdate` instead.",
+        "example": {
+          "args": {
+            "teamDriveId": "0AJm4RkP7tWq2Uk9PVA",
+            "name": "Finance team"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/driveTeamdrivesDelete": {
+      "hash": "a50053ebb1212d70aa872db2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Team Drive through the legacy endpoint.",
+        "notes": "Deprecated. Use `driveDrivesDelete` instead.",
+        "example": {
+          "args": {
+            "teamDriveId": "0AJm4RkP7tWq2Uk9PVA"
+          }
+        }
+      }
+    }
+  }
+}

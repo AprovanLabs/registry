@@ -1,0 +1,1877 @@
+{
+  "schemaVersion": 1,
+  "provider": "polar",
+  "units": {
+    "overview": {
+      "hash": "802a22d747b99f87293bbfab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Polar API lets you sell digital products and software subscriptions programmatically. Polar acts as merchant of record and handles payments, sales tax, and invoicing while you manage products, checkouts, subscriptions, and customer entitlements.",
+        "audience": "Developers and SaaS founders who integrate billing, licensing, and usage-based pricing into their applications.",
+        "capabilities": [
+          "Create one-time and recurring products with flexible pricing",
+          "Start hosted checkout sessions or share reusable checkout links",
+          "Upgrade, pause, and cancel subscriptions",
+          "Grant benefits such as license keys, file downloads, and Discord access",
+          "Ingest usage events and aggregate them with meters",
+          "Review orders and payments and issue refunds",
+          "Receive billing events through webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "065d7bd7681dfc603ee47df5",
+      "refs": "6314ab265f98a189d6a2c982",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an organization access token in the Polar dashboard under **Settings** and **Access Tokens**, granting at least `products:read`. Connect the token as this provider's credential.",
+        "call": {
+          "operation": "listProducts",
+          "args": {
+            "limit": 5
+          },
+          "description": "Lists up to five products in your organization.",
+          "read": [
+            "pagination.total_count",
+            "items[0].name"
+          ]
+        },
+        "result": "This shows the total number of products in your catalog and the name of the first one."
+      }
+    },
+    "authentication": {
+      "hash": "92b04cc7652c9cb3758b4bcd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Polar API uses organization access tokens sent as bearer tokens. These tokens start with `polar_oat_`, act for a single organization, and carry the scopes you select. Most resources have separate `read` and `write` scopes, and a `write` scope generally also permits reads. Tokens work only in the environment where they were created, and this provider calls the production API.",
+        "setup": [
+          "Open **Settings** and then **Access Tokens** in your production Polar dashboard.",
+          "Click **Create token** and give it a descriptive name.",
+          "Choose an expiration and select the scopes your integration needs.",
+          "Copy the token, which Polar shows only once, and store it as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "products:read",
+            "description": "List and read products."
+          },
+          {
+            "name": "products:write",
+            "description": "Create, update, and delete products and set their benefits."
+          },
+          {
+            "name": "checkouts:write",
+            "description": "Create and update checkout sessions."
+          },
+          {
+            "name": "subscriptions:read",
+            "description": "List and read subscriptions."
+          },
+          {
+            "name": "subscriptions:write",
+            "description": "Create, update, and revoke subscriptions."
+          },
+          {
+            "name": "orders:read",
+            "description": "Read orders and fetch invoices and receipts."
+          },
+          {
+            "name": "refunds:write",
+            "description": "Issue refunds for orders."
+          },
+          {
+            "name": "license_keys:write",
+            "description": "Manage, validate, and activate license keys."
+          },
+          {
+            "name": "events:write",
+            "description": "Ingest usage events."
+          },
+          {
+            "name": "meters:read",
+            "description": "Read meters and their quantities."
+          },
+          {
+            "name": "webhooks:write",
+            "description": "Create and manage webhook endpoints."
+          }
+        ],
+        "docsUrl": "https://polar.sh/docs/integrate/oat"
+      }
+    },
+    "guides": {
+      "hash": "9ecfb3b2f0b66b97c139c066",
+      "refs": "5e5f786b80a3d6392ddb8ad4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "launch-subscription-plan",
+            "title": "Launch a subscription plan",
+            "summary": "Create a benefit, attach it to a new monthly plan, and publish a checkout link.",
+            "steps": [
+              {
+                "title": "Create a benefit",
+                "body": "A custom benefit describes a perk that you fulfill yourself.",
+                "call": {
+                  "operation": "createBenefit",
+                  "as": "benefit",
+                  "args": {
+                    "body": {
+                      "type": "custom",
+                      "description": "Priority email support",
+                      "properties": {
+                        "note": "Write to support@example.com for a reply within one business day."
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Create the plan",
+                "body": "This plan costs $29 per month. Prices are expressed in cents.",
+                "call": {
+                  "operation": "createProduct",
+                  "as": "plan",
+                  "args": {
+                    "body": {
+                      "name": "Pro plan",
+                      "recurring_interval": "month",
+                      "prices": [
+                        {
+                          "amount_type": "fixed",
+                          "price_amount": 2900,
+                          "price_currency": "usd"
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Attach the benefit",
+                "body": "Subscribers now receive the benefit automatically.",
+                "call": {
+                  "operation": "updateProductBenefits",
+                  "as": "configured",
+                  "args": {
+                    "benefits": []
+                  },
+                  "bind": {
+                    "id": "plan.id",
+                    "benefits[0]": "benefit.id"
+                  }
+                }
+              },
+              {
+                "title": "Share a checkout link",
+                "body": "Anyone who opens this URL starts a checkout for the plan.",
+                "call": {
+                  "operation": "createCheckoutLink",
+                  "as": "link",
+                  "args": {
+                    "body": {
+                      "payment_processor": "stripe",
+                      "products": [],
+                      "label": "Pro plan signup"
+                    }
+                  },
+                  "bind": {
+                    "body.products[0]": "configured.id"
+                  }
+                },
+                "show": [
+                  "link.url"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "discounted-checkout",
+            "title": "Start a discounted checkout",
+            "summary": "Look up a product, create a one-time discount for it, and open a checkout for a customer.",
+            "steps": [
+              {
+                "title": "Find the product",
+                "body": "Search the active catalog for the product you want to sell.",
+                "call": {
+                  "operation": "listProducts",
+                  "as": "catalog",
+                  "args": {
+                    "query": "Pro",
+                    "is_archived": false,
+                    "limit": 1
+                  }
+                }
+              },
+              {
+                "title": "Create a discount",
+                "body": "Limit the 20 percent discount to that product and a single redemption.",
+                "call": {
+                  "operation": "createDiscount",
+                  "as": "discount",
+                  "args": {
+                    "body": {
+                      "type": "percentage",
+                      "name": "Welcome offer",
+                      "duration": "once",
+                      "basis_points": 2000,
+                      "max_redemptions": 1,
+                      "products": []
+                    }
+                  },
+                  "bind": {
+                    "body.products[0]": "catalog.items[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Open the checkout",
+                "body": "Apply the discount up front and send the customer to the returned URL.",
+                "call": {
+                  "operation": "createCheckoutSession",
+                  "as": "checkout",
+                  "args": {
+                    "products": [],
+                    "customer_email": "maya.chen@example.com",
+                    "external_customer_id": "user_8421",
+                    "success_url": "https://app.example.com/welcome"
+                  },
+                  "bind": {
+                    "products[0]": "catalog.items[0].id",
+                    "discount_id": "discount.id"
+                  }
+                },
+                "show": [
+                  "checkout.url",
+                  "checkout.total_amount"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cancel-subscription",
+            "title": "Cancel a subscription at period end",
+            "summary": "Find a customer's active subscription and schedule its cancellation.",
+            "inputs": {
+              "customerRef": "user_8421"
+            },
+            "steps": [
+              {
+                "title": "Find the active subscription",
+                "body": "Look up the subscription with the user ID from your own system.",
+                "call": {
+                  "operation": "listSubscriptions",
+                  "as": "subscriptions",
+                  "args": {
+                    "active": true,
+                    "limit": 1
+                  },
+                  "bind": {
+                    "external_customer_id": "customerRef"
+                  }
+                },
+                "show": [
+                  "subscriptions.items[0].current_period_end"
+                ]
+              },
+              {
+                "title": "Schedule the cancellation",
+                "body": "The customer keeps access until the end of the current billing period.",
+                "call": {
+                  "operation": "updateSubscription",
+                  "as": "subscription",
+                  "args": {
+                    "body": {
+                      "cancel_at_period_end": true,
+                      "customer_cancellation_reason": "unused"
+                    }
+                  },
+                  "bind": {
+                    "id": "subscriptions.items[0].id"
+                  }
+                },
+                "show": [
+                  "subscription.cancel_at_period_end",
+                  "subscription.ends_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "activate-license",
+            "title": "Activate and verify a license key",
+            "summary": "Register a device against a license key and confirm that the activation is valid.",
+            "inputs": {
+              "licenseKey": "SAMPLE-1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA",
+              "orgId": "1dbfc517-0bbf-4301-9ba8-555ca42b9737"
+            },
+            "steps": [
+              {
+                "title": "Activate the device",
+                "body": "Give the activation a label the customer will recognize and keep its ID on the device.",
+                "call": {
+                  "operation": "activateLicenseKey",
+                  "as": "activation",
+                  "args": {
+                    "label": "Maya's MacBook Pro"
+                  },
+                  "bind": {
+                    "key": "licenseKey",
+                    "organization_id": "orgId"
+                  }
+                }
+              },
+              {
+                "title": "Validate later",
+                "body": "On later launches, validate the key together with the stored activation ID.",
+                "call": {
+                  "operation": "validateLicenseKey",
+                  "as": "license",
+                  "args": {},
+                  "bind": {
+                    "key": "licenseKey",
+                    "organization_id": "orgId",
+                    "activation_id": "activation.id"
+                  }
+                },
+                "show": [
+                  "license.status",
+                  "license.expires_at"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "357d30f5d202af44eefe492f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations take `page`, starting at 1, and `limit`, which defaults to 10 and allows up to 100. Each response returns `items` and a `pagination` object with `total_count` and `max_page`. Increment `page` until you reach `max_page`. Many lists also accept `sorting`.",
+        "errors": "Polar uses standard HTTP status codes. Invalid input usually returns 422 with details about each failing field. A 401 points to a missing, expired, or revoked token, and a 403 points to a missing scope. Amounts throughout the API are integers in the currency's smallest unit, such as cents.",
+        "rateLimits": "Production allows 500 requests per minute per organization or OAuth client, and the sandbox allows 100. Exceeding the limit returns 429. Wait for the time given in the `Retry-After` header before retrying.",
+        "webhooks": "Register an HTTPS endpoint with `createWebhookEndpoint` for events such as `order.paid` and `subscription.canceled`. Deliveries follow the Standard Webhooks specification, so verify their signatures with the endpoint's `secret`. Polar retries failed deliveries. Inspect attempts with `listWebhookDeliveries` and resend an event with `redeliverWebhookEvent`."
+      }
+    },
+    "groups": {
+      "hash": "097c5e072a49780472895c0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "products",
+            "title": "Products",
+            "summary": "Create and manage the one-time and recurring products you sell.",
+            "operations": [
+              "listProducts",
+              "createProduct",
+              "getProduct",
+              "updateProduct",
+              "deleteProduct",
+              "updateProductBenefits"
+            ]
+          },
+          {
+            "id": "benefits",
+            "title": "Benefits",
+            "summary": "Define what customers receive with a purchase and inspect their grants.",
+            "operations": [
+              "listBenefits",
+              "createBenefit",
+              "getBenefit",
+              "updateBenefit",
+              "deleteBenefit",
+              "listBenefitFiles",
+              "listBenefitGrants"
+            ]
+          },
+          {
+            "id": "license-keys",
+            "title": "License keys",
+            "summary": "Manage, validate, and activate license keys.",
+            "operations": [
+              "listLicenseKeys",
+              "getLicenseKey",
+              "updateLicenseKey",
+              "rotateLicenseKey",
+              "validateLicenseKey",
+              "activateLicenseKey",
+              "deactivateLicenseKey",
+              "getActivation"
+            ]
+          },
+          {
+            "id": "checkouts",
+            "title": "Checkout sessions",
+            "summary": "Start and track hosted checkout sessions.",
+            "operations": [
+              "listCheckoutSessions",
+              "createCheckoutSession",
+              "getCheckoutSession",
+              "updateCheckoutSession"
+            ]
+          },
+          {
+            "id": "checkout-links",
+            "title": "Checkout links",
+            "summary": "Create reusable links to your checkout.",
+            "operations": [
+              "listCheckoutLinks",
+              "createCheckoutLink",
+              "getCheckoutLink",
+              "updateCheckoutLink",
+              "deleteCheckoutLink"
+            ]
+          },
+          {
+            "id": "discounts",
+            "title": "Discounts",
+            "summary": "Manage fixed and percentage discounts.",
+            "operations": [
+              "listDiscounts",
+              "createDiscount",
+              "getDiscount",
+              "updateDiscount",
+              "deleteDiscount"
+            ]
+          },
+          {
+            "id": "subscriptions",
+            "title": "Subscriptions",
+            "summary": "Review, change, and cancel recurring subscriptions.",
+            "operations": [
+              "listSubscriptions",
+              "createSubscription",
+              "getSubscription",
+              "updateSubscription",
+              "revokeSubscription"
+            ]
+          },
+          {
+            "id": "orders",
+            "title": "Orders",
+            "summary": "Review orders, charge saved payment methods, and fetch invoices and receipts.",
+            "operations": [
+              "listOrders",
+              "createOrder",
+              "getOrder",
+              "updateOrder",
+              "getOrderInvoice",
+              "generateOrderInvoice",
+              "getOrderReceipt",
+              "finalizeOrder"
+            ]
+          },
+          {
+            "id": "payments-and-refunds",
+            "title": "Payments and refunds",
+            "summary": "Inspect payment attempts and issue refunds.",
+            "operations": [
+              "listPayments",
+              "getPayment",
+              "listRefunds",
+              "createRefund"
+            ]
+          },
+          {
+            "id": "usage",
+            "title": "Usage events and meters",
+            "summary": "Record usage events and aggregate them with meters.",
+            "operations": [
+              "listEvents",
+              "listEventNames",
+              "getEvent",
+              "ingestEvents",
+              "listMeters",
+              "createMeter",
+              "getMeter",
+              "updateMeter",
+              "getMeterQuantities"
+            ]
+          },
+          {
+            "id": "organizations",
+            "title": "Organizations",
+            "summary": "Read and configure organization settings.",
+            "operations": [
+              "listOrganizations",
+              "createOrganization",
+              "getOrganization",
+              "updateOrganization"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Manage webhook endpoints and their deliveries.",
+            "operations": [
+              "listWebhookEndpoints",
+              "createWebhookEndpoint",
+              "getWebhookEndpoint",
+              "updateWebhookEndpoint",
+              "deleteWebhookEndpoint",
+              "resetWebhookEndpointSecret",
+              "listWebhookDeliveries",
+              "redeliverWebhookEvent"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listEvents": {
+      "hash": "8e51aa1e82a115c93375ca02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists usage and system events, with filters for customer, name, meter, and time.",
+        "example": {
+          "args": {
+            "name": "ai_generation",
+            "source": "user",
+            "limit": 50
+          },
+          "read": [
+            "items[0].name",
+            "pagination.total_count"
+          ]
+        }
+      }
+    },
+    "operations/listEventNames": {
+      "hash": "88bbbc94c1fd97cae0f7ca0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the distinct event names your organization has recorded, with occurrence counts.",
+        "example": {
+          "args": {
+            "source": "user"
+          },
+          "read": [
+            "items[0].name",
+            "items[0].occurrences"
+          ]
+        }
+      }
+    },
+    "operations/getEvent": {
+      "hash": "ab9140115b197d86b4889a0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one recorded event.",
+        "example": {
+          "args": {
+            "id": "8d3f1a62-4c7e-4b90-a5d2-7e1c9b0f3a48"
+          },
+          "read": [
+            "name",
+            "timestamp"
+          ]
+        }
+      }
+    },
+    "operations/ingestEvents": {
+      "hash": "c49145d6de1da7dbcd038a12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a batch of customer usage events for metering.",
+        "notes": "Give each event an `external_id` so retries are counted as duplicates and not billed twice.",
+        "example": {
+          "args": {
+            "events": [
+              {
+                "name": "ai_generation",
+                "external_customer_id": "user_8421",
+                "external_id": "gen_20261228_0042",
+                "metadata": {
+                  "tokens": 1850
+                }
+              }
+            ]
+          },
+          "read": [
+            "inserted",
+            "duplicates"
+          ]
+        }
+      }
+    },
+    "operations/listCheckoutSessions": {
+      "hash": "913b735abad5851f3647df71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists checkout sessions, filterable by product, customer, and status.",
+        "example": {
+          "args": {
+            "status": "succeeded",
+            "limit": 20
+          },
+          "read": [
+            "items[0].id",
+            "items[0].total_amount"
+          ]
+        }
+      }
+    },
+    "operations/createCheckoutSession": {
+      "hash": "9a5044728586d85009b1912a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a hosted checkout session where a customer can buy a product.",
+        "notes": "Redirect the customer to `url`. The session expires at `expires_at`.",
+        "example": {
+          "args": {
+            "products": [
+              "992fae2a-2a17-4b7a-8d9e-e287cf90131b"
+            ],
+            "customer_email": "maya.chen@example.com",
+            "success_url": "https://app.example.com/welcome"
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getCheckoutSession": {
+      "hash": "f8352e858e3ec5faa80ab5f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a checkout session and its current status.",
+        "example": {
+          "args": {
+            "id": "f1748e4e-24be-418f-9b3f-beaf1d9c0d13"
+          },
+          "read": [
+            "status",
+            "total_amount"
+          ]
+        }
+      }
+    },
+    "operations/updateCheckoutSession": {
+      "hash": "2aadf2da5375a26d5b7f544f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes details of a checkout session, such as the selected product or customer information.",
+        "example": {
+          "args": {
+            "id": "f1748e4e-24be-418f-9b3f-beaf1d9c0d13",
+            "customer_name": "Maya Chen",
+            "allow_discount_codes": false
+          },
+          "read": [
+            "id",
+            "customer_name"
+          ]
+        }
+      }
+    },
+    "operations/listSubscriptions": {
+      "hash": "c964c37f861b2812e21cdd32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists subscriptions, with filters for status, product, customer, and cancellation.",
+        "example": {
+          "args": {
+            "active": true,
+            "limit": 25
+          },
+          "read": [
+            "items[0].id",
+            "pagination.total_count"
+          ]
+        }
+      }
+    },
+    "operations/createSubscription": {
+      "hash": "56c6c54d67de4090366a386b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes an existing customer to a free product without going through checkout.",
+        "notes": "Paid products require `createCheckoutSession`. This call creates no initial order and sends no confirmation email.",
+        "example": {
+          "args": {
+            "body": {
+              "product_id": "3c7a9e15-8b2d-4f61-9e04-a6d1c5b8f273",
+              "external_customer_id": "user_8421"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getSubscription": {
+      "hash": "f28af4443bd0c6c6f59da20b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one subscription with its billing period and status.",
+        "example": {
+          "args": {
+            "id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737"
+          },
+          "read": [
+            "status",
+            "current_period_end"
+          ]
+        }
+      }
+    },
+    "operations/updateSubscription": {
+      "hash": "7c37f86673915fe01a452ce2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a subscription's plan, seats, or trial, or schedules its cancellation or pause.",
+        "notes": "Each request carries one kind of change. Send separate requests to change the plan and to cancel.",
+        "example": {
+          "args": {
+            "id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737",
+            "body": {
+              "cancel_at_period_end": true,
+              "customer_cancellation_reason": "too_expensive"
+            }
+          },
+          "read": [
+            "cancel_at_period_end",
+            "ends_at"
+          ]
+        }
+      }
+    },
+    "operations/revokeSubscription": {
+      "hash": "874d3110007dd04f0ec7fd0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a subscription immediately.",
+        "notes": "To let the customer keep access until the period ends, set `cancel_at_period_end` with `updateSubscription`.",
+        "example": {
+          "args": {
+            "id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737"
+          },
+          "read": [
+            "status",
+            "ended_at"
+          ]
+        }
+      }
+    },
+    "operations/listProducts": {
+      "hash": "e126a012ec751b8d3db5db5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the products in your catalog.",
+        "example": {
+          "args": {
+            "is_archived": false,
+            "is_recurring": true
+          },
+          "read": [
+            "items[0].id",
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProduct": {
+      "hash": "4cd00c7261a4adb1c6f30fc9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a one-time or recurring product with its prices.",
+        "notes": "Include `recurring_interval` for a subscription product and omit it for a one-time purchase. Prices are in the currency's smallest unit.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "Pro plan",
+              "recurring_interval": "month",
+              "prices": [
+                {
+                  "amount_type": "fixed",
+                  "price_amount": 2900,
+                  "price_currency": "usd"
+                }
+              ]
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getProduct": {
+      "hash": "40113e52d6b9903814388612",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one product with its prices and benefits.",
+        "example": {
+          "args": {
+            "id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"
+          },
+          "read": [
+            "name",
+            "prices"
+          ]
+        }
+      }
+    },
+    "operations/updateProduct": {
+      "hash": "ae63ea525a8b3564d0020df7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a product's details, pricing, or visibility, or archives it.",
+        "example": {
+          "args": {
+            "id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b",
+            "description": "Unlimited projects and priority support.",
+            "trial_interval": "day",
+            "trial_interval_count": 14
+          },
+          "read": [
+            "name",
+            "trial_interval_count"
+          ]
+        }
+      }
+    },
+    "operations/deleteProduct": {
+      "hash": "f78cf20f0f91038b3dcec333",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a product that has never been used.",
+        "notes": "Products with orders, subscriptions, trials, or discounts cannot be deleted. Archive them with `is_archived` in `updateProduct`.",
+        "example": {
+          "args": {
+            "id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"
+          }
+        }
+      }
+    },
+    "operations/updateProductBenefits": {
+      "hash": "05592b9fa8eedd08b6fb6c18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the full list of benefits a product grants.",
+        "example": {
+          "args": {
+            "id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b",
+            "benefits": [
+              "397f4f36-bee1-4f36-90c1-7a486abc4985"
+            ]
+          },
+          "read": [
+            "id",
+            "benefits"
+          ]
+        }
+      }
+    },
+    "operations/listLicenseKeys": {
+      "hash": "9eeac691be84ada96ee0a73c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists issued license keys, optionally filtered by benefit or status.",
+        "example": {
+          "args": {
+            "status": "granted",
+            "limit": 20
+          },
+          "read": [
+            "items[0].id",
+            "items[0].display_key"
+          ]
+        }
+      }
+    },
+    "operations/getLicenseKey": {
+      "hash": "82357365bc02fe942f307fb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one license key with its customer and activations.",
+        "example": {
+          "args": {
+            "id": "b99535f1-da60-4b73-a472-6f2c3cb03286"
+          },
+          "read": [
+            "status",
+            "customer.email"
+          ]
+        }
+      }
+    },
+    "operations/updateLicenseKey": {
+      "hash": "ca7d6f9a4fff42af702d6bba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a license key's status, limits, usage, or expiry.",
+        "example": {
+          "args": {
+            "id": "b99535f1-da60-4b73-a472-6f2c3cb03286",
+            "limit_activations": 5
+          },
+          "read": [
+            "limit_activations"
+          ]
+        }
+      }
+    },
+    "operations/rotateLicenseKey": {
+      "hash": "77f4118ee8417e3a10ee17e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the key string of an existing license key.",
+        "notes": "The old key string stops validating immediately. Usage, limits, expiry, and activations carry over.",
+        "example": {
+          "args": {
+            "id": "b99535f1-da60-4b73-a472-6f2c3cb03286"
+          },
+          "read": [
+            "id",
+            "modified_at"
+          ]
+        }
+      }
+    },
+    "operations/getActivation": {
+      "hash": "20b798a5f0d39c22681a099b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one activation of a license key.",
+        "example": {
+          "args": {
+            "id": "b99535f1-da60-4b73-a472-6f2c3cb03286",
+            "activation_id": "b5fd6f5d-27b1-411c-ad65-ee4037a6862b"
+          },
+          "read": [
+            "label",
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/validateLicenseKey": {
+      "hash": "6ba7ad85916808167d0a9307",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks that a license key is valid and can count one more use against it.",
+        "example": {
+          "args": {
+            "key": "SAMPLE-1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA",
+            "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/activateLicenseKey": {
+      "hash": "1fd46df9fa7e8684c9d34737",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Activates a license key on a labeled device or instance.",
+        "example": {
+          "args": {
+            "key": "SAMPLE-1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA",
+            "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737",
+            "label": "Maya's MacBook Pro"
+          },
+          "read": [
+            "id",
+            "label"
+          ]
+        }
+      }
+    },
+    "operations/deactivateLicenseKey": {
+      "hash": "9741e83c2747a982fdabae2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an activation so its slot on the license key is free again.",
+        "example": {
+          "args": {
+            "key": "SAMPLE-1C285B2D-6CE6-4BC7-B8BE-ADB6A7E304DA",
+            "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737",
+            "activation_id": "b5fd6f5d-27b1-411c-ad65-ee4037a6862b"
+          }
+        }
+      }
+    },
+    "operations/listOrders": {
+      "hash": "2ea5ce94c4734c7cad11f03f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists orders, with filters for customer, product, status, and date.",
+        "example": {
+          "args": {
+            "status": "paid",
+            "created_after": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "items[0].id",
+            "items[0].total_amount"
+          ]
+        }
+      }
+    },
+    "operations/createOrder": {
+      "hash": "edcab454b8fa7c32b55e583e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a draft order for charging a customer's saved payment method.",
+        "notes": "Your organization needs off-session charges enabled. Call `finalizeOrder` to attempt the charge.",
+        "example": {
+          "args": {
+            "customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131c",
+            "product_id": "d8dd2de1-21bb-4a41-8a47-73c0febf340f",
+            "description": "Extra 1,000 credits"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getOrder": {
+      "hash": "5795e8e91060d74ffb4c4e63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one order with its amounts, line items, and customer.",
+        "example": {
+          "args": {
+            "id": "af4af7b2-2056-47e7-9d38-458f1527d703"
+          },
+          "read": [
+            "status",
+            "total_amount"
+          ]
+        }
+      }
+    },
+    "operations/updateOrder": {
+      "hash": "289a5a9b72eaed8829a4a43f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the billing name or address on an order.",
+        "example": {
+          "args": {
+            "id": "af4af7b2-2056-47e7-9d38-458f1527d703",
+            "billing_name": "Northwind Studio LLC"
+          },
+          "read": [
+            "billing_name"
+          ]
+        }
+      }
+    },
+    "operations/finalizeOrder": {
+      "hash": "289697eb91c038141a989c2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finalizes a draft order and charges the customer's saved payment method.",
+        "notes": "If the charge fails, the order stays in `draft` and the call returns a 4xx error.",
+        "example": {
+          "args": {
+            "id": "af4af7b2-2056-47e7-9d38-458f1527d703"
+          },
+          "read": [
+            "status",
+            "paid"
+          ]
+        }
+      }
+    },
+    "operations/getOrderInvoice": {
+      "hash": "64fb2af95546f42f032c3ac5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a download link for an order's invoice.",
+        "example": {
+          "args": {
+            "id": "af4af7b2-2056-47e7-9d38-458f1527d703"
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/generateOrderInvoice": {
+      "hash": "3fb21b458eee9c4947503252",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts generating the invoice for an order.",
+        "notes": "The order needs a billing name and address. Generation is asynchronous, so fetch the link afterward with `getOrderInvoice`.",
+        "example": {
+          "args": {
+            "id": "af4af7b2-2056-47e7-9d38-458f1527d703"
+          }
+        }
+      }
+    },
+    "operations/getOrderReceipt": {
+      "hash": "f9f521321304a4097e1ecd30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a temporary link to download an order's receipt as a PDF.",
+        "example": {
+          "args": {
+            "id": "af4af7b2-2056-47e7-9d38-458f1527d703"
+          },
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizations": {
+      "hash": "8cf81f179ce456ef991873f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations the token can access.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].id",
+            "items[0].slug"
+          ]
+        }
+      }
+    },
+    "operations/createOrganization": {
+      "hash": "ef1ce570efbd79ec6f27c269",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new organization for selling products.",
+        "notes": "This operation needs a user-level token. Organization access tokens are limited to one existing organization.",
+        "example": {
+          "args": {
+            "name": "Northwind Studio",
+            "slug": "northwind-studio",
+            "website": "https://northwind.example.com"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/getOrganization": {
+      "hash": "a07e1588669fd5c8d55f9d79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an organization's profile and settings.",
+        "example": {
+          "args": {
+            "id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateOrganization": {
+      "hash": "a153983104f3fba158bc260f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an organization's profile, subscription rules, or customer portal settings.",
+        "example": {
+          "args": {
+            "id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737",
+            "email": "support@northwind.example.com",
+            "default_presentment_currency": "usd"
+          },
+          "read": [
+            "email",
+            "default_presentment_currency"
+          ]
+        }
+      }
+    },
+    "operations/listDiscounts": {
+      "hash": "117068d4bc62be42c6244cd6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists discounts, optionally matching a search query.",
+        "example": {
+          "args": {
+            "query": "launch"
+          },
+          "read": [
+            "items[0].code",
+            "items[0].redemptions_count"
+          ]
+        }
+      }
+    },
+    "operations/createDiscount": {
+      "hash": "f9599c77d1cfae291958245b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a fixed-amount or percentage discount.",
+        "notes": "Percentage discounts use `basis_points`, so 2000 means 20 percent.",
+        "example": {
+          "args": {
+            "body": {
+              "type": "percentage",
+              "name": "Launch offer",
+              "code": "LAUNCH20",
+              "duration": "repeating",
+              "duration_in_months": 3,
+              "basis_points": 2000
+            }
+          },
+          "read": [
+            "id",
+            "code"
+          ]
+        }
+      }
+    },
+    "operations/getDiscount": {
+      "hash": "d5858cd818a13af606cb64de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one discount and how often it has been redeemed.",
+        "example": {
+          "args": {
+            "id": "cd94b3a4-2d87-4a14-b9a5-d8e1f0a6c372"
+          },
+          "read": [
+            "name",
+            "redemptions_count"
+          ]
+        }
+      }
+    },
+    "operations/updateDiscount": {
+      "hash": "448c0f56953af6b1cebca2ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a discount's name, code, limits, or validity window.",
+        "example": {
+          "args": {
+            "id": "cd94b3a4-2d87-4a14-b9a5-d8e1f0a6c372",
+            "max_redemptions": 500,
+            "ends_at": "2027-03-31T23:59:59Z"
+          },
+          "read": [
+            "max_redemptions",
+            "ends_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteDiscount": {
+      "hash": "93d2b230cb21eb491a1a9421",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a discount so new customers can no longer use it.",
+        "example": {
+          "args": {
+            "id": "cd94b3a4-2d87-4a14-b9a5-d8e1f0a6c372"
+          }
+        }
+      }
+    },
+    "operations/listMeters": {
+      "hash": "9f91492feae42ba54d16b1e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the meters that aggregate usage events.",
+        "example": {
+          "args": {
+            "is_archived": false
+          },
+          "read": [
+            "items[0].id",
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createMeter": {
+      "hash": "61dbf7e5a39bc6ba4770d3ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a meter that filters usage events and aggregates them into a quantity.",
+        "example": {
+          "args": {
+            "name": "AI tokens",
+            "unit": "token",
+            "filter": {
+              "conjunction": "and",
+              "clauses": [
+                {
+                  "property": "name",
+                  "operator": "eq",
+                  "value": "ai_generation"
+                }
+              ]
+            },
+            "aggregation": {
+              "func": "sum",
+              "property": "tokens"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getMeter": {
+      "hash": "aafeb7e2fcd11ba6017df74a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one meter's filter and aggregation.",
+        "example": {
+          "args": {
+            "id": "d8dd2de1-21bb-4a41-8a47-73c0febf341a"
+          },
+          "read": [
+            "name",
+            "aggregation"
+          ]
+        }
+      }
+    },
+    "operations/updateMeter": {
+      "hash": "fc93065399fcb99a611436bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a meter's definition or archives it.",
+        "example": {
+          "args": {
+            "id": "d8dd2de1-21bb-4a41-8a47-73c0febf341a",
+            "name": "Model tokens"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getMeterQuantities": {
+      "hash": "a974fc5becde2cf07d443e4d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a meter's usage over a time range, bucketed by interval.",
+        "example": {
+          "args": {
+            "id": "d8dd2de1-21bb-4a41-8a47-73c0febf341a",
+            "start_timestamp": "2026-12-01T00:00:00Z",
+            "end_timestamp": "2026-12-28T00:00:00Z",
+            "interval": "day"
+          },
+          "read": [
+            "total",
+            "quantities[0].quantity"
+          ]
+        }
+      }
+    },
+    "operations/listBenefits": {
+      "hash": "00c71def678258d96b58efb1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the benefits your products can grant.",
+        "example": {
+          "args": {
+            "type": "license_keys"
+          },
+          "read": [
+            "items[0].id",
+            "items[0].description"
+          ]
+        }
+      }
+    },
+    "operations/createBenefit": {
+      "hash": "4b0640025dea742e0220ed72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a benefit that customers receive with a purchase, such as a license key or file downloads.",
+        "example": {
+          "args": {
+            "body": {
+              "type": "license_keys",
+              "description": "Desktop app license",
+              "properties": {
+                "prefix": "NORTH",
+                "activations": {
+                  "limit": 3,
+                  "enable_customer_admin": true
+                }
+              }
+            }
+          },
+          "read": [
+            "id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/getBenefit": {
+      "hash": "43f937cbc517b87bd82640b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one benefit and its configuration.",
+        "example": {
+          "args": {
+            "id": "397f4f36-bee1-4f36-90c1-7a486abc4985"
+          },
+          "read": [
+            "description",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/updateBenefit": {
+      "hash": "0e04ce9d3263450bdcb62c74",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a benefit's description, visibility, or settings.",
+        "notes": "The `type` in the body must match the benefit's existing type.",
+        "example": {
+          "args": {
+            "id": "397f4f36-bee1-4f36-90c1-7a486abc4985",
+            "body": {
+              "type": "license_keys",
+              "description": "Desktop app license for three devices"
+            }
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/deleteBenefit": {
+      "hash": "7bf1aad3e7906e9351d41463",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a benefit and revokes all of its grants.",
+        "notes": "Every customer who holds this benefit loses access to it.",
+        "example": {
+          "args": {
+            "id": "397f4f36-bee1-4f36-90c1-7a486abc4985"
+          }
+        }
+      }
+    },
+    "operations/listBenefitFiles": {
+      "hash": "758d2dd8bfb926eea9fedd92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the downloadable files in a benefit with their download counts.",
+        "example": {
+          "args": {
+            "id": "6e1b4c82-7d3a-4a95-8f20-c9b5e7d1a364"
+          },
+          "read": [
+            "items[0].name",
+            "items[0].downloads"
+          ]
+        }
+      }
+    },
+    "operations/listBenefitGrants": {
+      "hash": "903b61eebd2ffb50611a68f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the customers who were granted a benefit.",
+        "example": {
+          "args": {
+            "id": "397f4f36-bee1-4f36-90c1-7a486abc4985",
+            "is_granted": true
+          },
+          "read": [
+            "items[0].customer.email",
+            "pagination.total_count"
+          ]
+        }
+      }
+    },
+    "operations/listPayments": {
+      "hash": "02c6452e9ca3525fc55c9a47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists payment attempts, including failed ones.",
+        "example": {
+          "args": {
+            "status": "failed",
+            "limit": 20
+          },
+          "read": [
+            "items[0].amount",
+            "items[0].decline_reason"
+          ]
+        }
+      }
+    },
+    "operations/getPayment": {
+      "hash": "7f7c687b6ad6e05a1761397e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details of one payment attempt.",
+        "example": {
+          "args": {
+            "id": "4a9c2e71-b6d8-4f03-91e5-3d7a0c8b6f52"
+          },
+          "read": [
+            "status",
+            "amount"
+          ]
+        }
+      }
+    },
+    "operations/listRefunds": {
+      "hash": "a4cc23940f592118e82f8ba0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists refunds, filterable by order, customer, or subscription.",
+        "example": {
+          "args": {
+            "succeeded": true,
+            "limit": 10
+          },
+          "read": [
+            "items[0].amount",
+            "items[0].reason"
+          ]
+        }
+      }
+    },
+    "operations/createRefund": {
+      "hash": "94d6fc73e8b9228f76c94b56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refunds all or part of an order.",
+        "notes": "`amount` is in cents. `revoke_benefits` is allowed only for one-time purchases.",
+        "example": {
+          "args": {
+            "order_id": "af4af7b2-2056-47e7-9d38-458f1527d703",
+            "reason": "customer_request",
+            "amount": 1500
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listWebhookEndpoints": {
+      "hash": "3a83b4b7d877b09c1220f216",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the webhook endpoints registered for your organization.",
+        "example": {
+          "args": {},
+          "read": [
+            "items[0].id",
+            "items[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createWebhookEndpoint": {
+      "hash": "3c1f2b41a7fb200cd0c9d332",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an endpoint to receive selected Polar events.",
+        "notes": "Store the returned `secret` on your server to verify delivery signatures.",
+        "example": {
+          "args": {
+            "name": "Billing sync",
+            "url": "https://api.example.com/webhooks/polar",
+            "format": "raw",
+            "events": [
+              "order.paid",
+              "subscription.canceled"
+            ]
+          },
+          "read": [
+            "id",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/getWebhookEndpoint": {
+      "hash": "7fb4aea668d5f954ba5303ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration of one webhook endpoint.",
+        "example": {
+          "args": {
+            "id": "9b2f6d4e-1a7c-4e83-b5d0-8c3e7a2f1d96"
+          },
+          "read": [
+            "url",
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhookEndpoint": {
+      "hash": "235de2d15b1bf80cd7859960",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a webhook endpoint's URL, subscribed events, or enabled state.",
+        "example": {
+          "args": {
+            "id": "9b2f6d4e-1a7c-4e83-b5d0-8c3e7a2f1d96",
+            "enabled": true,
+            "events": [
+              "order.paid",
+              "order.refunded",
+              "subscription.canceled"
+            ]
+          },
+          "read": [
+            "enabled",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhookEndpoint": {
+      "hash": "38d0bad63d649465b934b342",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a webhook endpoint and stops deliveries to it.",
+        "example": {
+          "args": {
+            "id": "9b2f6d4e-1a7c-4e83-b5d0-8c3e7a2f1d96"
+          }
+        }
+      }
+    },
+    "operations/resetWebhookEndpointSecret": {
+      "hash": "443747c31ac2eb8666b79b65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a new signing secret for a webhook endpoint.",
+        "notes": "Update your receiver with the new `secret` right away, because signatures stop matching the old one.",
+        "example": {
+          "args": {
+            "id": "9b2f6d4e-1a7c-4e83-b5d0-8c3e7a2f1d96"
+          },
+          "read": [
+            "id",
+            "modified_at"
+          ]
+        }
+      }
+    },
+    "operations/listWebhookDeliveries": {
+      "hash": "eb99a1147fd2b00a5e5db529",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists attempts to deliver webhook events, with filters for failures and status codes.",
+        "example": {
+          "args": {
+            "succeeded": false,
+            "limit": 20
+          },
+          "read": [
+            "items[0].http_code",
+            "items[0].webhook_event.id"
+          ]
+        }
+      }
+    },
+    "operations/redeliverWebhookEvent": {
+      "hash": "5cdeb559375d3261ff13e0c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules another delivery of a webhook event.",
+        "notes": "Use the event ID from `webhook_event.id` in `listWebhookDeliveries`, which differs from the delivery's own ID.",
+        "example": {
+          "args": {
+            "id": "e3a8c5f1-0b9d-4c26-a7e4-5f2d8b1c9e07"
+          }
+        }
+      }
+    },
+    "operations/listCheckoutLinks": {
+      "hash": "483fed7577dd280e512f8c61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists reusable checkout links.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].label",
+            "items[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createCheckoutLink": {
+      "hash": "6a58264579c46eb296be9878",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shareable link that opens a new checkout for whoever visits it.",
+        "example": {
+          "args": {
+            "body": {
+              "payment_processor": "stripe",
+              "products": [
+                "992fae2a-2a17-4b7a-8d9e-e287cf90131b"
+              ],
+              "label": "Newsletter offer"
+            }
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getCheckoutLink": {
+      "hash": "4a786bb319ab126309f1f87c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one checkout link.",
+        "example": {
+          "args": {
+            "id": "72d5f0b9-3e8a-4c14-96b7-d1a4c8e2f053"
+          },
+          "read": [
+            "label",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateCheckoutLink": {
+      "hash": "2a95b5fbc76182edefa376ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the products, label, or settings of a checkout link.",
+        "example": {
+          "args": {
+            "id": "72d5f0b9-3e8a-4c14-96b7-d1a4c8e2f053",
+            "allow_discount_codes": true,
+            "success_url": "https://app.example.com/thanks"
+          },
+          "read": [
+            "url",
+            "success_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteCheckoutLink": {
+      "hash": "15b424ae9eabce0fc47086fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a checkout link so its URL stops opening checkouts.",
+        "example": {
+          "args": {
+            "id": "72d5f0b9-3e8a-4c14-96b7-d1a4c8e2f053"
+          }
+        }
+      }
+    }
+  }
+}

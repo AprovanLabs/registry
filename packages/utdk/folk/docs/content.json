@@ -1,0 +1,2648 @@
+{
+  "schemaVersion": 1,
+  "provider": "folk",
+  "units": {
+    "overview": {
+      "hash": "7fed98b8b820b9b2a46c85a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The folk API manages a relationship-focused CRM workspace: people, companies, and deals organized into groups, along with the notes, tasks, interactions, and email campaigns around them.",
+        "audience": "Agencies, service businesses, and sales teams who connect folk to lead forms, enrichment pipelines, and internal tools, and the developers who build those integrations.",
+        "capabilities": [
+          "Create, filter, and update people and companies individually or in batches",
+          "Organize contacts into groups with custom fields and member roles",
+          "Track deals and other custom objects inside a group",
+          "Record notes and interactions and assign follow-up tasks",
+          "Enrich missing contact details and research companies",
+          "Draft, review, and launch email campaigns",
+          "Build views, dashboards, and charts",
+          "React to workspace changes with webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "23ca63940073f08fd806444c",
+      "refs": "193d1f0221b8ab6681ed94a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In folk, open **Settings** from the sidebar, go to the **API** section, and click **New API key**. Name the key, copy it, and connect it as this provider's credential.",
+        "call": {
+          "operation": "listGroups",
+          "args": {
+            "limit": 10
+          },
+          "description": "Lists the first groups in your workspace.",
+          "read": [
+            "data.items[0].name",
+            "data.items[0].id"
+          ]
+        },
+        "result": "This shows the name and ID of your first group. Keep the ID handy, because custom fields, deals, and new contacts in that group all refer to it."
+      }
+    },
+    "authentication": {
+      "hash": "94235266d1a03a40093c0d08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "folk authenticates requests with an API key sent as a bearer token in the `Authorization` header. Keys have no separate scopes. What a key can do follows the workspace role and group access of the user it belongs to.",
+        "setup": [
+          "Sign in to folk and click **Settings** in the sidebar.",
+          "Open the **API** section and click **New API key**.",
+          "Give the key a recognizable name and create it.",
+          "Copy the key somewhere secure and store it as this provider's credential.",
+          "Call `getCurrentUser` to confirm which user the key acts as."
+        ],
+        "scopes": [],
+        "docsUrl": "https://developer.folk.app/api-reference/authentication"
+      }
+    },
+    "guides": {
+      "hash": "36f766fc4ba04d5fceb4d265",
+      "refs": "ed66eb8a8b072cfe9852fa85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "capture-inbound-lead",
+            "title": "Capture an inbound lead",
+            "summary": "Add a new company and contact to a group, then open a deal that links them.",
+            "steps": [
+              {
+                "title": "Choose a group",
+                "body": "Use the ID of the group where leads belong. That group needs a `Deals` object type for the last step.",
+                "call": {
+                  "operation": "listGroups",
+                  "as": "groups",
+                  "args": {
+                    "limit": 5
+                  }
+                },
+                "show": [
+                  "groups.data.items[0].name"
+                ]
+              },
+              {
+                "title": "Add the company",
+                "body": "Company names are unique, so an existing company with this name is reused.",
+                "call": {
+                  "operation": "createCompany",
+                  "as": "company",
+                  "args": {
+                    "name": "Fieldnote Labs",
+                    "urls": [
+                      "https://fieldnotelabs.com"
+                    ]
+                  },
+                  "bind": {
+                    "groups[0].id": "groups.data.items[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Add the contact",
+                "body": "Put the person in the same group. folk ignores deal contacts that are not in the deal's group.",
+                "call": {
+                  "operation": "createPerson",
+                  "as": "lead",
+                  "args": {
+                    "fullName": "Diego Alvarez",
+                    "emails": [
+                      "diego@fieldnotelabs.com"
+                    ]
+                  },
+                  "bind": {
+                    "groups[0].id": "groups.data.items[0].id",
+                    "companies[0].id": "company.data.id"
+                  }
+                }
+              },
+              {
+                "title": "Open a deal",
+                "body": "Link both records to the new deal.",
+                "call": {
+                  "operation": "createDeal",
+                  "as": "deal",
+                  "args": {
+                    "objectType": "Deals",
+                    "name": "Fieldnote Labs website"
+                  },
+                  "bind": {
+                    "groupId": "groups.data.items[0].id",
+                    "companies[0].id": "company.data.id",
+                    "people[0].id": "lead.data.id"
+                  }
+                },
+                "show": [
+                  "deal.data.id",
+                  "deal.data.name"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "schedule-check-in",
+            "title": "Check recent contact and schedule a follow-up",
+            "summary": "Look up a person by email, review your latest interaction, and assign yourself a task.",
+            "steps": [
+              {
+                "title": "Find the contact",
+                "body": "Filter people by email address to get the ID used everywhere else.",
+                "call": {
+                  "operation": "listPeople",
+                  "as": "people",
+                  "args": {
+                    "filter": {
+                      "emails": {
+                        "eq": "priya@harborlane.studio"
+                      }
+                    },
+                    "limit": 1
+                  }
+                }
+              },
+              {
+                "title": "Read the last interaction",
+                "body": "Past interactions come back most recent first.",
+                "call": {
+                  "operation": "listInteractions",
+                  "as": "history",
+                  "args": {
+                    "timeframe": "past"
+                  },
+                  "bind": {
+                    "[\"entity.id\"]": "people.data.items[0].id"
+                  }
+                },
+                "show": [
+                  "history.data.items[0].dateTime"
+                ]
+              },
+              {
+                "title": "Identify yourself",
+                "body": "Look up the user behind the API key.",
+                "call": {
+                  "operation": "getCurrentUser",
+                  "as": "me",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Create the follow-up",
+                "body": "Link the task to the contact and assign it to that user.",
+                "call": {
+                  "operation": "createTask",
+                  "as": "task",
+                  "args": {
+                    "title": "Check in about spring plans",
+                    "dueAt": "2027-01-20"
+                  },
+                  "bind": {
+                    "entity.id": "people.data.items[0].id",
+                    "assignedUsers[0].id": "me.data.id"
+                  }
+                },
+                "show": [
+                  "task.data.title",
+                  "task.data.dueAt"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "prepare-campaign",
+            "title": "Prepare a campaign for review",
+            "summary": "Generate personalized emails for the people in a group and inspect one before anyone launches the campaign.",
+            "steps": [
+              {
+                "title": "Choose the audience group",
+                "body": "Pick the group whose people should receive the email.",
+                "call": {
+                  "operation": "listGroups",
+                  "as": "groups",
+                  "args": {
+                    "limit": 5
+                  }
+                },
+                "show": [
+                  "groups.data.items[0].name"
+                ]
+              },
+              {
+                "title": "Create the campaign in review",
+                "body": "The `review` target generates messages without sending them, using your most recent sender. Avoid `launch` until a person has approved the content.",
+                "call": {
+                  "operation": "createCampaign",
+                  "as": "campaign",
+                  "args": {
+                    "target": "review",
+                    "recipients": {
+                      "type": "group",
+                      "entityType": "person"
+                    },
+                    "steps": [
+                      {
+                        "subject": "Catching up, {{firstName}}?",
+                        "bodyFormat": "text",
+                        "body": "Hi {{firstName}}, would you be open to a short call next week?"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "groupId": "groups.data.items[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Wait for generation",
+                "body": "Repeat this check until the status is `in_review`, which usually takes a few seconds, and make sure `error` is empty.",
+                "call": {
+                  "operation": "getCampaign",
+                  "as": "reviewed",
+                  "args": {},
+                  "bind": {
+                    "campaignId": "campaign.data.id"
+                  }
+                },
+                "show": [
+                  "reviewed.data.status",
+                  "reviewed.data.error"
+                ]
+              },
+              {
+                "title": "Inspect the message",
+                "body": "Read the generated subject and recipient address.",
+                "call": {
+                  "operation": "listCampaignMessages",
+                  "as": "messages",
+                  "args": {
+                    "limit": 5
+                  },
+                  "bind": {
+                    "campaignId": "reviewed.data.id"
+                  }
+                },
+                "show": [
+                  "messages.data.items[0].recipient.email",
+                  "messages.data.items[0].subject"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "build-pipeline-dashboard",
+            "title": "Chart deals by stage",
+            "summary": "Create a dashboard for a group's deals and add a chart that counts deals in each stage.",
+            "inputs": {
+              "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084"
+            },
+            "steps": [
+              {
+                "title": "Create the dashboard",
+                "body": "Dashboards created through the API start empty when no charts are given.",
+                "call": {
+                  "operation": "createDashboard",
+                  "as": "dashboard",
+                  "args": {
+                    "name": "Pipeline overview",
+                    "entityType": "Deals"
+                  },
+                  "bind": {
+                    "groupId": "groupId"
+                  }
+                }
+              },
+              {
+                "title": "Add a chart",
+                "body": "Object custom fields are referenced as `customFieldValues` followed by the field name.",
+                "call": {
+                  "operation": "createChart",
+                  "as": "chart",
+                  "args": {
+                    "body": {
+                      "name": "Deals by status",
+                      "type": "bar",
+                      "measure": {
+                        "aggregation": "count"
+                      },
+                      "groupBy": {
+                        "field": "customFieldValues.Status"
+                      }
+                    }
+                  },
+                  "bind": {
+                    "dashboardId": "dashboard.data.id"
+                  }
+                }
+              },
+              {
+                "title": "Read the figures",
+                "body": "Fetch the chart again whenever you need current numbers.",
+                "call": {
+                  "operation": "getChart",
+                  "as": "figures",
+                  "args": {},
+                  "bind": {
+                    "dashboardId": "dashboard.data.id",
+                    "chartId": "chart.data.id"
+                  }
+                },
+                "show": [
+                  "figures.data.status",
+                  "figures.data.data"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "000dc0aaf0efabda6962ae2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations return `data.items` and accept `limit` and `cursor`. When more results exist, take the `cursor` query parameter from the URL in `data.pagination.nextLink` and pass it on the next call. The absence of `nextLink` marks the last page.",
+        "errors": "Failures return an `error` object with `code`, `message`, and `requestId`, sometimes with `details`. Common cases are 401 for a bad key, 402 for insufficient credits or plan capacity, 403 for missing permissions, 409 for conflicts, and 422 for invalid input. Send an `Idempotency-Key` to retry writes safely within 24 hours. Batch calls report failures per record.",
+        "rateLimits": "Limits apply per user across all of their keys: 600 requests per minute and 20 requests per 2 seconds. On a 429, wait the number of seconds in `Retry-After`, because rejected requests still consume quota. The `RateLimit` headers report remaining capacity.",
+        "webhooks": "Use `createWebhook` to receive events about contacts, objects, notes, tasks, and enrichment. folk follows the Standard Webhooks spec. Verify each signature against the raw body with the secret returned only at creation, and reply quickly with a 2xx. Failed deliveries are retried with backoff, and persistently failing webhooks are deactivated."
+      }
+    },
+    "groups": {
+      "hash": "0a24df9643f339d4be8890d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "people",
+            "title": "People",
+            "summary": "Manage individual contacts.",
+            "operations": [
+              "listPeople",
+              "createPerson",
+              "getPerson",
+              "updatePerson",
+              "deletePerson",
+              "batchCreatePeople",
+              "batchUpdatePeople",
+              "batchDeletePeople",
+              "internalSearchPeople"
+            ]
+          },
+          {
+            "id": "companies",
+            "title": "Companies",
+            "summary": "Manage company records.",
+            "operations": [
+              "listCompanies",
+              "createCompany",
+              "getCompany",
+              "updateCompany",
+              "deleteCompany",
+              "batchCreateCompanies",
+              "batchUpdateCompanies",
+              "batchDeleteCompanies",
+              "internalSearchCompanies"
+            ]
+          },
+          {
+            "id": "deals",
+            "title": "Deals and custom objects",
+            "summary": "Track deals and other object types within groups.",
+            "operations": [
+              "listDeals",
+              "createDeal",
+              "getDeal",
+              "updateDeal",
+              "deleteDeal",
+              "batchCreateDeals",
+              "batchUpdateDeals",
+              "batchDeleteDeals",
+              "internalSearchDeals"
+            ]
+          },
+          {
+            "id": "groups",
+            "title": "Groups",
+            "summary": "Manage groups, their members, and their custom fields.",
+            "operations": [
+              "listGroups",
+              "createGroup",
+              "updateGroup",
+              "listGroupMembers",
+              "addGroupMember",
+              "updateGroupMember",
+              "removeGroupMember",
+              "listGroupCustomFields",
+              "createGroupCustomField",
+              "getGroupCustomField",
+              "updateGroupCustomField"
+            ]
+          },
+          {
+            "id": "notes",
+            "title": "Notes",
+            "summary": "Keep notes on contacts and objects.",
+            "operations": [
+              "listNotes",
+              "createNote",
+              "getNote",
+              "updateNote",
+              "deleteNote"
+            ]
+          },
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Schedule and complete follow-ups.",
+            "operations": [
+              "listTasks",
+              "createTask",
+              "getTask",
+              "updateTask",
+              "deleteTask",
+              "markAsDone",
+              "markAsTodo"
+            ]
+          },
+          {
+            "id": "interactions",
+            "title": "Interactions",
+            "summary": "Log activities and read synced communication.",
+            "operations": [
+              "listInteractions",
+              "createInteraction",
+              "getInteraction",
+              "updateInteraction",
+              "deleteInteraction"
+            ]
+          },
+          {
+            "id": "enrichment",
+            "title": "Enrichment and research",
+            "summary": "Find contact data, research companies, and track credits.",
+            "operations": [
+              "getCredits",
+              "listPersonEnrichments",
+              "createPersonEnrichment",
+              "getPersonEnrichment",
+              "listCompanyResearches",
+              "createCompanyResearch",
+              "getCompanyResearch"
+            ]
+          },
+          {
+            "id": "campaigns",
+            "title": "Campaigns",
+            "summary": "Draft, review, and send email campaigns.",
+            "operations": [
+              "listMessageSenders",
+              "listCampaigns",
+              "createCampaign",
+              "getCampaign",
+              "updateCampaign",
+              "deleteCampaign",
+              "listCampaignVariables",
+              "reviewCampaign",
+              "listCampaignMessages",
+              "getCampaignMessage",
+              "updateCampaignMessage",
+              "batchUpdateCampaignMessages",
+              "removeCampaignRecipient",
+              "draftCampaign",
+              "launchCampaign",
+              "cancelCampaignSchedule",
+              "stopCampaign"
+            ]
+          },
+          {
+            "id": "views",
+            "title": "Views",
+            "summary": "Configure saved table and kanban views.",
+            "operations": [
+              "listViews",
+              "createView",
+              "getView",
+              "updateView",
+              "deleteView"
+            ]
+          },
+          {
+            "id": "dashboards",
+            "title": "Dashboards",
+            "summary": "Build dashboards and read their charts.",
+            "operations": [
+              "listDashboards",
+              "createDashboard",
+              "getDashboard",
+              "updateDashboard",
+              "deleteDashboard",
+              "createChart",
+              "getChart",
+              "updateChart",
+              "deleteChart"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Subscribe to workspace events.",
+            "operations": [
+              "listWebhooks",
+              "createWebhook",
+              "getWebhook",
+              "updateWebhook",
+              "deleteWebhook"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users",
+            "summary": "Look up members of the workspace.",
+            "operations": [
+              "listUsers",
+              "getCurrentUser",
+              "getUser"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listPeople": {
+      "hash": "ce1adb72ec02193b8188bcd7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a page of people in the workspace, optionally filtered by their attributes.",
+        "notes": "Nest each filter as an attribute and an operator, and use `combinator` to choose whether all or any filters must match.",
+        "example": {
+          "args": {
+            "filter": {
+              "emails": {
+                "like": "@harborlane.studio"
+              }
+            },
+            "limit": 50
+          },
+          "read": [
+            "data.items[0].fullName",
+            "data.pagination.nextLink"
+          ]
+        }
+      }
+    },
+    "operations/createPerson": {
+      "hash": "27d4fbe8ca85da20b2a0e2e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a person to the workspace and optionally places them in groups.",
+        "notes": "folk merges detected duplicates in the background. Naming a company that does not exist creates it. Any group used in `customFieldValues` must also appear in `groups`.",
+        "example": {
+          "args": {
+            "firstName": "Priya",
+            "lastName": "Nair",
+            "jobTitle": "Creative Director",
+            "emails": [
+              "priya@harborlane.studio"
+            ],
+            "companies": [
+              {
+                "name": "Harbor Lane Studio"
+              }
+            ],
+            "groups": [
+              {
+                "id": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.companies[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getPerson": {
+      "hash": "2409c327938cac15c03063af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a person's contact details, companies, groups, and custom field values.",
+        "example": {
+          "args": {
+            "personId": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+          },
+          "read": [
+            "data.fullName",
+            "data.emails"
+          ]
+        }
+      }
+    },
+    "operations/updatePerson": {
+      "hash": "c9f03095c562a7f482cba834",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes selected fields on an existing person.",
+        "notes": "List fields such as `emails` and `groups` replace their current contents. Dropping a group also deletes the person's custom field values in it.",
+        "example": {
+          "args": {
+            "personId": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36",
+            "jobTitle": "Managing Partner",
+            "emails": [
+              "priya@harborlane.studio",
+              "p.nair@harborlane.studio"
+            ]
+          },
+          "read": [
+            "data.jobTitle"
+          ]
+        }
+      }
+    },
+    "operations/deletePerson": {
+      "hash": "fb99e723d4dfded7ecb6772a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a person from the workspace.",
+        "notes": "This also deletes the person's notes, custom field values, and associations.",
+        "example": {
+          "args": {
+            "personId": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/batchCreatePeople": {
+      "hash": "e974c11d51cce340a81ed937",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports up to 100 people in a single request.",
+        "notes": "The call succeeds even when some records fail, so check each `status` in `results`. Results follow the order of the input.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "fullName": "Owen Hartley",
+                "emails": [
+                  "owen@kestrelventures.co"
+                ]
+              },
+              {
+                "fullName": "Lucia Ortega",
+                "emails": [
+                  "lucia@kestrelventures.co"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status",
+            "data.results[0].data.id"
+          ]
+        }
+      }
+    },
+    "operations/batchUpdatePeople": {
+      "hash": "c3e8fcd4658bebc58730b9e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies separate updates to as many as 100 people at once.",
+        "notes": "Supplying `groups` removes any unlisted groups and their custom field values; `removedGroups` reports them. Repeated records for one person are merged, with the last value winning.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36",
+                "description": "Met at the Lisbon design summit."
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchDeletePeople": {
+      "hash": "59af4d78fe3656e908b3387c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes up to 100 people and reports the outcome for each one.",
+        "notes": "A missing ID fails only its own record.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/internalSearchPeople": {
+      "hash": "3db66cdd5c32bf5ce6398c84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds people using filters sent in the request body.",
+        "notes": "This is an internal search endpoint. `listPeople` is the publicly documented way to filter people.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/listCompanies": {
+      "hash": "8215299739369c0248448687",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns companies in the workspace that match the given filters.",
+        "example": {
+          "args": {
+            "filter": {
+              "industry": {
+                "like": "Design"
+              }
+            },
+            "limit": 25
+          },
+          "read": [
+            "data.items[0].name",
+            "data.items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createCompany": {
+      "hash": "6adfa0fe57f9cd500a3ce58b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a company to the workspace, with optional group memberships.",
+        "notes": "Company names are unique in a workspace, so reusing an existing name returns that company.",
+        "example": {
+          "args": {
+            "name": "Harbor Lane Studio",
+            "industry": "Design",
+            "employeeRange": "11-50",
+            "urls": [
+              "https://harborlane.studio"
+            ],
+            "groups": [
+              {
+                "id": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/getCompany": {
+      "hash": "0ee8275c2c71ca436daa47ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one company's profile and its custom data.",
+        "example": {
+          "args": {
+            "companyId": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+          },
+          "read": [
+            "data.name",
+            "data.industry"
+          ]
+        }
+      }
+    },
+    "operations/updateCompany": {
+      "hash": "be907d7124c855405b05e410",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the profile, contact details, or group membership of a company.",
+        "notes": "Each list you send replaces the stored list in full.",
+        "example": {
+          "args": {
+            "companyId": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240",
+            "employeeRange": "51-200",
+            "lastFundingDate": "2026-10-20"
+          },
+          "read": [
+            "data.employeeRange"
+          ]
+        }
+      }
+    },
+    "operations/deleteCompany": {
+      "hash": "73ee81df7e3afd9e1be7e452",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Irreversibly deletes a company and its related information.",
+        "notes": "Notes, custom field values, and links to people and groups go with it.",
+        "example": {
+          "args": {
+            "companyId": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/batchCreateCompanies": {
+      "hash": "a9cfc44ed3598c7513c63080",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or updates up to 100 companies by name in one request.",
+        "notes": "A record with an existing company name updates that company. The `operation` field on each result says what happened.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "name": "Kestrel Ventures",
+                "industry": "Venture capital"
+              },
+              {
+                "name": "Fieldnote Labs",
+                "urls": [
+                  "https://fieldnotelabs.com"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status",
+            "data.results[0].operation"
+          ]
+        }
+      }
+    },
+    "operations/batchUpdateCompanies": {
+      "hash": "76da96668c4e40ddc1f53e1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates several companies by ID in one batch of up to 100.",
+        "notes": "Omit `groups` to keep memberships, because removing a group erases the company's custom field values there.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "id": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240",
+                "industry": "Brand design"
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchDeleteCompanies": {
+      "hash": "3eb50f4bd1a9b127d97a397e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a batch of up to 100 companies, handling each deletion independently.",
+        "example": {
+          "args": {
+            "records": [
+              {
+                "id": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].data.id"
+          ]
+        }
+      }
+    },
+    "operations/internalSearchCompanies": {
+      "hash": "36f6ceefb08365533db48fa6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches companies with filter criteria carried in the request body.",
+        "notes": "Prefer `listCompanies` for documented filtering in external integrations.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getCredits": {
+      "hash": "a6f98dd8d4c1d34ebadc82d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the credits used and allowed for each metered feature in the current period.",
+        "notes": "Credits reset when the period ends. The caller needs at least the contributor role.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.items[0].feature",
+            "data.items[0].used"
+          ]
+        }
+      }
+    },
+    "operations/listGroupMembers": {
+      "hash": "634f8b5aeb1b02ffdb8cb139",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspace users who belong to a group and their roles.",
+        "notes": "Every workspace user is a member of a public group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "limit": 50
+          },
+          "read": [
+            "data.items[0].email",
+            "data.items[0].role"
+          ]
+        }
+      }
+    },
+    "operations/addGroupMember": {
+      "hash": "ddcf1ad4c7dd098ded2b6eb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants a workspace user access to a group with a specific role.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "id": "usr_2d6b9f04-a7c1-4e83-95f2-b08e6c1d7a53",
+            "role": "contributor"
+          },
+          "read": [
+            "data.fullName",
+            "data.role"
+          ]
+        }
+      }
+    },
+    "operations/updateGroupMember": {
+      "hash": "5723504f997205c547b097b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns a different role to an existing member of a group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "userId": "usr_2d6b9f04-a7c1-4e83-95f2-b08e6c1d7a53",
+            "role": "admin"
+          },
+          "read": [
+            "data.role"
+          ]
+        }
+      }
+    },
+    "operations/removeGroupMember": {
+      "hash": "86939f691cf591f7eae81af3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a user's membership in a group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "userId": "usr_2d6b9f04-a7c1-4e83-95f2-b08e6c1d7a53"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/listGroupCustomFields": {
+      "hash": "7831f4889c6341bf86cfc87d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom fields a group defines for people, companies, or an object type.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "entityType": "person"
+          },
+          "read": [
+            "data.items[0].name",
+            "data.items[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createGroupCustomField": {
+      "hash": "9c7e219091fddc86e7ca085d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a new custom field inside a group.",
+        "notes": "An `objectField` on people or companies creates a new object type that comes with a `Status` field. Object types cannot hold `contactField` or `objectField` fields.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "entityType": "person",
+            "body": {
+              "type": "singleSelect",
+              "name": "Status",
+              "options": [
+                {
+                  "label": "Prospect",
+                  "color": "#f2b934"
+                },
+                {
+                  "label": "Client",
+                  "color": "#20cea9"
+                }
+              ]
+            }
+          },
+          "read": [
+            "data.name",
+            "data.options"
+          ]
+        }
+      }
+    },
+    "operations/getGroupCustomField": {
+      "hash": "1e80445057ca6473f6556ee5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a group custom field's definition by name.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "entityType": "person",
+            "customFieldName": "Status"
+          },
+          "read": [
+            "data.type",
+            "data.options[0].label"
+          ]
+        }
+      }
+    },
+    "operations/updateGroupCustomField": {
+      "hash": "87f3c977cae0b976e9599ce9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a custom field or edits its options and number format.",
+        "notes": "`removeOptions` takes option IDs and clears those values from every contact. Renaming an `objectField` renames the object type.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "entityType": "person",
+            "customFieldName": "Status",
+            "addOptions": [
+              {
+                "label": "Dormant",
+                "color": "#879aab"
+              }
+            ]
+          },
+          "read": [
+            "data.item.options"
+          ]
+        }
+      }
+    },
+    "operations/listDeals": {
+      "hash": "371867a4b78234b56bbaf036",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the deals or other custom objects of one type in a group.",
+        "notes": "Pass the object type's name as `objectType`. If it does not exist, the 404 message lists the available types.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "filter": {
+              "customFieldValues.Status": {
+                "in": "Qualified"
+              }
+            }
+          },
+          "read": [
+            "data.items[0].id",
+            "data.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createDeal": {
+      "hash": "7c26547ea596b5d3ceb369ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a deal or custom object in a group and links it to contacts there.",
+        "notes": "People and companies outside the group are silently ignored. Custom fields are keyed directly by field name.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "name": "Harbor Lane rebrand",
+            "companies": [
+              {
+                "id": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+              }
+            ],
+            "customFieldValues": {
+              "Status": "Qualified"
+            }
+          },
+          "read": [
+            "data.id",
+            "data.customFieldValues"
+          ]
+        }
+      }
+    },
+    "operations/getDeal": {
+      "hash": "b70c01d2b061a88c68955431",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one deal or custom object with its linked contacts.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "objectId": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42"
+          },
+          "read": [
+            "data.name",
+            "data.companies"
+          ]
+        }
+      }
+    },
+    "operations/updateDeal": {
+      "hash": "5cce7c9ba5cdbf87daf69bb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name, linked contacts, or custom fields of a deal or custom object.",
+        "notes": "`people` and `companies` each replace the whole list.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "objectId": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42",
+            "customFieldValues": {
+              "Status": "Proposal sent"
+            }
+          },
+          "read": [
+            "data.customFieldValues.Status"
+          ]
+        }
+      }
+    },
+    "operations/deleteDeal": {
+      "hash": "d42af1276ab9e00cbad5a167",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a single deal or custom object from its group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "objectId": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/batchCreateDeals": {
+      "hash": "b1d5e5d9345a1b58aaa1bb9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates up to 100 deals or custom objects of the same type at once.",
+        "notes": "folk never matches existing objects, so send an `Idempotency-Key` to avoid duplicates on retry. Contacts must already be in the group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "Idempotency-Key": "deals-import-2027-01-04",
+            "records": [
+              {
+                "name": "Spring website refresh",
+                "customFieldValues": {
+                  "Status": "Lead"
+                }
+              },
+              {
+                "name": "Annual design retainer",
+                "customFieldValues": {
+                  "Status": "Lead"
+                }
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchUpdateDeals": {
+      "hash": "20d3b953a18f37eafec6a85f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates many deals or custom objects of one type in a single call.",
+        "notes": "IDs from another group or type fail as not found. Several records for one object are combined into one update.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "records": [
+              {
+                "id": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42",
+                "customFieldValues": {
+                  "Status": "Closed-won"
+                }
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/batchDeleteDeals": {
+      "hash": "cdf57caa4e97ad49efc5abcb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes up to 100 objects of a given type from a group.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "records": [
+              {
+                "id": "obj_6a4d0e93-f21b-4c78-a6e5-19b7d3c80f42"
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/internalSearchDeals": {
+      "hash": "529722cef788675204d12917",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches one object type in a group using a request body filter.",
+        "notes": "Use `listDeals` for the documented public filter syntax.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "objectType": "Deals",
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listGroups": {
+      "hash": "0081ab8689cd71aa20f2f9b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the groups in the workspace along with their visibility.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "data.items[0].id",
+            "data.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGroup": {
+      "hash": "51f386c891fb6f79b21c4e4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up a new public or private group for organizing contacts.",
+        "notes": "folk adds a default **All people** table view and picks a random emoji if you omit one.",
+        "example": {
+          "args": {
+            "name": "Agency clients",
+            "visibility": "private",
+            "emoji": "🎨"
+          },
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/updateGroup": {
+      "hash": "5c2545b707ecd3e801d989cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a group's name, visibility, or emoji.",
+        "notes": "Private groups are visible only to members who were explicitly added.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "name": "Agency clients 2027"
+          },
+          "read": [
+            "data.name",
+            "data.visibility"
+          ]
+        }
+      }
+    },
+    "operations/listUsers": {
+      "hash": "f2fd27b166f5c44662df2bc7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the teammates who have accounts in the workspace.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "data.items[0].id",
+            "data.items[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentUser": {
+      "hash": "02e4c6a45862e54a16df06db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Identifies the workspace user who owns the API key.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.fullName",
+            "data.email"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "3e07ac34c1b3c2bc44c5b3f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a workspace user's name and email address by ID.",
+        "example": {
+          "args": {
+            "userId": "usr_2d6b9f04-a7c1-4e83-95f2-b08e6c1d7a53"
+          },
+          "read": [
+            "data.fullName"
+          ]
+        }
+      }
+    },
+    "operations/listNotes": {
+      "hash": "3d2a51427c442a502b17399d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds notes by linked contact, content search, or creation time.",
+        "example": {
+          "args": {
+            "entity.id": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240",
+            "query": "retainer"
+          },
+          "read": [
+            "data.items[0].content",
+            "data.items[0].author.fullName"
+          ]
+        }
+      }
+    },
+    "operations/createNote": {
+      "hash": "4693f2ce88c77ac9fb4744db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Writes a plain-text or Markdown note on a person, company, or object.",
+        "notes": "Private notes are visible only to you. Set `parentNote` to reply to another note.",
+        "example": {
+          "args": {
+            "entity": {
+              "id": "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+            },
+            "visibility": "public",
+            "content": "Interested in a **six-month retainer** starting in February."
+          },
+          "read": [
+            "data.id",
+            "data.createdAt"
+          ]
+        }
+      }
+    },
+    "operations/getNote": {
+      "hash": "5cafd244efdc6f99ce231e52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the content, author, and linked entity of one note.",
+        "example": {
+          "args": {
+            "noteId": "nte_c85e2a61-7f03-4b9d-8c14-3e6a0d9b5f27"
+          },
+          "read": [
+            "data.content",
+            "data.entity.fullName"
+          ]
+        }
+      }
+    },
+    "operations/updateNote": {
+      "hash": "c1d7e72fd3093805dc692166",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rewrites a note's content or changes who can see it.",
+        "example": {
+          "args": {
+            "noteId": "nte_c85e2a61-7f03-4b9d-8c14-3e6a0d9b5f27",
+            "content": "Agreed on a six-month retainer starting February 1."
+          },
+          "read": [
+            "data.content"
+          ]
+        }
+      }
+    },
+    "operations/deleteNote": {
+      "hash": "27c29f5c126f79d2fd0bde35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an existing note from its linked entity.",
+        "example": {
+          "args": {
+            "noteId": "nte_c85e2a61-7f03-4b9d-8c14-3e6a0d9b5f27"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/listTasks": {
+      "hash": "f71ede789df4500c4185eb29",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns tasks filtered by fields such as due date, assignee, or linked entity.",
+        "notes": "`onlyAssignedToMe` takes the string `true` or `false`.",
+        "example": {
+          "args": {
+            "onlyAssignedToMe": "true",
+            "filter": {
+              "dueAt": {
+                "gt": "2027-01-01"
+              }
+            }
+          },
+          "read": [
+            "data.items[0].title",
+            "data.items[0].dueAt"
+          ]
+        }
+      }
+    },
+    "operations/createTask": {
+      "hash": "774440504e30bc405d142500",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a task linked to a person, company, or object.",
+        "notes": "Tasks default to the API key's owner as assignee. Identify assignees by ID or by email without mixing the two.",
+        "example": {
+          "args": {
+            "entity": {
+              "id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+            },
+            "title": "Send the rebrand proposal",
+            "dueAt": "2027-01-12",
+            "dueTime": "10:30"
+          },
+          "read": [
+            "data.id",
+            "data.dueAt"
+          ]
+        }
+      }
+    },
+    "operations/getTask": {
+      "hash": "7250231cc559bc22786be1c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a task's schedule, assignees, and completion time.",
+        "example": {
+          "args": {
+            "taskId": "tsk_1f9b6d38-e5a2-4073-9c8b-a42d7e16c905"
+          },
+          "read": [
+            "data.title",
+            "data.assignedUsers"
+          ]
+        }
+      }
+    },
+    "operations/updateTask": {
+      "hash": "609ce3daa5183636078570b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a task's details, schedule, assignees, or linked entity.",
+        "notes": "Use `markAsDone` to complete a task.",
+        "example": {
+          "args": {
+            "taskId": "tsk_1f9b6d38-e5a2-4073-9c8b-a42d7e16c905",
+            "dueAt": "2027-01-19",
+            "assignedUsers": [
+              {
+                "id": "usr_2d6b9f04-a7c1-4e83-95f2-b08e6c1d7a53"
+              }
+            ]
+          },
+          "read": [
+            "data.dueAt"
+          ]
+        }
+      }
+    },
+    "operations/deleteTask": {
+      "hash": "a1297196141f1afdf315291c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a task from the workspace.",
+        "example": {
+          "args": {
+            "taskId": "tsk_1f9b6d38-e5a2-4073-9c8b-a42d7e16c905"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/markAsDone": {
+      "hash": "2a1ac34a76bc33159f056e44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Completes a task and records when it was finished.",
+        "example": {
+          "args": {
+            "taskId": "tsk_1f9b6d38-e5a2-4073-9c8b-a42d7e16c905",
+            "completedAt": "2027-01-18T15:20:00Z"
+          },
+          "read": [
+            "data.completedAt"
+          ]
+        }
+      }
+    },
+    "operations/markAsTodo": {
+      "hash": "13c8509b791b22f0fcc27b0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reopens a completed task.",
+        "example": {
+          "args": {
+            "taskId": "tsk_1f9b6d38-e5a2-4073-9c8b-a42d7e16c905"
+          },
+          "read": [
+            "data.title",
+            "data.completedAt"
+          ]
+        }
+      }
+    },
+    "operations/listPersonEnrichments": {
+      "hash": "2b1ec64475ff3e0d08354900",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists person enrichment jobs in the workspace, up to 10 per page.",
+        "notes": "Everyone in the workspace can see that a job exists, but results cover only people you can access.",
+        "example": {
+          "args": {
+            "limit": 5
+          },
+          "read": [
+            "data.items[0].id",
+            "data.items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createPersonEnrichment": {
+      "hash": "a41d93c5b014f2fbcc61aea1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a background job that looks up missing emails or phone numbers for up to 500 people.",
+        "notes": "Consumes enrichment credits and returns 402 if the balance is too low. Unknown or inaccessible IDs are skipped. Poll `getPersonEnrichment` or subscribe to `person_enrichment.finished`.",
+        "example": {
+          "args": {
+            "fields": [
+              "emails"
+            ],
+            "ids": [
+              "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+            ],
+            "Idempotency-Key": "enrich-priya-2027-01"
+          },
+          "read": [
+            "data.id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getPersonEnrichment": {
+      "hash": "a65d9f1c5d0a30da4ab6abe8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the progress of an enrichment job and returns per-person outcomes once it completes.",
+        "notes": "If the status is `failed`, look at `errorReason`.",
+        "example": {
+          "args": {
+            "enrichmentId": "enr_b307c5e9-1d84-4a6f-92e7-6c5f0a8d3b14"
+          },
+          "read": [
+            "data.status",
+            "data.summary"
+          ]
+        }
+      }
+    },
+    "operations/listCompanyResearches": {
+      "hash": "e6655434d6929020dbf1ffb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists company research jobs newest first, including those started in the folk app.",
+        "notes": "This endpoint is in open beta.",
+        "example": {
+          "args": {
+            "limit": 5
+          },
+          "read": [
+            "data.items[0].id",
+            "data.items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createCompanyResearch": {
+      "hash": "78af19a0a44e07c6c04ca01e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts background research that fills in firmographics and writes a research note for up to 200 companies.",
+        "notes": "Provider data can overwrite fields such as industry and funding, while `description` is filled only when empty. Each fully or partly researched company costs one credit. In open beta.",
+        "example": {
+          "args": {
+            "ids": [
+              "com_e71a3c58-0b94-4d26-8f7e-c3a915d6b240"
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getCompanyResearch": {
+      "hash": "e97354574f12259bbfcb1f6b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the state of a research job and each company's result, including the generated note ID.",
+        "example": {
+          "args": {
+            "researchId": "rsh_57e0a9d2-c413-4f8b-a6d9-0b2e8f71c634"
+          },
+          "read": [
+            "data.status",
+            "data.items[0].noteId"
+          ]
+        }
+      }
+    },
+    "operations/listInteractions": {
+      "hash": "f4edb25f9224c13fb0f9f991",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past or upcoming interactions for a person, company, or object.",
+        "notes": "Logged interactions are always included. Pass an empty `importedTypes` to hide synced email, calendar, and similar activity. In open beta.",
+        "example": {
+          "args": {
+            "entity.id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36",
+            "timeframe": "past",
+            "importedTypes": [
+              "email",
+              "calendar"
+            ]
+          },
+          "read": [
+            "data.items[0].interactionType",
+            "data.items[0].dateTime"
+          ]
+        }
+      }
+    },
+    "operations/createInteraction": {
+      "hash": "0f25cc23b6c76edba72f87da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Logs a call, meeting, or other activity with a person or company.",
+        "notes": "Use `activityType`, which replaces the deprecated `type` field.",
+        "example": {
+          "args": {
+            "entity": {
+              "id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+            },
+            "dateTime": "2026-12-15T17:00:00Z",
+            "title": "Coffee with Priya",
+            "content": "Walked through moodboards and agreed on the February kickoff.",
+            "activityType": "coffee"
+          },
+          "read": [
+            "data.id",
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/getInteraction": {
+      "hash": "e0083ca39c87a916a63482cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one interaction in the context of a linked contact or object.",
+        "notes": "The full body of an email or calendar event is included only when privacy settings allow it.",
+        "example": {
+          "args": {
+            "interactionId": "lit_d4a81f60-29e7-4c35-b0f8-7a3c6e9d1528",
+            "entity.id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+          },
+          "read": [
+            "data.title",
+            "data.content"
+          ]
+        }
+      }
+    },
+    "operations/updateInteraction": {
+      "hash": "6858d37d2f59bd6c8c399c1f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Corrects the details of a manually logged interaction.",
+        "notes": "`entity` is required even for partial edits. Imported interactions are read-only.",
+        "example": {
+          "args": {
+            "interactionId": "lit_d4a81f60-29e7-4c35-b0f8-7a3c6e9d1528",
+            "entity": {
+              "id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+            },
+            "title": "Kickoff coffee with Priya"
+          },
+          "read": [
+            "data.title"
+          ]
+        }
+      }
+    },
+    "operations/deleteInteraction": {
+      "hash": "80cfaf66995aed2e32c368ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a logged interaction from a person or company.",
+        "notes": "Interactions imported from connected accounts cannot be deleted here.",
+        "example": {
+          "args": {
+            "interactionId": "lit_d4a81f60-29e7-4c35-b0f8-7a3c6e9d1528",
+            "entity.id": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/listWebhooks": {
+      "hash": "1220499c45a6cb3ba6e75494",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the event webhooks configured in the workspace.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data.items[0].name",
+            "data.items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "b7d0e55f22a6b2d1b3fa2734",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes a public URL to selected workspace events.",
+        "notes": "Store `signingSecret` immediately, since it is shown only once. Available filters vary by event. `reminder` events are deprecated in favor of `task` events.",
+        "example": {
+          "args": {
+            "name": "New deals to finance",
+            "targetUrl": "https://hooks.lumenops.io/folk",
+            "subscribedEvents": [
+              {
+                "eventType": "object.created",
+                "filter": {
+                  "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+                  "objectType": "Deals"
+                }
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.signingSecret"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "f9a71051b7d6f255367b7c8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows one webhook's target, subscriptions, and current status.",
+        "example": {
+          "args": {
+            "webhookId": "wbk_83f5c2b7-6a90-4d1e-87c3-e5b04a9f2d16"
+          },
+          "read": [
+            "data.targetUrl",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "80e45872cc51dba701fff87b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a webhook's configuration or switches it between active and inactive.",
+        "example": {
+          "args": {
+            "webhookId": "wbk_83f5c2b7-6a90-4d1e-87c3-e5b04a9f2d16",
+            "status": "inactive"
+          },
+          "read": [
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "967e0812f4fa04c904052c57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook and ends its deliveries.",
+        "example": {
+          "args": {
+            "webhookId": "wbk_83f5c2b7-6a90-4d1e-87c3-e5b04a9f2d16"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/listMessageSenders": {
+      "hash": "12c5bb4558f178b7b6225e53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the verified email addresses you can send campaigns from, most recently used first.",
+        "notes": "Workspace admins see every sender. Check `supportsSequences` before planning follow-up steps. Campaign endpoints are in open beta.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].id",
+            "data.items[0].supportsSequences"
+          ]
+        }
+      }
+    },
+    "operations/listCampaigns": {
+      "hash": "f654ec3025ca7185335fd1a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the email campaigns you can access, newest first.",
+        "example": {
+          "args": {
+            "filter": {
+              "groupId": {
+                "eq": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084"
+              }
+            },
+            "limit": 10
+          },
+          "read": [
+            "data.items[0].name",
+            "data.items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createCampaign": {
+      "hash": "f38a02d86fc1bf4b02360b2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Builds an email campaign for a set of recipients and saves, prepares, or launches it.",
+        "notes": "`target` set to `launch` sends real email, so get approval and include an `Idempotency-Key`. Follow-up steps require sequences on your plan and a compatible sender. Skipped recipients appear in `warnings`. In open beta.",
+        "example": {
+          "args": {
+            "target": "draft",
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "sender": {
+              "id": "snd_0e6c4b91-8d27-4a5f-b3e0-92f1a7d6c485"
+            },
+            "recipients": {
+              "type": "group",
+              "entityType": "person"
+            },
+            "steps": [
+              {
+                "subject": "Spring availability for {{companies.name}}",
+                "bodyFormat": "text",
+                "body": "Hi {{firstName}},\n\nWe have two openings for spring projects. Worth a quick chat?"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getCampaign": {
+      "hash": "de5bb4be8c00f285f9d30e9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a campaign's status, steps, and delivery counts.",
+        "notes": "Poll this after starting review or launch. A campaign in `in_review` with an `error` needs attention.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34"
+          },
+          "read": [
+            "data.status",
+            "data.steps[0].sentCount"
+          ]
+        }
+      }
+    },
+    "operations/updateCampaign": {
+      "hash": "e92a55cfa3af2938d1403584",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the sender, steps, or stop-on-reply setting of a draft campaign.",
+        "notes": "`steps` replaces the entire sequence. Recipients cannot be changed through this call.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34",
+            "stopOnReply": true,
+            "steps": [
+              {
+                "subject": "A spring project for {{companies.name}}?",
+                "bodyFormat": "text",
+                "body": "Hi {{firstName}}, do you have 15 minutes next week to talk about spring plans?"
+              }
+            ]
+          },
+          "read": [
+            "data.steps[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/deleteCampaign": {
+      "hash": "3433b4840a0be02890caa633",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Discards a draft or in-review campaign together with its messages.",
+        "notes": "Use `stopCampaign` for a campaign that is scheduled or sending.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/listCampaignVariables": {
+      "hash": "6206af109dfbac71d75f7d35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the personalization tokens available in a campaign's subjects and bodies.",
+        "notes": "Insert each `token` exactly as returned. Tokens with no value for a recipient are dropped from that message.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34"
+          },
+          "read": [
+            "data.items[0].token",
+            "data.items[0].label"
+          ]
+        }
+      }
+    },
+    "operations/reviewCampaign": {
+      "hash": "ad7159f6516504a2d470d0b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a personalized message per recipient and step so a draft campaign can be reviewed.",
+        "notes": "Generation is asynchronous. Wait for `in_review` and check `error`. Each step needs a sender, a body, and, unless threaded, a subject.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34"
+          },
+          "read": [
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/listCampaignMessages": {
+      "hash": "727c85dcb40f45975fd54c91",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the individual messages in a campaign, ordered by step.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34",
+            "filter": {
+              "step": {
+                "eq": "1"
+              }
+            },
+            "limit": 20
+          },
+          "read": [
+            "data.items[0].recipient.email",
+            "data.items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getCampaignMessage": {
+      "hash": "bfa7f1effbe06cbfe4c7259a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads one recipient's campaign message and its delivery state.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34",
+            "messageId": "msg_7c1d8e42-b5f9-4036-a8c7-2e9f6b0d4a17"
+          },
+          "read": [
+            "data.subject",
+            "data.notSentReason"
+          ]
+        }
+      }
+    },
+    "operations/updateCampaignMessage": {
+      "hash": "4187283fc7c792054df3d39b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Customizes one recipient's message while the campaign is in review.",
+        "notes": "Personalization tokens are rejected here, except the signature and unsubscribe link. Keep the trailing signature token in an edited body to retain the signature. Edits are lost if the campaign returns to draft.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34",
+            "messageId": "msg_7c1d8e42-b5f9-4036-a8c7-2e9f6b0d4a17",
+            "subject": "Picking up where our coffee left off"
+          },
+          "read": [
+            "data.subject"
+          ]
+        }
+      }
+    },
+    "operations/batchUpdateCampaignMessages": {
+      "hash": "46fdb76bfd4056b1fcda02f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits up to 100 messages of an in-review campaign in one request.",
+        "notes": "Invalid edits fail individually, but a campaign outside review fails the whole batch with 409.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34",
+            "records": [
+              {
+                "id": "msg_7c1d8e42-b5f9-4036-a8c7-2e9f6b0d4a17",
+                "cc": [
+                  "sam@lumenops.io"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "data.results[0].status"
+          ]
+        }
+      }
+    },
+    "operations/removeCampaignRecipient": {
+      "hash": "b0b50ddf5e88019433ebd16d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Drops a contact and their messages from a campaign before launch.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34",
+            "contactId": "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+          },
+          "read": [
+            "data.recipientCount"
+          ]
+        }
+      }
+    },
+    "operations/draftCampaign": {
+      "hash": "a0ecc80514c41d26f9917291",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves an in-review campaign back to draft so its steps can be edited.",
+        "notes": "Per-message edits and prewritten messages are discarded, because the next review regenerates everything from the steps.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34"
+          },
+          "read": [
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/launchCampaign": {
+      "hash": "5b1d04421d6efca11d1e2816",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an in-review campaign immediately or schedules it for later.",
+        "notes": "Sent email cannot be recalled. Use an `Idempotency-Key` for safe retries. Scheduled times round up to the next quarter hour. Plan limits return 402 and sender quotas return 429.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34",
+            "scheduledAt": "2027-02-02T15:00:00Z",
+            "Idempotency-Key": "spring-launch-2027-02-02"
+          },
+          "read": [
+            "data.status",
+            "data.scheduledAt"
+          ]
+        }
+      }
+    },
+    "operations/cancelCampaignSchedule": {
+      "hash": "7a0c4f072cbee62321dadf44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unschedules a campaign and returns it to review without sending anything.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34"
+          },
+          "read": [
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/stopCampaign": {
+      "hash": "558bb957f941dc5e99b21a22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Halts the unsent messages of a scheduled or sending campaign, for everyone or for selected recipients.",
+        "notes": "Without `recipientIds` the whole campaign is cancelled. Once the last step is sending, you can stop only specific recipients.",
+        "example": {
+          "args": {
+            "campaignId": "cmp_f2b79d05-4e61-4c8a-91d3-6b0e5c7a8f34",
+            "recipientIds": [
+              "per_9c2f7a10-3d58-4e6b-b1a4-58d0e7c29f36"
+            ]
+          },
+          "read": [
+            "data.status",
+            "warnings"
+          ]
+        }
+      }
+    },
+    "operations/listViews": {
+      "hash": "42b6d6b0e33aef0e5da869ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved views across accessible groups in sidebar order.",
+        "example": {
+          "args": {
+            "filter": {
+              "groupId": {
+                "eq": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084"
+              }
+            }
+          },
+          "read": [
+            "data.items[0].name",
+            "data.items[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createView": {
+      "hash": "46f60b693ebd7f9e5c77b4e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a table or kanban view to a group.",
+        "notes": "Kanban views group by a single-select field in `groupBy`. View filters are a list of conditions, and the name column is always shown.",
+        "example": {
+          "args": {
+            "body": {
+              "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+              "name": "Client board",
+              "entityType": "person",
+              "type": "kanban",
+              "groupBy": "customFieldValues.grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084.Status",
+              "visibleFields": [
+                "jobTitle",
+                "companies"
+              ]
+            }
+          },
+          "read": [
+            "data.id",
+            "data.columns"
+          ]
+        }
+      }
+    },
+    "operations/getView": {
+      "hash": "04892d7b04c9c669278bb71a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the layout, filter, and ordering settings of one view.",
+        "example": {
+          "args": {
+            "viewId": "viw_a96e3f17-d2c4-4b80-95a1-4f7d0c8e6b29"
+          },
+          "read": [
+            "data.name",
+            "data.filter"
+          ]
+        }
+      }
+    },
+    "operations/updateView": {
+      "hash": "71874301685da5cf932cfb41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adjusts a view's name, settings, or position in the sidebar.",
+        "notes": "A view's group, entity type, and layout type are fixed. Supplied filters, fields, sorts, and columns replace the stored ones.",
+        "example": {
+          "args": {
+            "viewId": "viw_a96e3f17-d2c4-4b80-95a1-4f7d0c8e6b29",
+            "name": "Relationship board",
+            "position": {
+              "after": null
+            }
+          },
+          "read": [
+            "data.name",
+            "data.position"
+          ]
+        }
+      }
+    },
+    "operations/deleteView": {
+      "hash": "717cc93f6eb91a80f6dc3030",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a saved view from its group.",
+        "notes": "Each entity type in a group must keep at least one view.",
+        "example": {
+          "args": {
+            "viewId": "viw_a96e3f17-d2c4-4b80-95a1-4f7d0c8e6b29"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/listDashboards": {
+      "hash": "00ec7d46ac7d88909ba30bf5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists dashboards in the groups you can access with their chart counts.",
+        "notes": "Call `getDashboard` for chart data. Dashboard endpoints are in open beta.",
+        "example": {
+          "args": {
+            "filter": {
+              "groupId": {
+                "eq": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084"
+              }
+            }
+          },
+          "read": [
+            "data.items[0].id",
+            "data.items[0].chartCount"
+          ]
+        }
+      }
+    },
+    "operations/createDashboard": {
+      "hash": "03ce427aed5572585ebd9c1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reporting dashboard for one entity type in a group.",
+        "notes": "API-created dashboards get no default charts. If any chart is invalid, nothing is created.",
+        "example": {
+          "args": {
+            "groupId": "grp_4b8e1d27-6c3a-4f95-a2d0-7e91c5b3f084",
+            "name": "Deal performance",
+            "entityType": "Deals",
+            "charts": [
+              {
+                "name": "Total deals",
+                "type": "metric",
+                "measure": {
+                  "aggregation": "count"
+                }
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.charts[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getDashboard": {
+      "hash": "33ff3913a88415dea9517157",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Loads a dashboard and the computed data of each of its charts.",
+        "notes": "A broken or unconfigured chart reports its `problem` without data, and the other charts still load.",
+        "example": {
+          "args": {
+            "dashboardId": "dsh_3b8f0c64-91ae-4d52-b7e6-c05a2d9f8e13"
+          },
+          "read": [
+            "data.name",
+            "data.charts"
+          ]
+        }
+      }
+    },
+    "operations/updateDashboard": {
+      "hash": "48c982808896f3e006cd7a33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives an existing dashboard a new name.",
+        "example": {
+          "args": {
+            "dashboardId": "dsh_3b8f0c64-91ae-4d52-b7e6-c05a2d9f8e13",
+            "name": "2027 deal performance"
+          },
+          "read": [
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteDashboard": {
+      "hash": "792c59872d30c36e69d51776",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a dashboard and every chart on it.",
+        "example": {
+          "args": {
+            "dashboardId": "dsh_3b8f0c64-91ae-4d52-b7e6-c05a2d9f8e13"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/getChart": {
+      "hash": "0a200be3d648e639e0d4385e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the configuration and current figures of one dashboard chart.",
+        "example": {
+          "args": {
+            "dashboardId": "dsh_3b8f0c64-91ae-4d52-b7e6-c05a2d9f8e13",
+            "chartId": "cht_e05c7b39-6f1d-4a94-8d2e-b73f1a6c0958"
+          },
+          "read": [
+            "data.status",
+            "data.data"
+          ]
+        }
+      }
+    },
+    "operations/updateChart": {
+      "hash": "5825546409c959582a8fac70",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reconfigures what a chart measures, how it splits data, or which records it covers.",
+        "notes": "Each setting is replaced whole, and `null` clears a grouping or filter. folk refuses changes that would leave the chart unusable.",
+        "example": {
+          "args": {
+            "dashboardId": "dsh_3b8f0c64-91ae-4d52-b7e6-c05a2d9f8e13",
+            "chartId": "cht_e05c7b39-6f1d-4a94-8d2e-b73f1a6c0958",
+            "name": "Share of deals won",
+            "measure": {
+              "aggregation": "ratio",
+              "field": "customFieldValues.Status",
+              "choice": "Closed-won"
+            }
+          },
+          "read": [
+            "data.data.value"
+          ]
+        }
+      }
+    },
+    "operations/deleteChart": {
+      "hash": "ddb8eea854dce84ce0a94a45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Takes a chart off a dashboard and keeps the remaining order.",
+        "example": {
+          "args": {
+            "dashboardId": "dsh_3b8f0c64-91ae-4d52-b7e6-c05a2d9f8e13",
+            "chartId": "cht_e05c7b39-6f1d-4a94-8d2e-b73f1a6c0958"
+          },
+          "read": [
+            "data.id"
+          ]
+        }
+      }
+    },
+    "operations/createChart": {
+      "hash": "7cf43dd9aab86ac634c24e12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Appends a metric, bar, or pie chart to a dashboard.",
+        "notes": "Bar and pie charts need `groupBy`, and stacked or grouped bars also need `breakdownBy`. A dashboard holds up to 100 charts.",
+        "example": {
+          "args": {
+            "dashboardId": "dsh_3b8f0c64-91ae-4d52-b7e6-c05a2d9f8e13",
+            "body": {
+              "name": "Deals by stage",
+              "type": "bar",
+              "measure": {
+                "aggregation": "count"
+              },
+              "groupBy": {
+                "field": "customFieldValues.Status"
+              }
+            }
+          },
+          "read": [
+            "data.id",
+            "data.status"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1323 @@
+{
+  "schemaVersion": 1,
+  "provider": "langfuse",
+  "units": {
+    "overview": {
+      "hash": "c7897146217222fc10ee4131",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Langfuse API gives programmatic access to the traces, evaluations, prompts, and datasets of LLM applications observed in Langfuse.",
+        "audience": "Engineers building LLM applications, evaluation and quality teams, and platform administrators who automate Langfuse for several teams.",
+        "capabilities": [
+          "Search recorded spans and model generations with their inputs, outputs, and costs",
+          "Aggregate token usage, spend, latency, and score trends over time",
+          "Publish prompt versions and promote them with deployment labels",
+          "Build evaluation datasets from handwritten examples or production traces",
+          "Define scoring schemes and record evaluation results",
+          "Set custom model prices for cost tracking",
+          "Provision projects, API keys, and member roles across an organization"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "62310589e1091e46b7ba00d8",
+      "refs": "751d005bd617881ff509270d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In Langfuse, open **Project Settings**, go to **API Keys**, and create a key. Connect it as this provider's credential, using your project ID as the username and the secret key as the password.",
+        "call": {
+          "operation": "projectsGet",
+          "args": {},
+          "description": "Looks up the project tied to your API key.",
+          "read": [
+            "data[0].name",
+            "data[0].organization.name"
+          ]
+        },
+        "result": "This shows the name of the project and of the organization that owns it, confirming that the key works and that you are talking to the right Langfuse region."
+      }
+    },
+    "authentication": {
+      "hash": "95fc31a04ffdac27bce50a25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This client authenticates with HTTP Basic authentication. The username is your Langfuse project ID and the password is the secret key of an API key. Most operations work inside one project. Creating and administering projects, keys, and memberships requires an organization-scoped key, which is available on Enterprise plans. Keys only work against the Langfuse region or self-hosted instance that issued them.",
+        "setup": [
+          "Open the project in Langfuse and go to **Project Settings**, then **API Keys**. You need the Owner or Admin role to create keys.",
+          "Create a key, choose the narrowest set of permissions that covers your use, and optionally set an expiry date.",
+          "Copy the secret key right away. Langfuse shows it only once and cannot recover it.",
+          "Find the project ID in the project settings or in the project's URL.",
+          "Store the project ID as the username and the secret key as the password for this provider. Older self-hosted versions expect the public key as the username.",
+          "For administration across projects, create a key under **Organization Settings** and **API Keys**, and connect its public key as the username with its secret key as the password."
+        ],
+        "scopes": [
+          {
+            "name": "ADMIN",
+            "description": "Full read and write access within the project."
+          },
+          {
+            "name": "MEMBER",
+            "description": "Developer access for debugging traces, building datasets, and running experiments."
+          },
+          {
+            "name": "VIEWER",
+            "description": "Read-only access to project data, suited to reporting and exports."
+          },
+          {
+            "name": "APPLICATION",
+            "description": "Access for deployed applications that send traces and fetch prompts."
+          },
+          {
+            "name": "SCORES_INGEST",
+            "description": "Permission to submit scores and nothing else, suited to collecting user feedback."
+          }
+        ],
+        "docsUrl": "https://langfuse.com/docs/api-and-data-platform/features/public-api#authentication"
+      }
+    },
+    "guides": {
+      "hash": "6674f03f762e13d62b07d8e0",
+      "refs": "66a40f27bddf05b08c6b13b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "promote-prompt",
+            "title": "Publish and promote a prompt",
+            "summary": "Save a new prompt version, label it for production, and read back what applications will receive.",
+            "steps": [
+              {
+                "title": "Save a draft version",
+                "body": "Langfuse assigns the next version number. Without a label, the new version does not affect production traffic.",
+                "call": {
+                  "as": "draft",
+                  "operation": "promptsCreate",
+                  "args": {
+                    "body": {
+                      "name": "support-reply",
+                      "type": "text",
+                      "prompt": "Answer this customer question in two friendly sentences, citing our 30-day return policy: {{question}}",
+                      "commitMessage": "Mention the 30-day return window"
+                    }
+                  }
+                },
+                "show": [
+                  "draft.version"
+                ]
+              },
+              {
+                "title": "Promote it to production",
+                "body": "Adding the `production` label moves that label from whichever version held it before.",
+                "call": {
+                  "as": "promoted",
+                  "operation": "promptVersionUpdate",
+                  "args": {
+                    "newLabels": [
+                      "production"
+                    ]
+                  },
+                  "bind": {
+                    "name": "draft.name",
+                    "version": "draft.version"
+                  }
+                }
+              },
+              {
+                "title": "Confirm the live version",
+                "body": "`promptsGet` returns the production version by default, so this matches what your application loads.",
+                "call": {
+                  "as": "live",
+                  "operation": "promptsGet",
+                  "args": {},
+                  "bind": {
+                    "promptName": "promoted.name"
+                  }
+                },
+                "show": [
+                  "live.version",
+                  "live.prompt"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "trace-to-dataset",
+            "title": "Turn a production trace into an evaluation example",
+            "summary": "Find a failed request in recent traffic and save its input to a new regression dataset.",
+            "steps": [
+              {
+                "title": "Find a failed request",
+                "body": "Look for root observations logged at error level. The `io` field group is needed to get the request input.",
+                "call": {
+                  "as": "failures",
+                  "operation": "observationsGetMany",
+                  "args": {
+                    "isRootObservation": true,
+                    "level": "ERROR",
+                    "fields": "core,basic,io",
+                    "fromStartTime": "2026-12-14T00:00:00Z",
+                    "toStartTime": "2026-12-15T00:00:00Z",
+                    "limit": 5
+                  }
+                },
+                "show": [
+                  "failures.data[0].statusMessage"
+                ]
+              },
+              {
+                "title": "Create a regression dataset",
+                "body": "Group the collected failures so later releases can be checked against them.",
+                "call": {
+                  "as": "dataset",
+                  "operation": "datasetsCreate",
+                  "args": {
+                    "name": "support-regressions",
+                    "description": "Production requests that failed in the support assistant."
+                  }
+                }
+              },
+              {
+                "title": "Add the failed input",
+                "body": "Keep the link to the source trace so reviewers can inspect the original failure. Observations return `input` as a raw string.",
+                "call": {
+                  "as": "item",
+                  "operation": "datasetItemsCreate",
+                  "args": {},
+                  "bind": {
+                    "datasetName": "dataset.name",
+                    "input": "failures.data[0].input",
+                    "sourceTraceId": "failures.data[0].traceId",
+                    "sourceObservationId": "failures.data[0].id"
+                  }
+                },
+                "show": [
+                  "item.id",
+                  "item.datasetName"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-low-scores",
+            "title": "Review a poorly scored trace",
+            "summary": "Look up a scoring scheme, find a trace that scored low, and leave a comment for the team.",
+            "steps": [
+              {
+                "title": "List score definitions",
+                "body": "Start from the scoring schemes defined in the project.",
+                "call": {
+                  "as": "configs",
+                  "operation": "scoreConfigsGet",
+                  "args": {
+                    "limit": 10
+                  }
+                },
+                "show": [
+                  "configs.data[0].name"
+                ]
+              },
+              {
+                "title": "Find a low score",
+                "body": "The `subject` field group reveals which trace each score rates. Range filters work only on numeric scores.",
+                "call": {
+                  "as": "lowScores",
+                  "operation": "scoresGetMany",
+                  "args": {
+                    "dataType": "NUMERIC",
+                    "valueMax": 0.5,
+                    "fields": "subject",
+                    "limit": 10
+                  },
+                  "bind": {
+                    "configId": "configs.data[0].id"
+                  }
+                },
+                "show": [
+                  "lowScores.data[0].value"
+                ]
+              },
+              {
+                "title": "Flag the trace for review",
+                "body": "When the subject is a trace, its `id` is the trace ID. Adjust `objectType` if your scores rate observations or sessions.",
+                "call": {
+                  "as": "comment",
+                  "operation": "commentsCreate",
+                  "args": {
+                    "objectType": "TRACE",
+                    "content": "Low score on this trace. Please review it before the next release."
+                  },
+                  "bind": {
+                    "projectId": "lowScores.data[0].projectId",
+                    "objectId": "lowScores.data[0].subject.id"
+                  }
+                }
+              },
+              {
+                "title": "Check the comment",
+                "body": "Read the stored comment to confirm it landed on the right trace.",
+                "call": {
+                  "as": "saved",
+                  "operation": "commentsGetById",
+                  "args": {},
+                  "bind": {
+                    "commentId": "comment.id"
+                  }
+                },
+                "show": [
+                  "saved.objectId",
+                  "saved.createdAt"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "onboard-team-project",
+            "title": "Onboard a team with its own project",
+            "summary": "Create a project for a team, give its lead access, and issue an API key. This needs an organization-scoped key.",
+            "steps": [
+              {
+                "title": "Create the project",
+                "body": "A `retention` of 0 keeps the team's data without automatic expiry.",
+                "call": {
+                  "as": "project",
+                  "operation": "projectsCreate",
+                  "args": {
+                    "name": "Support Assistant",
+                    "retention": 0
+                  }
+                },
+                "show": [
+                  "project.id"
+                ]
+              },
+              {
+                "title": "Add the team lead",
+                "body": "The user must already be a member of the organization.",
+                "call": {
+                  "as": "membership",
+                  "operation": "organizationsUpdateProjectMembership",
+                  "args": {
+                    "userId": "cmg8q3f7w0002lb08n5e6uksp",
+                    "role": "ADMIN"
+                  },
+                  "bind": {
+                    "projectId": "project.id"
+                  }
+                },
+                "show": [
+                  "membership.email"
+                ]
+              },
+              {
+                "title": "Issue an API key",
+                "body": "Save `secretKey` from this response in your secret manager, because Langfuse returns it only once.",
+                "call": {
+                  "as": "apiKey",
+                  "operation": "projectsCreateApiKey",
+                  "args": {
+                    "name": "support-service",
+                    "expiresAt": "2027-06-30T00:00:00Z"
+                  },
+                  "bind": {
+                    "projectId": "project.id"
+                  }
+                },
+                "show": [
+                  "apiKey.id",
+                  "apiKey.expiresAt"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "6342c7346f52438f2f6058c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "`observationsGetMany`, `scoresGetMany`, and `promptsListV3` use cursors. Pass `meta.cursor` back as `cursor` and stop when no cursor comes back. An observations page may hold fewer items than `limit`, or none, and still have a cursor. Other lists, such as datasets, models, and comments, take a `page` number starting at 1 and report `meta.totalPages`.",
+        "errors": "Langfuse reports failures with an HTTP status and usually a `message`. A 400 points to invalid input or conflicting filters, a 401 to bad credentials or the wrong regional host, and a 403 to a key that lacks permission or is scoped to a project where an organization key is needed. A 524 on Langfuse Cloud means the query timed out, so narrow its time range. Data written through most endpoints can take about 10 minutes to show up, while `observationsGetMany` and `metricsMetrics` read in near real time.",
+        "rateLimits": "Langfuse Cloud enforces plan-based limits per organization and resource type, shared by all projects and keys. The general limit ranges from 30 requests per minute on Hobby to 1,000 on Pro and Enterprise. Metrics queries and deletions of trace data have tighter hourly or daily quotas. After a 429, wait the number of seconds in `Retry-After`. Self-hosted instances enforce no fixed limits.",
+        "webhooks": "Webhooks are configured as automations in the Langfuse UI. They can fire when a prompt version is created, updated, or deleted, and when a metric alert triggers. Verify each delivery with the HMAC signature in the `x-langfuse-signature` header. For new traces or scores, poll `observationsGetMany` or `scoresGetMany` over a time window."
+      }
+    },
+    "groups": {
+      "hash": "a31cecb8ca2ba15b73bfe88d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "tracing",
+            "title": "Traces and metrics",
+            "summary": "Read observations, aggregate metrics, and delete traces.",
+            "operations": [
+              "observationsGetMany",
+              "metricsMetrics",
+              "traceDelete",
+              "traceDeleteMultiple"
+            ]
+          },
+          {
+            "id": "prompts",
+            "title": "Prompts",
+            "summary": "Version, deploy, and fetch prompts.",
+            "operations": [
+              "promptsListV3",
+              "promptsGet",
+              "promptsCreate",
+              "promptVersionUpdate",
+              "promptsDelete"
+            ]
+          },
+          {
+            "id": "datasets",
+            "title": "Datasets",
+            "summary": "Create evaluation datasets and manage their items.",
+            "operations": [
+              "datasetsList",
+              "datasetsCreate",
+              "datasetsGet",
+              "datasetItemsList",
+              "datasetItemsCreate",
+              "datasetItemsGet",
+              "datasetItemsDelete"
+            ]
+          },
+          {
+            "id": "scores",
+            "title": "Scores",
+            "summary": "Define scoring schemes and record or query scores.",
+            "operations": [
+              "scoresGetMany",
+              "scoresCreate",
+              "scoresDelete",
+              "scoreConfigsGet",
+              "scoreConfigsCreate",
+              "scoreConfigsGetById",
+              "scoreConfigsUpdate"
+            ]
+          },
+          {
+            "id": "comments",
+            "title": "Comments",
+            "summary": "Leave and read review comments.",
+            "operations": [
+              "commentsGet",
+              "commentsCreate",
+              "commentsGetById"
+            ]
+          },
+          {
+            "id": "models",
+            "title": "Models",
+            "summary": "Manage the model pricing used to calculate costs.",
+            "operations": [
+              "modelsList",
+              "modelsGet",
+              "modelsCreate",
+              "modelsUpsert",
+              "modelsDelete"
+            ]
+          },
+          {
+            "id": "media",
+            "title": "Media",
+            "summary": "Upload and retrieve files attached to traces and dataset items.",
+            "operations": [
+              "mediaGetUploadUrl",
+              "mediaPatch",
+              "mediaGet"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Inspect, create, and administer projects.",
+            "operations": [
+              "projectsGet",
+              "projectsCreate",
+              "projectsUpdate",
+              "projectsDelete"
+            ]
+          },
+          {
+            "id": "api-keys",
+            "title": "API keys",
+            "summary": "List, issue, and revoke project API keys.",
+            "operations": [
+              "projectsGetApiKeys",
+              "projectsCreateApiKey",
+              "projectsDeleteApiKey"
+            ]
+          },
+          {
+            "id": "memberships",
+            "title": "Project memberships",
+            "summary": "Control which organization members can access a project.",
+            "operations": [
+              "organizationsGetProjectMemberships",
+              "organizationsUpdateProjectMembership",
+              "organizationsDeleteProjectMembership"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/commentsGet": {
+      "hash": "df1e5922961ad932d8c17f4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists reviewer comments left on traces, observations, sessions, and prompts in the project.",
+        "notes": "Filtering by `objectId` also requires `objectType`. Use the uppercase values `TRACE`, `OBSERVATION`, `SESSION`, or `PROMPT`.",
+        "example": {
+          "args": {
+            "objectType": "TRACE",
+            "objectId": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "read": [
+            "data[0].content",
+            "meta.totalItems"
+          ]
+        }
+      }
+    },
+    "operations/commentsCreate": {
+      "hash": "9e067a9f4303534e08a043eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches a Markdown comment to an existing trace, observation, session, or prompt.",
+        "notes": "`objectId` must point to an object that exists, and `content` is capped at 5000 characters. If you set `authorUserId`, that user must belong to the project's organization.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne",
+            "objectType": "TRACE",
+            "objectId": "4bf92f3577b34da6a3ce929d0e0e4736",
+            "content": "The assistant quoted the old 14-day refund window. Check the **retrieval** step."
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/commentsGetById": {
+      "hash": "1d08903aca71852cdaa8317b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a single comment together with the object it is attached to.",
+        "example": {
+          "args": {
+            "commentId": "cmhb7r1d40003l508m2kq9xzt"
+          },
+          "read": [
+            "content",
+            "objectId"
+          ]
+        }
+      }
+    },
+    "operations/datasetItemsList": {
+      "hash": "4a4fc2cb1163ab489071b335",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists evaluation examples across the project's datasets or inside one dataset.",
+        "notes": "Pass a `version` timestamp along with `datasetName` to see the items as they stood at that moment.",
+        "example": {
+          "args": {
+            "datasetName": "refund-questions",
+            "limit": 25
+          },
+          "read": [
+            "data[0].id",
+            "data[0].input"
+          ]
+        }
+      }
+    },
+    "operations/datasetItemsCreate": {
+      "hash": "7dcac502bfbdd650dc1d90b2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an evaluation example to a dataset, or overwrites the example that has the same `id`.",
+        "notes": "A custom `id` is unique across the whole project and cannot be reused in another dataset. Record `sourceTraceId` when the example comes from production traffic.",
+        "example": {
+          "args": {
+            "datasetName": "refund-questions",
+            "input": {
+              "question": "Can I return headphones after 20 days?"
+            },
+            "expectedOutput": "Yes. Returns are accepted within 30 days of delivery."
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/datasetItemsGet": {
+      "hash": "da5e464b0fba12faab0ce660",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one dataset item with its input, expected output, and source trace.",
+        "example": {
+          "args": {
+            "id": "cmhb2n8v60007jz08k4p1qwxe"
+          },
+          "read": [
+            "input",
+            "expectedOutput"
+          ]
+        }
+      }
+    },
+    "operations/datasetItemsDelete": {
+      "hash": "cf0a95f10c04bf8919a6e212",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently removes a dataset item and every experiment run result recorded for it.",
+        "notes": "This cannot be undone. To keep the history, update the item through `datasetItemsCreate` with its `id` and `status` set to `ARCHIVED`.",
+        "example": {
+          "args": {
+            "id": "cmhb2n8v60007jz08k4p1qwxe"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/datasetsList": {
+      "hash": "4f5a05f8583a611dbdda0738",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a page of the evaluation datasets in the project.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].name",
+            "meta.totalItems"
+          ]
+        }
+      }
+    },
+    "operations/datasetsCreate": {
+      "hash": "0cb6328fb6d29b87da2ceec1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty dataset to hold evaluation examples.",
+        "notes": "When `inputSchema` or `expectedOutputSchema` is set, Langfuse validates item contents against that JSON Schema.",
+        "example": {
+          "args": {
+            "name": "refund-questions",
+            "description": "Customer questions about returns, with approved answers."
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/datasetsGet": {
+      "hash": "6070d48fca56eed5fcc8802c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up a dataset by name and returns its settings and validation schemas.",
+        "notes": "The response describes the dataset only. Call `datasetItemsList` with the same `datasetName` to read its items.",
+        "example": {
+          "args": {
+            "datasetName": "refund-questions"
+          },
+          "read": [
+            "id",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/mediaGet": {
+      "hash": "8a0256ff17b01b1df25fe381",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details and a temporary download link for a stored media attachment.",
+        "notes": "The link stops working after `urlExpiry`, so request a fresh one when you need the file again.",
+        "example": {
+          "args": {
+            "mediaId": "e5YJ0XfidWWk-Qq95JgiZg"
+          },
+          "read": [
+            "url",
+            "contentType"
+          ]
+        }
+      }
+    },
+    "operations/mediaPatch": {
+      "hash": "57f8d393836d63967c960004",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports to Langfuse whether a media upload to the presigned URL succeeded.",
+        "notes": "Call this after uploading the bytes. On failure, pass the error status and describe it in `uploadHttpError`.",
+        "example": {
+          "args": {
+            "mediaId": "e5YJ0XfidWWk-Qq95JgiZg",
+            "uploadedAt": "2026-12-14T10:22:05Z",
+            "uploadHttpStatus": 200,
+            "uploadTimeMs": 184
+          }
+        }
+      }
+    },
+    "operations/mediaGetUploadUrl": {
+      "hash": "9110d36619cd6bd9dd0b8afc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a media attachment and returns a presigned URL for uploading its bytes.",
+        "notes": "Attach the file to either a trace or a dataset item, never both. `sha256Hash` is the base64-encoded SHA-256 digest. An empty `uploadUrl` means the file is already stored; otherwise upload with PUT and then call `mediaPatch`.",
+        "example": {
+          "args": {
+            "traceId": "4bf92f3577b34da6a3ce929d0e0e4736",
+            "contentType": "text/plain",
+            "contentLength": 58,
+            "sha256Hash": "e5YJ0XfidWWk+Qq95JgiZgMeZumBC/5ut58VHMbrpZw=",
+            "field": "input"
+          },
+          "read": [
+            "mediaId",
+            "uploadUrl"
+          ]
+        }
+      }
+    },
+    "operations/metricsMetrics": {
+      "hash": "735cfba159225124e5b4b5f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes aggregated cost, usage, latency, or score metrics over a time range.",
+        "notes": "`query` is a JSON-encoded string with a `view`, at least one metric, and a time range. Grouping by high-cardinality fields such as `traceId` or `userId` returns 400, so use those only as filters.",
+        "example": {
+          "args": {
+            "query": "{\"view\":\"observations\",\"dimensions\":[{\"field\":\"providedModelName\"}],\"metrics\":[{\"measure\":\"totalCost\",\"aggregation\":\"sum\"}],\"fromTimestamp\":\"2026-12-01T00:00:00Z\",\"toTimestamp\":\"2026-12-08T00:00:00Z\"}"
+          },
+          "read": [
+            "data[0].providedModelName",
+            "data[0].sum_totalCost"
+          ]
+        }
+      }
+    },
+    "operations/modelsList": {
+      "hash": "c091923e21d747f0fc7fb6ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the model definitions Langfuse uses to calculate generation costs.",
+        "notes": "When definitions overlap, project models win over organization models, which win over Langfuse's built-in models.",
+        "example": {
+          "args": {
+            "scope": "PROJECT"
+          },
+          "read": [
+            "data[0].modelName",
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/modelsCreate": {
+      "hash": "20f37993df1185cc4f6d7a4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines custom pricing so Langfuse can compute the cost of matching generations.",
+        "notes": "Prices are USD per unit, such as per token. Include exactly one default tier with priority 0 and no conditions, and do not combine tiers with the deprecated `inputPrice` and `outputPrice` fields.",
+        "example": {
+          "args": {
+            "modelName": "support-llm",
+            "matchPattern": "(?i)^support-llm$",
+            "unit": "TOKENS",
+            "pricingTiers": [
+              {
+                "name": "Standard",
+                "isDefault": true,
+                "priority": 0,
+                "conditions": [],
+                "prices": {
+                  "input": 0.000002,
+                  "output": 0.000008
+                }
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "prices"
+          ]
+        }
+      }
+    },
+    "operations/modelsGet": {
+      "hash": "5a3bcd7e02114168919128e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one model definition with its match pattern and prices.",
+        "example": {
+          "args": {
+            "id": "cmh9c5t2m0004mk08w7d2hjra"
+          },
+          "read": [
+            "matchPattern",
+            "prices"
+          ]
+        }
+      }
+    },
+    "operations/modelsUpsert": {
+      "hash": "e016ecb6296adc61cd862925",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a full project-owned model definition under a chosen ID, replacing any existing one.",
+        "notes": "Organization and built-in models are read-only here. Send the complete definition, including pricing, on every call.",
+        "example": {
+          "args": {
+            "id": "cmh9c5t2m0004mk08w7d2hjra",
+            "modelName": "support-llm",
+            "matchPattern": "(?i)^support-llm$",
+            "unit": "TOKENS",
+            "startDate": "2027-01-01T00:00:00Z",
+            "pricingTiers": [
+              {
+                "name": "Standard",
+                "isDefault": true,
+                "priority": 0,
+                "conditions": [],
+                "prices": {
+                  "input": 0.0000015,
+                  "output": 0.000006
+                }
+              }
+            ]
+          },
+          "read": [
+            "startDate",
+            "prices"
+          ]
+        }
+      }
+    },
+    "operations/modelsDelete": {
+      "hash": "fdc9ea4e80783d5dd656f1f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a custom model definition that belongs to the project.",
+        "notes": "Built-in and organization models cannot be deleted. Override one by creating your own definition with the same `modelName`.",
+        "example": {
+          "args": {
+            "id": "cmh9c5t2m0004mk08w7d2hjra"
+          }
+        }
+      }
+    },
+    "operations/observationsGetMany": {
+      "hash": "f53dd70f4430f45bfbaf4a9d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the spans, generations, and other observations recorded in the project, newest first.",
+        "notes": "Only the `core` and `basic` fields come back by default, so request groups such as `io` or `usage` in `fields`. Bound the time range for speed. A short or empty page can still carry `meta.cursor`, so keep paging until the cursor is gone.",
+        "example": {
+          "args": {
+            "type": "GENERATION",
+            "fields": "core,basic,usage",
+            "fromStartTime": "2026-12-14T00:00:00Z",
+            "toStartTime": "2026-12-15T00:00:00Z"
+          },
+          "read": [
+            "data[0].name",
+            "data[0].totalCost"
+          ]
+        }
+      }
+    },
+    "operations/organizationsGetProjectMemberships": {
+      "hash": "aedcf7e66779a3d00eae6778",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users who hold a role on a specific project.",
+        "notes": "Requires an organization-scoped API key.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne"
+          },
+          "read": [
+            "memberships[0].email",
+            "memberships[0].role"
+          ]
+        }
+      }
+    },
+    "operations/organizationsUpdateProjectMembership": {
+      "hash": "97d283c4f2385cff1e72260c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants an organization member a role on one project or changes their existing role.",
+        "notes": "Requires an organization-scoped API key, and the user must already belong to the organization.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne",
+            "userId": "cmg8q3f7w0002lb08n5e6uksp",
+            "role": "VIEWER"
+          },
+          "read": [
+            "email",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/organizationsDeleteProjectMembership": {
+      "hash": "262e78232757449267262203",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a user's project-specific role.",
+        "notes": "Requires an organization-scoped API key. The user stays in the organization.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne",
+            "userId": "cmg8q3f7w0002lb08n5e6uksp"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/projectsGet": {
+      "hash": "4f5faa1937ff912feadc278a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Identifies the project that the current API key belongs to.",
+        "notes": "Takes a project-scoped API key.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/projectsCreate": {
+      "hash": "2fc6c88664419f8e51cf890d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions a new project inside the caller's organization.",
+        "notes": "Requires an organization-scoped API key. `retention` is a number of days: 0 keeps data indefinitely, and any other value must be at least 3 and needs the data retention feature.",
+        "example": {
+          "args": {
+            "name": "Support Assistant",
+            "retention": 0,
+            "metadata": {
+              "team": "customer-care"
+            }
+          },
+          "read": [
+            "id",
+            "organization.name"
+          ]
+        }
+      }
+    },
+    "operations/projectsUpdate": {
+      "hash": "01c2bc6b64ad9b09baad544c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a project's name, metadata, or data retention period.",
+        "notes": "Requires an organization-scoped API key. Always send `name`; leaving out `retention` keeps the current setting.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne",
+            "name": "Support Assistant",
+            "retention": 90
+          },
+          "read": [
+            "name",
+            "retentionDays"
+          ]
+        }
+      }
+    },
+    "operations/projectsDelete": {
+      "hash": "f4ad9a29794832a467321dea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules the deletion of a project and its data.",
+        "notes": "Requires an organization-scoped API key. Deletion runs in the background. If the project receives AI Gateway ingestion, the gateway stays off until another project is selected.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne"
+          },
+          "read": [
+            "success",
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/projectsGetApiKeys": {
+      "hash": "5970c0139dd7c815b67c0ae0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the API keys issued for a project.",
+        "notes": "Requires an organization-scoped API key. Secrets are only shown masked.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne"
+          },
+          "read": [
+            "apiKeys[0].id",
+            "apiKeys[0].name"
+          ]
+        }
+      }
+    },
+    "operations/projectsCreateApiKey": {
+      "hash": "076a492d94d631940b93028c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a new API key for a project and returns its secret.",
+        "notes": "Requires an organization-scoped API key. Store `secretKey` immediately because it cannot be retrieved later. Without `expiresAt` the key never expires, and `role` is rejected unless role selection is enabled.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne",
+            "name": "support-service",
+            "expiresAt": "2027-06-30T00:00:00Z"
+          },
+          "read": [
+            "id",
+            "expiresAt"
+          ]
+        }
+      }
+    },
+    "operations/projectsDeleteApiKey": {
+      "hash": "26624eb614b01795b79b2367",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes one of a project's API keys with immediate effect.",
+        "notes": "Requires an organization-scoped API key. Move applications to a replacement key first.",
+        "example": {
+          "args": {
+            "projectId": "cmh4x2k9q0001ad07r8t3vwne",
+            "apiKeyId": "cmhc1b6j90005qt08z3y7pfmd"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/promptVersionUpdate": {
+      "hash": "9fc21697dac56faae39a9695",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds or removes deployment labels on one version of a prompt.",
+        "notes": "A label belongs to only one version at a time, so adding `production` moves it off the previous version. Langfuse manages the reserved `latest` label itself.",
+        "example": {
+          "args": {
+            "name": "support-reply",
+            "version": 4,
+            "newLabels": [
+              "production"
+            ]
+          },
+          "read": [
+            "version",
+            "labels"
+          ]
+        }
+      }
+    },
+    "operations/promptsGet": {
+      "hash": "919539268483e37453d48ec5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the content and configuration of a prompt version.",
+        "notes": "Returns the `production` version unless you pass `version` or `label`. Setting `resolve` to false skips dependency resolution and caching, which suits debugging more than production traffic.",
+        "example": {
+          "args": {
+            "promptName": "support-reply",
+            "label": "production"
+          },
+          "read": [
+            "version",
+            "prompt"
+          ]
+        }
+      }
+    },
+    "operations/promptsDelete": {
+      "hash": "f6106f6890cc0824eb7e6c60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes selected versions of a prompt, or the whole prompt.",
+        "notes": "Omitting both `version` and `label` deletes every version of the prompt.",
+        "example": {
+          "args": {
+            "promptName": "support-reply",
+            "label": "experimental"
+          }
+        }
+      }
+    },
+    "operations/promptsListV3": {
+      "hash": "1f81cebcef1b714886fa8672",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the project's prompts with their latest and production version numbers.",
+        "notes": "A `filter` overrides the individual filter arguments. Filters pick which prompts appear, while each entry still reports its latest and production versions. Fetch the prompt body with `promptsGet`.",
+        "example": {
+          "args": {
+            "tag": "support",
+            "limit": 20
+          },
+          "read": [
+            "data[0].name",
+            "data[0].productionVersion"
+          ]
+        }
+      }
+    },
+    "operations/promptsCreate": {
+      "hash": "641adad7c1ab561d92d4ad44",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a new version under a prompt name, creating the prompt if it is new.",
+        "notes": "Send a string `prompt` for text prompts or a list of messages with `type` set to `chat`. `tags` apply to every version of the prompt.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "support-reply",
+              "type": "text",
+              "prompt": "Answer this customer question in two friendly sentences, citing our 30-day return policy: {{question}}",
+              "tags": [
+                "support"
+              ],
+              "commitMessage": "Mention the 30-day return window"
+            }
+          },
+          "read": [
+            "name",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/scoreConfigsGet": {
+      "hash": "b86111c2887ead8b950fcd96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the score definitions configured for evaluations and annotations.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].name",
+            "data[0].dataType"
+          ]
+        }
+      }
+    },
+    "operations/scoreConfigsCreate": {
+      "hash": "010559798f465c1874a3df21",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines the shape of a score, such as a numeric range or a fixed set of categories.",
+        "notes": "`minValue` and `maxValue` apply to numeric scores. Categorical scores take `categories`, while boolean scores get their categories automatically.",
+        "example": {
+          "args": {
+            "name": "helpfulness",
+            "dataType": "NUMERIC",
+            "minValue": 0,
+            "maxValue": 1,
+            "description": "How well the reply resolved the customer's question."
+          },
+          "read": [
+            "id",
+            "dataType"
+          ]
+        }
+      }
+    },
+    "operations/scoreConfigsGetById": {
+      "hash": "d83031944760764727c7aab7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reads one score definition, including its range or categories.",
+        "example": {
+          "args": {
+            "configId": "cmha6w4e20006ph08c9r5dbyl"
+          },
+          "read": [
+            "name",
+            "maxValue"
+          ]
+        }
+      }
+    },
+    "operations/scoreConfigsUpdate": {
+      "hash": "91f460f2d556b2574c086868",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a score definition or archives it.",
+        "example": {
+          "args": {
+            "configId": "cmha6w4e20006ph08c9r5dbyl",
+            "description": "Share of the customer's question that the reply fully resolves."
+          },
+          "read": [
+            "description",
+            "updatedAt"
+          ]
+        }
+      }
+    },
+    "operations/scoresCreate": {
+      "hash": "0d040d9701de56e8b64180f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a batch of evaluation or feedback scores for traces, observations, sessions, or experiments.",
+        "notes": "Add one object per score to `body`, with `name`, a target such as `traceId`, and `value`. Langfuse expects `value` to be a number (0 or 1 for boolean scores) or a string for categorical and text scores, even though this client's input schema describes it as an object. A 202 response means every score was accepted. A 207 response reports `accepted` and `rejected` counts, and that batch should not be retried automatically. Resend the same `id` and `timestamp` to update a score.",
+        "example": {
+          "description": "Pass the scores to record in the `body` list.",
+          "args": {
+            "body": []
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/scoresDelete": {
+      "hash": "36eeb44c4bf43a001d377754",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes one score from the trace or session it belongs to.",
+        "notes": "On Langfuse Cloud, score deletions draw from the daily quota for deleting trace data.",
+        "example": {
+          "args": {
+            "scoreId": "7c1e9a42-5b3d-4f86-a2c7-0d9e8b6f1a35"
+          }
+        }
+      }
+    },
+    "operations/scoresGetMany": {
+      "hash": "c73f34870a4a8512ec4eac5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queries recorded scores by name, source, value, or the entity they rate.",
+        "notes": "Value filters need exactly one `dataType`, and `observationId` needs `traceId`. Add `subject` or `details` to `fields` to see what a score rates or its comment. Newly written scores can take several minutes to appear.",
+        "example": {
+          "args": {
+            "name": "helpfulness",
+            "dataType": "NUMERIC",
+            "valueMax": 0.5,
+            "fields": "subject"
+          },
+          "read": [
+            "data[0].value",
+            "data[0].subject.id"
+          ]
+        }
+      }
+    },
+    "operations/traceDelete": {
+      "hash": "7f5664feca1167eede80b0c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one trace along with its observations and scores.",
+        "notes": "Deletion runs asynchronously. Use `traceDeleteMultiple` for many traces, since Langfuse Cloud caps deletion requests per day.",
+        "example": {
+          "args": {
+            "traceId": "4bf92f3577b34da6a3ce929d0e0e4736"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/traceDeleteMultiple": {
+      "hash": "918b456a64dae3b35f3cad43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a batch of traces and the observations and scores tied to them.",
+        "notes": "Send trace IDs, which differ from observation IDs. Langfuse Cloud accepts up to 1,000 IDs per request and processes the deletion in the background.",
+        "example": {
+          "args": {
+            "traceIds": [
+              "4bf92f3577b34da6a3ce929d0e0e4736",
+              "9d2c41f0a87b4e35b6f1c08e7a3d5294"
+            ]
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    }
+  }
+}

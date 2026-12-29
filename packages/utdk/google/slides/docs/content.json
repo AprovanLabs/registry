@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "provider": "google/slides",
+  "units": {
+    "overview": {
+      "hash": "d10f9a31d489acf00b1a64e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Google Slides API creates presentations, reads their slides and elements, and applies batches of edits to them.",
+        "audience": "Developers who generate reports and sales decks from data or connect Google Slides to content and review workflows.",
+        "capabilities": [
+          "Create a new presentation in the user's Drive",
+          "Read every slide, layout, and element in a deck",
+          "Add slides, text, shapes, tables, and images in one batch",
+          "Replace matching text across a presentation",
+          "Render a slide as a PNG thumbnail"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "4911e8ff8cb62c84c3ff7543",
+      "refs": "e130377c8eb7b2e3cb05f12f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Enable the Google Slides API in a Google Cloud project, have the user grant OAuth 2.0 access with at least `presentations.readonly`, and connect the credential. Take the presentation ID from the deck's URL, between `/d/` and `/edit`.",
+        "call": {
+          "operation": "slidesPresentationsGet",
+          "args": {
+            "presentationId": "1Qm7xTnV4bKpL9sWcZ2eYhR6uFdA3jG8oN5iS0tXvBwE",
+            "fields": "title,slides(objectId)"
+          },
+          "description": "Reads the title and slide IDs of a presentation.",
+          "read": [
+            "title",
+            "slides[0].objectId"
+          ]
+        },
+        "result": "This prints the presentation's title and the object ID of its first slide, confirming that the user can open the deck."
+      }
+    },
+    "authentication": {
+      "hash": "4e77ae8c1a9182e9da886b9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Google Slides uses OAuth 2.0 access tokens. Access follows the signed-in user's Drive permissions, narrowed by the scopes they granted.",
+        "setup": [
+          "Create or select a project in the Google Cloud console and enable the Google Slides API.",
+          "Configure the OAuth consent screen and add the narrowest scope that covers your use. Google recommends `drive.file` for new apps.",
+          "Create an OAuth 2.0 client ID for your application.",
+          "Send the user through the consent flow and connect the resulting credential."
+        ],
+        "scopes": [
+          {
+            "name": "https://www.googleapis.com/auth/drive.file",
+            "description": "Create and edit only the files the app creates or the user opens with it."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/presentations",
+            "description": "Read, create, and edit all of the user's presentations."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/presentations.readonly",
+            "description": "Read all of the user's presentations."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/drive",
+            "description": "Full access to the user's Google Drive files, including presentations."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/drive.readonly",
+            "description": "Read the user's Google Drive files, including presentations."
+          },
+          {
+            "name": "https://www.googleapis.com/auth/spreadsheets.readonly",
+            "description": "Needed alongside a Slides scope when inserting or refreshing linked Sheets charts."
+          }
+        ],
+        "docsUrl": "https://developers.google.com/workspace/slides/api/guides/authorizing"
+      }
+    },
+    "guides": {
+      "hash": "43aea480730ef3d71f69a13e",
+      "refs": "8cd63186545643ea66f9bd28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "build-a-deck",
+            "title": "Create a deck with an agenda slide",
+            "summary": "Create a presentation and add a titled slide to it.",
+            "steps": [
+              {
+                "title": "Create the presentation",
+                "body": "Creation only sets the title. Content is added in a later batch.",
+                "call": {
+                  "operation": "slidesPresentationsCreate",
+                  "as": "deck",
+                  "args": {
+                    "title": "Q1 team kickoff"
+                  }
+                }
+              },
+              {
+                "title": "Add and fill a slide",
+                "body": "Choose your own object IDs so the same batch can create a slide and write into its title. The deck opens at `https://docs.google.com/presentation/d/` followed by its ID.",
+                "call": {
+                  "operation": "slidesPresentationsBatchUpdate",
+                  "as": "update",
+                  "args": {
+                    "requests": [
+                      {
+                        "createSlide": {
+                          "objectId": "agenda_slide",
+                          "insertionIndex": 1,
+                          "slideLayoutReference": {
+                            "predefinedLayout": "TITLE_AND_BODY"
+                          },
+                          "placeholderIdMappings": [
+                            {
+                              "layoutPlaceholder": {
+                                "type": "TITLE",
+                                "index": 0
+                              },
+                              "objectId": "agenda_title"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "insertText": {
+                          "objectId": "agenda_title",
+                          "insertionIndex": 0,
+                          "text": "Agenda for the quarter"
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "presentationId": "deck.presentationId"
+                  }
+                },
+                "show": [
+                  "update.presentationId",
+                  "update.replies[0].createSlide.objectId"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "fill-template-text",
+            "title": "Fill in template text safely",
+            "summary": "Replace a marker throughout a deck, applying the edit only if nobody changed the deck since you read it.",
+            "inputs": {
+              "deckId": "1Qm7xTnV4bKpL9sWcZ2eYhR6uFdA3jG8oN5iS0tXvBwE"
+            },
+            "steps": [
+              {
+                "title": "Read the current revision",
+                "body": "The `revisionId` is present only when the user can edit the deck.",
+                "call": {
+                  "operation": "slidesPresentationsGet",
+                  "as": "deck",
+                  "args": {
+                    "fields": "title,revisionId"
+                  },
+                  "bind": {
+                    "presentationId": "deckId"
+                  }
+                },
+                "show": [
+                  "deck.title"
+                ]
+              },
+              {
+                "title": "Replace the marker",
+                "body": "Passing the revision as `writeControl.requiredRevisionId` makes Google reject the edit if the deck changed in between. Copy the deck first if you want to keep the original template.",
+                "call": {
+                  "operation": "slidesPresentationsBatchUpdate",
+                  "as": "update",
+                  "args": {
+                    "requests": [
+                      {
+                        "replaceAllText": {
+                          "containsText": {
+                            "text": "CUSTOMER_NAME",
+                            "matchCase": true
+                          },
+                          "replaceText": "Northwind Traders"
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "presentationId": "deckId",
+                    "writeControl.requiredRevisionId": "deck.revisionId"
+                  }
+                },
+                "show": [
+                  "update.replies[0].replaceAllText.occurrencesChanged"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "preview-first-slide",
+            "title": "Preview a deck's first slide",
+            "summary": "Look up the first slide of a presentation and render a thumbnail of it.",
+            "inputs": {
+              "deckId": "1Qm7xTnV4bKpL9sWcZ2eYhR6uFdA3jG8oN5iS0tXvBwE"
+            },
+            "steps": [
+              {
+                "title": "Find the first slide",
+                "body": "Ask only for slide IDs to keep the response small.",
+                "call": {
+                  "operation": "slidesPresentationsGet",
+                  "as": "deck",
+                  "args": {
+                    "fields": "slides(objectId)"
+                  },
+                  "bind": {
+                    "presentationId": "deckId"
+                  }
+                }
+              },
+              {
+                "title": "Render the thumbnail",
+                "body": "The image URL lasts about 30 minutes and grants access as the requester, so download the image if you need to keep or share it.",
+                "call": {
+                  "operation": "slidesPresentationsPagesGetThumbnail",
+                  "as": "thumbnail",
+                  "args": {
+                    "thumbnailProperties.thumbnailSize": "MEDIUM"
+                  },
+                  "bind": {
+                    "presentationId": "deckId",
+                    "pageObjectId": "deck.slides[0].objectId"
+                  }
+                },
+                "show": [
+                  "thumbnail.contentUrl",
+                  "thumbnail.width"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "dc7c22a8843e79e1e4eb99a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "The Slides API has no pagination. `slidesPresentationsGet` returns the whole presentation at once, so use the `fields` argument to limit it to the parts you need. To browse a user's presentations, query the Google Drive API.",
+        "errors": "Errors use the standard Google format with `code`, `message`, and `status`. A 400 on `slidesPresentationsBatchUpdate` usually names the invalid request, and no part of that batch is applied. A 403 means the user or the granted scope cannot access the file, and a 404 means the presentation or page ID is unknown.",
+        "rateLimits": "Quotas are per minute. Each project gets 3,000 reads and 600 writes, and each user within it gets 600 reads and 60 writes. Thumbnails count as expensive reads, capped at 300 per project and 60 per user. Combining edits in one batch saves write quota. On a 429, retry with truncated exponential backoff.",
+        "webhooks": "The Slides API has no webhooks of its own. Watch the file through Google Drive push notifications, or poll `slidesPresentationsGet` and compare `revisionId` between calls."
+      }
+    },
+    "groups": {
+      "hash": "543d503f5e4b65ce647b6a37",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "presentations",
+            "title": "Presentations",
+            "summary": "Create, read, and edit whole presentations.",
+            "operations": [
+              "slidesPresentationsCreate",
+              "slidesPresentationsGet",
+              "slidesPresentationsBatchUpdate"
+            ]
+          },
+          {
+            "id": "pages",
+            "title": "Pages",
+            "summary": "Read a single page or render it as an image.",
+            "operations": [
+              "slidesPresentationsPagesGet",
+              "slidesPresentationsPagesGetThumbnail"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/slidesPresentationsCreate": {
+      "hash": "02b124586fa2cc6d1d6009f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a blank presentation with the given title.",
+        "notes": "Google ignores any other content in this request. Add slides and text afterward with `slidesPresentationsBatchUpdate`.",
+        "example": {
+          "args": {
+            "title": "Weekly sales review"
+          },
+          "read": [
+            "presentationId",
+            "slides[0].objectId"
+          ]
+        }
+      }
+    },
+    "operations/slidesPresentationsGet": {
+      "hash": "361cbdf6ff543b284b6e06e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the latest version of a presentation, including its slides, layouts, and masters.",
+        "example": {
+          "args": {
+            "presentationId": "1Qm7xTnV4bKpL9sWcZ2eYhR6uFdA3jG8oN5iS0tXvBwE",
+            "fields": "title,slides(objectId)"
+          },
+          "read": [
+            "title",
+            "slides[0].objectId"
+          ]
+        }
+      }
+    },
+    "operations/slidesPresentationsPagesGet": {
+      "hash": "c54c3313a84619873ce911c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the elements and properties of one slide, layout, master, or notes page.",
+        "example": {
+          "args": {
+            "presentationId": "1Qm7xTnV4bKpL9sWcZ2eYhR6uFdA3jG8oN5iS0tXvBwE",
+            "pageObjectId": "agenda_slide"
+          },
+          "read": [
+            "pageType",
+            "pageElements[0].objectId"
+          ]
+        }
+      }
+    },
+    "operations/slidesPresentationsPagesGetThumbnail": {
+      "hash": "400e5323b31fddf1af8cdf0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renders a page as a PNG thumbnail and returns a temporary link to it.",
+        "notes": "Counts against the lower quota for expensive reads. The `contentUrl` lasts 30 minutes by default and carries the requester's access.",
+        "example": {
+          "args": {
+            "presentationId": "1Qm7xTnV4bKpL9sWcZ2eYhR6uFdA3jG8oN5iS0tXvBwE",
+            "pageObjectId": "agenda_slide",
+            "thumbnailProperties.thumbnailSize": "LARGE"
+          },
+          "read": [
+            "contentUrl",
+            "width"
+          ]
+        }
+      }
+    },
+    "operations/slidesPresentationsBatchUpdate": {
+      "hash": "75c4ad4cf1272c8875b21f0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies a list of edits to a presentation as one atomic change.",
+        "notes": "If any request is invalid, none are applied. Replies come back in request order, and each reply is empty when that request returns nothing.",
+        "example": {
+          "args": {
+            "presentationId": "1Qm7xTnV4bKpL9sWcZ2eYhR6uFdA3jG8oN5iS0tXvBwE",
+            "requests": [
+              {
+                "createSlide": {
+                  "slideLayoutReference": {
+                    "predefinedLayout": "SECTION_HEADER"
+                  }
+                }
+              }
+            ]
+          },
+          "read": [
+            "replies[0].createSlide.objectId",
+            "writeControl.requiredRevisionId"
+          ]
+        }
+      }
+    }
+  }
+}

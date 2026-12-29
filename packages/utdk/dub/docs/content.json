@@ -1,0 +1,1580 @@
+{
+  "schemaVersion": 1,
+  "provider": "dub",
+  "units": {
+    "overview": {
+      "hash": "a0924c0b89998de56a7485e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Dub API creates short links, measures clicks and conversions, and runs affiliate and referral programs including partners, commissions, and payouts.",
+        "audience": "Growth engineers, marketers, and platform teams who build link sharing, attribution, or partner programs into their products.",
+        "capabilities": [
+          "Create short links one at a time or in bulk",
+          "Organize links with tags and folders",
+          "Add and manage custom domains",
+          "Track leads and sales attributed to clicks",
+          "Query analytics as totals, time series, or breakdowns",
+          "Enroll partners and issue referral links",
+          "Review commissions, payouts, and bounty submissions"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "87caaf3685ffb7dc045fadc4",
+      "refs": "8c35e8db5d3ff889695ec1f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an API key in your Dub workspace settings under **API Keys** and connect it as this provider's credential.",
+        "call": {
+          "operation": "getLinks",
+          "args": {
+            "pageSize": 5
+          },
+          "description": "Lists a few short links in the workspace.",
+          "read": [
+            "[0].shortLink",
+            "[0].url"
+          ]
+        },
+        "result": "This prints the short URL of the first link in your workspace and the destination it redirects to."
+      }
+    },
+    "authentication": {
+      "hash": "9a226519a0f0e014d6dd818c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Dub uses workspace API keys sent as bearer tokens. A key can have full access, read-only access, or restricted permissions per resource.",
+        "setup": [
+          "Open your Dub workspace and go to **Settings > API Keys**.",
+          "Create a new API key and name it.",
+          "Choose full, restricted, or read-only access for the resources you need.",
+          "Copy the key and store it as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "links.read",
+            "description": "Read short links in the workspace."
+          },
+          {
+            "name": "links.write",
+            "description": "Create, update, and delete short links."
+          },
+          {
+            "name": "analytics.read",
+            "description": "Read analytics and events."
+          },
+          {
+            "name": "domains.write",
+            "description": "Add and manage custom domains."
+          }
+        ],
+        "docsUrl": "https://dub.co/docs/api-reference/tokens"
+      }
+    },
+    "guides": {
+      "hash": "1ed90ad8a0ba9d3b50e0bc33",
+      "refs": "73d0e300e4d1a067133fd956",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "launch-campaign-link",
+            "title": "Launch a tagged campaign link",
+            "summary": "Create a tag, attach it to a new short link, and measure traffic for that tag.",
+            "steps": [
+              {
+                "title": "Create a tag",
+                "body": "Tags group links that belong to one campaign.",
+                "call": {
+                  "operation": "createTag",
+                  "as": "tag",
+                  "args": {
+                    "name": "Spring launch",
+                    "color": "green"
+                  }
+                }
+              },
+              {
+                "title": "Create the link",
+                "body": "Enable conversion tracking if you plan to record leads or sales.",
+                "call": {
+                  "operation": "createLink",
+                  "as": "link",
+                  "args": {
+                    "url": "https://example.com/spring",
+                    "key": "spring27",
+                    "trackConversion": true
+                  },
+                  "bind": {
+                    "tagIds": "tag.id"
+                  }
+                },
+                "show": [
+                  "link.shortLink"
+                ]
+              },
+              {
+                "title": "Measure the campaign",
+                "body": "Totals cover every link that carries the tag.",
+                "call": {
+                  "operation": "retrieveAnalytics",
+                  "as": "stats",
+                  "args": {
+                    "event": "composite",
+                    "groupBy": "count",
+                    "interval": "30d"
+                  },
+                  "bind": {
+                    "tagId": "tag.id"
+                  }
+                },
+                "show": [
+                  "stats.clicks",
+                  "stats.leads"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "track-conversion",
+            "title": "Attribute a signup and a sale",
+            "summary": "Record a lead from a click and later credit a purchase to the same link.",
+            "inputs": {
+              "clickId": "fhKq8Zr2Lw"
+            },
+            "steps": [
+              {
+                "title": "Record the lead",
+                "body": "Send the `dub_id` value captured when the visitor arrived through the short link.",
+                "call": {
+                  "operation": "trackLead",
+                  "as": "lead",
+                  "args": {
+                    "eventName": "Sign up",
+                    "customerExternalId": "user_7342",
+                    "customerEmail": "sam@example.com",
+                    "mode": "wait"
+                  },
+                  "bind": {
+                    "clickId": "clickId"
+                  }
+                },
+                "show": [
+                  "lead.link.shortLink"
+                ]
+              },
+              {
+                "title": "Record the sale",
+                "body": "Amounts are in cents. A stable `invoiceId` prevents double counting.",
+                "call": {
+                  "operation": "trackSale",
+                  "as": "sale",
+                  "args": {
+                    "amount": 4900,
+                    "currency": "usd",
+                    "eventName": "Purchase",
+                    "invoiceId": "inv_20481"
+                  },
+                  "bind": {
+                    "customerExternalId": "lead.customer.externalId"
+                  }
+                },
+                "show": [
+                  "sale.customer.id",
+                  "sale.sale.amount"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "onboard-partner",
+            "title": "Onboard a referral partner",
+            "summary": "Enroll a partner, give them a referral link, and check their results.",
+            "steps": [
+              {
+                "title": "Enroll the partner",
+                "body": "`tenantId` lets you look the partner up by your own user ID.",
+                "call": {
+                  "operation": "createPartner",
+                  "as": "partner",
+                  "args": {
+                    "email": "jordan@example.com",
+                    "name": "Jordan Lee",
+                    "tenantId": "creator_118"
+                  }
+                }
+              },
+              {
+                "title": "Issue a referral link",
+                "body": "Upserting returns the existing link if this partner already has one for the URL.",
+                "call": {
+                  "operation": "upsertPartnerLink",
+                  "as": "link",
+                  "args": {
+                    "url": "https://example.com/pricing",
+                    "key": "jordan"
+                  },
+                  "bind": {
+                    "partnerId": "partner.id"
+                  }
+                },
+                "show": [
+                  "link.shortLink"
+                ]
+              },
+              {
+                "title": "Check performance",
+                "body": "Read the partner's clicks, conversions, and earnings.",
+                "call": {
+                  "operation": "retrievePartnerAnalytics",
+                  "as": "perf",
+                  "args": {
+                    "interval": "30d",
+                    "groupBy": "count"
+                  },
+                  "bind": {
+                    "partnerId": "partner.id"
+                  }
+                },
+                "show": [
+                  "perf.clicks",
+                  "perf.earnings"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "b21d78af23393ba93e67bfb0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists accept `page` and `pageSize`. Links, customers, and messages also support cursor paging with `startingAfter` and `endingBefore`.",
+        "errors": "Errors return an `error` object with a `code`, `message`, and `doc_url`. A 403 usually means the key lacks a permission or the plan lacks the feature, and a 409 means a conflict such as a taken slug.",
+        "rateLimits": "Dub enforces per-minute limits that depend on your plan, with tighter limits for analytics. Watch `X-RateLimit-Remaining` and back off after a 429.",
+        "webhooks": "Configure webhooks in the Dub dashboard to receive link, lead, sale, and partner events. Verify each delivery with the `Dub-Signature` header."
+      }
+    },
+    "groups": {
+      "hash": "8fde837a20049165624dd7d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "links",
+            "title": "Links",
+            "summary": "Create and manage short links and QR codes.",
+            "operations": [
+              "getLinks",
+              "createLink",
+              "getLinksCount",
+              "getLinkInfo",
+              "updateLink",
+              "deleteLink",
+              "bulkCreateLinks",
+              "bulkUpdateLinks",
+              "bulkDeleteLinks",
+              "upsertLink",
+              "getQrCode"
+            ]
+          },
+          {
+            "id": "tags-and-folders",
+            "title": "Tags and folders",
+            "summary": "Organize links into tags and folders.",
+            "operations": [
+              "getTags",
+              "createTag",
+              "updateTag",
+              "deleteTag",
+              "listFolders",
+              "createFolder",
+              "updateFolder",
+              "deleteFolder"
+            ]
+          },
+          {
+            "id": "domains",
+            "title": "Domains",
+            "summary": "Add, configure, and register custom domains.",
+            "operations": [
+              "listDomains",
+              "createDomain",
+              "updateDomain",
+              "deleteDomain",
+              "registerDomain",
+              "checkDomainStatus"
+            ]
+          },
+          {
+            "id": "analytics-and-conversions",
+            "title": "Analytics and conversions",
+            "summary": "Track conversions and query performance.",
+            "operations": [
+              "retrieveAnalytics",
+              "listEvents",
+              "trackLead",
+              "trackSale",
+              "trackOpen"
+            ]
+          },
+          {
+            "id": "customers",
+            "title": "Customers",
+            "summary": "Manage customers attributed through conversions.",
+            "operations": [
+              "getCustomers",
+              "getCustomer",
+              "updateCustomer",
+              "deleteCustomer"
+            ]
+          },
+          {
+            "id": "partners",
+            "title": "Partners",
+            "summary": "Enroll and manage partners and their referral links.",
+            "operations": [
+              "listPartners",
+              "createPartner",
+              "retrievePartnerLinks",
+              "createPartnerLink",
+              "upsertPartnerLink",
+              "retrievePartnerAnalytics",
+              "banPartner",
+              "deactivatePartner",
+              "updatePartnerTags",
+              "updatePartnersGroup",
+              "listNetworkPartners",
+              "unbanPartner",
+              "reactivatePartner",
+              "attributeReferringPartner",
+              "createReferralsEmbedToken"
+            ]
+          },
+          {
+            "id": "applications",
+            "title": "Applications",
+            "summary": "Review applications to your partner program.",
+            "operations": [
+              "listProgramApplications",
+              "approveProgramApplication",
+              "rejectProgramApplication"
+            ]
+          },
+          {
+            "id": "commissions-and-payouts",
+            "title": "Commissions and payouts",
+            "summary": "Manage partner earnings and view payouts.",
+            "operations": [
+              "listCommissions",
+              "createCommission",
+              "updateCommission",
+              "bulkUpdateCommissions",
+              "listPayouts"
+            ]
+          },
+          {
+            "id": "discounts-bounties-and-messages",
+            "title": "Discounts, bounties, and messages",
+            "summary": "Run discount codes, review bounties, and message partners.",
+            "operations": [
+              "listDiscountCodes",
+              "createDiscountCode",
+              "deleteDiscountCode",
+              "listBountySubmissions",
+              "approveBountySubmission",
+              "rejectBountySubmission",
+              "listMessages",
+              "createMessage"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getLinks": {
+      "hash": "3fed062a3468a15905f13a1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists short links in the workspace with optional filters.",
+        "example": {
+          "args": {
+            "domain": "dub.sh",
+            "pageSize": 20
+          },
+          "read": [
+            "[0].id",
+            "[0].shortLink"
+          ]
+        }
+      }
+    },
+    "operations/createLink": {
+      "hash": "1cdc5efd00b446b336f48dfa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a short link for a destination URL.",
+        "notes": "Omit `key` to let Dub generate the slug.",
+        "example": {
+          "args": {
+            "url": "https://example.com/pricing",
+            "key": "pricing27",
+            "utm_source": "newsletter"
+          },
+          "read": [
+            "id",
+            "shortLink"
+          ]
+        }
+      }
+    },
+    "operations/getLinksCount": {
+      "hash": "666811d214d028221d38eb99",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the links in the workspace that match optional filters.",
+        "example": {
+          "args": {
+            "tagNames": "newsletter"
+          }
+        }
+      }
+    },
+    "operations/getLinkInfo": {
+      "hash": "961101c6a8ec2f60c1d9b5c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds one link by ID, external ID, or domain and slug.",
+        "example": {
+          "args": {
+            "domain": "dub.sh",
+            "key": "try"
+          },
+          "read": [
+            "id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/updateLink": {
+      "hash": "247e7832b9ece27ab3764844",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a link's destination or settings.",
+        "notes": "Prefix an external ID with `ext_` to use it as `linkId`.",
+        "example": {
+          "args": {
+            "linkId": "link_1K0B4Q7Y3M8N2P6R",
+            "url": "https://example.com/pricing-2027",
+            "comments": "Updated for new pricing page"
+          },
+          "read": [
+            "shortLink",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/deleteLink": {
+      "hash": "16c168a801c03faa5d85c36f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a short link.",
+        "example": {
+          "args": {
+            "linkId": "link_1K0B4Q7Y3M8N2P6R"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/bulkCreateLinks": {
+      "hash": "0d1350847e6e03ce4f93cfbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates up to 100 short links in one request.",
+        "notes": "Each entry in the result is either a link or an error.",
+        "example": {
+          "args": {
+            "body": [
+              {
+                "url": "https://example.com/pricing"
+              },
+              {
+                "url": "https://example.com/blog"
+              }
+            ]
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateLinks": {
+      "hash": "87ea29b8fb1ee3c5a53abb69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies the same changes to up to 100 links.",
+        "example": {
+          "args": {
+            "linkIds": [
+              "link_1K0B4Q7Y3M8N2P6R",
+              "link_1K0B4R2T9W5X1Z7C"
+            ],
+            "data": {
+              "archived": true
+            }
+          },
+          "read": [
+            "[0].id",
+            "[0].archived"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteLinks": {
+      "hash": "3549d1316e939a6e30500823",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes up to 100 links at once.",
+        "example": {
+          "args": {
+            "linkIds": [
+              "link_1K0B4Q7Y3M8N2P6R",
+              "link_1K0B4R2T9W5X1Z7C"
+            ]
+          },
+          "read": [
+            "deletedCount"
+          ]
+        }
+      }
+    },
+    "operations/upsertLink": {
+      "hash": "2923a4942ff0c63cb6f7b60e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a link, or returns and updates the existing link for the same URL.",
+        "example": {
+          "args": {
+            "url": "https://example.com/pricing",
+            "domain": "dub.sh"
+          },
+          "read": [
+            "id",
+            "shortLink"
+          ]
+        }
+      }
+    },
+    "operations/retrieveAnalytics": {
+      "hash": "b3baecf344ab49d034955a0d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns clicks, leads, and sales as a total, a time series, or a breakdown.",
+        "notes": "The response shape depends on `groupBy`.",
+        "example": {
+          "args": {
+            "event": "clicks",
+            "groupBy": "countries",
+            "interval": "7d"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/listEvents": {
+      "hash": "af6d124e8d9c8b026c8fe3c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists individual click, lead, or sale events.",
+        "example": {
+          "args": {
+            "event": "leads",
+            "linkId": "link_1K0B4Q7Y3M8N2P6R"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getTags": {
+      "hash": "8b7cfae7dab88a1768daf13f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tags in the workspace.",
+        "example": {
+          "args": {
+            "sortBy": "name",
+            "sortOrder": "asc"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createTag": {
+      "hash": "e733f171382952c63e5ecf42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a tag for organizing links.",
+        "example": {
+          "args": {
+            "name": "Newsletter",
+            "color": "blue"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateTag": {
+      "hash": "27a28db7bb27f3cce06f049c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames or recolors a tag.",
+        "example": {
+          "args": {
+            "id": "tag_1KD3M8V0Q6S4H9J2",
+            "color": "purple"
+          },
+          "read": [
+            "name",
+            "color"
+          ]
+        }
+      }
+    },
+    "operations/deleteTag": {
+      "hash": "9a388813946efd7ff17e6a46",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a tag while leaving its links working.",
+        "example": {
+          "args": {
+            "id": "tag_1KD3M8V0Q6S4H9J2"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listFolders": {
+      "hash": "1b080e91a2c0e1c4153aab2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists folders in the workspace.",
+        "example": {
+          "args": {
+            "search": "launch"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createFolder": {
+      "hash": "a0cacf25643da1b752656a5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a folder for links.",
+        "example": {
+          "args": {
+            "name": "Product launches",
+            "accessLevel": "write"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateFolder": {
+      "hash": "279744d698ac72afc5eeb587",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a folder's name, description, or access level.",
+        "example": {
+          "args": {
+            "id": "fold_1KD3N1A5B7C9E2F4",
+            "accessLevel": "read"
+          },
+          "read": [
+            "name",
+            "accessLevel"
+          ]
+        }
+      }
+    },
+    "operations/deleteFolder": {
+      "hash": "98b1e1078ad37dd563845d1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a folder while leaving its links working.",
+        "example": {
+          "args": {
+            "id": "fold_1KD3N1A5B7C9E2F4"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listDomains": {
+      "hash": "ca45031185a83f5172413e29",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the custom domains in the workspace.",
+        "example": {
+          "args": {
+            "archived": false
+          },
+          "read": [
+            "[0].slug",
+            "[0].verified"
+          ]
+        }
+      }
+    },
+    "operations/createDomain": {
+      "hash": "7c847a8bda84ca5197739d26",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom domain to the workspace.",
+        "notes": "Point the domain's DNS at Dub before links on it resolve.",
+        "example": {
+          "args": {
+            "slug": "go.example.com",
+            "notFoundUrl": "https://example.com"
+          },
+          "read": [
+            "slug",
+            "verified"
+          ]
+        }
+      }
+    },
+    "operations/updateDomain": {
+      "hash": "6608995b2d68f27f1a5c7cd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates redirect and other settings for a custom domain.",
+        "example": {
+          "args": {
+            "pathSlug": "go.example.com",
+            "expiredUrl": "https://example.com/expired"
+          },
+          "read": [
+            "slug",
+            "expiredUrl"
+          ]
+        }
+      }
+    },
+    "operations/deleteDomain": {
+      "hash": "c3c4280f0fe746036ed5c7f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a domain and every link on it.",
+        "example": {
+          "args": {
+            "slug": "go.example.com"
+          },
+          "read": [
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/registerDomain": {
+      "hash": "5afd8075e4edccfca9dd34c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a new domain through Dub.",
+        "notes": "Available only on Enterprise plans.",
+        "example": {
+          "args": {
+            "domain": "acmelinks.com"
+          },
+          "read": [
+            "domain",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/checkDomainStatus": {
+      "hash": "e88e0b124919d92bd49e2dca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether domain names are available to buy.",
+        "example": {
+          "args": {
+            "domains": "acmelinks.com"
+          },
+          "read": [
+            "[0].domain",
+            "[0].available"
+          ]
+        }
+      }
+    },
+    "operations/trackLead": {
+      "hash": "e555e0979c0168ab54461977",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a lead conversion for a click on a short link.",
+        "notes": "The click ID comes from the `dub_id` cookie or query value.",
+        "example": {
+          "args": {
+            "clickId": "fhKq8Zr2Lw",
+            "eventName": "Sign Up",
+            "customerExternalId": "user_7342",
+            "customerEmail": "sam@example.com"
+          },
+          "read": [
+            "link.shortLink",
+            "customer.externalId"
+          ]
+        }
+      }
+    },
+    "operations/trackSale": {
+      "hash": "e796b9b183bb5ab141c39f11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a sale for a customer referred by a short link.",
+        "notes": "`amount` is in cents.",
+        "example": {
+          "args": {
+            "customerExternalId": "user_7342",
+            "amount": 4900,
+            "currency": "usd",
+            "invoiceId": "inv_20481"
+          },
+          "read": [
+            "customer.id",
+            "sale.amount"
+          ]
+        }
+      }
+    },
+    "operations/trackOpen": {
+      "hash": "2ce58c9dde2bfd1dcfbb8e82",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records an app open from a Dub deep link.",
+        "example": {
+          "args": {
+            "deepLink": "https://go.example.com/invite"
+          },
+          "read": [
+            "clickId",
+            "link.url"
+          ]
+        }
+      }
+    },
+    "operations/getCustomers": {
+      "hash": "2e4556f41e032925bea76726",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists customers attributed through conversion tracking.",
+        "example": {
+          "args": {
+            "email": "sam@example.com"
+          },
+          "read": [
+            "[0].id",
+            "[0].saleAmount"
+          ]
+        }
+      }
+    },
+    "operations/getCustomer": {
+      "hash": "15fce76605bb1ee9ace7bd0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one customer and their sales totals.",
+        "notes": "Prefix an external ID with `ext_`.",
+        "example": {
+          "args": {
+            "id": "cus_1KE8W2R4T6Y8U0I1",
+            "includeExpandedFields": true
+          },
+          "read": [
+            "email",
+            "sales"
+          ]
+        }
+      }
+    },
+    "operations/updateCustomer": {
+      "hash": "8b65fb01003cb5e8c97dd8d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a customer's profile.",
+        "example": {
+          "args": {
+            "id": "cus_1KE8W2R4T6Y8U0I1",
+            "stripeCustomerId": "cus_Qx7Lm2Np9Rt4"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteCustomer": {
+      "hash": "f9ec47a13fdb5be4820f158b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a customer from the workspace.",
+        "example": {
+          "args": {
+            "id": "cus_1KE8W2R4T6Y8U0I1"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listPartners": {
+      "hash": "48f2c67a8d655d9801dff22a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists partners in your program.",
+        "example": {
+          "args": {
+            "status": "approved",
+            "sortBy": "totalSaleAmount",
+            "sortOrder": "desc"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createPartner": {
+      "hash": "7030c232d92d3e46279f1ded",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enrolls a partner in your program, or returns their existing enrollment.",
+        "example": {
+          "args": {
+            "email": "jordan@example.com",
+            "name": "Jordan Lee",
+            "tenantId": "creator_118"
+          },
+          "read": [
+            "id",
+            "email"
+          ]
+        }
+      }
+    },
+    "operations/retrievePartnerLinks": {
+      "hash": "186322a9f5ae5fd2821d79af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a partner's referral links with performance counts.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5"
+          },
+          "read": [
+            "[0].shortLink",
+            "[0].clicks"
+          ]
+        }
+      }
+    },
+    "operations/createPartnerLink": {
+      "hash": "014991241d56296a2c57a8c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a referral link for an enrolled partner.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+            "url": "https://example.com/pricing",
+            "key": "jordan"
+          },
+          "read": [
+            "id",
+            "shortLink"
+          ]
+        }
+      }
+    },
+    "operations/upsertPartnerLink": {
+      "hash": "fc2b31f5a051ff1a3723138e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or reuses a partner's referral link for a URL.",
+        "example": {
+          "args": {
+            "tenantId": "creator_118",
+            "url": "https://example.com/pricing"
+          },
+          "read": [
+            "id",
+            "shortLink"
+          ]
+        }
+      }
+    },
+    "operations/listNetworkPartners": {
+      "hash": "4307bd2e3ae879e294171d1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists partners from the Dub partner network.",
+        "notes": "The partner network must be enabled for your program.",
+        "example": {
+          "args": {
+            "status": "discover",
+            "platform": "youtube"
+          },
+          "read": [
+            "[0].name",
+            "[0].networkStatus"
+          ]
+        }
+      }
+    },
+    "operations/retrievePartnerAnalytics": {
+      "hash": "3f36d17e4ad3a10920773621",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a partner's clicks, conversions, and earnings.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+            "interval": "30d"
+          },
+          "read": [
+            "clicks",
+            "earnings"
+          ]
+        }
+      }
+    },
+    "operations/banPartner": {
+      "hash": "036745fd84f15a43a86fe9d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bans a partner, disabling their links and canceling their commissions.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+            "reason": "fraud"
+          },
+          "read": [
+            "partnerId"
+          ]
+        }
+      }
+    },
+    "operations/unbanPartner": {
+      "hash": "4d08c1625203009bbce8a227",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts a partner's ban and restores their links and commissions.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5"
+          },
+          "read": [
+            "partnerId"
+          ]
+        }
+      }
+    },
+    "operations/deactivatePartner": {
+      "hash": "f455c8b345a28691f09f8cbe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deactivates a partner and disables their links.",
+        "notes": "Existing commissions and payouts stay intact.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5"
+          },
+          "read": [
+            "partnerId"
+          ]
+        }
+      }
+    },
+    "operations/reactivatePartner": {
+      "hash": "0aa92795780c3afa753aa4ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reactivates a deactivated partner and their links.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5"
+          },
+          "read": [
+            "partnerId"
+          ]
+        }
+      }
+    },
+    "operations/attributeReferringPartner": {
+      "hash": "f30acf924859cae17a2a2d57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Credits one partner with referring another.",
+        "notes": "Both partners must be approved.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2X7C9V1B3N5M8",
+            "referredByPartnerId": "pn_1KF2G4H6J8K0L3Z5"
+          },
+          "read": [
+            "referredByPartnerId"
+          ]
+        }
+      }
+    },
+    "operations/updatePartnerTags": {
+      "hash": "5958c36769586cf76a190802",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds or removes tags on up to 100 partners.",
+        "example": {
+          "args": {
+            "partnerIds": [
+              "pn_1KF2G4H6J8K0L3Z5",
+              "pn_1KF2X7C9V1B3N5M8"
+            ],
+            "addTagIds": [
+              "tag_1KD3M8V0Q6S4H9J2"
+            ]
+          },
+          "read": [
+            "added",
+            "removed"
+          ]
+        }
+      }
+    },
+    "operations/updatePartnersGroup": {
+      "hash": "8cc638eb15f08618223b2814",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves up to 100 partners into another group.",
+        "notes": "Moved partners receive the new group's rewards.",
+        "example": {
+          "args": {
+            "groupId": "grp_1KF5Q1W3E5R7T9Y2",
+            "partnerIds": [
+              "pn_1KF2G4H6J8K0L3Z5"
+            ]
+          },
+          "read": [
+            "count"
+          ]
+        }
+      }
+    },
+    "operations/listProgramApplications": {
+      "hash": "35adc60a83c051b72fe38577",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists applications to your partner program.",
+        "example": {
+          "args": {
+            "status": "pending"
+          },
+          "read": [
+            "[0].id",
+            "[0].partner"
+          ]
+        }
+      }
+    },
+    "operations/approveProgramApplication": {
+      "hash": "c1c77646be593a023d5d87d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves a pending application and enrolls the partner.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+            "groupId": "grp_1KF5Q1W3E5R7T9Y2"
+          },
+          "read": [
+            "partnerId"
+          ]
+        }
+      }
+    },
+    "operations/rejectProgramApplication": {
+      "hash": "41030395ddac7d654618df56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rejects a pending application and notifies the applicant.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+            "rejectionReason": "doesNotMeetRequirements"
+          },
+          "read": [
+            "partnerId"
+          ]
+        }
+      }
+    },
+    "operations/listDiscountCodes": {
+      "hash": "8d626f67c0dfd185ae774007",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists discount codes in your program.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5"
+          },
+          "read": [
+            "[0].code",
+            "[0].linkId"
+          ]
+        }
+      }
+    },
+    "operations/createDiscountCode": {
+      "hash": "e4f5d78a54b421dabbb65397",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a discount code for a partner's link.",
+        "notes": "The partner's group must have a discount assigned.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+            "linkId": "link_1K0B4Q7Y3M8N2P6R",
+            "code": "JORDAN20"
+          },
+          "read": [
+            "id",
+            "code"
+          ]
+        }
+      }
+    },
+    "operations/deleteDiscountCode": {
+      "hash": "357e9e0df6086becae87d705",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a discount code and disables it with the payment provider.",
+        "example": {
+          "args": {
+            "idOrCode": "JORDAN20"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listCommissions": {
+      "hash": "c42c8ab66ff9442e65861485",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists commissions earned in your program.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+            "type": "sale"
+          },
+          "read": [
+            "[0].earnings",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createCommission": {
+      "hash": "fcf5fb4e2ab094ff5dabfb11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a custom, lead, or sale commission for a partner.",
+        "notes": "Commissions are created asynchronously. A negative custom amount is a clawback.",
+        "example": {
+          "args": {
+            "body": {
+              "type": "custom",
+              "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+              "amount": 5000,
+              "description": "Launch bonus"
+            }
+          },
+          "read": [
+            "success",
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/updateCommission": {
+      "hash": "10cc8d11e6c1ee9d46be4248",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adjusts a commission's amount or status.",
+        "example": {
+          "args": {
+            "id": "cm_1KH9A8S6D4F2G0H1",
+            "status": "refunded"
+          },
+          "read": [
+            "status",
+            "earnings"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateCommissions": {
+      "hash": "17e1933be9bc8ebe2b93eed7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the same status on up to 100 commissions.",
+        "example": {
+          "args": {
+            "commissionIds": [
+              "cm_1KH9A8S6D4F2G0H1"
+            ],
+            "status": "canceled"
+          },
+          "read": [
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listPayouts": {
+      "hash": "ebf82afa3b421cd1839f85ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists payouts to partners.",
+        "example": {
+          "args": {
+            "status": "pending"
+          },
+          "read": [
+            "[0].amount",
+            "[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createReferralsEmbedToken": {
+      "hash": "93f5f9a2e7ad46390a81e61d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a short-lived token for embedding a partner's referral dashboard.",
+        "notes": "Enrolls the partner if they are not in the program yet.",
+        "example": {
+          "args": {
+            "tenantId": "creator_118",
+            "partner": {
+              "email": "jordan@example.com",
+              "name": "Jordan Lee"
+            }
+          },
+          "read": [
+            "publicToken",
+            "expires"
+          ]
+        }
+      }
+    },
+    "operations/getQrCode": {
+      "hash": "439e7fd6737da7fc38496482",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a QR code image for a link.",
+        "example": {
+          "args": {
+            "url": "https://dub.sh/try",
+            "size": 400,
+            "format": "svg"
+          }
+        }
+      }
+    },
+    "operations/listBountySubmissions": {
+      "hash": "ffa8c647b0539372880e34e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists submissions to a bounty.",
+        "example": {
+          "args": {
+            "bountyId": "bnty_1KJ1K2L3M4N5P6Q7",
+            "status": "submitted"
+          },
+          "read": [
+            "[0].id",
+            "[0].urls"
+          ]
+        }
+      }
+    },
+    "operations/approveBountySubmission": {
+      "hash": "0d6c7fa509a8b3ecef5394c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves a bounty submission, optionally with a custom reward.",
+        "example": {
+          "args": {
+            "bountyId": "bnty_1KJ1K2L3M4N5P6Q7",
+            "submissionId": "bntys_1KJ2R3S4T5U6V7W8",
+            "rewardAmount": 10000
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/rejectBountySubmission": {
+      "hash": "3e9e96f3d339a9fbfe221aa1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rejects a bounty submission with a reason.",
+        "example": {
+          "args": {
+            "bountyId": "bnty_1KJ1K2L3M4N5P6Q7",
+            "submissionId": "bntys_1KJ2R3S4T5U6V7W8",
+            "rejectionReason": "invalidProof"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listMessages": {
+      "hash": "9f802663fd6e3761143ed49d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists direct messages with partners, newest first.",
+        "example": {
+          "args": {
+            "sourceType": "partner",
+            "unread": true
+          },
+          "read": [
+            "[0].text",
+            "[0].partner"
+          ]
+        }
+      }
+    },
+    "operations/createMessage": {
+      "hash": "14179fd5aced29bba361f07d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a direct message to a partner.",
+        "example": {
+          "args": {
+            "partnerId": "pn_1KF2G4H6J8K0L3Z5",
+            "text": "Thanks for sharing our launch!"
+          },
+          "read": [
+            "id",
+            "createdAt"
+          ]
+        }
+      }
+    }
+  }
+}

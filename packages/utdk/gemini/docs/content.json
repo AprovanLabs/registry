@@ -1,0 +1,1191 @@
+{
+  "schemaVersion": 1,
+  "provider": "gemini",
+  "units": {
+    "overview": {
+      "hash": "b84dfef4826fb61861e00055",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Gemini API gives applications programmatic access to Google's Gemini models for generating content from text, images, audio, video, and documents. This client covers the `generateContent` family of the v1beta API along with embeddings, files, context caches, batch jobs, and File Search.",
+        "audience": "Application developers and AI engineers building assistants, document analysis, search, and large-scale content processing on Gemini.",
+        "capabilities": [
+          "Generate text and multimodal responses in one piece or as a stream",
+          "Attach tools such as function calling, Google Search, and code execution",
+          "Inspect available models and count tokens before sending a prompt",
+          "Create embeddings for semantic search, classification, and clustering",
+          "Run large volumes of requests asynchronously as batch jobs",
+          "Ground answers in your own documents with File Search stores",
+          "Reuse long prompts through explicit context caches on supported models"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "33f2f795d324e9584db9949e",
+      "refs": "bb29f560b54e8859900ebde0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an API key on the [API Keys page](https://aistudio.google.com/apikey) in Google AI Studio and connect it as this provider's credential. A newly created key can take up to a minute to activate.",
+        "call": {
+          "operation": "listModels",
+          "args": {
+            "pageSize": 10
+          },
+          "description": "Lists the first ten models available to your key.",
+          "read": [
+            "models[0].name",
+            "models[0].inputTokenLimit"
+          ]
+        },
+        "result": "This prints the resource name of the first available model, in the form `models/...`, and the maximum number of input tokens that model accepts."
+      }
+    },
+    "authentication": {
+      "hash": "d5ce79f4eb34b8dd2add1e03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests are authenticated with a Gemini API key sent in the `x-goog-api-key` header. Every key belongs to a Google Cloud project, which owns billing, quota, files, caches, and batch jobs. New keys created in Google AI Studio are authorization keys bound to a service account and restricted to the Gemini API.",
+        "setup": [
+          "Sign in to [Google AI Studio](https://aistudio.google.com/apikey) and open the **API Keys** page in the dashboard.",
+          "To use an existing Google Cloud project, import it from the **Projects** page first.",
+          "Select **Create API key**, choose the project, and copy the key.",
+          "Store the key as this provider's credential. Keep it on the server side and out of source control.",
+          "Enable billing on the project in AI Studio when you need paid-tier models or higher limits."
+        ],
+        "scopes": [],
+        "docsUrl": "https://aistudio.google.com/docs/api-key"
+      }
+    },
+    "guides": {
+      "hash": "2a3c4cb24592fbed19bd6d59",
+      "refs": "39fe41c186f0e0690a4edf95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "ask-about-file",
+            "title": "Ask questions about an uploaded file",
+            "summary": "Confirm a model is available, look up an uploaded file, and have Gemini summarize it.",
+            "steps": [
+              {
+                "title": "Resolve the model",
+                "body": "Check that the file will fit within the model's input limit and pick up its full resource name.",
+                "call": {
+                  "operation": "getModel",
+                  "as": "target",
+                  "args": {
+                    "model": "gemini-helium"
+                  }
+                },
+                "show": [
+                  "target.inputTokenLimit"
+                ]
+              },
+              {
+                "title": "Look up the file",
+                "body": "Upload the file through Google's Files API upload endpoint first, then pass its bare ID here. Make sure `state` is `ACTIVE` before continuing.",
+                "call": {
+                  "operation": "getFile",
+                  "as": "file",
+                  "args": {
+                    "file": "q3-earnings-report"
+                  }
+                },
+                "show": [
+                  "file.state"
+                ]
+              },
+              {
+                "title": "Summarize the file",
+                "body": "Reference the file by the `uri` and `mimeType` from its metadata.",
+                "call": {
+                  "operation": "generateContent",
+                  "as": "summary",
+                  "args": {
+                    "contents": [
+                      {
+                        "role": "user",
+                        "parts": [
+                          {
+                            "text": "Summarize the main financial results in this report."
+                          },
+                          {
+                            "fileData": {}
+                          }
+                        ]
+                      }
+                    ],
+                    "pathModel": "gemini-helium"
+                  },
+                  "bind": {
+                    "model": "target.name",
+                    "contents[0].parts[1].fileData.fileUri": "file.uri",
+                    "contents[0].parts[1].fileData.mimeType": "file.mimeType"
+                  }
+                },
+                "show": [
+                  "summary.candidates[0].content.parts[0].text"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "search-knowledge-base",
+            "title": "Answer from a File Search store",
+            "summary": "Find an existing knowledge base and ground an answer in its indexed documents.",
+            "steps": [
+              {
+                "title": "Find a store",
+                "body": "List your project's File Search stores and pick the one to query.",
+                "call": {
+                  "operation": "listFileSearchStores",
+                  "as": "stores",
+                  "args": {
+                    "pageSize": 10
+                  }
+                },
+                "show": [
+                  "stores.fileSearchStores[0].displayName"
+                ]
+              },
+              {
+                "title": "Generate a grounded answer",
+                "body": "Pass the store's full resource name to the `fileSearch` tool and cap how many chunks it retrieves.",
+                "call": {
+                  "operation": "generateContent",
+                  "as": "answer",
+                  "args": {
+                    "pathModel": "gemini-helium",
+                    "model": "models/gemini-helium",
+                    "contents": [
+                      {
+                        "role": "user",
+                        "parts": [
+                          {
+                            "text": "How long do customers have to request a refund?"
+                          }
+                        ]
+                      }
+                    ],
+                    "tools": [
+                      {
+                        "fileSearch": {
+                          "fileSearchStoreNames": [],
+                          "topK": 5
+                        }
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "tools[0].fileSearch.fileSearchStoreNames[0]": "stores.fileSearchStores[0].name"
+                  }
+                },
+                "show": [
+                  "answer.candidates[0].content.parts[0].text"
+                ]
+              },
+              {
+                "title": "Inspect the sources",
+                "body": "Grounding metadata identifies the documents Gemini used for the answer.",
+                "show": [
+                  "answer.candidates[0].groundingMetadata.groundingChunks[0].retrievedContext.title"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "submit-batch-file",
+            "title": "Start a batch job from a JSONL file",
+            "summary": "Resolve a model and an uploaded request file, then queue the file for batch processing.",
+            "steps": [
+              {
+                "title": "Check the input file",
+                "body": "Each line of the uploaded JSONL file holds a `key` and a `request`.",
+                "call": {
+                  "operation": "getFile",
+                  "as": "input",
+                  "args": {
+                    "file": "review-batch-input"
+                  }
+                },
+                "show": [
+                  "input.state"
+                ]
+              },
+              {
+                "title": "Resolve the model",
+                "body": "Fetch the model's full resource name and confirm that it supports batch generation.",
+                "call": {
+                  "operation": "getModel",
+                  "as": "target",
+                  "args": {
+                    "model": "gemini-helium"
+                  }
+                },
+                "show": [
+                  "target.supportedGenerationMethods"
+                ]
+              },
+              {
+                "title": "Queue the job",
+                "body": "Submit once, because repeating this call creates a duplicate job. Keep the returned job name and poll `getBatch` with the part after `batches/`.",
+                "call": {
+                  "operation": "batchGenerateContent",
+                  "as": "job",
+                  "args": {
+                    "model": "gemini-helium",
+                    "batch": {
+                      "displayName": "nightly-review-tagging",
+                      "inputConfig": {}
+                    }
+                  },
+                  "bind": {
+                    "batch.model": "target.name",
+                    "batch.inputConfig.fileName": "input.name"
+                  }
+                },
+                "show": [
+                  "job.name",
+                  "job.metadata.state"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "35fe36fed6f450785c1f1386",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "List operations accept `pageSize` and return a `nextPageToken` when more results exist. Pass that value as `pageToken` on the next call and stop when it is empty or absent. A page can hold fewer items than requested, and the collection field is omitted when there are no results. Maximum page sizes vary: 20 for File Search stores and documents, 100 for files, and 1000 for models and caches.",
+        "errors": "Errors carry an `error` object with a numeric `code`, a `message`, and a canonical `status`. `400 INVALID_ARGUMENT` points to a malformed request, `403 PERMISSION_DENIED` to a blocked key or restricted project, and `404 NOT_FOUND` to a missing model or file. Retry `429 RESOURCE_EXHAUSTED` and `5xx` responses with exponential backoff. A generation call can also succeed without `candidates` when the prompt is blocked; check `promptFeedback` and each candidate's `finishReason`.",
+        "rateLimits": "Limits are measured in requests per minute, input tokens per minute, and requests per day. They apply per project and per model, so extra keys in the same project share one quota. Daily quotas reset at midnight Pacific time. Your usage tier sets the ceilings, and some tiers also enforce a rolling spend limit. Check active limits in Google AI Studio and back off exponentially after a `429` response.",
+        "webhooks": "Gemini can notify your server when batch jobs finish, with events such as `batch.succeeded` and `batch.failed`. Project-wide webhooks are registered through Google's separate WebhookService API, which this client does not include. Deliveries use Standard Webhooks signature headers, and failed deliveries are retried for 24 hours. Without a webhook, poll `getBatch` until the job is done."
+      }
+    },
+    "groups": {
+      "hash": "b20d7994b0d5dc5113ffab85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "generation",
+            "title": "Content generation",
+            "summary": "Generate complete or streamed responses and count input tokens.",
+            "operations": [
+              "generateContent",
+              "streamGenerateContent",
+              "countTokens"
+            ]
+          },
+          {
+            "id": "models",
+            "title": "Models",
+            "summary": "Discover available models and their capabilities.",
+            "operations": [
+              "listModels",
+              "getModel"
+            ]
+          },
+          {
+            "id": "embeddings",
+            "title": "Embeddings",
+            "summary": "Turn content into vectors synchronously.",
+            "operations": [
+              "embedContent",
+              "batchEmbedContents"
+            ]
+          },
+          {
+            "id": "batches",
+            "title": "Batches",
+            "summary": "Queue and track asynchronous generation and embedding jobs.",
+            "operations": [
+              "batchGenerateContent",
+              "asyncBatchEmbedContent",
+              "listBatches",
+              "getBatch",
+              "updateGenerateContentBatch",
+              "updateEmbedContentBatch",
+              "cancelBatch",
+              "deleteBatch"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Inspect, download, and delete files held by the Files API.",
+            "operations": [
+              "listFiles",
+              "getFile",
+              "downloadFile",
+              "deleteFile"
+            ]
+          },
+          {
+            "id": "file-search",
+            "title": "File Search",
+            "summary": "Manage search stores and the documents indexed in them.",
+            "operations": [
+              "createFileSearchStore",
+              "listFileSearchStores",
+              "getFileSearchStore",
+              "deleteFileSearchStore",
+              "importFile",
+              "getFileSearchStoreOperation",
+              "listDocuments",
+              "getDocument",
+              "deleteDocument",
+              "downloadMedia"
+            ]
+          },
+          {
+            "id": "cached-contents",
+            "title": "Cached contents",
+            "summary": "Create and manage explicit context caches.",
+            "operations": [
+              "createCachedContent",
+              "listCachedContents",
+              "getCachedContent",
+              "updateCachedContent",
+              "deleteCachedContent"
+            ]
+          },
+          {
+            "id": "predictions",
+            "title": "Predictions",
+            "summary": "Legacy Imagen and Veo prediction calls and their long-running operations.",
+            "operations": [
+              "predict",
+              "predictLongRunning",
+              "listModelOperations",
+              "getModelOperation"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listBatches": {
+      "hash": "e5a9ffe660057e3a853deefe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent asynchronous batch jobs in your project.",
+        "example": {
+          "args": {
+            "pageSize": 20
+          },
+          "read": [
+            "operations[0].name",
+            "operations[0].metadata.state"
+          ]
+        }
+      }
+    },
+    "operations/getCachedContent": {
+      "hash": "089291d0631a20ac35f6b055",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the metadata, token count, and expiry of one context cache.",
+        "notes": "The cached `contents`, `systemInstruction`, and `tools` are input-only, so the response never includes them.",
+        "example": {
+          "args": {
+            "id": "k7m2p9xq4t1v"
+          },
+          "read": [
+            "expireTime",
+            "usageMetadata.totalTokenCount"
+          ]
+        }
+      }
+    },
+    "operations/updateCachedContent": {
+      "hash": "aac8c6e3442eee0e19c59846",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes how long an existing context cache stays alive.",
+        "notes": "Only the expiration can change. Set either `ttl` or `expireTime`, and pass the same `model` the cache was created for.",
+        "example": {
+          "args": {
+            "id": "k7m2p9xq4t1v",
+            "model": "models/gemini-3.8-flash",
+            "ttl": "7200s",
+            "updateMask": "ttl"
+          },
+          "read": [
+            "expireTime",
+            "updateTime"
+          ]
+        }
+      }
+    },
+    "operations/deleteCachedContent": {
+      "hash": "9cc21ae090d8a296c8a938f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a context cache before it expires.",
+        "example": {
+          "args": {
+            "id": "k7m2p9xq4t1v"
+          }
+        }
+      }
+    },
+    "operations/embedContent": {
+      "hash": "52bdf807046294c0587c6e5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Converts one piece of content into an embedding vector.",
+        "notes": "`pathModel` takes the bare model ID and `model` takes the full `models/...` name. Put embedding options in `embedContentConfig`, because the top-level equivalents are deprecated. `gemini-embedding-2` does not accept `taskType`; describe the task in the prompt.",
+        "example": {
+          "args": {
+            "pathModel": "gemini-embedding-2",
+            "model": "models/gemini-embedding-2",
+            "content": {
+              "parts": [
+                {
+                  "text": "task: search result | query: how to reset a lost password"
+                }
+              ]
+            },
+            "embedContentConfig": {
+              "outputDimensionality": 768
+            }
+          },
+          "read": [
+            "embedding.values"
+          ]
+        }
+      }
+    },
+    "operations/listDocuments": {
+      "hash": "94cb72ed394ebb8ec1c96b0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the documents stored in a File Search store.",
+        "example": {
+          "args": {
+            "fileSearchStore": "supporthandbook-8x2k4m9q",
+            "pageSize": 20
+          },
+          "read": [
+            "documents[0].name",
+            "documents[0].state"
+          ]
+        }
+      }
+    },
+    "operations/countTokens": {
+      "hash": "b88a41ed07a82606b9a19a8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the tokens a model would use for the given input without generating a response.",
+        "example": {
+          "args": {
+            "model": "gemini-helium",
+            "contents": [
+              {
+                "parts": [
+                  {
+                    "text": "Summarize the attached renewal terms in three bullet points."
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "totalTokens"
+          ]
+        }
+      }
+    },
+    "operations/listFiles": {
+      "hash": "58fc550ec5235a27cd275411",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists metadata for the files your project holds in the Files API.",
+        "example": {
+          "args": {
+            "pageSize": 25
+          },
+          "read": [
+            "files[0].name",
+            "files[0].expirationTime"
+          ]
+        }
+      }
+    },
+    "operations/batchEmbedContents": {
+      "hash": "5ac450ed2e97a8a5e311f9ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Embeds several inputs synchronously in a single request.",
+        "notes": "Every request must name the same model as the path. Results come back in the same order as the requests.",
+        "example": {
+          "args": {
+            "model": "gemini-embedding-2",
+            "requests": [
+              {
+                "model": "models/gemini-embedding-2",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "task: clustering | query: The package arrived two days late."
+                    }
+                  ]
+                }
+              },
+              {
+                "model": "models/gemini-embedding-2",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "task: clustering | query: Setup took less than five minutes."
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "read": [
+            "embeddings[0].values",
+            "embeddings[1].values"
+          ]
+        }
+      }
+    },
+    "operations/asyncBatchEmbedContent": {
+      "hash": "0d840d56d08b8b60880ee936",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a batch of embedding requests for asynchronous processing.",
+        "notes": "For bulk workloads that can wait. Poll the returned job with `getBatch`, or use `batchEmbedContents` when you need vectors immediately.",
+        "example": {
+          "args": {
+            "model": "gemini-embedding-2",
+            "batch": {
+              "model": "models/gemini-embedding-2",
+              "displayName": "catalog-embeddings-december",
+              "inputConfig": {
+                "fileName": "files/catalog-embed-input"
+              }
+            }
+          },
+          "read": [
+            "name",
+            "metadata.state"
+          ]
+        }
+      }
+    },
+    "operations/predictLongRunning": {
+      "hash": "5bfcd27744c9b4b63780b0cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a legacy long-running prediction job, historically used for Veo video generation.",
+        "notes": "Deprecated. Google shut down its Veo preview models on the Gemini API in October 2026 and directs new video work to the Interactions API.",
+        "example": {
+          "args": {
+            "model": "veo-3.1-generate-preview",
+            "instances": [
+              {
+                "prompt": "A slow aerial shot over a foggy pine forest at sunrise."
+              }
+            ],
+            "parameters": {
+              "aspectRatio": "16:9"
+            }
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listModels": {
+      "hash": "8d1aceafe3034e10b02ff508",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the models available through the Gemini API.",
+        "notes": "Path arguments such as `pathModel` take only the ID after the `models/` prefix in each returned `name`.",
+        "example": {
+          "args": {
+            "pageSize": 50
+          },
+          "read": [
+            "models[0].name",
+            "models[0].supportedGenerationMethods"
+          ]
+        }
+      }
+    },
+    "operations/batchGenerateContent": {
+      "hash": "beea4f53c6677a51fa40939a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a set of generation requests to run asynchronously at the discounted batch rate.",
+        "notes": "Inline requests suit payloads under 20 MB; larger jobs should use a JSONL file of up to 2 GB through `inputConfig.fileName`. Creation is not idempotent, so a retry queues a second job. Jobs still pending or running after 48 hours expire.",
+        "example": {
+          "args": {
+            "model": "gemini-helium",
+            "batch": {
+              "model": "models/gemini-helium",
+              "displayName": "nightly-review-tagging",
+              "inputConfig": {
+                "requests": {
+                  "requests": [
+                    {
+                      "request": {
+                        "model": "models/gemini-helium",
+                        "contents": [
+                          {
+                            "parts": [
+                              {
+                                "text": "Classify this review as positive or negative: The battery lasts all week."
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      "metadata": {
+                        "key": "review-1042"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "read": [
+            "name",
+            "metadata.state"
+          ]
+        }
+      }
+    },
+    "operations/getDocument": {
+      "hash": "13bf3ac5660d12f5a2a35ec8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the indexing state and metadata of one File Search document.",
+        "example": {
+          "args": {
+            "fileSearchStore": "supporthandbook-8x2k4m9q",
+            "document": "refund-policy-3h7w1n5c"
+          },
+          "read": [
+            "displayName",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/deleteDocument": {
+      "hash": "cf69fc8d5b0bce3b05e4ec1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a document and its indexed chunks from a File Search store.",
+        "notes": "Without `force: true`, deleting a document that still has chunks fails with `FAILED_PRECONDITION`.",
+        "example": {
+          "args": {
+            "fileSearchStore": "supporthandbook-8x2k4m9q",
+            "document": "refund-policy-3h7w1n5c",
+            "force": true
+          }
+        }
+      }
+    },
+    "operations/generateContent": {
+      "hash": "621691d2eacb19486b8c24bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a complete model response to a prompt or conversation.",
+        "notes": "Send the same model twice: `pathModel` as the bare ID and `model` with the `models/` prefix. If the prompt is blocked, `candidates` is absent and `promptFeedback` explains why. Conversation state is client-managed, so resend earlier turns unchanged.",
+        "example": {
+          "args": {
+            "pathModel": "gemini-helium",
+            "model": "models/gemini-helium",
+            "systemInstruction": {
+              "parts": [
+                {
+                  "text": "You write concise release notes for developers."
+                }
+              ]
+            },
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "Announce that CSV exports now support custom date ranges."
+                  }
+                ]
+              }
+            ],
+            "generationConfig": {
+              "thinkingConfig": {
+                "thinkingLevel": "LOW"
+              }
+            }
+          },
+          "read": [
+            "candidates[0].content.parts[0].text",
+            "usageMetadata.totalTokenCount"
+          ]
+        }
+      }
+    },
+    "operations/updateGenerateContentBatch": {
+      "hash": "7342675001731eab5b4af186",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates mutable settings, such as priority, on a generation batch job.",
+        "notes": "Higher `priority` values are processed first. The priority is an integer encoded as a string and may be negative.",
+        "example": {
+          "args": {
+            "generateContentBatch": "5f1k9x3m8q2w7t4n",
+            "model": "models/gemini-helium",
+            "displayName": "nightly-review-tagging",
+            "inputConfig": {
+              "fileName": "files/review-batch-input"
+            },
+            "priority": "10",
+            "updateMask": "priority"
+          },
+          "read": [
+            "priority",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/predict": {
+      "hash": "ee036643c963037056edc7fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a legacy prediction request, historically used for Imagen image generation.",
+        "notes": "Deprecated. The Imagen models that used this method have been shut down on the Gemini API. Google recommends `generateContent` with a current image model.",
+        "example": {
+          "args": {
+            "model": "imagen-4.0-generate-001",
+            "instances": [
+              {
+                "prompt": "A watercolor illustration of a lighthouse on a rocky coast."
+              }
+            ],
+            "parameters": {
+              "sampleCount": 1
+            }
+          },
+          "read": [
+            "predictions"
+          ]
+        }
+      }
+    },
+    "operations/getFileSearchStoreOperation": {
+      "hash": "bd70c673dcc3129a46b5f920",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks progress of a long-running File Search import.",
+        "notes": "Split the `name` returned by `importFile` to get both IDs. Imports started through the direct upload endpoint are tracked under a separate path that this client does not expose.",
+        "example": {
+          "args": {
+            "fileSearchStore": "supporthandbook-8x2k4m9q",
+            "operation": "d4r8t2y6u1i9"
+          },
+          "read": [
+            "done",
+            "response"
+          ]
+        }
+      }
+    },
+    "operations/cancelBatch": {
+      "hash": "6fefd5a3f14c3d86f71ef56f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asks Gemini to stop an in-progress batch job.",
+        "notes": "A cancelled job stops processing new requests and remains visible to `getBatch`.",
+        "example": {
+          "args": {
+            "generateContentBatch": "5f1k9x3m8q2w7t4n"
+          }
+        }
+      }
+    },
+    "operations/getFile": {
+      "hash": "3acb890d3667ed8a312c58a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a file's metadata, processing state, and URI.",
+        "notes": "Wait until `state` is `ACTIVE` before referencing the file in a prompt, especially for video.",
+        "example": {
+          "args": {
+            "file": "q3-earnings-report"
+          },
+          "read": [
+            "state",
+            "uri"
+          ]
+        }
+      }
+    },
+    "operations/deleteFile": {
+      "hash": "30889a05dfef12007820d19c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a file from the Files API.",
+        "example": {
+          "args": {
+            "file": "q3-earnings-report"
+          }
+        }
+      }
+    },
+    "operations/importFile": {
+      "hash": "b7355f13f7064684fcdd11cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports, chunks, and indexes an existing Files API file in a File Search store.",
+        "notes": "Indexing continues after the call returns. Each document can be up to 100 MB and carry at most 20 metadata entries. Embeddings are billed at indexing time.",
+        "example": {
+          "args": {
+            "fileSearchStore": "supporthandbook-8x2k4m9q",
+            "fileName": "files/refund-policy",
+            "customMetadata": [
+              {
+                "key": "department",
+                "stringValue": "billing"
+              }
+            ],
+            "chunkingConfig": {
+              "whiteSpaceConfig": {
+                "maxTokensPerChunk": 200,
+                "maxOverlapTokens": 20
+              }
+            }
+          },
+          "read": [
+            "name",
+            "done"
+          ]
+        }
+      }
+    },
+    "operations/listModelOperations": {
+      "hash": "c29d2c3b94759dbcb4bc5c6f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists long-running operations recorded under a specific model.",
+        "example": {
+          "args": {
+            "model": "veo-3.1-generate-preview",
+            "pageSize": 10
+          },
+          "read": [
+            "operations[0].name",
+            "operations[0].done"
+          ]
+        }
+      }
+    },
+    "operations/getModelOperation": {
+      "hash": "47efd62836bc4f9f5426faad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the latest state of a long-running operation owned by a model.",
+        "example": {
+          "args": {
+            "model": "veo-3.1-generate-preview",
+            "operation": "hx7c2m9v4b1z"
+          },
+          "read": [
+            "done",
+            "response"
+          ]
+        }
+      }
+    },
+    "operations/getModel": {
+      "hash": "be415ab1dde6a2ab3de66001",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a model's token limits and supported generation methods.",
+        "example": {
+          "args": {
+            "model": "gemini-helium"
+          },
+          "read": [
+            "inputTokenLimit",
+            "supportedGenerationMethods"
+          ]
+        }
+      }
+    },
+    "operations/getBatch": {
+      "hash": "0b808339dae9cc3faa9325c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status, progress counts, and any results of a batch job.",
+        "notes": "Works for both generation and embedding batches. When the job finishes, inline output is in `response.inlinedResponses` and file output is named in `response.responsesFile`.",
+        "example": {
+          "args": {
+            "generateContentBatch": "5f1k9x3m8q2w7t4n"
+          },
+          "read": [
+            "metadata.state",
+            "metadata.batchStats"
+          ]
+        }
+      }
+    },
+    "operations/deleteBatch": {
+      "hash": "0e1718ad5f9106728495115f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a batch job from your project.",
+        "notes": "Deleting a running job stops it from processing new requests and removes it from the batch list.",
+        "example": {
+          "args": {
+            "generateContentBatch": "5f1k9x3m8q2w7t4n"
+          }
+        }
+      }
+    },
+    "operations/downloadFile": {
+      "hash": "c63ce5cbfde996cad87155e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the contents of a file produced by the Gemini API.",
+        "notes": "Only generated files, such as batch output, can be downloaded; files you uploaded expose metadata only.",
+        "example": {
+          "args": {
+            "file": "batch-5f1k9x3m8q2w7t4n",
+            "$alt": "media"
+          }
+        }
+      }
+    },
+    "operations/listFileSearchStores": {
+      "hash": "e3b554a995c67366a452e25e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the File Search stores in your project.",
+        "example": {
+          "args": {
+            "pageSize": 20
+          },
+          "read": [
+            "fileSearchStores[0].name",
+            "fileSearchStores[0].displayName"
+          ]
+        }
+      }
+    },
+    "operations/createFileSearchStore": {
+      "hash": "a6fb8565c3909c0cd3d6cfec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty File Search store for retrieval-augmented generation.",
+        "notes": "Indexed data persists until you delete it. Choose `models/gemini-embedding-2` at creation to index images as well as text; the default model is text-only.",
+        "example": {
+          "args": {
+            "displayName": "Support handbook",
+            "embeddingModel": "models/gemini-embedding-2"
+          },
+          "read": [
+            "name",
+            "createTime"
+          ]
+        }
+      }
+    },
+    "operations/getFileSearchStore": {
+      "hash": "c337d85d64cf4e36fbe0b5e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the size and document counts of one File Search store.",
+        "example": {
+          "args": {
+            "fileSearchStore": "supporthandbook-8x2k4m9q"
+          },
+          "read": [
+            "activeDocumentsCount",
+            "failedDocumentsCount"
+          ]
+        }
+      }
+    },
+    "operations/deleteFileSearchStore": {
+      "hash": "861512d88251d7f156c623fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a File Search store.",
+        "notes": "A store that still contains documents can only be deleted with `force: true`, which also removes those documents.",
+        "example": {
+          "args": {
+            "fileSearchStore": "supporthandbook-8x2k4m9q",
+            "force": true
+          }
+        }
+      }
+    },
+    "operations/streamGenerateContent": {
+      "hash": "c319c8d7170b4ae88a483c05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a model response and delivers it in incremental chunks.",
+        "notes": "Accepts the same request as `generateContent`. Join the text from successive chunks to rebuild the full answer.",
+        "example": {
+          "args": {
+            "pathModel": "gemini-helium",
+            "model": "models/gemini-helium",
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "Explain how a heat pump works in one short paragraph."
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "[0].candidates[0].content.parts[0].text"
+          ]
+        }
+      }
+    },
+    "operations/listCachedContents": {
+      "hash": "e08ef7386b28f011525f5630",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the context caches currently held in your project.",
+        "example": {
+          "args": {
+            "pageSize": 20
+          },
+          "read": [
+            "cachedContents[0].name",
+            "cachedContents[0].expireTime"
+          ]
+        }
+      }
+    },
+    "operations/createCachedContent": {
+      "hash": "f12f25c737abc7247e1bc6fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stores reusable prefix content in an explicit context cache.",
+        "notes": "Explicit caching works on Gemini 3 and 2.5 models; Gemini 4 models support only implicit caching. The content must meet the model's minimum token count, can only be reused with the same model, and defaults to a one-hour lifetime.",
+        "example": {
+          "args": {
+            "model": "models/gemini-3.8-flash",
+            "displayName": "Q3 earnings report",
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "fileData": {
+                      "mimeType": "application/pdf",
+                      "fileUri": "https://generativelanguage.googleapis.com/v1beta/files/q3-earnings-report"
+                    }
+                  }
+                ]
+              }
+            ],
+            "ttl": "3600s"
+          },
+          "read": [
+            "name",
+            "expireTime"
+          ]
+        }
+      }
+    },
+    "operations/updateEmbedContentBatch": {
+      "hash": "cc35cf73e7a983730b193e6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates mutable settings, such as priority, on an embedding batch job.",
+        "example": {
+          "args": {
+            "generateContentBatch": "9b4n7c1x6z3v8l2p",
+            "model": "models/gemini-embedding-2",
+            "displayName": "catalog-embeddings-december",
+            "inputConfig": {
+              "fileName": "files/catalog-embed-input"
+            },
+            "priority": "5",
+            "updateMask": "priority"
+          },
+          "read": [
+            "priority",
+            "updateTime"
+          ]
+        }
+      }
+    },
+    "operations/downloadMedia": {
+      "hash": "9fb03198cf34ffbf1ac995cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads an image chunk cited in a multimodal File Search result.",
+        "notes": "Take both IDs from `retrievedContext.mediaId` in a response's grounding chunks. `$alt` set to `media` asks for the raw bytes.",
+        "example": {
+          "args": {
+            "fileSearchStoresId": "supporthandbook-8x2k4m9q",
+            "mediaId": "blob-r5t8y2u4",
+            "$alt": "media"
+          }
+        }
+      }
+    }
+  }
+}

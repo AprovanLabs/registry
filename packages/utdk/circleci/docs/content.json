@@ -1,0 +1,2476 @@
+{
+  "schemaVersion": 1,
+  "provider": "circleci",
+  "units": {
+    "overview": {
+      "hash": "73bb2576501f42120c844fde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The CircleCI API v2 triggers and monitors continuous integration pipelines and manages the projects, shared secrets, and policies around them.",
+        "audience": "DevOps engineers, release managers, and developers who automate builds and track CI health.",
+        "capabilities": [
+          "Trigger pipelines and inspect their configuration",
+          "Rerun, cancel, and approve workflows and jobs",
+          "Analyze workflow success rates, durations, and flaky tests",
+          "Manage project environment variables and shared contexts",
+          "Schedule recurring pipelines",
+          "Enforce config policies on an organization",
+          "Subscribe to pipeline events with webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "66f82b2ae8e040eada820a22",
+      "refs": "bfe4ba23a2a755aa3d6a3814",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a personal API token in CircleCI under **User Settings > Personal API Tokens** and connect it as this provider's credential.",
+        "call": {
+          "operation": "getCurrentUser",
+          "args": {},
+          "description": "Fetches the CircleCI user who owns the token.",
+          "read": [
+            "login",
+            "name"
+          ]
+        },
+        "result": "This prints the login and display name of the user behind the token."
+      }
+    },
+    "authentication": {
+      "hash": "270313794aa205780f668114",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "CircleCI reads an API token from the `Circle-Token` header. A personal token has the same access as the user who created it.",
+        "setup": [
+          "Sign in to CircleCI and open **User Settings**.",
+          "Select **Personal API Tokens** and create a new token.",
+          "Copy the token when it is shown and store it as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://circleci.com/docs/guides/toolkit/managing-api-tokens/"
+      }
+    },
+    "guides": {
+      "hash": "eac38bd8360cdb2d3db1e914",
+      "refs": "4afe009e31894649fbcc2cea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "inspect-latest-build",
+            "title": "Inspect the latest build of a branch",
+            "summary": "Find the newest pipeline on a branch and look at its workflow jobs.",
+            "inputs": {
+              "project": "gh/acme/storefront"
+            },
+            "steps": [
+              {
+                "title": "Find the latest pipeline",
+                "body": "Pipelines are listed newest first.",
+                "call": {
+                  "operation": "listPipelinesForProject",
+                  "as": "pipelines",
+                  "args": {
+                    "branch": "main"
+                  },
+                  "bind": {
+                    "[\"project-slug\"]": "project"
+                  }
+                },
+                "show": [
+                  "pipelines.items[0].number"
+                ]
+              },
+              {
+                "title": "Load its workflows",
+                "body": "Each workflow has an overall status.",
+                "call": {
+                  "operation": "listWorkflowsByPipelineId",
+                  "as": "workflows",
+                  "args": {},
+                  "bind": {
+                    "[\"pipeline-id\"]": "pipelines.items[0].id"
+                  }
+                },
+                "show": [
+                  "workflows.items[0].status"
+                ]
+              },
+              {
+                "title": "List the jobs",
+                "body": "See which jobs ran and how each one ended.",
+                "call": {
+                  "operation": "listWorkflowJobs",
+                  "as": "jobs",
+                  "args": {},
+                  "bind": {
+                    "id": "workflows.items[0].id"
+                  }
+                },
+                "show": [
+                  "jobs.items[0].name",
+                  "jobs.items[0].status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "rerun-failed-jobs",
+            "title": "Trigger a pipeline and rerun failures",
+            "summary": "Start a pipeline, then retry only the jobs that failed.",
+            "inputs": {
+              "project": "gh/acme/storefront"
+            },
+            "steps": [
+              {
+                "title": "Trigger a pipeline",
+                "body": "Use a branch that exists in the repository.",
+                "call": {
+                  "operation": "triggerPipeline",
+                  "as": "pipeline",
+                  "args": {
+                    "branch": "main"
+                  },
+                  "bind": {
+                    "[\"project-slug\"]": "project"
+                  }
+                },
+                "show": [
+                  "pipeline.id"
+                ]
+              },
+              {
+                "title": "Find its workflow",
+                "body": "Workflows appear shortly after the pipeline is created.",
+                "call": {
+                  "operation": "listWorkflowsByPipelineId",
+                  "as": "workflows",
+                  "args": {},
+                  "bind": {
+                    "[\"pipeline-id\"]": "pipeline.id"
+                  }
+                },
+                "show": [
+                  "workflows.items[0].status"
+                ]
+              },
+              {
+                "title": "Rerun from failure",
+                "body": "Once the workflow has failed, this starts a new workflow from the failed jobs.",
+                "call": {
+                  "operation": "rerunWorkflow",
+                  "as": "retry",
+                  "args": {
+                    "from_failed": true
+                  },
+                  "bind": {
+                    "id": "workflows.items[0].id"
+                  }
+                },
+                "show": [
+                  "retry.workflow_id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "shared-context",
+            "title": "Add a variable to a shared context",
+            "summary": "Find a context in your organization, store a variable, and restrict where it applies.",
+            "steps": [
+              {
+                "title": "Find a context",
+                "body": "Contexts hold variables that several projects can share.",
+                "call": {
+                  "operation": "listContexts",
+                  "as": "contexts",
+                  "args": {
+                    "owner-slug": "gh/acme"
+                  }
+                },
+                "show": [
+                  "contexts.items[0].name"
+                ]
+              },
+              {
+                "title": "Store a variable",
+                "body": "CircleCI never returns the stored value.",
+                "call": {
+                  "operation": "addEnvironmentVariableToContext",
+                  "as": "variable",
+                  "args": {
+                    "env_var_name": "DEPLOY_REGION",
+                    "value": "us-east-1"
+                  },
+                  "bind": {
+                    "context_id": "contexts.items[0].id"
+                  }
+                },
+                "show": [
+                  "variable.created_at"
+                ]
+              },
+              {
+                "title": "Restrict usage",
+                "body": "Allow the context only for pipelines on the main branch.",
+                "call": {
+                  "operation": "createContextRestriction",
+                  "as": "rule",
+                  "args": {
+                    "restriction_type": "expression",
+                    "restriction_value": "pipeline.git.branch == \"main\""
+                  },
+                  "bind": {
+                    "context_id": "contexts.items[0].id"
+                  }
+                },
+                "show": [
+                  "rule.id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "3f80ba37d2518bda422802a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Paginated lists return `items` and `next_page_token`. Pass that value as `page-token` until it comes back `null`.",
+        "errors": "Errors carry an HTTP status and a `message`. Missing resources and resources your token cannot see both return 404.",
+        "rateLimits": "CircleCI applies rate limits per user and endpoint. After a 429, wait for the `Retry-After` interval before retrying.",
+        "webhooks": "Outbound webhooks notify your endpoint when a workflow or job completes. Register one for a project with `createWebhook` and verify the `circleci-signature` header."
+      }
+    },
+    "groups": {
+      "hash": "f9b3ee5f464e2df8208ad9d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "pipelines",
+            "title": "Pipelines",
+            "summary": "Trigger pipelines and read their configuration.",
+            "operations": [
+              "listPipelines",
+              "continuePipeline",
+              "getPipelineById",
+              "getPipelineConfigById",
+              "listPipelinesForProject",
+              "triggerPipeline",
+              "listMyPipelines",
+              "getPipelineByNumber",
+              "triggerPipelineRun",
+              "getPipelineValuesById"
+            ]
+          },
+          {
+            "id": "workflows-and-jobs",
+            "title": "Workflows and jobs",
+            "summary": "Inspect, rerun, approve, and cancel workflows and jobs.",
+            "operations": [
+              "cancelJobByJobId",
+              "listWorkflowsByPipelineId",
+              "cancelJobByJobNumber",
+              "approvePendingApprovalJobById",
+              "cancelWorkflow",
+              "listWorkflowJobs",
+              "rerunWorkflow",
+              "getWorkflowById",
+              "getJob"
+            ]
+          },
+          {
+            "id": "pipeline-definitions",
+            "title": "Pipeline definitions",
+            "summary": "Configure pipeline definitions and their triggers.",
+            "operations": [
+              "listPipelineDefinitions",
+              "createPipelineDefinition",
+              "getPipelineDefinition",
+              "updatePipelineDefinition",
+              "deletePipelineDefinition",
+              "listPipelineDefinitionTriggers",
+              "createTrigger",
+              "getTrigger",
+              "updateTrigger",
+              "deleteTrigger"
+            ]
+          },
+          {
+            "id": "schedules",
+            "title": "Schedules",
+            "summary": "Run pipelines on a recurring schedule.",
+            "operations": [
+              "listSchedulesForProject",
+              "createSchedule",
+              "getScheduleById",
+              "updateSchedule",
+              "deleteScheduleById"
+            ]
+          },
+          {
+            "id": "insights",
+            "title": "Insights",
+            "summary": "Measure CI performance and test health.",
+            "operations": [
+              "getProjectWorkflowsPageData",
+              "getProjectWorkflowsPageDataByFilters",
+              "getJobTimeseries",
+              "getOrgSummaryData",
+              "getAllInsightsBranches",
+              "getFlakyTests",
+              "getProjectWorkflowMetrics",
+              "getProjectWorkflowRuns",
+              "getProjectWorkflowJobMetrics",
+              "getWorkflowSummary",
+              "getProjectWorkflowTestMetrics"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Manage projects, settings, checkout keys, and variables.",
+            "operations": [
+              "createProject",
+              "getProjectBySlug",
+              "deleteProjectBySlug",
+              "listCheckoutKeys",
+              "createCheckoutKey",
+              "getCheckoutKey",
+              "deleteCheckoutKey",
+              "listEnvVars",
+              "createEnvVar",
+              "getEnvVar",
+              "deleteEnvVar",
+              "getProjectSettings",
+              "patchProjectSettings"
+            ]
+          },
+          {
+            "id": "contexts",
+            "title": "Contexts",
+            "summary": "Share environment variables across projects.",
+            "operations": [
+              "listContexts",
+              "createContext",
+              "getContext",
+              "deleteContext",
+              "listEnvironmentVariablesFromContext",
+              "addEnvironmentVariableToContext",
+              "deleteEnvironmentVariableFromContext",
+              "getContextRestrictions",
+              "createContextRestriction",
+              "deleteContextRestriction"
+            ]
+          },
+          {
+            "id": "policies",
+            "title": "Policies",
+            "summary": "Enforce config policies and review decisions.",
+            "operations": [
+              "getDecisionLogs",
+              "makeDecision",
+              "getDecisionSettings",
+              "setDecisionSettings",
+              "getDecisionLog",
+              "getDecisionLogPolicyBundle",
+              "getPolicyBundle",
+              "createPolicyBundle",
+              "getPolicyDocument"
+            ]
+          },
+          {
+            "id": "oidc-claims",
+            "title": "OIDC claims",
+            "summary": "Customize claims in OIDC identity tokens.",
+            "operations": [
+              "getOrgClaims",
+              "patchOrgClaims",
+              "deleteOrgClaims",
+              "getProjectClaims",
+              "patchProjectClaims",
+              "deleteProjectClaims"
+            ]
+          },
+          {
+            "id": "deploys",
+            "title": "Deploys",
+            "summary": "Track deploy environments and components and roll back releases.",
+            "operations": [
+              "rollbackProject",
+              "listEnvironments",
+              "getEnvironment",
+              "listComponents",
+              "getComponent",
+              "listComponentVersions"
+            ]
+          },
+          {
+            "id": "webhooks-and-telemetry",
+            "title": "Webhooks and telemetry",
+            "summary": "Send events to webhooks and OpenTelemetry exporters.",
+            "operations": [
+              "getWebhooks",
+              "createWebhook",
+              "getWebhookById",
+              "updateWebhook",
+              "deleteWebhook",
+              "listOtelExporters",
+              "createOtelExporter",
+              "deleteOtelExporter"
+            ]
+          },
+          {
+            "id": "organizations-and-users",
+            "title": "Organizations and users",
+            "summary": "Manage organizations, groups, usage, and user lookups.",
+            "operations": [
+              "getCurrentUser",
+              "getCollaborations",
+              "createOrganization",
+              "getOrganization",
+              "deleteOrganization",
+              "listUrlOrbAllowListEntries",
+              "createUrlOrbAllowListEntry",
+              "removeUrlOrbAllowListEntry",
+              "getUser",
+              "getOrganizationGroups",
+              "createOrganizationGroup",
+              "getGroup",
+              "deleteGroup",
+              "createUsageExport",
+              "getUsageExport"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getProjectWorkflowsPageData": {
+      "hash": "71b4b56160ec568a9a1a57c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project's workflow metrics and trends.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "reporting-window": "last-30-days"
+          },
+          "read": [
+            "project_data",
+            "all_branches"
+          ]
+        }
+      }
+    },
+    "operations/getProjectWorkflowsPageDataByFilters": {
+      "hash": "48277a1c6e224736faaf9e69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project's workflow metrics for filters sent in the request body.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "reporting-window": "last-7-days",
+            "branches": [
+              "main"
+            ]
+          },
+          "read": [
+            "project_workflow_data"
+          ]
+        }
+      }
+    },
+    "operations/getJobTimeseries": {
+      "hash": "eb1d7c39d16126a74071dcf9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns job metrics over time for a workflow.",
+        "example": {
+          "args": {
+            "workflow-name": "build-and-test",
+            "project-slug": "gh/acme/storefront",
+            "branch": "main",
+            "granularity": "daily"
+          },
+          "read": [
+            "items[0]"
+          ]
+        }
+      }
+    },
+    "operations/getOrgSummaryData": {
+      "hash": "a38ec474a1a2a03a9fd803ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns aggregated CI metrics and trends for an organization.",
+        "example": {
+          "args": {
+            "org-slug": "gh/acme",
+            "reporting-window": "last-30-days"
+          },
+          "read": [
+            "org_data.metrics",
+            "all_projects"
+          ]
+        }
+      }
+    },
+    "operations/getAllInsightsBranches": {
+      "hash": "4e9d1a5f4b68acec6e6ad2ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the branches of a project that have Insights data.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront"
+          },
+          "read": [
+            "branches"
+          ]
+        }
+      }
+    },
+    "operations/getFlakyTests": {
+      "hash": "911df00dcc87a43c4838321b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists tests that CircleCI detected as flaky in a project.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront"
+          },
+          "read": [
+            "[\"total-flaky-tests\"]",
+            "[\"flaky-tests\"][0][\"test-name\"]"
+          ]
+        }
+      }
+    },
+    "operations/getProjectWorkflowMetrics": {
+      "hash": "e51113d0f8d968aff50c69a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes duration, success rate, and credits for each workflow.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "branch": "main"
+          },
+          "read": [
+            "items[0].name",
+            "items[0].metrics.success_rate"
+          ]
+        }
+      }
+    },
+    "operations/getProjectWorkflowRuns": {
+      "hash": "dba97302342e88bf0d707459",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent runs of a workflow.",
+        "notes": "Runs go back at most 90 days.",
+        "example": {
+          "args": {
+            "workflow-name": "build-and-test",
+            "project-slug": "gh/acme/storefront",
+            "branch": "main"
+          },
+          "read": [
+            "items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getProjectWorkflowJobMetrics": {
+      "hash": "3fcb9bc36955f24008359878",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes metrics for each job in a workflow.",
+        "example": {
+          "args": {
+            "workflow-name": "build-and-test",
+            "project-slug": "gh/acme/storefront",
+            "branch": "main"
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getWorkflowSummary": {
+      "hash": "9d94884c418400cec7fa1347",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metrics and trends for one workflow.",
+        "example": {
+          "args": {
+            "workflow-name": "build-and-test",
+            "project-slug": "gh/acme/storefront",
+            "branch": "main"
+          },
+          "read": [
+            "metrics.success_rate",
+            "metrics.total_credits_used"
+          ]
+        }
+      }
+    },
+    "operations/getProjectWorkflowTestMetrics": {
+      "hash": "11325ee709145a770e56aff5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the most frequently failing and slowest tests in a workflow.",
+        "example": {
+          "args": {
+            "workflow-name": "build-and-test",
+            "project-slug": "gh/acme/storefront",
+            "branch": "main"
+          },
+          "read": [
+            "most_failed_tests[0]",
+            "slowest_tests[0]"
+          ]
+        }
+      }
+    },
+    "operations/cancelJobByJobId": {
+      "hash": "17a01413ff115e4ca75012dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a running job by its ID.",
+        "example": {
+          "args": {
+            "job-id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentUser": {
+      "hash": "e38a2af2572281e32d637441",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the user who owns the API token.",
+        "example": {
+          "args": {},
+          "read": [
+            "login",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getCollaborations": {
+      "hash": "e07e9becca17f029daef539c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations the current user belongs to.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].slug",
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createOrganization": {
+      "hash": "fa1c52a645b620748bccc751",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new organization.",
+        "example": {
+          "args": {
+            "name": "acme-labs",
+            "vcs_type": "circleci"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/getOrganization": {
+      "hash": "41fc92ac8b00254d36aa5812",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an organization by slug or ID.",
+        "example": {
+          "args": {
+            "org-slug-or-id": "gh/acme"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrganization": {
+      "hash": "566b15578b3abbdf4f9da523",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an organization and all of its projects.",
+        "notes": "The projects and their data are removed permanently.",
+        "example": {
+          "args": {
+            "org-slug-or-id": "gh/acme-sandbox"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/createProject": {
+      "hash": "3327a76c78a272799c72206d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project inside an organization.",
+        "example": {
+          "args": {
+            "org-slug-or-id": "gh/acme",
+            "name": "billing-service"
+          },
+          "read": [
+            "id",
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/listUrlOrbAllowListEntries": {
+      "hash": "15e50d6ff8e8151e1a95b348",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the URL prefixes allowed for URL orbs.",
+        "example": {
+          "args": {
+            "org-slug-or-id": "gh/acme"
+          },
+          "read": [
+            "items[0].prefix"
+          ]
+        }
+      }
+    },
+    "operations/createUrlOrbAllowListEntry": {
+      "hash": "70a74dca616e225045f83a39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Allows URL orbs from a URL prefix.",
+        "example": {
+          "args": {
+            "org-slug-or-id": "gh/acme",
+            "name": "Shared orbs",
+            "prefix": "https://raw.githubusercontent.com/acme/orbs/",
+            "auth": "none"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/removeUrlOrbAllowListEntry": {
+      "hash": "db111ac811b4e236f102298e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an entry from the URL orb allow list.",
+        "example": {
+          "args": {
+            "org-slug-or-id": "gh/acme",
+            "allow-list-entry-id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listPipelines": {
+      "hash": "60b7386e457c54c8d206ca03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent pipelines across projects you follow.",
+        "example": {
+          "args": {
+            "mine": true
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/continuePipeline": {
+      "hash": "066bab8416f09e4358558d87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Continues a pipeline from its setup job with generated configuration.",
+        "notes": "The continuation key is exposed to setup jobs as `CIRCLE_CONTINUATION_KEY`.",
+        "example": {
+          "args": {
+            "continuation-key": "example-continuation-key",
+            "configuration": "version: 2.1\njobs:\n  build:\n    docker: [{image: cimg/node:22.0}]\n    steps: [checkout]\n"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getPipelineById": {
+      "hash": "6f49dec7963160147660e4c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one pipeline by ID.",
+        "example": {
+          "args": {
+            "pipeline-id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "state",
+            "number"
+          ]
+        }
+      }
+    },
+    "operations/getPipelineConfigById": {
+      "hash": "b24b20c4060e08c45412abd1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the source and compiled configuration of a pipeline.",
+        "example": {
+          "args": {
+            "pipeline-id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "compiled"
+          ]
+        }
+      }
+    },
+    "operations/listWorkflowsByPipelineId": {
+      "hash": "64cd143409a06825b09ec529",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workflows in a pipeline.",
+        "example": {
+          "args": {
+            "pipeline-id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "items[0].name",
+            "items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getProjectBySlug": {
+      "hash": "b4227f52afc17ffbc82e4fd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project by its slug.",
+        "notes": "Slugs take the form `vcs/org/repo`, such as `gh/acme/storefront`.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectBySlug": {
+      "hash": "377fce8051a1ce40913ebbe9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project from CircleCI.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/old-site"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listCheckoutKeys": {
+      "hash": "a60e13274feb98799097b48b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SSH checkout keys for a project.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "digest": "sha256"
+          },
+          "read": [
+            "items[0].fingerprint"
+          ]
+        }
+      }
+    },
+    "operations/createCheckoutKey": {
+      "hash": "4df962e379b8d54a48766931",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a deploy key or user key for checking out code.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "type": "deploy-key"
+          },
+          "read": [
+            "fingerprint"
+          ]
+        }
+      }
+    },
+    "operations/getCheckoutKey": {
+      "hash": "1adcd59eac6a50893064aa57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one checkout key by fingerprint.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "fingerprint": "cc:44:44:fc:44:c5:44:8e:00:44:44:26:44:9d:d2:fc"
+          },
+          "read": [
+            "type",
+            "preferred"
+          ]
+        }
+      }
+    },
+    "operations/deleteCheckoutKey": {
+      "hash": "04e38cba785f38401ae561db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a checkout key.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "fingerprint": "cc:44:44:fc:44:c5:44:8e:00:44:44:26:44:9d:d2:fc"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listEnvVars": {
+      "hash": "778ad4d82827d325ba23746d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a project's environment variables with masked values.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront"
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createEnvVar": {
+      "hash": "d754f40588da4e9a8cc1a678",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an environment variable to a project.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "name": "NODE_ENV",
+            "value": "production"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getEnvVar": {
+      "hash": "046e8ed51ee685d9e0d0a796",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the masked value of one project variable.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "name": "NODE_ENV"
+          },
+          "read": [
+            "value"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvVar": {
+      "hash": "9faf615b2e703786137f39a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a project environment variable.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "name": "NODE_ENV"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/cancelJobByJobNumber": {
+      "hash": "be67af38c0d911543948c7fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a job by its project job number.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "job-number": 1842
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listPipelinesForProject": {
+      "hash": "3dafcfd1451f4a14856cc3f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists pipelines for a project, newest first.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "branch": "main"
+          },
+          "read": [
+            "items[0].number"
+          ]
+        }
+      }
+    },
+    "operations/triggerPipeline": {
+      "hash": "a8060353424fbc2d4ea5e845",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a new pipeline on a branch or tag.",
+        "notes": "Superseded by `triggerPipelineRun`, which also supports GitHub App and GitLab projects.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "branch": "main",
+            "parameters": {
+              "run_integration": "true"
+            }
+          },
+          "read": [
+            "id",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/listMyPipelines": {
+      "hash": "a9478abfeae3128569bed730",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the pipelines you triggered in a project.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront"
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getPipelineByNumber": {
+      "hash": "13313f65dcb13d555dcc6878",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a pipeline by its number within a project.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "pipeline-number": 512
+          },
+          "read": [
+            "id",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/listSchedulesForProject": {
+      "hash": "aa762da589de0ec4640f9149",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists scheduled pipelines for a project.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront"
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createSchedule": {
+      "hash": "fcbb4eb0376f0ad539bef35d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules recurring pipelines on a timetable.",
+        "notes": "Timetable hours are in UTC.",
+        "example": {
+          "args": {
+            "project-slug": "gh/acme/storefront",
+            "name": "nightly",
+            "attribution-actor": "system",
+            "timetable": {
+              "per-hour": 1,
+              "hours-of-day": [
+                2
+              ],
+              "days-of-week": [
+                "MON",
+                "TUE",
+                "WED",
+                "THU",
+                "FRI"
+              ]
+            },
+            "parameters": {
+              "branch": "main"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getScheduleById": {
+      "hash": "2a9ffcf4ef27bb7bbcab397a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one schedule.",
+        "example": {
+          "args": {
+            "schedule-id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "name",
+            "timetable"
+          ]
+        }
+      }
+    },
+    "operations/updateSchedule": {
+      "hash": "60be7d12d3f01dde16e420e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a schedule's name, description, or timetable.",
+        "example": {
+          "args": {
+            "schedule-id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "timetable": {
+              "per-hour": 1,
+              "hours-of-day": [
+                3
+              ],
+              "days-of-week": [
+                "MON"
+              ]
+            }
+          },
+          "read": [
+            "timetable"
+          ]
+        }
+      }
+    },
+    "operations/deleteScheduleById": {
+      "hash": "5214f997a3bcb1b7b9d2bc9d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a schedule.",
+        "example": {
+          "args": {
+            "schedule-id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "a54c176833bcadcf077246cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns basic public information about a user.",
+        "example": {
+          "args": {
+            "id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "login",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/approvePendingApprovalJobById": {
+      "hash": "1a301cc96a16aa6b8f83e7b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves a pending approval job so the workflow can continue.",
+        "notes": "The approval request ID comes from `listWorkflowJobs`.",
+        "example": {
+          "args": {
+            "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "approval_request_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/cancelWorkflow": {
+      "hash": "28beb5a2a7e2bb834b89ce8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a running workflow.",
+        "example": {
+          "args": {
+            "id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listWorkflowJobs": {
+      "hash": "1ecc7369a013970daf6a376d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the jobs in a workflow.",
+        "example": {
+          "args": {
+            "id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "items[0].name",
+            "items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/rerunWorkflow": {
+      "hash": "37a62c9c50cf32b32c958952",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reruns a whole workflow, its failed jobs, or selected jobs.",
+        "example": {
+          "args": {
+            "id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "from_failed": true
+          },
+          "read": [
+            "workflow_id"
+          ]
+        }
+      }
+    },
+    "operations/getOrgClaims": {
+      "hash": "a23dacdbd07979b68f7ac8e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns organization-level custom OIDC claims.",
+        "example": {
+          "args": {
+            "orgID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          },
+          "read": [
+            "audience",
+            "ttl"
+          ]
+        }
+      }
+    },
+    "operations/patchOrgClaims": {
+      "hash": "4cd53053d0534d79bd6c0a8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the audience or lifetime of OIDC tokens for an organization.",
+        "example": {
+          "args": {
+            "orgID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "audience": [
+              "sts.amazonaws.com"
+            ],
+            "ttl": "30m"
+          },
+          "read": [
+            "audience",
+            "ttl"
+          ]
+        }
+      }
+    },
+    "operations/deleteOrgClaims": {
+      "hash": "405c81246485c4370cbc0fec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes organization-level OIDC claims.",
+        "example": {
+          "args": {
+            "orgID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "claims": "audience,ttl"
+          },
+          "read": [
+            "audience"
+          ]
+        }
+      }
+    },
+    "operations/getProjectClaims": {
+      "hash": "1907eec3f90d6207f7faadfb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns project-level custom OIDC claims.",
+        "example": {
+          "args": {
+            "projectID": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "orgID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          },
+          "read": [
+            "audience",
+            "ttl"
+          ]
+        }
+      }
+    },
+    "operations/patchProjectClaims": {
+      "hash": "61eb16aaa66bd39e23a7464b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overrides OIDC claims for one project.",
+        "example": {
+          "args": {
+            "projectID": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "orgID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "ttl": "15m"
+          },
+          "read": [
+            "ttl"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectClaims": {
+      "hash": "2533f7525ea337556bb2c62b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes project-level OIDC claims.",
+        "example": {
+          "args": {
+            "projectID": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "orgID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "claims": "ttl"
+          },
+          "read": [
+            "ttl"
+          ]
+        }
+      }
+    },
+    "operations/getDecisionLogs": {
+      "hash": "dbd62a45eeb32a6668755f71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recorded config policy decisions.",
+        "example": {
+          "args": {
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "status": "HARD_FAIL",
+            "branch": "main"
+          },
+          "read": [
+            "[0].id",
+            "[0].decision"
+          ]
+        }
+      }
+    },
+    "operations/makeDecision": {
+      "hash": "89353db7b9196df74ca4be14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Evaluates a configuration against the organization's policies.",
+        "example": {
+          "args": {
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "input": "version: 2.1\njobs:\n  build:\n    docker: [{image: cimg/node:22.0}]\n    steps: [checkout]\n",
+            "metadata": {
+              "vcs": {
+                "branch": "main"
+              }
+            }
+          },
+          "read": [
+            "status",
+            "hard_failures"
+          ]
+        }
+      }
+    },
+    "operations/getDecisionSettings": {
+      "hash": "4d0ebd3f298efb1293bb5bef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether policy evaluation is enabled.",
+        "example": {
+          "args": {
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          },
+          "read": [
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/setDecisionSettings": {
+      "hash": "0e74f981fb4e9740c3fddd80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns policy evaluation on or off.",
+        "example": {
+          "args": {
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "enabled": true
+          },
+          "read": [
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/getDecisionLog": {
+      "hash": "3eebedadc02cb3e18ed076c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one recorded policy decision.",
+        "example": {
+          "args": {
+            "decisionID": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          },
+          "read": [
+            "decision",
+            "time_taken_ms"
+          ]
+        }
+      }
+    },
+    "operations/getDecisionLogPolicyBundle": {
+      "hash": "b690834c91864654172af056",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the policies used for a recorded decision.",
+        "example": {
+          "args": {
+            "decisionID": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          }
+        }
+      }
+    },
+    "operations/getPolicyBundle": {
+      "hash": "7d3fd89b45de32b651adceac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current config policy bundle.",
+        "example": {
+          "args": {
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          }
+        }
+      }
+    },
+    "operations/createPolicyBundle": {
+      "hash": "e48b6f9f42c4e80349fa73b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the organization's config policy bundle.",
+        "notes": "`dry` previews the changes without saving.",
+        "example": {
+          "args": {
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "policies": {
+              "orb_policy": "package org\n\npolicy_name[\"orb_policy\"]\n"
+            },
+            "dry": true
+          },
+          "read": [
+            "created",
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/getPolicyDocument": {
+      "hash": "4d8cc4d052f5ed33d8b96f55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one policy document.",
+        "example": {
+          "args": {
+            "context": "config",
+            "ownerID": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "policyName": "orb_policy"
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/listContexts": {
+      "hash": "628dc0581b0e7289cec30c66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contexts owned by an organization.",
+        "example": {
+          "args": {
+            "owner-slug": "gh/acme"
+          },
+          "read": [
+            "items[0].id",
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createContext": {
+      "hash": "7780a65f3c7abdf20894d97a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty context in an organization to share environment variables across projects.",
+        "notes": "Identify the owner by `slug` or by its UUID `id`. Fill the new context with `addEnvironmentVariableToContext`.",
+        "example": {
+          "args": {
+            "name": "production-deploy",
+            "owner": {
+              "type": "organization",
+              "slug": "gh/acme"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getContext": {
+      "hash": "bda657816259a051fbfbfbba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns basic details of a context.",
+        "example": {
+          "args": {
+            "context_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "name",
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteContext": {
+      "hash": "d579f5aa13c0eb7a228753cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a context and all its variables.",
+        "example": {
+          "args": {
+            "context_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listEnvironmentVariablesFromContext": {
+      "hash": "612f7a519b93ffb71d0dced9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the variable names stored in a context.",
+        "example": {
+          "args": {
+            "context_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "items[0].variable"
+          ]
+        }
+      }
+    },
+    "operations/addEnvironmentVariableToContext": {
+      "hash": "43043252bdd92f3e7797c26c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or replaces a variable in a context.",
+        "example": {
+          "args": {
+            "context_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "env_var_name": "DEPLOY_REGION",
+            "value": "us-east-1"
+          },
+          "read": [
+            "created_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteEnvironmentVariableFromContext": {
+      "hash": "a6d6571a8761fcabcf18c956",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a variable from a context.",
+        "example": {
+          "args": {
+            "context_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "env_var_name": "DEPLOY_REGION"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getContextRestrictions": {
+      "hash": "a6c8708df55f690d2cb6db0f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the restrictions on a context.",
+        "example": {
+          "args": {
+            "context_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "items[0].restriction_type"
+          ]
+        }
+      }
+    },
+    "operations/createContextRestriction": {
+      "hash": "0d1908d914d7b3d0acb56b35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restricts a context to a project, expression, or group.",
+        "example": {
+          "args": {
+            "context_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "restriction_type": "project",
+            "restriction_value": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteContextRestriction": {
+      "hash": "f3639317a84bf6c2e274fc2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a restriction from a context.",
+        "example": {
+          "args": {
+            "context_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "restriction_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getProjectSettings": {
+      "hash": "202777ba18b521c189f50e8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a project's advanced settings.",
+        "example": {
+          "args": {
+            "project": "storefront",
+            "organization": "acme",
+            "provider": "gh"
+          },
+          "read": [
+            "advanced.autocancel_builds"
+          ]
+        }
+      }
+    },
+    "operations/patchProjectSettings": {
+      "hash": "f0da86d9de846e45a2841f4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes one or more advanced project settings.",
+        "example": {
+          "args": {
+            "project": "storefront",
+            "organization": "acme",
+            "provider": "gh",
+            "advanced": {
+              "autocancel_builds": true
+            }
+          },
+          "read": [
+            "advanced.autocancel_builds"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationGroups": {
+      "hash": "81bdae4223bb9fe934774737",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists groups in an organization.",
+        "example": {
+          "args": {
+            "org_id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "limit": 20
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createOrganizationGroup": {
+      "hash": "bd438b73b4dae304daef3be7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a group in a standalone organization.",
+        "example": {
+          "args": {
+            "org_id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "name": "Release managers"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getGroup": {
+      "hash": "e4118562a3d0a07d1525d604",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one organization group.",
+        "example": {
+          "args": {
+            "group_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "org_id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGroup": {
+      "hash": "a1af476fe449f1dd8174f1bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an organization group.",
+        "example": {
+          "args": {
+            "group_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "org_id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/createUsageExport": {
+      "hash": "a7f3b85ed7cfd3ed7522dfb9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an export of credit usage for a date range.",
+        "example": {
+          "args": {
+            "org_id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "start": "2026-11-01T00:00:00Z",
+            "end": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "usage_export_job_id",
+            "state"
+          ]
+        }
+      }
+    },
+    "operations/getUsageExport": {
+      "hash": "e4120b4e2bf33ba55644eb12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and download links of a usage export.",
+        "example": {
+          "args": {
+            "org_id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "usage_export_job_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "state",
+            "download_urls"
+          ]
+        }
+      }
+    },
+    "operations/triggerPipelineRun": {
+      "hash": "5ce2a6c1532db9e18831189e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a pipeline using a pipeline definition.",
+        "example": {
+          "args": {
+            "project": "storefront",
+            "organization": "acme",
+            "provider": "gh",
+            "definition_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "config": {
+              "branch": "main"
+            },
+            "checkout": {
+              "branch": "main"
+            }
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listPipelineDefinitions": {
+      "hash": "933561aec81796df7c1a1c12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the pipeline definitions of a project.",
+        "example": {
+          "args": {
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createPipelineDefinition": {
+      "hash": "f1ac05663d89bfefb5f6771a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a pipeline definition with its config and checkout sources.",
+        "example": {
+          "args": {
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "name": "nightly",
+            "config_source": {
+              "provider": "github_app",
+              "repo": {
+                "external_id": "612345678"
+              },
+              "file_path": ".circleci/nightly.yml"
+            },
+            "checkout_source": {
+              "provider": "github_app",
+              "repo": {
+                "external_id": "612345678"
+              }
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getPipelineDefinition": {
+      "hash": "f15290834a7c1e9fc6a85f3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one pipeline definition.",
+        "example": {
+          "args": {
+            "pipeline_definition_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "read": [
+            "name",
+            "config_source"
+          ]
+        }
+      }
+    },
+    "operations/updatePipelineDefinition": {
+      "hash": "c3a3a361b47c4b726271e3ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a pipeline definition.",
+        "example": {
+          "args": {
+            "pipeline_definition_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "config_source": {
+              "file_path": ".circleci/ci.yml"
+            }
+          },
+          "read": [
+            "name",
+            "config_source"
+          ]
+        }
+      }
+    },
+    "operations/deletePipelineDefinition": {
+      "hash": "9cc9ee88605e95e7c2576ed5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a pipeline definition.",
+        "example": {
+          "args": {
+            "pipeline_definition_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listPipelineDefinitionTriggers": {
+      "hash": "ca67ab32bbb16bad3284c617",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the triggers attached to a pipeline definition.",
+        "example": {
+          "args": {
+            "pipeline_definition_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createTrigger": {
+      "hash": "7629dec3c5a9f354bfe56ef2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a trigger to a pipeline definition.",
+        "example": {
+          "args": {
+            "pipeline_definition_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "event_source": {
+              "provider": "github_app",
+              "repo": {
+                "external_id": "612345678"
+              }
+            },
+            "event_preset": "default-branch-pushes"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getTrigger": {
+      "hash": "015b13a217f54ab18cef7f9d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one pipeline trigger.",
+        "example": {
+          "args": {
+            "trigger_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "read": [
+            "event_name",
+            "event_preset"
+          ]
+        }
+      }
+    },
+    "operations/updateTrigger": {
+      "hash": "cc5ea55ea93490cebbd0d822",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates or disables a pipeline trigger.",
+        "example": {
+          "args": {
+            "trigger_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "disabled": true
+          },
+          "read": [
+            "event_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteTrigger": {
+      "hash": "33ed4e81d57b3c469ba4fb1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a pipeline trigger.",
+        "example": {
+          "args": {
+            "trigger_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/rollbackProject": {
+      "hash": "fc1bf974d904de88bf96f6f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rolls a deployed component back to an earlier version.",
+        "example": {
+          "args": {
+            "project_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "component_name": "storefront",
+            "environment_name": "production",
+            "current_version": "1.8.2",
+            "target_version": "1.8.1",
+            "reason": "Elevated error rate"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listEnvironments": {
+      "hash": "8773baf36e52dae856f1e768",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists deploy environments in an organization.",
+        "example": {
+          "args": {
+            "org-id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "page-size": 20
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getEnvironment": {
+      "hash": "8bccff43ffe8d058f7fb63f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one deploy environment.",
+        "example": {
+          "args": {
+            "environment_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listComponents": {
+      "hash": "bd8b7c7f94019cb049492f67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists deployable components.",
+        "example": {
+          "args": {
+            "org-id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "page-size": 20
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getComponent": {
+      "hash": "8d5ec872825208db1fb2d5ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one deployable component.",
+        "example": {
+          "args": {
+            "component_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "name",
+            "release_count"
+          ]
+        }
+      }
+    },
+    "operations/listComponentVersions": {
+      "hash": "ba8699d3e76fc20380216400",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists released versions of a component.",
+        "example": {
+          "args": {
+            "component_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "items[0]"
+          ]
+        }
+      }
+    },
+    "operations/getWebhooks": {
+      "hash": "7a71eddb2cbe973006732e25",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists outbound webhooks for a project.",
+        "example": {
+          "args": {
+            "scope-id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+            "scope-type": "project"
+          },
+          "read": [
+            "items[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "350eccfb1af10d5a23e1f558",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a webhook for completed workflows or jobs.",
+        "example": {
+          "args": {
+            "name": "deploy-notifier",
+            "events": [
+              "workflow-completed"
+            ],
+            "url": "https://example.com/hooks/circleci",
+            "verify-tls": true,
+            "signing-secret": "example-signing-secret-not-real",
+            "scope": {
+              "id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d",
+              "type": "project"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getWebhookById": {
+      "hash": "7b28e9414f7f1eaa742321ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one outbound webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "url",
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "df8b9e2b6b2d0098349bc9c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an outbound webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f",
+            "events": [
+              "workflow-completed",
+              "job-completed"
+            ]
+          },
+          "read": [
+            "events"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "44736e37f1e41107fdd9b978",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an outbound webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listOtelExporters": {
+      "hash": "cbb69fb3bd35659d4259e255",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists OpenTelemetry exporters for an organization.",
+        "example": {
+          "args": {
+            "org-id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21"
+          },
+          "read": [
+            "[0].endpoint"
+          ]
+        }
+      }
+    },
+    "operations/createOtelExporter": {
+      "hash": "907f796591fb5fe0abfb0141",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an OpenTelemetry exporter for an organization.",
+        "example": {
+          "args": {
+            "org_id": "6f1c2a9e-3b4d-4e8f-a1c2-7d9e0b5f3a21",
+            "endpoint": "otel.example.com:4317",
+            "protocol": "grpc"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteOtelExporter": {
+      "hash": "39fb0faae1bdaaf635eb74b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an OpenTelemetry exporter.",
+        "example": {
+          "args": {
+            "otel_exporter_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          }
+        }
+      }
+    },
+    "operations/getPipelineValuesById": {
+      "hash": "11e0ab85230cbf8f919d45c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the pipeline values available in a pipeline's configuration.",
+        "example": {
+          "args": {
+            "pipeline_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          }
+        }
+      }
+    },
+    "operations/getWorkflowById": {
+      "hash": "d0f915eac1d80f4261df042b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns summary details for a workflow.",
+        "example": {
+          "args": {
+            "id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getJob": {
+      "hash": "4fa1fe565b972de178b71ad7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details for one job.",
+        "example": {
+          "args": {
+            "job_id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    }
+  }
+}

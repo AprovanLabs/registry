@@ -1,0 +1,1943 @@
+{
+  "schemaVersion": 1,
+  "provider": "lambda",
+  "units": {
+    "overview": {
+      "hash": "0a8143ad42ca93d6ac4eb812",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Lambda Cloud API provisions and manages on-demand GPU instances on Lambda's public cloud, along with the storage, networking, and access controls around them.",
+        "audience": "ML engineers, platform teams, and researchers who automate GPU compute for training, fine-tuning, and inference.",
+        "capabilities": [
+          "Check instance types, hourly prices, and current GPU capacity by region",
+          "Launch, restart, and terminate on-demand instances",
+          "Create persistent filesystems for datasets and checkpoints",
+          "Control inbound traffic with global firewall rules and per-instance rulesets",
+          "Manage the SSH keys used to reach instances",
+          "Isolate resources in workspaces and grant roles to identities and groups",
+          "Issue API keys for service identities and review the account audit log",
+          "Open support tickets and attach diagnostic logs"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "4f52e015fec39ec6eaef1419",
+      "refs": "c3eb46b571a2ba8eab302fa0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Generate an API key on the API keys page of the Lambda Cloud console at https://cloud.lambda.com/api-keys, copy it, and connect it as this provider's credential.",
+        "call": {
+          "operation": "listInstanceTypes",
+          "args": {},
+          "description": "Looks up the GPU instances Lambda offers and where they are available.",
+          "read": [
+            "data.gpu_1x_h100_pcie.instance_type.price_cents_per_hour",
+            "data.gpu_1x_h100_pcie.regions_with_capacity_available"
+          ]
+        },
+        "result": "This shows the hourly price in US cents for a single-H100 instance and the regions where one can be launched right now. The `data` map holds an entry like this for every instance type."
+      }
+    },
+    "authentication": {
+      "hash": "5580b530c029314fef5137ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lambda Cloud authenticates requests with an API key sent in the `Authorization` header as a Bearer token. API keys have no scopes of their own. What a key can do comes from the IAM roles assigned to the user or service identity that owns it, either across the account or in specific workspaces, and a missing permission returns 403.",
+        "setup": [
+          "Sign in to the Lambda Cloud console and open the API keys page at https://cloud.lambda.com/api-keys.",
+          "Generate an API key, give it a recognizable name, and copy the secret value.",
+          "For unattended automation, create a service identity with `createIdentity`, grant it only the roles it needs, and issue its key with `createIdentityApiKey`.",
+          "Set `expires_in` when issuing keys through the API so that they expire automatically.",
+          "Store the key as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://docs.lambda.com/api/cloud"
+      }
+    },
+    "guides": {
+      "hash": "4c267356148b51fc2cf85592",
+      "refs": "fe94bb571dd35fa6f9ea1db6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "launch-gpu-instance",
+            "title": "Launch a GPU instance where capacity exists",
+            "summary": "Find a region with H100 capacity, pick an SSH key, and launch an instance there.",
+            "steps": [
+              {
+                "title": "Find available capacity",
+                "body": "Look up the regions that can currently host a single-H100 instance. Launching fails if that list is empty.",
+                "call": {
+                  "as": "catalog",
+                  "operation": "listInstanceTypes",
+                  "args": {}
+                },
+                "show": [
+                  "catalog.data.gpu_1x_h100_pcie.instance_type.price_cents_per_hour"
+                ]
+              },
+              {
+                "title": "Pick an SSH key",
+                "body": "Every instance needs exactly one SSH key, referenced by name.",
+                "call": {
+                  "as": "keys",
+                  "operation": "listSshKeys",
+                  "args": {}
+                }
+              },
+              {
+                "title": "Launch the instance",
+                "body": "Launch in the first region with capacity. Billing starts once the instance passes its health checks.",
+                "call": {
+                  "as": "launch",
+                  "operation": "launchInstance",
+                  "args": {
+                    "name": "finetune-run-12"
+                  },
+                  "bind": {
+                    "region_name": "catalog.data.gpu_1x_h100_pcie.regions_with_capacity_available[0].name",
+                    "instance_type_name": "catalog.data.gpu_1x_h100_pcie.instance_type.name",
+                    "ssh_key_names[0]": "keys.data[0].name"
+                  }
+                }
+              },
+              {
+                "title": "Check that it is booting",
+                "body": "Read the new instance back. Repeat this call, no faster than once per second, until the status changes from `booting` to `active`.",
+                "call": {
+                  "as": "instance",
+                  "operation": "getInstance",
+                  "args": {},
+                  "bind": {
+                    "id": "launch.data.instance_ids[0]"
+                  }
+                },
+                "show": [
+                  "instance.data.status"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "serve-behind-firewall",
+            "title": "Launch an inference server behind a firewall ruleset",
+            "summary": "Create a regional firewall ruleset, attach it at launch, and confirm the attachment.",
+            "steps": [
+              {
+                "title": "Create the ruleset",
+                "body": "Allow port 8000 only from your office network.",
+                "call": {
+                  "as": "ruleset",
+                  "operation": "createFirewallRuleset",
+                  "args": {
+                    "name": "inference-ingress",
+                    "region": "us-east-1",
+                    "rules": [
+                      {
+                        "protocol": "tcp",
+                        "port_range": [
+                          8000,
+                          8000
+                        ],
+                        "source_network": "203.0.113.0/24",
+                        "description": "Inference API from office"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Launch with the ruleset",
+                "body": "Launch time is the only chance to attach a ruleset, and the instance must be in the same region.",
+                "call": {
+                  "as": "launch",
+                  "operation": "launchInstance",
+                  "args": {
+                    "instance_type_name": "gpu_1x_h100_pcie",
+                    "ssh_key_names": [
+                      "ml-laptop"
+                    ],
+                    "name": "inference-server-1"
+                  },
+                  "bind": {
+                    "region_name": "ruleset.data.region.name",
+                    "firewall_rulesets[0].id": "ruleset.data.id"
+                  }
+                },
+                "show": [
+                  "launch.data.instance_ids[0]"
+                ]
+              },
+              {
+                "title": "Confirm the attachment",
+                "body": "Read the ruleset again to see the instance that now uses it.",
+                "call": {
+                  "as": "attached",
+                  "operation": "getFirewallRuleset",
+                  "args": {},
+                  "bind": {
+                    "id": "ruleset.data.id"
+                  }
+                },
+                "show": [
+                  "attached.data.instance_ids"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "provision-service-identity",
+            "title": "Give automation its own workspace and API key",
+            "summary": "Create a workspace and a service identity, grant access, and issue an expiring key.",
+            "steps": [
+              {
+                "title": "Create a workspace",
+                "body": "Keep automated workloads in a separate workspace. You become its first member.",
+                "call": {
+                  "as": "workspace",
+                  "operation": "createWorkspace",
+                  "args": {
+                    "name": "batch-training"
+                  }
+                }
+              },
+              {
+                "title": "Create a service identity",
+                "body": "A service identity keeps jobs running independently of any one person's account.",
+                "call": {
+                  "as": "robot",
+                  "operation": "createIdentity",
+                  "args": {
+                    "body": {
+                      "identity_type": "service",
+                      "display_name": "training-scheduler"
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Add it to the workspace",
+                "body": "Leaving out `role_ids` gives the new member the built-in Workspace Member role.",
+                "call": {
+                  "as": "membership",
+                  "operation": "createWorkspaceMembership",
+                  "args": {
+                    "member_type": "identity"
+                  },
+                  "bind": {
+                    "workspace_id": "workspace.data.id",
+                    "member_id": "robot.data.id"
+                  }
+                },
+                "show": [
+                  "membership.data.id"
+                ]
+              },
+              {
+                "title": "Issue a 30-day key",
+                "body": "Copy the secret into your secret manager right away. Later calls show only the key's metadata.",
+                "call": {
+                  "as": "credential",
+                  "operation": "createIdentityApiKey",
+                  "args": {
+                    "name": "scheduler-ci",
+                    "expires_in": 2592000
+                  },
+                  "bind": {
+                    "identity_id": "robot.data.id"
+                  }
+                },
+                "show": [
+                  "credential.data.api_key",
+                  "credential.data.expires_at"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "report-instance-problem",
+            "title": "Report an instance problem with a log attached",
+            "summary": "Open an incident for an instance and upload a diagnostic file to the ticket.",
+            "steps": [
+              {
+                "title": "Read the instance",
+                "body": "The ticketing API is in beta and needs access enabled by Lambda support.",
+                "call": {
+                  "as": "instance",
+                  "operation": "getInstance",
+                  "args": {
+                    "id": "0920582c7ff041399e34823a0be62549"
+                  }
+                },
+                "show": [
+                  "instance.data.status"
+                ]
+              },
+              {
+                "title": "Open an incident",
+                "body": "Incidents require a `severity` from `sev_1` to `sev_3`.",
+                "call": {
+                  "as": "ticket",
+                  "operation": "createTicket",
+                  "args": {
+                    "subject": "GPU falling off the bus",
+                    "description": "nvidia-smi stopped detecting the GPU during a training run, and the kernel log shows Xid 79.",
+                    "type": "incident",
+                    "severity": "sev_2"
+                  },
+                  "bind": {
+                    "instance_id": "instance.data.id"
+                  }
+                }
+              },
+              {
+                "title": "Request an upload URL",
+                "body": "Describe the file, then send its bytes to the returned URL using the given HTTP method before the URL expires.",
+                "call": {
+                  "as": "upload",
+                  "operation": "initiateAttachmentUpload",
+                  "args": {
+                    "filename": "nvidia-bug-report.log.gz",
+                    "content_type": "application/gzip",
+                    "size_bytes": 482133
+                  },
+                  "bind": {
+                    "ticket_id": "ticket.data.id"
+                  }
+                },
+                "show": [
+                  "upload.data.upload_url",
+                  "upload.data.upload_method"
+                ]
+              },
+              {
+                "title": "Finish the upload",
+                "body": "Once the transfer succeeds, mark the attachment complete so it appears on the ticket.",
+                "call": {
+                  "as": "attachment",
+                  "operation": "completeAttachmentUpload",
+                  "args": {},
+                  "bind": {
+                    "ticket_id": "ticket.data.id",
+                    "attachment_id": "upload.data.attachment_id"
+                  }
+                },
+                "show": [
+                  "attachment.data.upload_status"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "83802e10d1fcc2b341c9a0b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Identity, group, role, API key, audit, and instance lists use cursor pagination. Pass the `page_token` from a response back as `page_token` to get the next page, and stop when the token is null. Where `page_size` is accepted it ranges from 1 to 100 and defaults to 50. `listInstances` pages only when you send one of these parameters, and `listTickets` nests its token at `data.page_token`. Lists such as `listFilesystems` and `listSshKeys` return everything at once.",
+        "errors": "Failed requests return an `error` object with a stable `code`, a `message`, and sometimes a `suggestion` and a `request_id`. Branch on `code`, because the wording of `message` and `suggestion` can change, and quote `request_id` to support. Codes that start with `provider/`, such as `provider/internal-unavailable`, come from upstream services and often reflect outages or exhausted quota.",
+        "rateLimits": "Requests are generally limited to one per second. `launchInstance` has a stricter limit of one request per 12 seconds, which works out to five per minute. Lambda answers excess requests with 429, so space out calls and back off before retrying.",
+        "webhooks": "Lambda sends webhooks for support tickets: `ticket.created`, `ticket.status_changed`, and `ticket.resolved`. Each delivery includes a Bearer token in the `Authorization` header that your endpoint should verify. This API has no operation for registering a webhook URL. For instance state, poll `getInstance` or `listInstances`, and for account activity, page through `getAuditEvents`."
+      }
+    },
+    "groups": {
+      "hash": "9127b7501e30e52b2ee877ce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "instances",
+            "title": "Instances",
+            "summary": "Launch, inspect, update, restart, and terminate on-demand instances.",
+            "operations": [
+              "listInstances",
+              "getInstance",
+              "launchInstance",
+              "postInstance",
+              "restartInstance",
+              "terminateInstance"
+            ]
+          },
+          {
+            "id": "compute-catalog",
+            "title": "Instance types, images, and regions",
+            "summary": "Browse the instance types, machine images, and regions available for launch.",
+            "operations": [
+              "listInstanceTypes",
+              "listImages",
+              "listRegions"
+            ]
+          },
+          {
+            "id": "ssh-keys",
+            "title": "SSH keys",
+            "summary": "Manage the SSH keys that grant access to instances.",
+            "operations": [
+              "listSshKeys",
+              "addSshKey",
+              "deleteSshKey"
+            ]
+          },
+          {
+            "id": "filesystems",
+            "title": "Filesystems",
+            "summary": "Create and delete persistent regional file storage.",
+            "operations": [
+              "listFilesystems",
+              "createFilesystem",
+              "filesystemDelete"
+            ]
+          },
+          {
+            "id": "firewalls",
+            "title": "Firewalls",
+            "summary": "Manage global inbound rules and per-instance firewall rulesets.",
+            "operations": [
+              "getGlobalFirewallRuleset",
+              "updateGlobalFirewallRuleset",
+              "firewallRulesetsList",
+              "createFirewallRuleset",
+              "getFirewallRuleset",
+              "updateFirewallRuleset",
+              "deleteFirewallRuleset",
+              "firewallRulesList",
+              "firewallRulesSet"
+            ]
+          },
+          {
+            "id": "workspaces",
+            "title": "Workspaces",
+            "summary": "Isolate resources in workspaces and manage their members.",
+            "operations": [
+              "listWorkspaces",
+              "createWorkspace",
+              "getWorkspace",
+              "updateWorkspace",
+              "deleteWorkspace",
+              "listWorkspaceMemberships",
+              "createWorkspaceMembership",
+              "getWorkspaceMembership",
+              "deleteWorkspaceMembership"
+            ]
+          },
+          {
+            "id": "identities",
+            "title": "Identities",
+            "summary": "Manage users and service identities and see the access each one has.",
+            "operations": [
+              "getCurrentIdentity",
+              "updateCurrentIdentity",
+              "listIdentities",
+              "createIdentity",
+              "getIdentity",
+              "updateIdentity",
+              "deleteIdentity",
+              "listIdentityGroups",
+              "listIdentityWorkspaces"
+            ]
+          },
+          {
+            "id": "groups",
+            "title": "Groups",
+            "summary": "Organize identities into groups that share access.",
+            "operations": [
+              "listGroups",
+              "createGroup",
+              "getGroup",
+              "updateGroup",
+              "deleteGroup",
+              "listGroupMemberships",
+              "createGroupMembership",
+              "getGroupMembership",
+              "deleteGroupMembership",
+              "listGroupWorkspaces"
+            ]
+          },
+          {
+            "id": "roles",
+            "title": "Roles and assignments",
+            "summary": "Inspect IAM roles and assign them to identities and groups.",
+            "operations": [
+              "listRoles",
+              "getRole",
+              "listIdentityRoleAssignments",
+              "createIdentityRoleAssignment",
+              "deleteIdentityRoleAssignment",
+              "listGroupRoleAssignments",
+              "createGroupRoleAssignment",
+              "deleteGroupRoleAssignment"
+            ]
+          },
+          {
+            "id": "api-keys",
+            "title": "API keys",
+            "summary": "Issue, review, and delete API keys.",
+            "operations": [
+              "listApiKeys",
+              "listIdentityApiKeys",
+              "createIdentityApiKey",
+              "getApiKey",
+              "deleteApiKey"
+            ]
+          },
+          {
+            "id": "account",
+            "title": "Account and audit log",
+            "summary": "Read account details and the audit events recorded in the account.",
+            "operations": [
+              "getCurrentAccount",
+              "getAuditEvents"
+            ]
+          },
+          {
+            "id": "support-tickets",
+            "title": "Support tickets",
+            "summary": "Open and track support tickets and manage their attachments.",
+            "operations": [
+              "listTickets",
+              "createTicket",
+              "getTicket",
+              "updateTicket",
+              "listAttachments",
+              "initiateAttachmentUpload",
+              "completeAttachmentUpload",
+              "getAttachmentDownloadUrl",
+              "deleteAttachment"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getCurrentAccount": {
+      "hash": "9788194b084b64f7787f4297",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the ID and name of the account the caller belongs to.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/listApiKeys": {
+      "hash": "80227d26a2455980b4ecd5e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists API key metadata across every identity in the account.",
+        "notes": "Revoked keys are never listed. Service-identity keys appear only if the caller also holds the read permission for those keys, and filtering for them without it fails.",
+        "example": {
+          "args": {
+            "status": "active",
+            "page_size": 25
+          },
+          "read": [
+            "data[0].name",
+            "data[0].identity_display_name"
+          ]
+        }
+      }
+    },
+    "operations/getApiKey": {
+      "hash": "47366bd96663438acf312cef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status, owner, and usage timestamps of one API key.",
+        "notes": "Only metadata comes back. `last_used_at` is null for a key that has never been used.",
+        "example": {
+          "args": {
+            "key_id": "5c1e9a7d3b2f4e60a8d1c3b5e7f90a12"
+          },
+          "read": [
+            "data.status",
+            "data.last_used_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteApiKey": {
+      "hash": "e309b26b6a73e361f8941c85",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes an API key so it can no longer authenticate requests.",
+        "notes": "Deleting a key owned by another identity requires a role with the matching API key delete permission.",
+        "example": {
+          "args": {
+            "key_id": "5c1e9a7d3b2f4e60a8d1c3b5e7f90a12"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/getAuditEvents": {
+      "hash": "fa1bbb62f347e640b6f6d547",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recorded actions in the account's audit log within a time range.",
+        "notes": "`actor_email` reflects the actor's current address when you read the event and is null for service identities. Use `actor_lrn` as the stable identifier for an actor.",
+        "example": {
+          "args": {
+            "start": "2026-11-01T00:00:00Z",
+            "end": "2026-11-30T23:59:59Z"
+          },
+          "read": [
+            "data[0].action",
+            "data[0].event_time"
+          ]
+        }
+      }
+    },
+    "operations/listFilesystems": {
+      "hash": "7b462e1e01a87ce0cefa8e4f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists persistent filesystems with their region, mount point, and usage.",
+        "notes": "`bytes_used` is an estimate that Lambda refreshes every few hours.",
+        "example": {
+          "args": {
+            "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4"
+          },
+          "read": [
+            "data[0].name",
+            "data[0].is_in_use"
+          ]
+        }
+      }
+    },
+    "operations/createFilesystem": {
+      "hash": "5654faa21eb4d107b1455264",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a persistent filesystem in one region.",
+        "notes": "The name must start with a letter and contain only letters, digits, and hyphens, up to 60 characters. A filesystem mounts only on instances in its own region, at launch time, and cannot move between regions or workspaces.",
+        "example": {
+          "args": {
+            "name": "training-data",
+            "region": "us-east-1"
+          },
+          "read": [
+            "data.id",
+            "data.mount_point"
+          ]
+        }
+      }
+    },
+    "operations/filesystemDelete": {
+      "hash": "ebd25bb8c7e1a138e665a217",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a filesystem and the data stored on it.",
+        "notes": "Deletion is irreversible and fails while the filesystem is mounted. Terminate any instance that uses it first.",
+        "example": {
+          "args": {
+            "id": "398578a2336b49079e74043f0bd2cfe8"
+          },
+          "read": [
+            "data.deleted_ids[0]"
+          ]
+        }
+      }
+    },
+    "operations/firewallRulesList": {
+      "hash": "dd6672954c2e4c0b93410834",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the inbound firewall rules active for the account's instances.",
+        "notes": "These rules do not apply in the `us-south-1` region.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].protocol",
+            "data[0].source_network"
+          ]
+        }
+      }
+    },
+    "operations/firewallRulesSet": {
+      "hash": "5717828cdd3f2af80ac52a3a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Overwrites the full set of inbound firewall rules for the account's instances.",
+        "notes": "Any existing rule you leave out is removed. `port_range` is an inclusive `[min, max]` pair that is required for every protocol except `icmp`, where it is not allowed.",
+        "example": {
+          "args": {
+            "data": [
+              {
+                "protocol": "tcp",
+                "port_range": [
+                  22,
+                  22
+                ],
+                "source_network": "203.0.113.0/24",
+                "description": "SSH from office"
+              }
+            ]
+          },
+          "read": [
+            "data[0].source_network",
+            "data[0].description"
+          ]
+        }
+      }
+    },
+    "operations/firewallRulesetsList": {
+      "hash": "e8a265cf9b2f2883638f3e4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists regional firewall rulesets and the instances attached to each.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createFirewallRuleset": {
+      "hash": "731fd9ad9d3b26f39bd81b60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a named firewall ruleset that instances in one region can attach.",
+        "notes": "Rulesets attach only when an instance launches, through `firewall_rulesets` on `launchInstance`, and the ruleset must be in the same region. A workspace holds up to 128 rulesets.",
+        "example": {
+          "args": {
+            "name": "inference-ingress",
+            "region": "us-east-1",
+            "rules": [
+              {
+                "protocol": "tcp",
+                "port_range": [
+                  8000,
+                  8000
+                ],
+                "source_network": "203.0.113.0/24",
+                "description": "Inference API from office"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.region"
+          ]
+        }
+      }
+    },
+    "operations/getGlobalFirewallRuleset": {
+      "hash": "ed075eabea50fc2ca90b6972",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the global firewall rules that apply to all instances in a workspace.",
+        "example": {
+          "args": {
+            "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4"
+          },
+          "read": [
+            "data.name",
+            "data.rules"
+          ]
+        }
+      }
+    },
+    "operations/updateGlobalFirewallRuleset": {
+      "hash": "965e06c291be5acd32e37bfb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the global firewall rules for a workspace.",
+        "notes": "The global ruleset accepts changes to its rules only. Without `workspace_id`, the change applies to the default workspace. A workspace allows up to 100 global rules.",
+        "example": {
+          "args": {
+            "rules": [
+              {
+                "protocol": "tcp",
+                "port_range": [
+                  22,
+                  22
+                ],
+                "source_network": "203.0.113.0/24",
+                "description": "SSH from office"
+              },
+              {
+                "protocol": "icmp",
+                "source_network": "0.0.0.0/0",
+                "description": "Allow ping"
+              }
+            ]
+          },
+          "read": [
+            "data.id",
+            "data.rules"
+          ]
+        }
+      }
+    },
+    "operations/getFirewallRuleset": {
+      "hash": "2d5be5eeb4301c32ebdda88c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one regional firewall ruleset with its rules and attached instances.",
+        "example": {
+          "args": {
+            "id": "d27b4e91c6a34f08b5e2a1c7d9f30b64"
+          },
+          "read": [
+            "data.rules",
+            "data.instance_ids"
+          ]
+        }
+      }
+    },
+    "operations/updateFirewallRuleset": {
+      "hash": "b7f25a13a2050d95be2684c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the name or rules of a regional firewall ruleset.",
+        "notes": "Changed rules take effect automatically on every instance that uses the ruleset.",
+        "example": {
+          "args": {
+            "id": "d27b4e91c6a34f08b5e2a1c7d9f30b64",
+            "rules": [
+              {
+                "protocol": "tcp",
+                "port_range": [
+                  8000,
+                  8010
+                ],
+                "source_network": "203.0.113.0/24",
+                "description": "Inference API range from office"
+              }
+            ]
+          },
+          "read": [
+            "data.name",
+            "data.rules"
+          ]
+        }
+      }
+    },
+    "operations/deleteFirewallRuleset": {
+      "hash": "ad2c6bb7d5d56e9ea4f0cc73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a regional firewall ruleset by ID.",
+        "example": {
+          "args": {
+            "id": "d27b4e91c6a34f08b5e2a1c7d9f30b64"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listGroups": {
+      "hash": "1f18c3c5d66ca1d2c0d41c11",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the identity groups defined in the account.",
+        "example": {
+          "args": {
+            "page_size": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGroup": {
+      "hash": "382ee396d6ec0cbc37226c7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a group for granting access to several identities together.",
+        "example": {
+          "args": {
+            "name": "ml-research",
+            "description": "Researchers running fine-tuning jobs"
+          },
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/getGroup": {
+      "hash": "f858828b80b7fb028f21acf0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name and description of one group.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604"
+          },
+          "read": [
+            "data.name",
+            "data.description"
+          ]
+        }
+      }
+    },
+    "operations/updateGroup": {
+      "hash": "6f6fceb4711995f87851c7f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a group or edits its description.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "description": "Researchers running pretraining and fine-tuning jobs"
+          },
+          "read": [
+            "data.description"
+          ]
+        }
+      }
+    },
+    "operations/deleteGroup": {
+      "hash": "6095dbeebf74ef8192fbc5a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a group from the account.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listGroupMemberships": {
+      "hash": "cd5c01f1df05888e18a2c00d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the memberships that connect identities to a group.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "identity_type": "user"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].member_id"
+          ]
+        }
+      }
+    },
+    "operations/createGroupMembership": {
+      "hash": "86f63da79bbd2cb2a64e4312",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a user or service identity to a group.",
+        "notes": "Members inherit the role assignments and workspace memberships granted to the group.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "member_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35",
+            "member_type": "identity"
+          },
+          "read": [
+            "data.id",
+            "data.member_id"
+          ]
+        }
+      }
+    },
+    "operations/getGroupMembership": {
+      "hash": "778a055b8a0c647028d14637",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a single group membership record.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "membership_id": "6e2c8a0f4d1b4e93c7a5b9d1f3e5a708"
+          },
+          "read": [
+            "data.member_id",
+            "data.member_type"
+          ]
+        }
+      }
+    },
+    "operations/deleteGroupMembership": {
+      "hash": "65ae1775b23214e236093824",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an identity from a group by deleting its membership.",
+        "notes": "`membership_id` is the ID of the membership record. `listIdentityGroups` returns it for each of an identity's groups.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "membership_id": "6e2c8a0f4d1b4e93c7a5b9d1f3e5a708"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listGroupRoleAssignments": {
+      "hash": "887b2993a1d4f34f876d3c1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the roles assigned to a group and the scope of each.",
+        "notes": "Filtering by the `workspace` scope requires `workspace_id`.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "scope": "workspace",
+            "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4"
+          },
+          "read": [
+            "data[0].role_name",
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createGroupRoleAssignment": {
+      "hash": "9198d288eeed6bf2b22dadf8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants a role to a group for the whole account or for one workspace.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "role_id": "a7c5e3b1d9f04a26b8d6f4e2c0a9b817",
+            "scope": {
+              "type": "workspace",
+              "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4"
+            }
+          },
+          "read": [
+            "data.id",
+            "data.role_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGroupRoleAssignment": {
+      "hash": "a1245ed308fb5993f9d8cb7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes one role assignment from a group.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "assignment_id": "e4b8d2f6a0c14d73b9e7c5a3f1d0b826"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listGroupWorkspaces": {
+      "hash": "5809e8fa1599f5d2b866d303",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspaces a group can access.",
+        "example": {
+          "args": {
+            "group_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listIdentities": {
+      "hash": "1dd5e869ceb761aff5ba020a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user and service identities in the caller's account.",
+        "notes": "`search` works only when `identity_type` is set. It tolerates prefixes and typos, and a result must match every search word.",
+        "example": {
+          "args": {
+            "identity_type": "service",
+            "search": "scheduler"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].display_name"
+          ]
+        }
+      }
+    },
+    "operations/createIdentity": {
+      "hash": "140cf12be2b6df521ec70c1f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a service identity or a user identity in the caller's account.",
+        "notes": "`identity_type` defaults to `service`. Creating a `user` identity requires an account with SSO enabled.",
+        "example": {
+          "args": {
+            "body": {
+              "identity_type": "service",
+              "display_name": "training-scheduler"
+            }
+          },
+          "read": [
+            "data.id",
+            "data.identity_type"
+          ]
+        }
+      }
+    },
+    "operations/getIdentity": {
+      "hash": "92c580630d77f257478dc586",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of a user or service identity.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35"
+          },
+          "read": [
+            "data.identity_type",
+            "data.account_id"
+          ]
+        }
+      }
+    },
+    "operations/updateIdentity": {
+      "hash": "48b8cb7374d7f47409a034ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the display name of a service identity.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35",
+            "display_name": "batch-training-scheduler"
+          },
+          "read": [
+            "data.display_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteIdentity": {
+      "hash": "368d943b780843f130c2fea9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an identity from the account.",
+        "notes": "Lambda refuses to delete your own identity, the account's last admin, or an identity that Lambda manages.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listIdentityApiKeys": {
+      "hash": "ce1b3396d8445e908e7f2840",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists metadata for the API keys owned by one identity.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35",
+            "status": "active"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].expires_at"
+          ]
+        }
+      }
+    },
+    "operations/createIdentityApiKey": {
+      "hash": "84e2c0b299b911aaae10d17b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a new API key for an identity and returns its secret.",
+        "notes": "Save `data.api_key` now, since later reads return metadata only. `expires_in` is in seconds, and a key created without it never expires. Names may contain only letters, digits, spaces, and hyphens.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35",
+            "name": "scheduler-ci",
+            "expires_in": 2592000
+          },
+          "read": [
+            "data.api_key",
+            "data.expires_at"
+          ]
+        }
+      }
+    },
+    "operations/listIdentityGroups": {
+      "hash": "e36feab194b8538609c71d28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the groups an identity belongs to, with each membership ID.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35"
+          },
+          "read": [
+            "data[0].name",
+            "data[0].membership_id"
+          ]
+        }
+      }
+    },
+    "operations/listIdentityRoleAssignments": {
+      "hash": "5c0d9ec21143fd0d574c762a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists roles assigned to an identity directly or through its groups.",
+        "notes": "Inherited assignments carry `source.via_group_id`, which names the group that grants them.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35",
+            "include_inherited": true
+          },
+          "read": [
+            "data[0].role_name",
+            "data[0].scope"
+          ]
+        }
+      }
+    },
+    "operations/createIdentityRoleAssignment": {
+      "hash": "088fc687ad0fc97f8e0d2d9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants a role directly to one identity at account or workspace scope.",
+        "notes": "Match the scope to the role's type. A workspace role applies only in the workspace named in `scope`.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35",
+            "role_id": "a7c5e3b1d9f04a26b8d6f4e2c0a9b817",
+            "scope": {
+              "type": "workspace",
+              "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4"
+            }
+          },
+          "read": [
+            "data.id",
+            "data.role_name"
+          ]
+        }
+      }
+    },
+    "operations/deleteIdentityRoleAssignment": {
+      "hash": "4afe0da407f5733083847465",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a role assignment held by an identity.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35",
+            "assignment_id": "e4b8d2f6a0c14d73b9e7c5a3f1d0b826"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listIdentityWorkspaces": {
+      "hash": "63c09a797ab7bb4a8a8dace3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspaces an identity can access.",
+        "example": {
+          "args": {
+            "identity_id": "b3d9e2f4a1c64b8d9e0f2a4c6e8b1d35"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentIdentity": {
+      "hash": "c76b844ce4ceea5097b96507",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the identity that owns the API key used for the request.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.id",
+            "data.identity_type"
+          ]
+        }
+      }
+    },
+    "operations/updateCurrentIdentity": {
+      "hash": "e80376340bbf678476c97936",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the first or last name on the caller's own user profile.",
+        "example": {
+          "args": {
+            "first_name": "Maya",
+            "last_name": "Okafor"
+          },
+          "read": [
+            "data.first_name",
+            "data.last_name"
+          ]
+        }
+      }
+    },
+    "operations/listImages": {
+      "hash": "269e15f0fe769e048579ace4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the machine images available in each region.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].family",
+            "data[0].version"
+          ]
+        }
+      }
+    },
+    "operations/launchInstance": {
+      "hash": "9da382a177a0b3cd2f5f8588",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an on-demand instance of a given type in a chosen region.",
+        "notes": "Exactly one SSH key is required. The response holds only IDs, so poll `getInstance` until the status is `active`. Filesystems and firewall rulesets can be attached only here, and launches are limited to one request per 12 seconds.",
+        "example": {
+          "args": {
+            "region_name": "us-east-1",
+            "instance_type_name": "gpu_1x_h100_pcie",
+            "ssh_key_names": [
+              "ml-laptop"
+            ],
+            "name": "finetune-run-12",
+            "image": {
+              "family": "lambda-stack-24-04"
+            },
+            "file_system_names": [
+              "training-data"
+            ]
+          },
+          "read": [
+            "data.instance_ids[0]"
+          ]
+        }
+      }
+    },
+    "operations/restartInstance": {
+      "hash": "ed9d6cb21efd2ecfc4960181",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restarts one or more instances in a single request.",
+        "notes": "Check `actions.restart` on the instance from `getInstance` to see whether a restart is currently possible.",
+        "example": {
+          "args": {
+            "instance_ids": [
+              "0920582c7ff041399e34823a0be62549"
+            ]
+          },
+          "read": [
+            "data.restarted_instances[0].status"
+          ]
+        }
+      }
+    },
+    "operations/terminateInstance": {
+      "hash": "375572eda7dee07e986fe649",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shuts down and deletes one or more instances.",
+        "notes": "Termination erases the data on the instance's local disk. Attached filesystems survive and continue to be billed.",
+        "example": {
+          "args": {
+            "instance_ids": [
+              "0920582c7ff041399e34823a0be62549"
+            ]
+          },
+          "read": [
+            "data.terminated_instances[0].status"
+          ]
+        }
+      }
+    },
+    "operations/listInstanceTypes": {
+      "hash": "59667d36132eae1c23792569",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists offered instance types with their specs, hourly price, and regions that have capacity.",
+        "notes": "`data` is a map keyed by instance type name, and prices are in US cents per hour. An empty `regions_with_capacity_available` means that type has no capacity right now.",
+        "example": {
+          "args": {},
+          "read": [
+            "data.gpu_1x_h100_pcie.instance_type.price_cents_per_hour",
+            "data.gpu_1x_h100_pcie.regions_with_capacity_available"
+          ]
+        }
+      }
+    },
+    "operations/listInstances": {
+      "hash": "18e9e99c0864a5470569bfc8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the instances currently running.",
+        "notes": "Without `page_size` or `page_token`, every instance is returned oldest first. Sending either one switches to pages ordered newest first.",
+        "example": {
+          "args": {
+            "page_size": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getInstance": {
+      "hash": "23e0278f30c3347ee2f7e290",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status, addresses, and configuration of one instance.",
+        "example": {
+          "args": {
+            "id": "0920582c7ff041399e34823a0be62549"
+          },
+          "read": [
+            "data.status",
+            "data.ip"
+          ]
+        }
+      }
+    },
+    "operations/postInstance": {
+      "hash": "8c02b52fb06ccaa4bd0bc255",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name or tags of an existing instance.",
+        "notes": "Supplying `tags` replaces the whole set, and an empty list clears it. Tag keys beginning with `lambda-ai-` are reserved.",
+        "example": {
+          "args": {
+            "id": "0920582c7ff041399e34823a0be62549",
+            "name": "finetune-run-12-eval",
+            "tags": [
+              {
+                "key": "team",
+                "value": "ml-research"
+              }
+            ]
+          },
+          "read": [
+            "data.name",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/listRegions": {
+      "hash": "260dc560cebd8049e03657b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists available Lambda Cloud region codes with their descriptions.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].name",
+            "data[0].description"
+          ]
+        }
+      }
+    },
+    "operations/listRoles": {
+      "hash": "63eb9a32e2f07acaa974b24c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the built-in and custom roles available to the caller.",
+        "example": {
+          "args": {
+            "role_type": "workspace",
+            "is_builtin": true,
+            "order_by": "name"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getRole": {
+      "hash": "06249f82e75c18d5f20a079b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a role and the permissions it includes.",
+        "example": {
+          "args": {
+            "role_id": "a7c5e3b1d9f04a26b8d6f4e2c0a9b817"
+          },
+          "read": [
+            "data.name",
+            "data.permission_ids"
+          ]
+        }
+      }
+    },
+    "operations/listSshKeys": {
+      "hash": "982ee3ac2ef224c6e1bcaf03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SSH public keys stored for instance access.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addSshKey": {
+      "hash": "0185e8feb35d1a76a1ed6a45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers an existing SSH public key or generates a new key pair.",
+        "notes": "Pass `public_key` to import a key you already have. When you omit it, Lambda generates a pair and returns `private_key` once without keeping a copy.",
+        "example": {
+          "args": {
+            "name": "ml-laptop"
+          },
+          "read": [
+            "data.name",
+            "data.private_key"
+          ]
+        }
+      }
+    },
+    "operations/deleteSshKey": {
+      "hash": "5b12e04bb99651f0cc675ec7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a stored SSH key by its ID.",
+        "example": {
+          "args": {
+            "id": "c47e1b9d5a3f4c82a6e0d8b2f4c6a193"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listTickets": {
+      "hash": "e693804b6dfe876497afe288",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the account's support tickets, filtered by status, type, or severity.",
+        "notes": "The support ticketing API is in beta, and Lambda support must enable access. The next-page token sits at `data.page_token`.",
+        "example": {
+          "args": {
+            "status": [
+              "open"
+            ],
+            "order_by": "updated_at",
+            "direction": "desc"
+          },
+          "read": [
+            "data.tickets[0].id",
+            "data.tickets[0].subject"
+          ]
+        }
+      }
+    },
+    "operations/createTicket": {
+      "hash": "6fe623794208886eae5263f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens an incident or service request with Lambda support.",
+        "notes": "`severity` is required for an `incident` and must be left out for a `service_request`.",
+        "example": {
+          "args": {
+            "subject": "GPU falling off the bus",
+            "description": "nvidia-smi stopped detecting the GPU during a training run, and the kernel log shows Xid 79.",
+            "type": "incident",
+            "severity": "sev_2",
+            "instance_id": "0920582c7ff041399e34823a0be62549"
+          },
+          "read": [
+            "data.id",
+            "data.status"
+          ]
+        }
+      }
+    },
+    "operations/getTicket": {
+      "hash": "d813f271fc20df8608d1ece1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a support ticket together with its full comment history.",
+        "example": {
+          "args": {
+            "ticket_id": "f1e2d3c4b5a647869708192a3b4c5d6e"
+          },
+          "read": [
+            "data.status",
+            "data.comments[0].body"
+          ]
+        }
+      }
+    },
+    "operations/updateTicket": {
+      "hash": "01a150c4341b916763788062",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a comment to a ticket, changes its severity or priority, or marks it solved.",
+        "notes": "Lambda accepts the update with a 202 and applies it asynchronously. Call `getTicket` later to see the result. The only status you can set is `solved`.",
+        "example": {
+          "args": {
+            "ticket_id": "f1e2d3c4b5a647869708192a3b4c5d6e",
+            "comment": {
+              "body": "The error came back after a restart. I attached the bug report."
+            }
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listAttachments": {
+      "hash": "c7d4cc10f5cc2676c6600470",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files attached to a support ticket.",
+        "notes": "Omitting `status` returns only uploaded attachments.",
+        "example": {
+          "args": {
+            "ticket_id": "f1e2d3c4b5a647869708192a3b4c5d6e",
+            "status": "uploaded"
+          },
+          "read": [
+            "data.attachments[0].id",
+            "data.attachments[0].filename"
+          ]
+        }
+      }
+    },
+    "operations/initiateAttachmentUpload": {
+      "hash": "5a395116749db67a21cea148",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reserves a ticket attachment and returns a presigned URL for uploading the file.",
+        "notes": "Send the file to `upload_url` with the method in `upload_method` before `expires_in` seconds pass, then call `completeAttachmentUpload`.",
+        "example": {
+          "args": {
+            "ticket_id": "f1e2d3c4b5a647869708192a3b4c5d6e",
+            "filename": "nvidia-bug-report.log.gz",
+            "content_type": "application/gzip",
+            "size_bytes": 482133
+          },
+          "read": [
+            "data.attachment_id",
+            "data.upload_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteAttachment": {
+      "hash": "efd32311aa71abcf138939cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one attachment from a support ticket.",
+        "example": {
+          "args": {
+            "ticket_id": "f1e2d3c4b5a647869708192a3b4c5d6e",
+            "attachment_id": "7d3a9f1c5e8b4a20c6d4e2f0a8b6c951"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/completeAttachmentUpload": {
+      "hash": "2729305cffd94ef64cd78a67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a ticket attachment as uploaded after its file reaches storage.",
+        "example": {
+          "args": {
+            "ticket_id": "f1e2d3c4b5a647869708192a3b4c5d6e",
+            "attachment_id": "7d3a9f1c5e8b4a20c6d4e2f0a8b6c951"
+          },
+          "read": [
+            "data.upload_status",
+            "data.uploaded_at"
+          ]
+        }
+      }
+    },
+    "operations/getAttachmentDownloadUrl": {
+      "hash": "f09fcd2494c5d2a8c478927b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a temporary presigned link for downloading a ticket attachment.",
+        "example": {
+          "args": {
+            "ticket_id": "f1e2d3c4b5a647869708192a3b4c5d6e",
+            "attachment_id": "7d3a9f1c5e8b4a20c6d4e2f0a8b6c951"
+          },
+          "read": [
+            "data.download_url",
+            "data.expires_in"
+          ]
+        }
+      }
+    },
+    "operations/listWorkspaces": {
+      "hash": "bdfb4300414db4356977d257",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the workspaces the caller belongs to, or every workspace in the account.",
+        "notes": "The `all` view requires the `iam:workspace:read` permission on the account.",
+        "example": {
+          "args": {
+            "view": "membership"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createWorkspace": {
+      "hash": "19726b7245003aea71cee8c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an isolated workspace and adds the caller as a member.",
+        "example": {
+          "args": {
+            "name": "vision-research"
+          },
+          "read": [
+            "data.id",
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspace": {
+      "hash": "08f47caf295b648b3f7f2195",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a workspace's name, creation time, and whether it is the default.",
+        "example": {
+          "args": {
+            "id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4"
+          },
+          "read": [
+            "data.name",
+            "data.is_default"
+          ]
+        }
+      }
+    },
+    "operations/updateWorkspace": {
+      "hash": "09a9bf797f69fd1a4e989bae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an existing workspace.",
+        "example": {
+          "args": {
+            "id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4",
+            "name": "multimodal-research"
+          },
+          "read": [
+            "data.name"
+          ]
+        }
+      }
+    },
+    "operations/deleteWorkspace": {
+      "hash": "7a4591f34f695dab59a75126",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a workspace from the account.",
+        "notes": "Terminate every instance and delete every filesystem in the workspace first. The default workspace cannot be removed.",
+        "example": {
+          "args": {
+            "id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    },
+    "operations/listWorkspaceMemberships": {
+      "hash": "927ed245022c28f7245a8186",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the identities and groups that are members of a workspace.",
+        "example": {
+          "args": {
+            "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4"
+          },
+          "read": [
+            "data[0].member_id",
+            "data[0].member_type"
+          ]
+        }
+      }
+    },
+    "operations/createWorkspaceMembership": {
+      "hash": "0cc2471bf59b47787e007a79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an identity or group to a workspace and assigns its workspace roles.",
+        "notes": "Omitting `role_ids` grants the built-in Workspace Member role, while an empty list grants no roles.",
+        "example": {
+          "args": {
+            "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4",
+            "member_id": "1f6a3c8e9b2d4c70a5e1f7d3c9b8a604",
+            "member_type": "group"
+          },
+          "read": [
+            "data.id",
+            "data.member_id"
+          ]
+        }
+      }
+    },
+    "operations/getWorkspaceMembership": {
+      "hash": "5e50ec6fa1b112fc7077ddea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one workspace membership and the member it refers to.",
+        "example": {
+          "args": {
+            "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4",
+            "membership_id": "2b6d0f4a8c1e4f37a9b5d3c7e1f5a082"
+          },
+          "read": [
+            "data.member_type",
+            "data.member_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteWorkspaceMembership": {
+      "hash": "0e83248562de6f666076d069",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an identity or group from a workspace.",
+        "notes": "Removing the membership also removes that member's role assignments scoped to the workspace.",
+        "example": {
+          "args": {
+            "workspace_id": "8a4f2c6e1d3b4a59b7c8d9e0f1a2b3c4",
+            "membership_id": "2b6d0f4a8c1e4f37a9b5d3c7e1f5a082"
+          },
+          "read": [
+            "data"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3523 @@
+{
+  "schemaVersion": 1,
+  "provider": "openai",
+  "units": {
+    "overview": {
+      "hash": "66d321a4d33864a5f3f1fbe6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The OpenAI API lets applications call OpenAI models to generate text, images, and speech, transcribe audio, and create embeddings. It also covers file storage, batch processing, retrieval, and organization administration.",
+        "audience": "Software developers adding AI features to their products, and platform administrators who manage an organization's OpenAI projects, access, and spend.",
+        "capabilities": [
+          "Generate and chain model responses with reasoning and built-in tools",
+          "Create and edit images from text prompts",
+          "Transcribe recordings and synthesize speech",
+          "Embed text and screen user content for harmful material",
+          "Process large sets of requests asynchronously with batches",
+          "Index documents in vector stores and search them semantically",
+          "Manage projects, members, service accounts, and API keys",
+          "Report usage and costs across the organization"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "fee7bf8787c3b3a6f26c6ad6",
+      "refs": "10c665aa234eac858492a15b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create a project API key on the [API keys page](https://platform.openai.com/settings/organization/api-keys) of the OpenAI dashboard and connect it as this provider's credential.",
+        "call": {
+          "operation": "listModels",
+          "args": {},
+          "description": "Lists the models available to your API key.",
+          "read": [
+            "data[0].id",
+            "data[0].owned_by"
+          ]
+        },
+        "result": "This prints the ID of the first model your key can use and the organization that owns that model, confirming the connection works."
+      }
+    },
+    "authentication": {
+      "hash": "9bb6d38554aab95c46161f15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "OpenAI authenticates requests with an API key sent as a bearer token in the `Authorization` header. Project keys, owned by a user or a service account, call models and application endpoints. Admin API keys are only for organization management under `/organization` and cannot call models. Key scopes can narrow access but never exceed the owner's permissions.",
+        "setup": [
+          "Choose a project in the OpenAI dashboard and open its [API keys page](https://platform.openai.com/settings/organization/api-keys).",
+          "Create a secret key. Use a user-owned key for development and a service account for deployed workloads.",
+          "Restrict the key to the permissions your application needs, then copy it. The full secret is shown once.",
+          "For administration, usage, and cost reporting, create a separate [Admin API key](https://platform.openai.com/settings/organization/admin-keys).",
+          "Store the key as this provider's credential. Permission changes and revocations can take up to 15 minutes to apply."
+        ],
+        "scopes": [
+          {
+            "name": "api.model.request",
+            "description": "Call models through responses, chat, embeddings, images, audio, and moderation."
+          },
+          {
+            "name": "api.model.read",
+            "description": "List available models."
+          },
+          {
+            "name": "api.files.read",
+            "description": "Read files stored in the project."
+          },
+          {
+            "name": "api.files.write",
+            "description": "Upload and delete files."
+          },
+          {
+            "name": "api.batch.read",
+            "description": "Read batch jobs; also grants read access to files."
+          },
+          {
+            "name": "api.batch.write",
+            "description": "Create batch jobs; also grants model request and file access."
+          }
+        ],
+        "docsUrl": "https://developers.openai.com/api/reference/overview#authentication"
+      }
+    },
+    "guides": {
+      "hash": "d276c73118f6f88672802532",
+      "refs": "fda3d571dbb77736762742c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "multi-turn-response",
+            "title": "Hold a multi-turn conversation",
+            "summary": "Draft an answer with the Responses API, refine it in a follow-up turn, and confirm the stored result.",
+            "steps": [
+              {
+                "title": "Generate the first response",
+                "body": "Store the response so the next turn can refer to it.",
+                "call": {
+                  "operation": "createResponse",
+                  "as": "draft",
+                  "args": {
+                    "model": "gpt-6.2-sol",
+                    "instructions": "You write clear customer-facing notices.",
+                    "input": "Draft a short notice that scheduled maintenance runs Sunday from 2 to 4 AM UTC.",
+                    "store": true
+                  }
+                },
+                "show": [
+                  "draft.output"
+                ]
+              },
+              {
+                "title": "Follow up in context",
+                "body": "Pass the first response's ID as `previous_response_id`. Instructions are not carried over, so restate them.",
+                "call": {
+                  "operation": "createResponse",
+                  "as": "reply",
+                  "args": {
+                    "model": "gpt-6.2-sol",
+                    "instructions": "You write clear customer-facing notices.",
+                    "input": "Shorten that to one sentence and add an apology for the disruption.",
+                    "store": true
+                  },
+                  "bind": {
+                    "previous_response_id": "draft.id"
+                  }
+                }
+              },
+              {
+                "title": "Read back the stored reply",
+                "body": "Fetch the stored response to inspect its status and output items.",
+                "call": {
+                  "operation": "getResponse",
+                  "as": "saved",
+                  "args": {},
+                  "bind": {
+                    "response_id": "reply.id"
+                  }
+                },
+                "show": [
+                  "saved.status",
+                  "saved.output"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "run-batch",
+            "title": "Run a batch of requests",
+            "summary": "Send an uploaded JSONL file of requests through the Batch API and track the job.",
+            "steps": [
+              {
+                "title": "Find the input file",
+                "body": "Take the most recently uploaded file with purpose `batch`. Upload one beforehand with `createFile`.",
+                "call": {
+                  "operation": "listFiles",
+                  "as": "files",
+                  "args": {
+                    "purpose": "batch",
+                    "order": "desc",
+                    "limit": 1
+                  }
+                }
+              },
+              {
+                "title": "Start the batch",
+                "body": "`endpoint` must match the `url` on every line of the file.",
+                "call": {
+                  "operation": "createBatch",
+                  "as": "batch",
+                  "args": {
+                    "endpoint": "/v1/responses",
+                    "completion_window": "24h"
+                  },
+                  "bind": {
+                    "input_file_id": "files.data[0].id"
+                  }
+                },
+                "show": [
+                  "batch.id"
+                ]
+              },
+              {
+                "title": "Check progress",
+                "body": "Repeat this call until `status` is `completed`, then fetch results from `output_file_id` with `downloadFile`.",
+                "call": {
+                  "operation": "retrieveBatch",
+                  "as": "progress",
+                  "args": {},
+                  "bind": {
+                    "batch_id": "batch.id"
+                  }
+                },
+                "show": [
+                  "progress.status",
+                  "progress.request_counts.completed"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "search-documents",
+            "title": "Build and search a knowledge base",
+            "summary": "Index an uploaded document in a vector store and retrieve the passages relevant to a question.",
+            "steps": [
+              {
+                "title": "Create the store",
+                "body": "Include a document you already uploaded. The store expires after 30 idle days.",
+                "call": {
+                  "operation": "createVectorStore",
+                  "as": "store",
+                  "args": {
+                    "name": "Support knowledge base",
+                    "file_ids": [
+                      "file-Gd4Kp8Ws2Nx6Tq1Mz9Rb5C"
+                    ],
+                    "expires_after": {
+                      "anchor": "last_active_at",
+                      "days": 30
+                    }
+                  }
+                }
+              },
+              {
+                "title": "Wait for indexing",
+                "body": "Poll until the store's `status` is `completed`.",
+                "call": {
+                  "operation": "getVectorStore",
+                  "as": "indexed",
+                  "args": {},
+                  "bind": {
+                    "vector_store_id": "store.id"
+                  }
+                },
+                "show": [
+                  "indexed.status"
+                ]
+              },
+              {
+                "title": "Search the store",
+                "body": "Ask a natural-language question and read the best matching chunk.",
+                "call": {
+                  "operation": "searchVectorStore",
+                  "as": "matches",
+                  "args": {
+                    "query": "How long does a card refund take?",
+                    "max_num_results": 3,
+                    "rewrite_query": true
+                  },
+                  "bind": {
+                    "vector_store_id": "indexed.id"
+                  }
+                },
+                "show": [
+                  "matches.data[0].content[0].text",
+                  "matches.data[0].score"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "provision-project",
+            "title": "Provision a project for a workload",
+            "summary": "Use an Admin API key to create a project, issue a service account key, and invite an owner.",
+            "steps": [
+              {
+                "title": "Create the project",
+                "body": "Connect an Admin API key for this guide. The project name appears in usage reports.",
+                "call": {
+                  "operation": "createProject",
+                  "as": "project",
+                  "args": {
+                    "name": "Support Automation"
+                  }
+                }
+              },
+              {
+                "title": "Issue a workload key",
+                "body": "Save the service account's secret securely. It cannot be retrieved again.",
+                "call": {
+                  "operation": "createProjectServiceAccount",
+                  "as": "account",
+                  "args": {
+                    "name": "ticket-triage-worker"
+                  },
+                  "bind": {
+                    "project_id": "project.id"
+                  }
+                },
+                "show": [
+                  "account.api_key.value"
+                ]
+              },
+              {
+                "title": "Invite a project owner",
+                "body": "The invitation grants ownership of the new project once accepted.",
+                "call": {
+                  "operation": "inviteUser",
+                  "as": "invite",
+                  "args": {
+                    "email": "maya.chen@acme-analytics.com",
+                    "role": "reader",
+                    "projects": [
+                      {
+                        "role": "owner"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "projects[0].id": "project.id"
+                  }
+                },
+                "show": [
+                  "invite.status",
+                  "invite.expires_at"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "0dd4495977ded7cf4141e674",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most list endpoints return items in `data` along with `has_more`. While `has_more` is true, pass the previous page's `last_id` as `after`. Many endpoints default to 20 items and allow up to 100 through `limit`. Usage and cost endpoints page differently: send the returned `next_page` cursor as `page`.",
+        "errors": "Failures include an `error` object with `message`, `type`, `param`, and `code`. A `401` means the key is missing, invalid, or blocked by an IP allowlist, and a `404` with `model_not_found` means the model is retired, misspelled, or unavailable to your project. Retry `500` and `503` errors after a pause. Several retired APIs remain in this client: Assistants, Evals, and self-serve fine-tuning were shut down during 2026. Log the `x-request-id` header for support.",
+        "rateLimits": "OpenAI enforces per-model limits on requests and tokens for organizations and projects, with ceilings that grow with your usage tier. Response headers such as `x-ratelimit-remaining-requests` and `x-ratelimit-remaining-tokens` show what is left. On a `429`, wait for the `Retry-After` interval or back off exponentially. Check the error `code` first, because exhausted credit and spend limits also return `429` and retrying will not help. Administrators can cap a project with `updateProjectRateLimits`.",
+        "webhooks": "Webhooks notify your server about events such as `batch.completed`, `batch.failed`, and `response.completed`. Register an endpoint in the OpenAI dashboard webhook settings; this client has no webhook management operations. Verify each delivery's Standard Webhooks signature with the signing secret, answer with a `2xx` quickly, and handle duplicates. Failed deliveries are retried with exponential backoff for up to 72 hours."
+      }
+    },
+    "groups": {
+      "hash": "7304d0d56db9388c2e6066e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "responses",
+            "title": "Responses",
+            "summary": "Create, retrieve, and delete model responses.",
+            "operations": [
+              "createResponse",
+              "getResponse",
+              "deleteResponse",
+              "listInputItems"
+            ]
+          },
+          {
+            "id": "chat-completions",
+            "title": "Chat completions",
+            "summary": "Generate chat completions, manage stored ones, and access legacy completions.",
+            "operations": [
+              "listChatCompletions",
+              "createChatCompletion",
+              "getChatCompletion",
+              "updateChatCompletion",
+              "deleteChatCompletion",
+              "getChatCompletionMessages",
+              "createCompletion"
+            ]
+          },
+          {
+            "id": "audio",
+            "title": "Audio",
+            "summary": "Synthesize speech and transcribe or translate recordings.",
+            "operations": [
+              "createSpeech",
+              "createTranscription",
+              "createTranslation"
+            ]
+          },
+          {
+            "id": "images",
+            "title": "Images",
+            "summary": "Generate and edit images.",
+            "operations": [
+              "createImageEdit",
+              "createImage",
+              "createImageVariation"
+            ]
+          },
+          {
+            "id": "embeddings-and-moderation",
+            "title": "Embeddings and moderation",
+            "summary": "Turn text into vectors and classify harmful content.",
+            "operations": [
+              "createEmbedding",
+              "createModeration"
+            ]
+          },
+          {
+            "id": "models",
+            "title": "Models",
+            "summary": "Discover available models and remove fine-tuned ones.",
+            "operations": [
+              "listModels",
+              "retrieveModel",
+              "deleteModel"
+            ]
+          },
+          {
+            "id": "realtime-sessions",
+            "title": "Realtime sessions",
+            "summary": "Legacy beta endpoints for ephemeral Realtime credentials.",
+            "operations": [
+              "createRealtimeSession",
+              "createRealtimeTranscriptionSession"
+            ]
+          },
+          {
+            "id": "batches",
+            "title": "Batches",
+            "summary": "Run and monitor asynchronous batch jobs.",
+            "operations": [
+              "listBatches",
+              "createBatch",
+              "retrieveBatch",
+              "cancelBatch"
+            ]
+          },
+          {
+            "id": "files",
+            "title": "Files",
+            "summary": "Upload, inspect, download, and delete files.",
+            "operations": [
+              "listFiles",
+              "createFile",
+              "retrieveFile",
+              "deleteFile",
+              "downloadFile"
+            ]
+          },
+          {
+            "id": "uploads",
+            "title": "Uploads",
+            "summary": "Upload large files in multiple parts.",
+            "operations": [
+              "createUpload",
+              "cancelUpload",
+              "completeUpload",
+              "addUploadPart"
+            ]
+          },
+          {
+            "id": "vector-stores",
+            "title": "Vector stores",
+            "summary": "Manage vector stores, their indexed files, and semantic search.",
+            "operations": [
+              "listVectorStores",
+              "createVectorStore",
+              "getVectorStore",
+              "modifyVectorStore",
+              "deleteVectorStore",
+              "createVectorStoreFileBatch",
+              "getVectorStoreFileBatch",
+              "cancelVectorStoreFileBatch",
+              "listFilesInVectorStoreBatch",
+              "listVectorStoreFiles",
+              "createVectorStoreFile",
+              "getVectorStoreFile",
+              "updateVectorStoreFileAttributes",
+              "deleteVectorStoreFile",
+              "retrieveVectorStoreFileContent",
+              "searchVectorStore"
+            ]
+          },
+          {
+            "id": "assistants",
+            "title": "Assistants",
+            "summary": "Retired endpoints for configuring assistants.",
+            "operations": [
+              "listAssistants",
+              "createAssistant",
+              "getAssistant",
+              "modifyAssistant",
+              "deleteAssistant"
+            ]
+          },
+          {
+            "id": "threads-and-messages",
+            "title": "Threads and messages",
+            "summary": "Retired Assistants API endpoints for conversation threads.",
+            "operations": [
+              "createThread",
+              "getThread",
+              "modifyThread",
+              "deleteThread",
+              "listMessages",
+              "createMessage",
+              "getMessage",
+              "modifyMessage",
+              "deleteMessage"
+            ]
+          },
+          {
+            "id": "runs",
+            "title": "Runs",
+            "summary": "Retired endpoints for executing assistants on threads.",
+            "operations": [
+              "createThreadAndRun",
+              "listRuns",
+              "createRun",
+              "getRun",
+              "modifyRun",
+              "cancelRun",
+              "listRunSteps",
+              "getRunStep",
+              "submitToolOuputsToRun"
+            ]
+          },
+          {
+            "id": "evals",
+            "title": "Evals",
+            "summary": "Retired endpoints for evaluations, runs, and graded output.",
+            "operations": [
+              "listEvals",
+              "createEval",
+              "getEval",
+              "updateEval",
+              "deleteEval",
+              "getEvalRuns",
+              "createEvalRun",
+              "getEvalRun",
+              "cancelEvalRun",
+              "deleteEvalRun",
+              "getEvalRunOutputItems",
+              "getEvalRunOutputItem"
+            ]
+          },
+          {
+            "id": "fine-tuning",
+            "title": "Fine-tuning",
+            "summary": "Retired endpoints for fine-tuning jobs and checkpoint sharing.",
+            "operations": [
+              "listFineTuningCheckpointPermissions",
+              "createFineTuningCheckpointPermission",
+              "deleteFineTuningCheckpointPermission",
+              "listPaginatedFineTuningJobs",
+              "createFineTuningJob",
+              "retrieveFineTuningJob",
+              "cancelFineTuningJob",
+              "listFineTuningJobCheckpoints",
+              "listFineTuningEvents"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Create, archive, and set rate limits for projects.",
+            "operations": [
+              "listProjects",
+              "createProject",
+              "retrieveProject",
+              "modifyProject",
+              "archiveProject",
+              "listProjectRateLimits",
+              "updateProjectRateLimits"
+            ]
+          },
+          {
+            "id": "project-members",
+            "title": "Project members",
+            "summary": "Manage the users and service accounts in a project.",
+            "operations": [
+              "listProjectServiceAccounts",
+              "createProjectServiceAccount",
+              "retrieveProjectServiceAccount",
+              "deleteProjectServiceAccount",
+              "listProjectUsers",
+              "createProjectUser",
+              "retrieveProjectUser",
+              "modifyProjectUser",
+              "deleteProjectUser"
+            ]
+          },
+          {
+            "id": "api-keys",
+            "title": "API keys",
+            "summary": "Administer organization admin keys and project API keys.",
+            "operations": [
+              "adminApiKeysList",
+              "adminApiKeysCreate",
+              "adminApiKeysGet",
+              "adminApiKeysDelete",
+              "listProjectApiKeys",
+              "retrieveProjectApiKey",
+              "deleteProjectApiKey"
+            ]
+          },
+          {
+            "id": "organization-members",
+            "title": "Organization members",
+            "summary": "Invite, manage, and remove organization users and review their audit logs.",
+            "operations": [
+              "listInvites",
+              "inviteUser",
+              "retrieveInvite",
+              "deleteInvite",
+              "listUsers",
+              "retrieveUser",
+              "modifyUser",
+              "deleteUser",
+              "listAuditLogs"
+            ]
+          },
+          {
+            "id": "certificates",
+            "title": "Certificates",
+            "summary": "Upload and activate mutual TLS certificates for the organization or a project.",
+            "operations": [
+              "listOrganizationCertificates",
+              "uploadCertificate",
+              "activateOrganizationCertificates",
+              "deactivateOrganizationCertificates",
+              "getCertificate",
+              "modifyCertificate",
+              "deleteCertificate",
+              "listProjectCertificates",
+              "activateProjectCertificates",
+              "deactivateProjectCertificates"
+            ]
+          },
+          {
+            "id": "usage-and-costs",
+            "title": "Usage and costs",
+            "summary": "Report organization spend and metered usage.",
+            "operations": [
+              "usageCosts",
+              "usageAudioSpeeches",
+              "usageAudioTranscriptions",
+              "usageCodeInterpreterSessions",
+              "usageCompletions",
+              "usageEmbeddings",
+              "usageImages",
+              "usageModerations",
+              "usageVectorStores"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/listAssistants": {
+      "hash": "8916359139489a1bf469e312",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the assistants configured in your project.",
+        "notes": "OpenAI shut down the Assistants API on August 26, 2026. Use `createResponse` for new and migrated integrations.",
+        "example": {
+          "args": {
+            "limit": 20,
+            "order": "desc"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAssistant": {
+      "hash": "e6388d250e6cc1da13628729",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an assistant with a model, instructions, and optional tools.",
+        "notes": "This legacy endpoint belonged to the retired Assistants API. Pass the same guidance as `instructions` and `tools` on `createResponse`.",
+        "example": {
+          "args": {
+            "model": "gpt-4.1-mini",
+            "name": "Returns desk",
+            "instructions": "Answer questions about our return policy and ask for an order number first.",
+            "tools": [
+              {
+                "type": "file_search"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "tools"
+          ]
+        }
+      }
+    },
+    "operations/getAssistant": {
+      "hash": "5f2ecec57a0c8fa9614688f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an assistant's model, instructions, and tool configuration.",
+        "example": {
+          "args": {
+            "assistant_id": "asst_Q8vN2kLm7XpR4tWc9YbZ3dHf"
+          },
+          "read": [
+            "model",
+            "instructions"
+          ]
+        }
+      }
+    },
+    "operations/modifyAssistant": {
+      "hash": "2c89a6ef475bd44495039226",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the configuration of an existing assistant.",
+        "example": {
+          "args": {
+            "assistant_id": "asst_Q8vN2kLm7XpR4tWc9YbZ3dHf",
+            "instructions": "Answer return policy questions in under 100 words."
+          },
+          "read": [
+            "id",
+            "instructions"
+          ]
+        }
+      }
+    },
+    "operations/deleteAssistant": {
+      "hash": "49fb0305d4fe7a530e0ef9e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an assistant.",
+        "example": {
+          "args": {
+            "assistant_id": "asst_Q8vN2kLm7XpR4tWc9YbZ3dHf"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/createSpeech": {
+      "hash": "d690839a5ec2855d6c7bf0c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Synthesizes spoken audio from text.",
+        "notes": "The result is the raw audio. Input is capped at 4096 characters. OpenAI has scheduled `tts-1`, `tts-1-hd`, and `gpt-4o-mini-tts` to shut down on January 6, 2027 and points to the Realtime API as the replacement.",
+        "example": {
+          "args": {
+            "model": "gpt-4o-mini-tts",
+            "voice": "coral",
+            "input": "The order has shipped and should arrive on Thursday.",
+            "instructions": "Speak in a warm, unhurried tone.",
+            "response_format": "mp3"
+          }
+        }
+      }
+    },
+    "operations/createTranscription": {
+      "hash": "b2da58002c881aa15b3d5aff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Transcribes a recorded audio file into text in its spoken language.",
+        "notes": "Send the audio as a file part; recordings can be up to 25 MB. Word timestamps and subtitle formats need `whisper-1`, which is deprecated and scheduled to shut down on February 26, 2027.",
+        "example": {
+          "args": {
+            "file": "standup-recording.mp3",
+            "model": "gpt-transcribe",
+            "prompt": "Weekly engineering standup about the checkout redesign."
+          },
+          "read": [
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/createTranslation": {
+      "hash": "625cc841eeb1d9e2261eacce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Translates speech in an audio file into English text.",
+        "notes": "Deprecated and scheduled to shut down on February 26, 2027. OpenAI recommends migrating to its Realtime translation endpoint.",
+        "example": {
+          "args": {
+            "file": "customer-interview-es.mp3",
+            "model": "whisper-1"
+          },
+          "read": [
+            "text"
+          ]
+        }
+      }
+    },
+    "operations/listBatches": {
+      "hash": "b25c57ae5aea269b4b70277c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists batch jobs and their current status.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createBatch": {
+      "hash": "fa5ce7f22301514c0886e889",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an asynchronous batch job from an uploaded JSONL file of requests.",
+        "notes": "Upload the input with purpose `batch`. Every line needs a unique `custom_id` and must target the same endpoint. Batch work is priced below synchronous calls and has a 24-hour completion window.",
+        "example": {
+          "args": {
+            "input_file_id": "file-7Hk2mQx9LpR4vT8wNc3ZbY",
+            "endpoint": "/v1/responses",
+            "completion_window": "24h",
+            "metadata": {
+              "job": "nightly-ticket-triage"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveBatch": {
+      "hash": "04705e72657dbf0c52eba2b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks a batch job's progress and locates its output files.",
+        "notes": "Download results from `output_file_id` with `downloadFile` and failed requests from `error_file_id`. By default both files expire 30 days after they are created.",
+        "example": {
+          "args": {
+            "batch_id": "batch_67c8f1a2d4e08190a3b5c7d9e1f20413"
+          },
+          "read": [
+            "status",
+            "output_file_id"
+          ]
+        }
+      }
+    },
+    "operations/cancelBatch": {
+      "hash": "eee94401d2b0a3c5bbbc91da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a batch job that is still in progress.",
+        "notes": "The batch stays in `cancelling` for up to 10 minutes. Any partial results are then available in the output file.",
+        "example": {
+          "args": {
+            "batch_id": "batch_67c8f1a2d4e08190a3b5c7d9e1f20413"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listChatCompletions": {
+      "hash": "ec482b49b19f6ca8ef9cd662",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists chat completions that were saved with `store` enabled.",
+        "example": {
+          "args": {
+            "model": "gpt-6-luna",
+            "limit": 20,
+            "order": "desc"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].model"
+          ]
+        }
+      }
+    },
+    "operations/createChatCompletion": {
+      "hash": "d7728baf1183b5bd07694d33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates the next message in a chat conversation.",
+        "notes": "Set `store` to `true` if you want to retrieve the completion later. Supported parameters vary by model, and OpenAI recommends `createResponse` for new projects.",
+        "example": {
+          "args": {
+            "model": "gpt-6-luna",
+            "messages": [
+              {
+                "role": "developer",
+                "content": "You classify support tickets as billing, shipping, or account."
+              },
+              {
+                "role": "user",
+                "content": "I was charged twice for my subscription."
+              }
+            ],
+            "store": true
+          },
+          "read": [
+            "choices[0].message.content",
+            "usage.total_tokens"
+          ]
+        }
+      }
+    },
+    "operations/getChatCompletion": {
+      "hash": "5f44883253799baaf59bad6b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a previously stored chat completion.",
+        "example": {
+          "args": {
+            "completion_id": "chatcmpl-BQm7xK2pLr9VtW4nYc6ZdF8hJ"
+          },
+          "read": [
+            "model",
+            "choices[0].message.content"
+          ]
+        }
+      }
+    },
+    "operations/updateChatCompletion": {
+      "hash": "8a90948b533fb0831312f1eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the metadata on a stored chat completion.",
+        "notes": "`metadata` is the only field you can change, with up to 16 key-value pairs.",
+        "example": {
+          "args": {
+            "completion_id": "chatcmpl-BQm7xK2pLr9VtW4nYc6ZdF8hJ",
+            "metadata": {
+              "review": "approved",
+              "team": "support"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteChatCompletion": {
+      "hash": "48bd595bb32499ba023193d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored chat completion.",
+        "example": {
+          "args": {
+            "completion_id": "chatcmpl-BQm7xK2pLr9VtW4nYc6ZdF8hJ"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/getChatCompletionMessages": {
+      "hash": "d6f4ffb1914176ddea2a68d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the input messages sent with a stored chat completion.",
+        "example": {
+          "args": {
+            "completion_id": "chatcmpl-BQm7xK2pLr9VtW4nYc6ZdF8hJ",
+            "order": "asc"
+          },
+          "read": [
+            "data[0].role",
+            "data[0].content"
+          ]
+        }
+      }
+    },
+    "operations/createCompletion": {
+      "hash": "ea4de19b8c9eddd3a72eb5b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Continues a plain text prompt through the legacy Completions endpoint.",
+        "notes": "The instruct models this endpoint was built for, including `gpt-3.5-turbo-instruct`, were shut down in September 2026. Use `createResponse`.",
+        "example": {
+          "args": {
+            "model": "gpt-3.5-turbo-instruct",
+            "prompt": "Write a one-line tagline for a neighborhood bakery:\n",
+            "max_tokens": 30
+          },
+          "read": [
+            "choices[0].text"
+          ]
+        }
+      }
+    },
+    "operations/createEmbedding": {
+      "hash": "dd9ae4521e691016c5b84d75",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Converts one or more texts into embedding vectors.",
+        "notes": "Each result carries an `index` matching its position in the input. Only `text-embedding-3` and later models accept `dimensions`.",
+        "example": {
+          "args": {
+            "model": "text-embedding-3-small",
+            "input": [
+              "How do I change my billing address?",
+              "Updating the address on my invoices"
+            ],
+            "dimensions": 512
+          },
+          "read": [
+            "data[0].embedding",
+            "usage.total_tokens"
+          ]
+        }
+      }
+    },
+    "operations/listEvals": {
+      "hash": "903867f77acc1ac4277a5d8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the evaluations defined in a project.",
+        "notes": "OpenAI shut down the Evals API on November 30, 2026 and recommends Promptfoo as a migration path.",
+        "example": {
+          "args": {
+            "limit": 10,
+            "order": "desc",
+            "order_by": "updated_at"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createEval": {
+      "hash": "bac37777dafd0112f8bdad00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines an evaluation's dataset schema and grading criteria.",
+        "notes": "Retired with the Evals API. The definition alone did no grading; `createEvalRun` started a run.",
+        "example": {
+          "args": {
+            "name": "Ticket routing accuracy",
+            "data_source_config": {
+              "type": "custom",
+              "item_schema": {
+                "type": "object",
+                "properties": {
+                  "predicted": {
+                    "minLength": 1
+                  },
+                  "expected": {
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "predicted",
+                  "expected"
+                ]
+              }
+            },
+            "testing_criteria": [
+              {
+                "type": "python",
+                "name": "Matches label",
+                "source": "def grade(sample, item):\n    return 1.0 if item['predicted'] == item['expected'] else 0.0",
+                "pass_threshold": 1
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getEval": {
+      "hash": "3c9e0c0989922da6d40144f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an evaluation's data source configuration and graders.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a"
+          },
+          "read": [
+            "name",
+            "testing_criteria"
+          ]
+        }
+      }
+    },
+    "operations/updateEval": {
+      "hash": "d4071888f1f436ec514bfcd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an evaluation or changes its metadata.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a",
+            "name": "Ticket routing accuracy v2",
+            "metadata": {
+              "owner": "support-ml"
+            }
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteEval": {
+      "hash": "234e4afc70fca35323051b76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an evaluation.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/getEvalRuns": {
+      "hash": "4e458ba6a17ea56a31e7141e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists runs of an evaluation, optionally filtered by status.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a",
+            "status": "completed",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].result_counts"
+          ]
+        }
+      }
+    },
+    "operations/createEvalRun": {
+      "hash": "e84ec38527766e1e1df49386",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts grading a dataset against an evaluation's criteria.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a",
+            "name": "Baseline routing",
+            "data_source": {
+              "type": "jsonl",
+              "source": {
+                "type": "file_content",
+                "content": [
+                  {
+                    "item": {
+                      "predicted": "billing",
+                      "expected": "billing"
+                    }
+                  },
+                  {
+                    "item": {
+                      "predicted": "account",
+                      "expected": "shipping"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getEvalRun": {
+      "hash": "0fe6d9d449e9b8060334a524",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and pass or fail totals of one evaluation run.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a",
+            "run_id": "evalrun_67abd54d60ec819083ad311e7d4a7fce"
+          },
+          "read": [
+            "status",
+            "result_counts.passed"
+          ]
+        }
+      }
+    },
+    "operations/cancelEvalRun": {
+      "hash": "ecc1941544d5f3d0e478a6cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops an evaluation run that is still going.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a",
+            "run_id": "evalrun_67abd54d60ec819083ad311e7d4a7fce"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteEvalRun": {
+      "hash": "16f0705264367320ec5785f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a run from an evaluation.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a",
+            "run_id": "evalrun_67abd54d60ec819083ad311e7d4a7fce"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/getEvalRunOutputItems": {
+      "hash": "71ad6d3ae585deba1b47750d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the graded items from an evaluation run.",
+        "notes": "Filter failed items with `fail`, the spelling this schema accepts.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a",
+            "run_id": "evalrun_67abd54d60ec819083ad311e7d4a7fce",
+            "status": "fail",
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getEvalRunOutputItem": {
+      "hash": "b246dab7c6652f05e02db8f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the source data and grader results for one evaluated item.",
+        "example": {
+          "args": {
+            "eval_id": "eval_67abd54d9b0081909a86353f6fb9317a",
+            "run_id": "evalrun_67abd54d60ec819083ad311e7d4a7fce",
+            "output_item_id": "outputitem_67abd55eb654819082eb5d8f79c2f3eb"
+          },
+          "read": [
+            "status",
+            "results"
+          ]
+        }
+      }
+    },
+    "operations/listFiles": {
+      "hash": "49ee496624f80111f5daef02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists stored files, optionally limited to one purpose.",
+        "example": {
+          "args": {
+            "purpose": "batch",
+            "limit": 50,
+            "order": "desc"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].filename"
+          ]
+        }
+      }
+    },
+    "operations/createFile": {
+      "hash": "5b4d3030fd63900cca4fb7ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a file for use by other OpenAI endpoints.",
+        "notes": "Pass the content as a named file part, since purposes such as `batch` require the right extension. Individual files can be up to 512 MB, and each project can store up to 2.5 TB.",
+        "example": {
+          "args": {
+            "file": "{\"custom_id\":\"ticket-1\",\"method\":\"POST\",\"url\":\"/v1/responses\",\"body\":{\"model\":\"gpt-6-luna\",\"input\":\"Classify: my package is late.\"}}\n",
+            "purpose": "batch"
+          },
+          "read": [
+            "id",
+            "bytes"
+          ]
+        }
+      }
+    },
+    "operations/retrieveFile": {
+      "hash": "df348fb347ad16ce32b0e51f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a file's name, size, and purpose.",
+        "example": {
+          "args": {
+            "file_id": "file-7Hk2mQx9LpR4vT8wNc3ZbY"
+          },
+          "read": [
+            "filename",
+            "purpose"
+          ]
+        }
+      }
+    },
+    "operations/deleteFile": {
+      "hash": "077b93b12544eba47271de39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a stored file.",
+        "example": {
+          "args": {
+            "file_id": "file-7Hk2mQx9LpR4vT8wNc3ZbY"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/downloadFile": {
+      "hash": "0466a084d64458a71b8c348c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the contents of a stored file.",
+        "example": {
+          "args": {
+            "file_id": "file-XU9zR3pQvK7mT2bLw8NcHd"
+          }
+        }
+      }
+    },
+    "operations/listFineTuningCheckpointPermissions": {
+      "hash": "7e3eadbc3b2d9c58ab11f4b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects granted access to a fine-tuned checkpoint.",
+        "notes": "Checkpoint permission endpoints return HTTP 410 since the fine-tuning API shut down on December 15, 2026. Existing grants remain in place.",
+        "example": {
+          "args": {
+            "fine_tuned_model_checkpoint": "ft:gpt-4.1-mini-2025-04-14:acme:routing:Ck8Lm2Qp",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].project_id"
+          ]
+        }
+      }
+    },
+    "operations/createFineTuningCheckpointPermission": {
+      "hash": "c24b849e640bab4e125e4cb0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shares a fine-tuned checkpoint with other projects in the organization.",
+        "example": {
+          "args": {
+            "fine_tuned_model_checkpoint": "ft:gpt-4.1-mini-2025-04-14:acme:routing:Ck8Lm2Qp",
+            "project_ids": [
+              "proj_R4tY8uI2oP6aS0dF3gH7jK1l"
+            ]
+          },
+          "read": [
+            "data[0].id"
+          ]
+        }
+      }
+    },
+    "operations/deleteFineTuningCheckpointPermission": {
+      "hash": "1da38000a6c1a0746c1f5413",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes one project's access to a fine-tuned checkpoint.",
+        "notes": "Since the shutdown, an organization owner revokes checkpoint access by contacting OpenAI Support.",
+        "example": {
+          "args": {
+            "fine_tuned_model_checkpoint": "ft:gpt-4.1-mini-2025-04-14:acme:routing:Ck8Lm2Qp",
+            "permission_id": "cp_zc4Q7MP6XxulcVzj4MZdwsAB"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listPaginatedFineTuningJobs": {
+      "hash": "6bb81b6ceda90745323f5b0d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists fine-tuning jobs in the organization.",
+        "notes": "Job history became unavailable when the self-serve fine-tuning API shut down on December 15, 2026. Use `listModels` to find fine-tuned models you can still call.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].fine_tuned_model"
+          ]
+        }
+      }
+    },
+    "operations/createFineTuningJob": {
+      "hash": "9d0b07b571b20ab0168dfed4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a job that trains a custom model from an uploaded dataset.",
+        "notes": "Retired. `/v1/fine_tuning` endpoints now return HTTP 410. Models trained earlier keep serving inference until their base model shuts down.",
+        "example": {
+          "args": {
+            "model": "gpt-4.1-mini-2025-04-14",
+            "training_file": "file-Tn5Wq8Lr2Kx7Vm4Zc9Hb3P",
+            "suffix": "routing",
+            "method": {
+              "type": "supervised",
+              "supervised": {
+                "hyperparameters": {
+                  "n_epochs": 3
+                }
+              }
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveFineTuningJob": {
+      "hash": "7d3edc2f67f0313e5c9e89e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the status and resulting model of a fine-tuning job.",
+        "example": {
+          "args": {
+            "fine_tuning_job_id": "ftjob-aK3mP9xQ2wR7tL5vN8cZ4bYh"
+          },
+          "read": [
+            "status",
+            "fine_tuned_model"
+          ]
+        }
+      }
+    },
+    "operations/cancelFineTuningJob": {
+      "hash": "21595fc823dab9d5d1009510",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Immediately cancels a fine-tuning job.",
+        "example": {
+          "args": {
+            "fine_tuning_job_id": "ftjob-aK3mP9xQ2wR7tL5vN8cZ4bYh"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listFineTuningJobCheckpoints": {
+      "hash": "38a0cd7b093023ccec9b64e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the intermediate model checkpoints saved during a fine-tuning job.",
+        "example": {
+          "args": {
+            "fine_tuning_job_id": "ftjob-aK3mP9xQ2wR7tL5vN8cZ4bYh"
+          },
+          "read": [
+            "data[0].fine_tuned_model_checkpoint",
+            "data[0].step_number"
+          ]
+        }
+      }
+    },
+    "operations/listFineTuningEvents": {
+      "hash": "76464c0d2bbcefd64f792d89",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists progress and validation events emitted by a fine-tuning job.",
+        "example": {
+          "args": {
+            "fine_tuning_job_id": "ftjob-aK3mP9xQ2wR7tL5vN8cZ4bYh",
+            "limit": 20
+          },
+          "read": [
+            "data[0].level",
+            "data[0].message"
+          ]
+        }
+      }
+    },
+    "operations/createImageEdit": {
+      "hash": "2909e1fc9960cb096230eb9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits or extends one or more source images according to a text prompt.",
+        "notes": "Supply the source images as file parts. An optional `mask` limits where the edit applies.",
+        "example": {
+          "args": {
+            "image": "storefront.png",
+            "prompt": "Add a striped awning above the shop window and warm evening light.",
+            "model": "gpt-image-2.6-sunburst",
+            "quality": "medium"
+          },
+          "read": [
+            "data[0].b64_json"
+          ]
+        }
+      }
+    },
+    "operations/createImage": {
+      "hash": "62e767cf661cc444ac2ca9bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates images from a text prompt.",
+        "notes": "Always name a `model`. GPT image models return base64 data in `b64_json`, so leave `response_format` and `style` unset; those applied to the retired DALL-E models.",
+        "example": {
+          "args": {
+            "model": "gpt-image-2.6-flare",
+            "prompt": "A ceramic coffee mug on a walnut desk, photographed in soft morning light.",
+            "size": "1024x1024",
+            "quality": "medium",
+            "output_format": "png"
+          },
+          "read": [
+            "data[0].b64_json",
+            "usage.total_tokens"
+          ]
+        }
+      }
+    },
+    "operations/createImageVariation": {
+      "hash": "cbce5b16333a290aa1e44b96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates variations of a square PNG image.",
+        "notes": "`dall-e-2`, the only model this endpoint accepted, was shut down on May 12, 2026. Use `createImageEdit` with a current image model.",
+        "example": {
+          "args": {
+            "image": "logo-draft.png",
+            "model": "dall-e-2",
+            "n": 2,
+            "size": "1024x1024"
+          },
+          "read": [
+            "data[0].url"
+          ]
+        }
+      }
+    },
+    "operations/listModels": {
+      "hash": "616aeae1ea6945d870fc7c87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the models your API key can access.",
+        "example": {
+          "args": {},
+          "read": [
+            "data[0].id",
+            "data[0].owned_by"
+          ]
+        }
+      }
+    },
+    "operations/retrieveModel": {
+      "hash": "c44f2045fe7407b888e9bc8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches basic details about one model.",
+        "example": {
+          "args": {
+            "model": "gpt-6.2-sol"
+          },
+          "read": [
+            "id",
+            "owned_by"
+          ]
+        }
+      }
+    },
+    "operations/deleteModel": {
+      "hash": "1670f3408ba676b86992b648",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a fine-tuned model.",
+        "notes": "Requires the Owner role in the organization.",
+        "example": {
+          "args": {
+            "model": "ft:gpt-4.1-mini-2025-04-14:acme:routing:Ck8Lm2Qp"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/createModeration": {
+      "hash": "d41f49139c7d9d1f81da7605",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks text or images for potentially harmful content.",
+        "notes": "The moderation endpoint is free to use. `omni-moderation-latest` accepts text and images but does not classify audio.",
+        "example": {
+          "args": {
+            "model": "omni-moderation-latest",
+            "input": "Thanks for the quick reply, that fixed my problem."
+          },
+          "read": [
+            "results[0].flagged",
+            "results[0].categories"
+          ]
+        }
+      }
+    },
+    "operations/adminApiKeysList": {
+      "hash": "c13b6a56334cabea4f2960cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the admin API keys in the organization.",
+        "notes": "This operation and the other `/organization` endpoints require an Admin API key, which cannot be used to call models.",
+        "example": {
+          "args": {
+            "limit": 20,
+            "order": "desc"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/adminApiKeysCreate": {
+      "hash": "f955302017b22c1c31b8670a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new admin API key for the organization.",
+        "notes": "The secret in `value` is shown only in this response. Store it securely right away.",
+        "example": {
+          "args": {
+            "name": "usage-reporting"
+          },
+          "read": [
+            "id",
+            "value"
+          ]
+        }
+      }
+    },
+    "operations/adminApiKeysGet": {
+      "hash": "70bb1ed2765a2039d5dc63ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about one admin API key, with its secret redacted.",
+        "example": {
+          "args": {
+            "key_id": "key_Xk29LmQpR7tVw3Nc"
+          },
+          "read": [
+            "name",
+            "last_used_at"
+          ]
+        }
+      }
+    },
+    "operations/adminApiKeysDelete": {
+      "hash": "aed7b144028e134cfb3ccd45",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes and deletes an admin API key.",
+        "example": {
+          "args": {
+            "key_id": "key_Xk29LmQpR7tVw3Nc"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listAuditLogs": {
+      "hash": "af42055ab5c2c067800be937",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recorded user actions and configuration changes in the organization.",
+        "notes": "Event-specific details sit under a key named after the event type, such as `api_key.created`.",
+        "example": {
+          "args": {
+            "effective_at": {
+              "gte": 1796083200
+            },
+            "event_types[]": [
+              "api_key.created",
+              "api_key.deleted"
+            ],
+            "limit": 50
+          },
+          "read": [
+            "data[0].type",
+            "data[0].effective_at"
+          ]
+        }
+      }
+    },
+    "operations/listOrganizationCertificates": {
+      "hash": "185e821814e5b32e4443389b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the mutual TLS certificates uploaded to the organization.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].active"
+          ]
+        }
+      }
+    },
+    "operations/uploadCertificate": {
+      "hash": "fa0c34befead18696ce3d2ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a PEM certificate to the organization.",
+        "notes": "Uploading does not activate the certificate; follow with `activateOrganizationCertificates` or `activateProjectCertificates`. An organization can hold up to 50. OpenAI's current reference names the PEM field `certificate`.",
+        "example": {
+          "args": {
+            "name": "corp-mtls-ca-2026",
+            "content": "-----BEGIN CERTIFICATE-----\nEXAMPLECERTIFICATECONTENT0000\n-----END CERTIFICATE-----"
+          },
+          "read": [
+            "id",
+            "certificate_details.expires_at"
+          ]
+        }
+      }
+    },
+    "operations/activateOrganizationCertificates": {
+      "hash": "a853b4a695326affe6009f2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Activates certificates across the whole organization.",
+        "notes": "Up to 10 certificates are activated atomically in one idempotent request.",
+        "example": {
+          "args": {
+            "certificate_ids": [
+              "cert_8f3Kq2Lm9Xw"
+            ]
+          },
+          "read": [
+            "data[0].id",
+            "data[0].active"
+          ]
+        }
+      }
+    },
+    "operations/deactivateOrganizationCertificates": {
+      "hash": "2aa3ded0fc1aa7280391ce38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deactivates certificates at the organization level.",
+        "example": {
+          "args": {
+            "certificate_ids": [
+              "cert_8f3Kq2Lm9Xw"
+            ]
+          },
+          "read": [
+            "data[0].active"
+          ]
+        }
+      }
+    },
+    "operations/getCertificate": {
+      "hash": "7853d54ea06e7a1f3170c678",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves an uploaded certificate whether or not it is active.",
+        "notes": "This client declares both `cert_id` and `certificate_id`; give them the same value.",
+        "example": {
+          "args": {
+            "certificate_id": "cert_8f3Kq2Lm9Xw",
+            "cert_id": "cert_8f3Kq2Lm9Xw",
+            "include": [
+              "content"
+            ]
+          },
+          "read": [
+            "certificate_details.expires_at",
+            "certificate_details.content"
+          ]
+        }
+      }
+    },
+    "operations/modifyCertificate": {
+      "hash": "359e43e12e41db22a5c841ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an uploaded certificate.",
+        "example": {
+          "args": {
+            "certificate_id": "cert_8f3Kq2Lm9Xw",
+            "name": "corp-mtls-ca-primary"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteCertificate": {
+      "hash": "3136ba79af8dae5be294f155",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an inactive certificate from the organization.",
+        "notes": "Deactivate the certificate for the organization and for every project first.",
+        "example": {
+          "args": {
+            "certificate_id": "cert_8f3Kq2Lm9Xw"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/usageCosts": {
+      "hash": "c5d0d5447b34f294bf907996",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the organization's spend in daily buckets.",
+        "notes": "Returns 7 buckets unless you raise `limit`, up to 180. Keep the same filters and grouping when following `next_page`.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "end_time": 1797292800,
+            "bucket_width": "1d",
+            "group_by": [
+              "project_id"
+            ],
+            "limit": 14
+          },
+          "read": [
+            "data[0].results[0].project_id",
+            "data[0].results[0].amount.value"
+          ]
+        }
+      }
+    },
+    "operations/listInvites": {
+      "hash": "86866cf400da36999ed4f547",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists invitations to join the organization.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "data[0].email",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/inviteUser": {
+      "hash": "af8b48fcea00d35c81254e09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Emails an invitation to join the organization.",
+        "notes": "Organization and project access begin only after the recipient accepts.",
+        "example": {
+          "args": {
+            "email": "maya.chen@acme-analytics.com",
+            "role": "reader",
+            "projects": [
+              {
+                "id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+                "role": "member"
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/retrieveInvite": {
+      "hash": "433f20d1cff17285a0de6845",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the status and expiry of an invitation.",
+        "example": {
+          "args": {
+            "invite_id": "invite-Wq7Zb3Nt5Rv9"
+          },
+          "read": [
+            "status",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteInvite": {
+      "hash": "f39495b5b6b362bba553a4bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Withdraws an outstanding invitation.",
+        "notes": "An accepted invitation cannot be deleted. Remove the member with `deleteUser`.",
+        "example": {
+          "args": {
+            "invite_id": "invite-Wq7Zb3Nt5Rv9"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listProjects": {
+      "hash": "c381adf642be4b8f3e94a296",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the projects in the organization.",
+        "example": {
+          "args": {
+            "limit": 50,
+            "include_archived": false
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProject": {
+      "hash": "a6bfcf3b31bee6fe385be0f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a project to separate a workload's keys, limits, and reporting.",
+        "notes": "Projects can be archived later but never deleted.",
+        "example": {
+          "args": {
+            "name": "Support Automation"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/retrieveProject": {
+      "hash": "99322f48002fc744713e5b56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches one project's name and status.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/modifyProject": {
+      "hash": "ff3dd1ca832074acac29bf8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "name": "Support Automation (Prod)"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listProjectApiKeys": {
+      "hash": "41cd1278794652d2956cb466",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the API keys in a project with their owners and last use.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "limit": 50
+          },
+          "read": [
+            "data[0].name",
+            "data[0].last_used_at"
+          ]
+        }
+      }
+    },
+    "operations/retrieveProjectApiKey": {
+      "hash": "66bdb088d77d4aedac57d8f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the redacted details of one project API key.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "key_id": "key_Pz4Hn8JdL2sQe6Tu"
+          },
+          "read": [
+            "redacted_value",
+            "owner.type"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectApiKey": {
+      "hash": "0edb8a3d95b4511d4a840321",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an API key in a project.",
+        "notes": "Revocation usually applies within seconds but can take up to 15 minutes. Deleting a service account's key leaves the account itself in place.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "key_id": "key_Pz4Hn8JdL2sQe6Tu"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/archiveProject": {
+      "hash": "c11d198fc95702b9be8d3d9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives a project.",
+        "notes": "Archiving is permanent. An archived project can no longer be used or updated.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l"
+          },
+          "read": [
+            "status",
+            "archived_at"
+          ]
+        }
+      }
+    },
+    "operations/listProjectCertificates": {
+      "hash": "2e9a9a655c89489777608a94",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists certificates and their activation state for one project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "limit": 20
+          },
+          "read": [
+            "data[0].name",
+            "data[0].active"
+          ]
+        }
+      }
+    },
+    "operations/activateProjectCertificates": {
+      "hash": "7fa8ddd934d2733b941afe6e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Activates uploaded certificates for a single project.",
+        "notes": "Upload certificates to the organization with `uploadCertificate` before activating them here.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "certificate_ids": [
+              "cert_8f3Kq2Lm9Xw"
+            ]
+          },
+          "read": [
+            "data[0].id",
+            "data[0].active"
+          ]
+        }
+      }
+    },
+    "operations/deactivateProjectCertificates": {
+      "hash": "12699461e52c25549ff31ea5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deactivates certificates for one project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "certificate_ids": [
+              "cert_8f3Kq2Lm9Xw"
+            ]
+          },
+          "read": [
+            "data[0].active"
+          ]
+        }
+      }
+    },
+    "operations/listProjectRateLimits": {
+      "hash": "7ecc0d94202887991076702d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the per-model rate limits configured for a project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "limit": 100
+          },
+          "read": [
+            "data[0].model",
+            "data[0].max_tokens_per_1_minute"
+          ]
+        }
+      }
+    },
+    "operations/updateProjectRateLimits": {
+      "hash": "3ac03507c5662897f6a0f0cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a project's rate limit for one model.",
+        "notes": "Look up `rate_limit_id` with `listProjectRateLimits`. Fields for images, audio, daily requests, and batch tokens apply only to certain models.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "rate_limit_id": "rl_c6f2a9d41e8b7305",
+            "max_requests_per_1_minute": 500,
+            "max_tokens_per_1_minute": 200000
+          },
+          "read": [
+            "model",
+            "max_requests_per_1_minute"
+          ]
+        }
+      }
+    },
+    "operations/listProjectServiceAccounts": {
+      "hash": "5fb299341c0583718c484fb1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the service accounts in a project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "limit": 20
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createProjectServiceAccount": {
+      "hash": "b5b20a3c26e2b2e485f24bae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a service account in a project and issues its first API key.",
+        "notes": "Capture `api_key.value` now. Later reads do not return the unredacted key.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "name": "ticket-triage-worker"
+          },
+          "read": [
+            "id",
+            "api_key.value"
+          ]
+        }
+      }
+    },
+    "operations/retrieveProjectServiceAccount": {
+      "hash": "c292612650bc0503d7104a0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a service account's name and role.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "service_account_id": "svc_acct_Hk7Rm2Wd9Qx4Tz6Vb1Nc8Ls3"
+          },
+          "read": [
+            "name",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectServiceAccount": {
+      "hash": "80dffb2d64c3dbc43f32a026",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a service account from a project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "service_account_id": "svc_acct_Hk7Rm2Wd9Qx4Tz6Vb1Nc8Ls3"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listProjectUsers": {
+      "hash": "75e10cb9cfff3e657163ae28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of a project and their roles.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "limit": 50
+          },
+          "read": [
+            "data[0].email",
+            "data[0].role"
+          ]
+        }
+      }
+    },
+    "operations/createProjectUser": {
+      "hash": "4298596011cacd3df18fbde1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds an existing organization member to a project.",
+        "notes": "For someone outside the organization, use `inviteUser` and include the project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "user_id": "user-Bm3Xq9Lp5Rt2Wn7Kc4Vd1Zj8",
+            "role": "member"
+          },
+          "read": [
+            "id",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/retrieveProjectUser": {
+      "hash": "80dba5a37fcd26a86330b5a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves one user's membership in a project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "user_id": "user-Bm3Xq9Lp5Rt2Wn7Kc4Vd1Zj8"
+          },
+          "read": [
+            "email",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/modifyProjectUser": {
+      "hash": "7049db98df3098259b72741d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a user's role within a project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "user_id": "user-Bm3Xq9Lp5Rt2Wn7Kc4Vd1Zj8",
+            "role": "owner"
+          },
+          "read": [
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectUser": {
+      "hash": "1594c899392052d1fad735f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from a project.",
+        "example": {
+          "args": {
+            "project_id": "proj_R4tY8uI2oP6aS0dF3gH7jK1l",
+            "user_id": "user-Bm3Xq9Lp5Rt2Wn7Kc4Vd1Zj8"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/usageAudioSpeeches": {
+      "hash": "12e1016c46c0fbc5bf302b5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports characters synthesized by text-to-speech over time.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "end_time": 1797292800,
+            "group_by": [
+              "model"
+            ],
+            "limit": 14
+          },
+          "read": [
+            "data[0].results[0].model",
+            "data[0].results[0].characters"
+          ]
+        }
+      }
+    },
+    "operations/usageAudioTranscriptions": {
+      "hash": "a1fb0bc1f205084755fa73a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports seconds of audio transcribed over a time range.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "end_time": 1797292800,
+            "project_ids": [
+              "proj_R4tY8uI2oP6aS0dF3gH7jK1l"
+            ],
+            "limit": 14
+          },
+          "read": [
+            "data[0].start_time",
+            "data[0].results[0].seconds"
+          ]
+        }
+      }
+    },
+    "operations/usageCodeInterpreterSessions": {
+      "hash": "c6a518589fbdedb0d7a8e612",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the number of code interpreter sessions used.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "group_by": [
+              "project_id"
+            ]
+          },
+          "read": [
+            "data[0].results[0].project_id",
+            "data[0].results[0].num_sessions"
+          ]
+        }
+      }
+    },
+    "operations/usageCompletions": {
+      "hash": "e5812fb082715bd2b1c561ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports token usage and request counts for completion traffic.",
+        "notes": "Usage endpoints cap buckets per page at 31 daily, 168 hourly, or 1440 per-minute. Pass `next_page` as `page` to continue.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "end_time": 1797292800,
+            "bucket_width": "1d",
+            "group_by": [
+              "model"
+            ],
+            "limit": 14
+          },
+          "read": [
+            "data[0].results[0].input_tokens",
+            "data[0].results[0].output_tokens"
+          ]
+        }
+      }
+    },
+    "operations/usageEmbeddings": {
+      "hash": "7d396cbd9d1ba2d7bae25ee3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports input tokens consumed by embedding requests.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "models": [
+              "text-embedding-3-small"
+            ],
+            "limit": 7
+          },
+          "read": [
+            "data[0].results[0].input_tokens",
+            "data[0].results[0].num_model_requests"
+          ]
+        }
+      }
+    },
+    "operations/usageImages": {
+      "hash": "8c04328dafa840608ac3d0e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the number of images produced over time.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "sources": [
+              "image.generation"
+            ],
+            "group_by": [
+              "model"
+            ]
+          },
+          "read": [
+            "data[0].results[0].model",
+            "data[0].results[0].images"
+          ]
+        }
+      }
+    },
+    "operations/usageModerations": {
+      "hash": "9fb4daf2f6939c9552e295df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports moderation request and token volume.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "bucket_width": "1h",
+            "limit": 24
+          },
+          "read": [
+            "data[0].start_time",
+            "data[0].results[0].num_model_requests"
+          ]
+        }
+      }
+    },
+    "operations/usageVectorStores": {
+      "hash": "bfd000d011b0d1c82ad150ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports storage consumed by vector stores.",
+        "example": {
+          "args": {
+            "start_time": 1796083200,
+            "group_by": [
+              "project_id"
+            ],
+            "limit": 7
+          },
+          "read": [
+            "data[0].results[0].project_id",
+            "data[0].results[0].usage_bytes"
+          ]
+        }
+      }
+    },
+    "operations/listUsers": {
+      "hash": "f78200e92532aa33a529630e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists members of the organization, optionally filtered by email.",
+        "example": {
+          "args": {
+            "emails": [
+              "maya.chen@acme-analytics.com"
+            ]
+          },
+          "read": [
+            "data[0].id",
+            "data[0].role"
+          ]
+        }
+      }
+    },
+    "operations/retrieveUser": {
+      "hash": "2dca52a3a2c634c9acfce7a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches an organization member's profile and role.",
+        "example": {
+          "args": {
+            "user_id": "user-Bm3Xq9Lp5Rt2Wn7Kc4Vd1Zj8"
+          },
+          "read": [
+            "email",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/modifyUser": {
+      "hash": "2e30664d73e9f3d50b960060",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a member's organization-wide role.",
+        "example": {
+          "args": {
+            "user_id": "user-Bm3Xq9Lp5Rt2Wn7Kc4Vd1Zj8",
+            "role": "owner"
+          },
+          "read": [
+            "name",
+            "role"
+          ]
+        }
+      }
+    },
+    "operations/deleteUser": {
+      "hash": "e31ac977399070d341f77e79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member from the organization.",
+        "example": {
+          "args": {
+            "user_id": "user-Bm3Xq9Lp5Rt2Wn7Kc4Vd1Zj8"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/createRealtimeSession": {
+      "hash": "8829b02605a2f5c6461865f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Mints a short-lived client token for a beta Realtime voice session.",
+        "notes": "Part of the beta interface; OpenAI retired the Realtime beta in May 2026. Issue ephemeral credentials through `/v1/realtime/client_secrets`.",
+        "example": {
+          "args": {
+            "model": "gpt-4o-realtime-preview",
+            "voice": "alloy",
+            "instructions": "You are a friendly receptionist for a dental clinic."
+          },
+          "read": [
+            "client_secret.value",
+            "client_secret.expires_at"
+          ]
+        }
+      }
+    },
+    "operations/createRealtimeTranscriptionSession": {
+      "hash": "9c17645cf6920948a8d939d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Mints a short-lived client token for a beta Realtime transcription session.",
+        "notes": "Belongs to the retired Realtime beta. The replacement is `/v1/realtime/client_secrets` with a transcription session configuration.",
+        "example": {
+          "args": {
+            "input_audio_format": "pcm16",
+            "input_audio_transcription": {
+              "model": "gpt-4o-transcribe",
+              "language": "en"
+            }
+          },
+          "read": [
+            "client_secret.value",
+            "client_secret.expires_at"
+          ]
+        }
+      }
+    },
+    "operations/createResponse": {
+      "hash": "1f97f074bb54172a79ae4d7f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a model response, with optional reasoning, tools, and prior context.",
+        "notes": "Responses are stored by default. Reasoning and tool calls appear alongside messages in `output`, so find the item whose `type` is `message` to read the text.",
+        "example": {
+          "args": {
+            "model": "gpt-6.2-sol",
+            "instructions": "You are a concise technical editor.",
+            "input": "Rewrite this for clarity: In the event that the upload fails, retrying should be attempted by the user.",
+            "reasoning": {
+              "effort": "low"
+            },
+            "store": true
+          },
+          "read": [
+            "id",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/getResponse": {
+      "hash": "38f688c6eafc64b8e7902d23",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a stored model response.",
+        "example": {
+          "args": {
+            "response_id": "resp_67ef2b5139a88190b512bc3fef8e535d0a4c7e91d2b6f803"
+          },
+          "read": [
+            "status",
+            "output"
+          ]
+        }
+      }
+    },
+    "operations/deleteResponse": {
+      "hash": "72f6e79008fed7b582d019ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a stored model response.",
+        "example": {
+          "args": {
+            "response_id": "resp_67ef2b5139a88190b512bc3fef8e535d0a4c7e91d2b6f803"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listInputItems": {
+      "hash": "d9ffc85cb90f940db8b65e7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the input items that produced a stored response.",
+        "example": {
+          "args": {
+            "response_id": "resp_67ef2b5139a88190b512bc3fef8e535d0a4c7e91d2b6f803",
+            "limit": 20,
+            "order": "asc"
+          },
+          "read": [
+            "data[0].role",
+            "data[0].content"
+          ]
+        }
+      }
+    },
+    "operations/createThread": {
+      "hash": "f34a6e631f326210eb1ed2ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a conversation thread, optionally seeded with messages.",
+        "notes": "Threads, messages, and runs belong to the Assistants API, which shut down in August 2026. In `createResponse`, chain turns with `previous_response_id`.",
+        "example": {
+          "args": {
+            "messages": [
+              {
+                "role": "user",
+                "content": "Can I return an opened pair of headphones?"
+              }
+            ],
+            "metadata": {
+              "customer": "cust_48213"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/createThreadAndRun": {
+      "hash": "6eef402e940b7c85adb4f38b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a thread and starts an assistant run on it in one request.",
+        "example": {
+          "args": {
+            "assistant_id": "asst_Q8vN2kLm7XpR4tWc9YbZ3dHf",
+            "thread": {
+              "messages": [
+                {
+                  "role": "user",
+                  "content": "How long do refunds take to reach my card?"
+                }
+              ]
+            }
+          },
+          "read": [
+            "id",
+            "thread_id"
+          ]
+        }
+      }
+    },
+    "operations/getThread": {
+      "hash": "a7a1b7899712b94dc639af76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a thread's metadata and tool resources.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4"
+          },
+          "read": [
+            "id",
+            "tool_resources"
+          ]
+        }
+      }
+    },
+    "operations/modifyThread": {
+      "hash": "f91391a234f561b00da5e294",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a thread's metadata or tool resources.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "metadata": {
+              "customer": "cust_48213",
+              "case": "escalated"
+            }
+          },
+          "read": [
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/deleteThread": {
+      "hash": "71a8107b7ef4b96f5d51b931",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a thread.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listMessages": {
+      "hash": "a9fc8e534cc98d997f66fd3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the messages in a thread.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "run_id": "run_Jc5Vr2Nm8Qx1Lt6Wk3Zp9Hb7",
+            "order": "asc"
+          },
+          "read": [
+            "data[0].role",
+            "data[0].content[0].text.value"
+          ]
+        }
+      }
+    },
+    "operations/createMessage": {
+      "hash": "70140c3ad1baa93cb84ad999",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Appends a user or assistant message to a thread.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "role": "user",
+            "content": "My order number is A-20931."
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getMessage": {
+      "hash": "4e977af602073df19ec61340",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches a single message from a thread.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "message_id": "msg_Pw4Kd9Xs2Bm7Tn1Qv6Lc3Rz8"
+          },
+          "read": [
+            "role",
+            "content[0].text.value"
+          ]
+        }
+      }
+    },
+    "operations/modifyMessage": {
+      "hash": "9bae18b40b7b0bacc0c05c60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the metadata attached to a message.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "message_id": "msg_Pw4Kd9Xs2Bm7Tn1Qv6Lc3Rz8",
+            "metadata": {
+              "rating": "helpful"
+            }
+          },
+          "read": [
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/deleteMessage": {
+      "hash": "30f6969696ee36e0fc4e0416",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a message from a thread.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "message_id": "msg_Pw4Kd9Xs2Bm7Tn1Qv6Lc3Rz8"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/listRuns": {
+      "hash": "565fd68dd557a78ae27767f4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the assistant runs executed on a thread.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "limit": 10
+          },
+          "read": [
+            "data[0].id",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createRun": {
+      "hash": "bb46e656bdf6d2d501fd7ebe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an assistant run over the messages in a thread.",
+        "notes": "Legacy. Runs executed asynchronously, and callers polled `getRun` until the status settled.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "assistant_id": "asst_Q8vN2kLm7XpR4tWc9YbZ3dHf",
+            "additional_instructions": "The customer is on the premium plan."
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getRun": {
+      "hash": "62957fe017a7aec56eb32fe9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the status, usage, and any pending action of a run.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "run_id": "run_Jc5Vr2Nm8Qx1Lt6Wk3Zp9Hb7"
+          },
+          "read": [
+            "status",
+            "usage.total_tokens"
+          ]
+        }
+      }
+    },
+    "operations/modifyRun": {
+      "hash": "9ebacb1b4ede43953d8ba11c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the metadata on a run.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "run_id": "run_Jc5Vr2Nm8Qx1Lt6Wk3Zp9Hb7",
+            "metadata": {
+              "channel": "web"
+            }
+          },
+          "read": [
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/cancelRun": {
+      "hash": "684e74729b12a936e1710354",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a run that is in progress.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "run_id": "run_Jc5Vr2Nm8Qx1Lt6Wk3Zp9Hb7"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listRunSteps": {
+      "hash": "cf7d7fdc2f837d88be807673",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tool calls and message creations performed during a run.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "run_id": "run_Jc5Vr2Nm8Qx1Lt6Wk3Zp9Hb7",
+            "order": "asc"
+          },
+          "read": [
+            "data[0].type",
+            "data[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getRunStep": {
+      "hash": "adaf9b58cfc29bfa3c69a6a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the details of one step in a run.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "run_id": "run_Jc5Vr2Nm8Qx1Lt6Wk3Zp9Hb7",
+            "step_id": "step_Df8Lm3Pq6Xw1Nr5Tv9Kb2Hs4"
+          },
+          "read": [
+            "type",
+            "step_details"
+          ]
+        }
+      }
+    },
+    "operations/submitToolOuputsToRun": {
+      "hash": "c01dd8b33923d41355e6f483",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns function results to a run that is waiting on tool output.",
+        "notes": "All pending outputs go in a single request. The operation name keeps the original `Ouputs` spelling from OpenAI's spec.",
+        "example": {
+          "args": {
+            "thread_id": "thread_Hn6Tq1Wz8Lp3Kv9Rb2Mx7Cd4",
+            "run_id": "run_Jc5Vr2Nm8Qx1Lt6Wk3Zp9Hb7",
+            "tool_outputs": [
+              {
+                "tool_call_id": "call_Zk2Wn7Qr4Tm9Bx5Lp1Vc8Hd3",
+                "output": "{\"order\":\"A-20931\",\"status\":\"delivered\"}"
+              }
+            ]
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createUpload": {
+      "hash": "afaff1c3c459d0c0e26dd386",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a multipart upload for a large file.",
+        "notes": "An upload holds at most 8 GB and expires one hour after creation. `mime_type` must be one the chosen purpose supports.",
+        "example": {
+          "args": {
+            "filename": "ticket-triage-batch.jsonl",
+            "purpose": "batch",
+            "bytes": 134217728,
+            "mime_type": "text/jsonl"
+          },
+          "read": [
+            "id",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/cancelUpload": {
+      "hash": "d2e5677a645968f8e53852c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Abandons an unfinished multipart upload.",
+        "example": {
+          "args": {
+            "upload_id": "upload_9c4e1b7a2d6f4083"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/completeUpload": {
+      "hash": "8c862dcbca9cfcff2a350e13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assembles the uploaded parts into a usable file.",
+        "notes": "Parts are joined in the order given by `part_ids`, and their combined size must equal the `bytes` declared up front.",
+        "example": {
+          "args": {
+            "upload_id": "upload_9c4e1b7a2d6f4083",
+            "part_ids": [
+              "part_1a7d3f9e5c2b8046",
+              "part_6e2c8a4f1d9b3075"
+            ]
+          },
+          "read": [
+            "status",
+            "file.id"
+          ]
+        }
+      }
+    },
+    "operations/addUploadPart": {
+      "hash": "a0a202c1ee881701d5b6f1d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds one chunk of bytes to an open upload.",
+        "notes": "Each part can be up to 64 MB. Parts may be sent in parallel.",
+        "example": {
+          "args": {
+            "upload_id": "upload_9c4e1b7a2d6f4083",
+            "data": "{\"custom_id\":\"ticket-1\",\"method\":\"POST\",\"url\":\"/v1/responses\",\"body\":{\"model\":\"gpt-6-luna\",\"input\":\"Classify: refund is pending.\"}}\n"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listVectorStores": {
+      "hash": "5d7e10ed2e4616debe80c5b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists vector stores and their indexing status.",
+        "example": {
+          "args": {
+            "limit": 20,
+            "order": "desc"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createVectorStore": {
+      "hash": "193d4da2b98d9c2beeadedf3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a vector store for semantic search over files.",
+        "notes": "Without `expires_after`, indexed files are kept and billed until you delete the store. After expiry its indexed files are removed.",
+        "example": {
+          "args": {
+            "name": "Support knowledge base",
+            "expires_after": {
+              "anchor": "last_active_at",
+              "days": 30
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getVectorStore": {
+      "hash": "5fe8e2d41edcd15d4da83fbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a vector store's status, size, and file counts.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34"
+          },
+          "read": [
+            "status",
+            "file_counts"
+          ]
+        }
+      }
+    },
+    "operations/modifyVectorStore": {
+      "hash": "3a2071e0fc2ef9a4209d4be8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a vector store's name, expiry policy, or metadata.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "expires_after": {
+              "anchor": "last_active_at",
+              "days": 90
+            }
+          },
+          "read": [
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteVectorStore": {
+      "hash": "de93427ead40fa90931eba9d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a vector store.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/createVectorStoreFileBatch": {
+      "hash": "dec4a42c4ac38ee0040c9d5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches and indexes a group of files in a vector store.",
+        "notes": "A batch takes up to 2000 files. `attributes` and `chunking_strategy` set here apply to every file in it.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "file_ids": [
+              "file-Gd4Kp8Ws2Nx6Tq1Mz9Rb5C",
+              "file-Vb7Hn3Lc9Xf2Qj5Rt8Wk4D"
+            ],
+            "attributes": {
+              "department": "billing"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getVectorStoreFileBatch": {
+      "hash": "8e679be920f7461617297f83",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks indexing progress for a vector store file batch.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "batch_id": "vsfb_67c3a20b7e1c81929d4f6a8b0c2e4d61"
+          },
+          "read": [
+            "status",
+            "file_counts.completed"
+          ]
+        }
+      }
+    },
+    "operations/cancelVectorStoreFileBatch": {
+      "hash": "dcf76f5f68aa346af6703fac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops processing the remaining files in a vector store batch.",
+        "notes": "Cancellation is attempted as soon as possible, so some files may already have finished.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "batch_id": "vsfb_67c3a20b7e1c81929d4f6a8b0c2e4d61"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listFilesInVectorStoreBatch": {
+      "hash": "68865b89350a096aec3886f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files in one vector store batch.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "batch_id": "vsfb_67c3a20b7e1c81929d4f6a8b0c2e4d61",
+            "filter": "failed"
+          },
+          "read": [
+            "data[0].id",
+            "data[0].last_error.message"
+          ]
+        }
+      }
+    },
+    "operations/listVectorStoreFiles": {
+      "hash": "09e91d446d90665829bf5108",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the files attached to a vector store.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "filter": "completed",
+            "limit": 50
+          },
+          "read": [
+            "data[0].id",
+            "data[0].attributes"
+          ]
+        }
+      }
+    },
+    "operations/createVectorStoreFile": {
+      "hash": "7d010d51ec5b49164b6bc965",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Indexes a single uploaded file in a vector store.",
+        "notes": "Indexing is asynchronous; the file is searchable once `status` is `completed`. Each store accepts 300 add-file requests per minute, so prefer `createVectorStoreFileBatch` for many files.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "file_id": "file-Gd4Kp8Ws2Nx6Tq1Mz9Rb5C",
+            "attributes": {
+              "department": "billing",
+              "year": 2026
+            },
+            "chunking_strategy": {
+              "type": "static",
+              "static": {
+                "max_chunk_size_tokens": 800,
+                "chunk_overlap_tokens": 400
+              }
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getVectorStoreFile": {
+      "hash": "0deea59a021ef2700b144029",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the indexing status and attributes of a file in a vector store.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "file_id": "file-Gd4Kp8Ws2Nx6Tq1Mz9Rb5C"
+          },
+          "read": [
+            "status",
+            "usage_bytes"
+          ]
+        }
+      }
+    },
+    "operations/updateVectorStoreFileAttributes": {
+      "hash": "2969d5388ff5eca543719f88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the filterable attributes on an indexed file.",
+        "notes": "Each file holds at most 16 attributes.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "file_id": "file-Gd4Kp8Ws2Nx6Tq1Mz9Rb5C",
+            "attributes": {
+              "department": "billing",
+              "year": 2026,
+              "reviewed": true
+            }
+          },
+          "read": [
+            "attributes"
+          ]
+        }
+      }
+    },
+    "operations/deleteVectorStoreFile": {
+      "hash": "d14d07511cbe1f541aecc404",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a file from a vector store.",
+        "notes": "The underlying file remains in storage until you call `deleteFile`.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "file_id": "file-Gd4Kp8Ws2Nx6Tq1Mz9Rb5C"
+          },
+          "read": [
+            "deleted"
+          ]
+        }
+      }
+    },
+    "operations/retrieveVectorStoreFileContent": {
+      "hash": "40929dff1865faada6245fb6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the parsed text extracted from an indexed file.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "file_id": "file-Gd4Kp8Ws2Nx6Tq1Mz9Rb5C"
+          },
+          "read": [
+            "data[0].text"
+          ]
+        }
+      }
+    },
+    "operations/searchVectorStore": {
+      "hash": "fedc351f0af9f016d22ea5e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the chunks in a vector store most relevant to a query.",
+        "notes": "`max_num_results` defaults to 10 and accepts 1 to 50. Combine conditions with an `and` or `or` filter.",
+        "example": {
+          "args": {
+            "vector_store_id": "vs_67c3a1f2e4d88191a9b6c0d2e5f71a34",
+            "query": "How long does a card refund take?",
+            "max_num_results": 5,
+            "rewrite_query": true,
+            "filters": {
+              "type": "eq",
+              "key": "department",
+              "value": "billing"
+            }
+          },
+          "read": [
+            "data[0].content[0].text",
+            "data[0].score"
+          ]
+        }
+      }
+    }
+  }
+}

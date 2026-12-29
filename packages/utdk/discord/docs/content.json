@@ -1,0 +1,4641 @@
+{
+  "schemaVersion": 1,
+  "provider": "discord",
+  "units": {
+    "overview": {
+      "hash": "e8606e08739daf99b86687c2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Discord HTTP API lets bots and apps post messages, register slash commands, and manage servers, which the API calls guilds. IDs are snowflakes sent as strings.",
+        "audience": "Bot developers, community managers, and game studios building on Discord.",
+        "capabilities": [
+          "Send, edit, pin, and react to messages",
+          "Register slash commands and respond to interactions",
+          "Create and organize channels and threads",
+          "Manage guild members, roles, and bans",
+          "Enforce rules with AutoMod",
+          "Schedule events and run stages",
+          "Post through incoming webhooks"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "28c4b1bfac5840633416a679",
+      "refs": "0c90422b271f2cbd32cc483c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an application in the Discord Developer Portal, generate a bot token on its **Bot** page, and connect the token as this provider's credential.",
+        "call": {
+          "operation": "getMyUser",
+          "args": {},
+          "description": "Fetches the bot user behind the token.",
+          "read": [
+            "id",
+            "username"
+          ]
+        },
+        "result": "This prints the ID and username of the bot that owns the token."
+      }
+    },
+    "authentication": {
+      "hash": "43ce109ec9f8a40fc0a66798",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "This client authenticates as a bot by sending the token in the `Authorization` header with a `Bot` prefix. What the bot can do in a guild depends on the permissions granted when it was invited.",
+        "setup": [
+          "Open the Discord Developer Portal and create an application.",
+          "On the **Bot** page, reset the token and copy it. Store it without the `Bot` prefix, which the client adds.",
+          "Enable privileged intents, such as Server Members Intent, if your bot needs them.",
+          "Invite the bot to a server with an OAuth2 install link that grants the permissions it needs."
+        ],
+        "scopes": [],
+        "docsUrl": "https://discord.com/developers/docs/reference#authentication"
+      }
+    },
+    "guides": {
+      "hash": "db441f9d63af5e41ac2d2361",
+      "refs": "3d60e43de0fc774232dc14eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "open-discussion",
+            "title": "Post an announcement and open a thread",
+            "summary": "Publish a message in a channel, pin it, and start a discussion thread from it.",
+            "inputs": {
+              "channelId": "1189456123784512456"
+            },
+            "steps": [
+              {
+                "title": "Post the message",
+                "body": "Pass `allowed_mentions` with an empty `parse` list to avoid pinging anyone.",
+                "call": {
+                  "operation": "createMessage",
+                  "as": "msg",
+                  "args": {
+                    "content": "Release 2.4 is live! Share feedback in the thread.",
+                    "allowed_mentions": {
+                      "parse": []
+                    }
+                  },
+                  "bind": {
+                    "channel_id": "channelId"
+                  }
+                }
+              },
+              {
+                "title": "Pin it",
+                "body": "The bot needs permission to pin messages in this channel.",
+                "call": {
+                  "operation": "createPin",
+                  "as": "pinned",
+                  "args": {},
+                  "bind": {
+                    "channel_id": "channelId",
+                    "message_id": "msg.id"
+                  }
+                }
+              },
+              {
+                "title": "Start a thread",
+                "body": "The thread archives after a day of inactivity.",
+                "call": {
+                  "operation": "createThreadFromMessage",
+                  "as": "thread",
+                  "args": {
+                    "name": "Release 2.4 feedback",
+                    "auto_archive_duration": 1440
+                  },
+                  "bind": {
+                    "channel_id": "channelId",
+                    "message_id": "msg.id"
+                  }
+                },
+                "show": [
+                  "thread.id",
+                  "thread.name"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "assign-role",
+            "title": "Create a role and give it to a member",
+            "summary": "Find a member by name and grant them a new role.",
+            "inputs": {
+              "guildId": "1189456123784512390"
+            },
+            "steps": [
+              {
+                "title": "Find the member",
+                "body": "Search matches the start of usernames and nicknames.",
+                "call": {
+                  "operation": "searchGuildMembers",
+                  "as": "found",
+                  "args": {
+                    "query": "maya",
+                    "limit": 1
+                  },
+                  "bind": {
+                    "guild_id": "guildId"
+                  }
+                },
+                "show": [
+                  "found[0].user.username"
+                ]
+              },
+              {
+                "title": "Create the role",
+                "body": "Permissions are a bitfield. The new role sits below the bot's own highest role.",
+                "call": {
+                  "operation": "createGuildRole",
+                  "as": "role",
+                  "args": {
+                    "name": "Event Host",
+                    "color": 5793266,
+                    "mentionable": true
+                  },
+                  "bind": {
+                    "guild_id": "guildId"
+                  }
+                },
+                "show": [
+                  "role.id"
+                ]
+              },
+              {
+                "title": "Grant the role",
+                "body": "This requires the Manage Roles permission.",
+                "call": {
+                  "operation": "addGuildMemberRole",
+                  "as": "granted",
+                  "args": {},
+                  "bind": {
+                    "guild_id": "guildId",
+                    "user_id": "found[0].user.id",
+                    "role_id": "role.id"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "register-commands",
+            "title": "Register slash commands for a server",
+            "summary": "Read the application ID and install a command in one server for testing.",
+            "inputs": {
+              "guildId": "1189456123784512390"
+            },
+            "steps": [
+              {
+                "title": "Identify the application",
+                "body": "Commands belong to the application behind the bot token.",
+                "call": {
+                  "operation": "getMyApplication",
+                  "as": "app",
+                  "args": {}
+                },
+                "show": [
+                  "app.name"
+                ]
+              },
+              {
+                "title": "Install the commands",
+                "body": "Bulk overwrite replaces every command the app has in this guild.",
+                "call": {
+                  "operation": "bulkSetGuildApplicationCommands",
+                  "as": "commands",
+                  "args": {
+                    "body": [
+                      {
+                        "name": "status",
+                        "description": "Show service status"
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "application_id": "app.id",
+                    "guild_id": "guildId"
+                  }
+                },
+                "show": [
+                  "commands[0].id",
+                  "commands[0].name"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "direct-message",
+            "title": "Message a user privately",
+            "summary": "Open a direct message channel with a user and send a welcome note.",
+            "inputs": {
+              "userId": "80351110224678912"
+            },
+            "steps": [
+              {
+                "title": "Open the channel",
+                "body": "Calling this again for the same user returns the existing channel.",
+                "call": {
+                  "operation": "createDm",
+                  "as": "dm",
+                  "args": {},
+                  "bind": {
+                    "recipient_id": "userId"
+                  }
+                }
+              },
+              {
+                "title": "Send the note",
+                "body": "Delivery fails if the user and the bot share no server or the user blocks direct messages.",
+                "call": {
+                  "operation": "createMessage",
+                  "as": "msg",
+                  "args": {
+                    "content": "Welcome aboard! Reply here if you need help."
+                  },
+                  "bind": {
+                    "channel_id": "dm.id"
+                  }
+                },
+                "show": [
+                  "msg.id"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "1ebd6f132400d930bffdea3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists page by snowflake ID with `before` and `after` plus `limit`. To continue forward, pass the last ID you received as `after`.",
+        "errors": "Errors include a numeric JSON `code` and a `message`, with field details in `errors` for invalid bodies. Code 50013 means the bot lacks a permission, and 10008 means an unknown message.",
+        "rateLimits": "Discord enforces per-route buckets and a global limit of 50 requests per second for bots. On a 429, wait `retry_after` seconds. Avoid repeated 401, 403, and 429 responses, which can lead to a temporary IP block.",
+        "webhooks": "Live events arrive over the Gateway WebSocket found through the gateway operations, or as HTTP interactions and event webhooks configured in the Developer Portal. Incoming webhooks created in the API post messages into channels."
+      }
+    },
+    "groups": {
+      "hash": "634220e0162a984a093e9c65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "applications",
+            "title": "Applications",
+            "summary": "Manage the application, its emojis, and linked roles.",
+            "operations": [
+              "getMyApplication",
+              "updateMyApplication",
+              "getApplication",
+              "updateApplication",
+              "applicationsGetActivityInstance",
+              "uploadApplicationAttachment",
+              "listApplicationEmojis",
+              "createApplicationEmoji",
+              "getApplicationEmoji",
+              "updateApplicationEmoji",
+              "deleteApplicationEmoji",
+              "getApplicationRoleConnectionsMetadata",
+              "updateApplicationRoleConnectionsMetadata",
+              "getMyOauth2Application"
+            ]
+          },
+          {
+            "id": "commands-and-interactions",
+            "title": "Commands and interactions",
+            "summary": "Register application commands and answer interactions.",
+            "operations": [
+              "listApplicationCommands",
+              "createApplicationCommand",
+              "bulkSetApplicationCommands",
+              "getApplicationCommand",
+              "updateApplicationCommand",
+              "deleteApplicationCommand",
+              "listGuildApplicationCommands",
+              "createGuildApplicationCommand",
+              "bulkSetGuildApplicationCommands",
+              "listGuildApplicationCommandPermissions",
+              "getGuildApplicationCommand",
+              "updateGuildApplicationCommand",
+              "deleteGuildApplicationCommand",
+              "getGuildApplicationCommandPermissions",
+              "setGuildApplicationCommandPermissions",
+              "createInteractionResponse"
+            ]
+          },
+          {
+            "id": "monetization",
+            "title": "Monetization",
+            "summary": "Manage entitlements to premium offerings.",
+            "operations": [
+              "getEntitlements",
+              "createEntitlement",
+              "getEntitlement",
+              "deleteEntitlement",
+              "consumeEntitlement",
+              "getCurrentUserApplicationEntitlements"
+            ]
+          },
+          {
+            "id": "channels",
+            "title": "Channels",
+            "summary": "Read and configure channels and permissions.",
+            "operations": [
+              "getChannel",
+              "updateChannel",
+              "deleteChannel",
+              "followChannel",
+              "setChannelPermissionOverwrite",
+              "deleteChannelPermissionOverwrite",
+              "addGroupDmUser",
+              "deleteGroupDmUser",
+              "listGuildChannels",
+              "createGuildChannel",
+              "bulkUpdateGuildChannels"
+            ]
+          },
+          {
+            "id": "messages",
+            "title": "Messages",
+            "summary": "Send, edit, pin, and search messages and polls.",
+            "operations": [
+              "listMessages",
+              "createMessage",
+              "bulkDeleteMessages",
+              "listPins",
+              "createPin",
+              "deletePin",
+              "getMessage",
+              "updateMessage",
+              "deleteMessage",
+              "crosspostMessage",
+              "deprecatedListPins",
+              "deprecatedCreatePin",
+              "deprecatedDeletePin",
+              "getAnswerVoters",
+              "pollExpire",
+              "triggerTypingIndicator",
+              "guildSearch"
+            ]
+          },
+          {
+            "id": "reactions",
+            "title": "Reactions",
+            "summary": "Add and remove reactions on messages.",
+            "operations": [
+              "deleteAllMessageReactions",
+              "listMessageReactionsByEmoji",
+              "deleteAllMessageReactionsByEmoji",
+              "addMyMessageReaction",
+              "deleteMyMessageReaction",
+              "deleteUserMessageReaction"
+            ]
+          },
+          {
+            "id": "threads",
+            "title": "Threads",
+            "summary": "Create threads and manage their members.",
+            "operations": [
+              "createThreadFromMessage",
+              "listThreadMembers",
+              "joinThread",
+              "leaveThread",
+              "getThreadMember",
+              "addThreadMember",
+              "deleteThreadMember",
+              "createThread",
+              "listPrivateArchivedThreads",
+              "listPublicArchivedThreads",
+              "threadSearch",
+              "listMyPrivateArchivedThreads",
+              "getActiveGuildThreads"
+            ]
+          },
+          {
+            "id": "moderation",
+            "title": "Moderation",
+            "summary": "Handle bans, AutoMod rules, audit logs, and pruning.",
+            "operations": [
+              "listGuildAuditLogEntries",
+              "listAutoModerationRules",
+              "createAutoModerationRule",
+              "getAutoModerationRule",
+              "updateAutoModerationRule",
+              "deleteAutoModerationRule",
+              "listGuildBans",
+              "getGuildBan",
+              "banUserFromGuild",
+              "unbanUserFromGuild",
+              "bulkBanUsersFromGuild",
+              "previewPruneGuild",
+              "pruneGuild"
+            ]
+          },
+          {
+            "id": "members",
+            "title": "Members",
+            "summary": "Manage the members of a guild.",
+            "operations": [
+              "listGuildMembers",
+              "updateMyGuildMember",
+              "searchGuildMembers",
+              "getGuildMember",
+              "addGuildMember",
+              "updateGuildMember",
+              "deleteGuildMember",
+              "addGuildMemberRole",
+              "deleteGuildMemberRole",
+              "getGuildJoinRequests",
+              "actionGuildJoinRequest",
+              "getMyGuildMember"
+            ]
+          },
+          {
+            "id": "roles",
+            "title": "Roles",
+            "summary": "Define and order guild roles.",
+            "operations": [
+              "listGuildRoles",
+              "createGuildRole",
+              "bulkUpdateGuildRoles",
+              "guildRoleMemberCounts",
+              "getGuildRole",
+              "updateGuildRole",
+              "deleteGuildRole"
+            ]
+          },
+          {
+            "id": "events-and-stages",
+            "title": "Events and stages",
+            "summary": "Run scheduled events, stages, and voice sessions.",
+            "operations": [
+              "sendSoundboardSound",
+              "updateVoiceChannelStatus",
+              "listGuildVoiceRegions",
+              "listGuildScheduledEvents",
+              "createGuildScheduledEvent",
+              "getGuildScheduledEvent",
+              "updateGuildScheduledEvent",
+              "deleteGuildScheduledEvent",
+              "listGuildScheduledEventUsers",
+              "getSelfVoiceState",
+              "updateSelfVoiceState",
+              "getVoiceState",
+              "updateVoiceState",
+              "getSoundboardDefaultSounds",
+              "createStageInstance",
+              "getStageInstance",
+              "updateStageInstance",
+              "deleteStageInstance"
+            ]
+          },
+          {
+            "id": "emojis-stickers-and-sounds",
+            "title": "Emojis, stickers, and sounds",
+            "summary": "Manage custom expressions.",
+            "operations": [
+              "listGuildEmojis",
+              "createGuildEmoji",
+              "getGuildEmoji",
+              "updateGuildEmoji",
+              "deleteGuildEmoji",
+              "listGuildSoundboardSounds",
+              "createGuildSoundboardSound",
+              "getGuildSoundboardSound",
+              "updateGuildSoundboardSound",
+              "deleteGuildSoundboardSound",
+              "listGuildStickers",
+              "createGuildSticker",
+              "getGuildSticker",
+              "updateGuildSticker",
+              "deleteGuildSticker",
+              "listStickerPacks",
+              "getStickerPack",
+              "getSticker"
+            ]
+          },
+          {
+            "id": "invites-and-templates",
+            "title": "Invites and templates",
+            "summary": "Share guilds through invites and templates.",
+            "operations": [
+              "listChannelInvites",
+              "createChannelInvite",
+              "getGuildTemplate",
+              "listGuildInvites",
+              "listGuildTemplates",
+              "createGuildTemplate",
+              "syncGuildTemplate",
+              "updateGuildTemplate",
+              "deleteGuildTemplate",
+              "getGuildVanityUrl",
+              "inviteResolve",
+              "inviteRevoke",
+              "getInviteTargetUsers",
+              "updateInviteTargetUsers",
+              "getInviteTargetUsersJobStatus"
+            ]
+          },
+          {
+            "id": "social-sdk",
+            "title": "Social SDK",
+            "summary": "Work with lobbies and provisional accounts for games.",
+            "operations": [
+              "createLobby",
+              "createOrJoinLobby",
+              "getLobby",
+              "editLobby",
+              "editLobbyChannelLink",
+              "leaveLobby",
+              "createLinkedLobbyGuildInviteForSelf",
+              "bulkUpdateLobbyMembers",
+              "addLobbyMember",
+              "deleteLobbyMember",
+              "createLinkedLobbyGuildInviteForUser",
+              "getLobbyMessages",
+              "createLobbyMessage",
+              "updateLobbyMessageExternalModerationMetadata",
+              "updateUserMessageExternalModerationMetadata",
+              "partnerSdkUnmergeProvisionalAccount",
+              "botPartnerSdkUnmergeProvisionalAccount",
+              "partnerSdkToken",
+              "botPartnerSdkToken"
+            ]
+          },
+          {
+            "id": "gateway",
+            "title": "Gateway",
+            "summary": "Find the Gateway endpoint for live events.",
+            "operations": [
+              "getGateway",
+              "getBotGateway"
+            ]
+          },
+          {
+            "id": "users-and-oauth",
+            "title": "Users and OAuth",
+            "summary": "Read users and OAuth authorizations.",
+            "operations": [
+              "getMyOauth2Authorization",
+              "getPublicKeys",
+              "getOpenidConnectUserinfo",
+              "getMyUser",
+              "updateMyUser",
+              "getApplicationUserRoleConnection",
+              "updateApplicationUserRoleConnection",
+              "deleteApplicationUserRoleConnection",
+              "createDm",
+              "listMyConnections",
+              "listMyGuilds",
+              "leaveGuild",
+              "getUser"
+            ]
+          },
+          {
+            "id": "webhooks",
+            "title": "Webhooks",
+            "summary": "Post messages to channels through webhooks.",
+            "operations": [
+              "listChannelWebhooks",
+              "createWebhook",
+              "getGuildWebhooks",
+              "getWebhook",
+              "updateWebhook",
+              "deleteWebhook",
+              "getWebhookByToken",
+              "executeWebhook",
+              "updateWebhookByToken",
+              "deleteWebhookByToken",
+              "executeGithubCompatibleWebhook",
+              "getOriginalWebhookMessage",
+              "updateOriginalWebhookMessage",
+              "deleteOriginalWebhookMessage",
+              "getWebhookMessage",
+              "updateWebhookMessage",
+              "deleteWebhookMessage",
+              "executeSlackCompatibleWebhook"
+            ]
+          },
+          {
+            "id": "guilds",
+            "title": "Guilds",
+            "summary": "Manage guild settings and onboarding.",
+            "operations": [
+              "getGuild",
+              "updateGuild",
+              "listGuildIntegrations",
+              "deleteGuildIntegration",
+              "getGuildNewMemberWelcome",
+              "getGuildsOnboarding",
+              "putGuildsOnboarding",
+              "getGuildPreview",
+              "getGuildWelcomeScreen",
+              "updateGuildWelcomeScreen",
+              "getGuildWidgetSettings",
+              "updateGuildWidgetSettings",
+              "getGuildWidget",
+              "getGuildWidgetPng",
+              "listVoiceRegions"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getMyApplication": {
+      "hash": "16fc9004a3a7c9f749486b24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the application tied to the bot token.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateMyApplication": {
+      "hash": "2e474dc93377ebc7c16eff09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates settings of the current application.",
+        "example": {
+          "args": {
+            "description": {
+              "default": "Keeps the team posted on deployments."
+            }
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/getApplication": {
+      "hash": "f889344869ccb7d7848a8e49",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an application by ID.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateApplication": {
+      "hash": "f249612d47d161bdc8c5dd8b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an application by ID.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "tags": [
+              "productivity"
+            ]
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/applicationsGetActivityInstance": {
+      "hash": "dd31240bd84e74453a2c90a1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a running instance of an embedded Activity.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "instance_id": "i-1245001829374651904-gc-1189456123784512390"
+          },
+          "read": [
+            "users"
+          ]
+        }
+      }
+    },
+    "operations/uploadApplicationAttachment": {
+      "hash": "e988efc8c2e63448e2782741",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads an attachment for use in an Activity.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "file": "screenshot.png"
+          },
+          "read": [
+            "attachment.url"
+          ]
+        }
+      }
+    },
+    "operations/listApplicationCommands": {
+      "hash": "9632222aceaa73069a9bd397",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the app's global commands.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createApplicationCommand": {
+      "hash": "76d5a2d54496a6ca5d2be2a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a global application command.",
+        "notes": "Type 1 is a slash command and requires a description.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "name": "status",
+            "description": "Show service status",
+            "type": 1
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/bulkSetApplicationCommands": {
+      "hash": "b1d8ac1b7a575d779f30affc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces all global commands at once.",
+        "notes": "Commands left out of the list are deleted.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "body": [
+              {
+                "name": "ping",
+                "description": "Check that the bot is online",
+                "type": 1
+              }
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getApplicationCommand": {
+      "hash": "2b0c8b5f152988a22a946aed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one global command.",
+        "example": {
+          "args": {
+            "command_id": "1233481905716236288",
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateApplicationCommand": {
+      "hash": "7bbb4aab427cb363e17775d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a global command.",
+        "example": {
+          "args": {
+            "command_id": "1233481905716236288",
+            "application_id": "1210048936522514432",
+            "description": "Show the current service status"
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/deleteApplicationCommand": {
+      "hash": "47d094dfefcaf38b326761a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a global command.",
+        "example": {
+          "args": {
+            "command_id": "1233481905716236288",
+            "application_id": "1210048936522514432"
+          }
+        }
+      }
+    },
+    "operations/listApplicationEmojis": {
+      "hash": "1d85e271933da71fc68ab876",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists emojis owned by the application.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createApplicationEmoji": {
+      "hash": "ec8bdf8b27f2308caf1312e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads an application emoji.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "name": "deploy_ok",
+            "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getApplicationEmoji": {
+      "hash": "3a4831ee53241b0de8123097",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one application emoji.",
+        "example": {
+          "args": {
+            "emoji_id": "1233481905716236288",
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateApplicationEmoji": {
+      "hash": "62a2a4bf1beac865e21d0f52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames an application emoji.",
+        "example": {
+          "args": {
+            "emoji_id": "1233481905716236288",
+            "application_id": "1210048936522514432",
+            "name": "deploy_passed"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteApplicationEmoji": {
+      "hash": "e900992206d35c17d3a3340f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an application emoji.",
+        "example": {
+          "args": {
+            "emoji_id": "1233481905716236288",
+            "application_id": "1210048936522514432"
+          }
+        }
+      }
+    },
+    "operations/getEntitlements": {
+      "hash": "3115af685092d537069ba1ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists entitlements granted for the app's SKUs.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "user_id": "80351110224678912",
+            "limit": 50
+          },
+          "read": [
+            "[0].sku_id"
+          ]
+        }
+      }
+    },
+    "operations/createEntitlement": {
+      "hash": "b1b350942a319882fc550155",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a test entitlement for a user or guild.",
+        "notes": "`owner_type` 1 is a guild and 2 is a user.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "sku_id": "1233481905716236288",
+            "owner_id": "80351110224678912",
+            "owner_type": 2
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getEntitlement": {
+      "hash": "530d1e9b7a8c10db4423c405",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one entitlement.",
+        "example": {
+          "args": {
+            "entitlement_id": "1233481905716236288",
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "sku_id",
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/deleteEntitlement": {
+      "hash": "156fde3f632a2116385c915d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a test entitlement.",
+        "example": {
+          "args": {
+            "entitlement_id": "1233481905716236288",
+            "application_id": "1210048936522514432"
+          }
+        }
+      }
+    },
+    "operations/consumeEntitlement": {
+      "hash": "a692f208e6861ec5ee3ec523",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a one-time purchase entitlement as consumed.",
+        "example": {
+          "args": {
+            "entitlement_id": "1233481905716236288",
+            "application_id": "1210048936522514432"
+          }
+        }
+      }
+    },
+    "operations/listGuildApplicationCommands": {
+      "hash": "fed6b6ff502920100bcb893e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the app's commands in one guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGuildApplicationCommand": {
+      "hash": "b817be5efbfae2f8f0840557",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a command available in one guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432",
+            "name": "status",
+            "description": "Show service status"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/bulkSetGuildApplicationCommands": {
+      "hash": "29939ef033c9dc8150ef6860",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces all of the app's commands in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432",
+            "body": [
+              {
+                "name": "status",
+                "description": "Show service status"
+              }
+            ]
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/listGuildApplicationCommandPermissions": {
+      "hash": "41257bd6618c2d731982926f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists command permission overrides in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "[0].permissions"
+          ]
+        }
+      }
+    },
+    "operations/getGuildApplicationCommand": {
+      "hash": "6543bb1efb0fe10fbd2c71b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one guild command.",
+        "example": {
+          "args": {
+            "command_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildApplicationCommand": {
+      "hash": "50fab43434068b3a94d29ac9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a guild command.",
+        "example": {
+          "args": {
+            "command_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432",
+            "default_member_permissions": 32
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildApplicationCommand": {
+      "hash": "f1b6e0e04705b5f971b51e84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a guild command.",
+        "example": {
+          "args": {
+            "command_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432"
+          }
+        }
+      }
+    },
+    "operations/getGuildApplicationCommandPermissions": {
+      "hash": "c7cadd1c862db1eba6f016e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns permission overrides for one command in a guild.",
+        "example": {
+          "args": {
+            "command_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "permissions"
+          ]
+        }
+      }
+    },
+    "operations/setGuildApplicationCommandPermissions": {
+      "hash": "faf726524eaf3437e4645591",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets who may use a command in a guild.",
+        "notes": "Discord requires an OAuth2 bearer token from a user who can manage the guild.",
+        "example": {
+          "args": {
+            "command_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "application_id": "1210048936522514432",
+            "permissions": [
+              {
+                "id": "1233481905716236288",
+                "type": 1,
+                "permission": true
+              }
+            ]
+          },
+          "read": [
+            "permissions"
+          ]
+        }
+      }
+    },
+    "operations/getApplicationRoleConnectionsMetadata": {
+      "hash": "a95eec81a31ffb9b7fc538a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the metadata fields defined for linked roles.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "[0].key"
+          ]
+        }
+      }
+    },
+    "operations/updateApplicationRoleConnectionsMetadata": {
+      "hash": "9bc3f5e13335a10e4ccb8b47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the metadata fields for linked roles.",
+        "notes": "Up to five records are allowed.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "body": [
+              {
+                "type": 2,
+                "key": "level",
+                "name": "Level",
+                "description": "Level in the game"
+              }
+            ]
+          },
+          "read": [
+            "[0].key"
+          ]
+        }
+      }
+    },
+    "operations/getChannel": {
+      "hash": "0b939ff4419e67e6057ac46d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a channel or thread.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateChannel": {
+      "hash": "58e20084c5c4c8329684c8ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a channel's settings.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "body": {
+              "topic": "Announcements from the release team"
+            }
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteChannel": {
+      "hash": "58465402ea02ae7f0594ce40",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a channel, or closes a direct message.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/followChannel": {
+      "hash": "aaad9ebac95e83dec813617a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Follows an announcement channel into another channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "webhook_channel_id": "1233481905716236288"
+          },
+          "read": [
+            "webhook_id"
+          ]
+        }
+      }
+    },
+    "operations/listChannelInvites": {
+      "hash": "d9c9e4a31225ed4c9f671d39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active invites for a channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "[0].code"
+          ]
+        }
+      }
+    },
+    "operations/createChannelInvite": {
+      "hash": "784478c44f9c783191056642",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an invite to a channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "body": {
+              "max_age": 86400,
+              "max_uses": 10
+            }
+          },
+          "read": [
+            "code",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/listMessages": {
+      "hash": "fbb51e35102353fa7fe593a0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recent messages in a channel.",
+        "notes": "Reading message content usually requires the Message Content intent.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "limit": 50
+          },
+          "read": [
+            "[0].content"
+          ]
+        }
+      }
+    },
+    "operations/createMessage": {
+      "hash": "b909ad31e296411c727f9e21",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a message in a channel.",
+        "notes": "Text is limited to 2,000 characters.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "content": "Deployment finished.",
+            "embeds": [
+              {
+                "title": "Build 418",
+                "color": 5763719
+              }
+            ]
+          },
+          "read": [
+            "id",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/bulkDeleteMessages": {
+      "hash": "8375c39554ae0671d288e62e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes 2 to 100 messages at once.",
+        "notes": "Messages older than two weeks cannot be bulk deleted.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "messages": [
+              "1245001829374651904",
+              "1245001829374651905"
+            ]
+          }
+        }
+      }
+    },
+    "operations/listPins": {
+      "hash": "363c59392eb1f883a1c86af3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists pinned messages in a channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "limit": 25
+          },
+          "read": [
+            "items",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/createPin": {
+      "hash": "66ce0f052c59cd38537fc7b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pins a message in a channel.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/deletePin": {
+      "hash": "312d6547c70d4fca73a98ae0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unpins a message.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/getMessage": {
+      "hash": "52d6349725e3be8ab5b556fd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one message.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "content",
+            "author.username"
+          ]
+        }
+      }
+    },
+    "operations/updateMessage": {
+      "hash": "d644903457df6f7c4321cb81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a message the bot sent.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456",
+            "content": "Deployment rolled back."
+          },
+          "read": [
+            "id",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/deleteMessage": {
+      "hash": "271d30ef1065b032e55c7721",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a message.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/crosspostMessage": {
+      "hash": "1cd5414f371157be2886e729",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Publishes an announcement message to following channels.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteAllMessageReactions": {
+      "hash": "308620a5e0d9bc900ed455b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Clears every reaction on a message.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/listMessageReactionsByEmoji": {
+      "hash": "5a84409f082d45a82418c5d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists users who reacted with an emoji.",
+        "example": {
+          "args": {
+            "emoji_name": "👍",
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456",
+            "limit": 25
+          },
+          "read": [
+            "[0].username"
+          ]
+        }
+      }
+    },
+    "operations/deleteAllMessageReactionsByEmoji": {
+      "hash": "87c31facd44a5a2a40095b8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes all reactions for one emoji.",
+        "example": {
+          "args": {
+            "emoji_name": "👍",
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/addMyMessageReaction": {
+      "hash": "0d4d4165ad30ee621f6a04fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds the bot's reaction to a message.",
+        "notes": "Custom emojis use the `name:id` form.",
+        "example": {
+          "args": {
+            "emoji_name": "👍",
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/deleteMyMessageReaction": {
+      "hash": "e859d12a13280dfbf408074f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the bot's own reaction.",
+        "example": {
+          "args": {
+            "emoji_name": "👍",
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/deleteUserMessageReaction": {
+      "hash": "00a241af7b716de2258dbb4d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes another user's reaction.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "emoji_name": "👍",
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/createThreadFromMessage": {
+      "hash": "e92b3297ab4f6a0015cd080f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a thread from an existing message.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456",
+            "name": "Incident follow-up",
+            "auto_archive_duration": 1440
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/setChannelPermissionOverwrite": {
+      "hash": "be02bf93f1c0343aac181efb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets a permission overwrite on a channel for a role or member.",
+        "notes": "Type 0 targets a role and 1 targets a member.",
+        "example": {
+          "args": {
+            "overwrite_id": "1233481905716236288",
+            "channel_id": "1189456123784512456",
+            "type": 0,
+            "allow": 1024,
+            "deny": 2048
+          }
+        }
+      }
+    },
+    "operations/deleteChannelPermissionOverwrite": {
+      "hash": "fb694d8e8032b8ff7d1470b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a permission overwrite from a channel.",
+        "example": {
+          "args": {
+            "overwrite_id": "1233481905716236288",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/deprecatedListPins": {
+      "hash": "8e13a03ebfafea02b6930280",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists pinned messages through the legacy endpoint.",
+        "notes": "Use `listPins`.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "[0].content"
+          ]
+        }
+      }
+    },
+    "operations/deprecatedCreatePin": {
+      "hash": "a8dea1ab13bc4c7bc5ebea0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pins a message through the legacy endpoint.",
+        "notes": "Use `createPin`.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/deprecatedDeletePin": {
+      "hash": "c99506f0fd602c1f9635a2eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unpins a message through the legacy endpoint.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/getAnswerVoters": {
+      "hash": "3a693891f4dbeedd5c487efa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists users who voted for a poll answer.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456",
+            "answer_id": 1
+          },
+          "read": [
+            "users[0].username"
+          ]
+        }
+      }
+    },
+    "operations/pollExpire": {
+      "hash": "a5ae129f7b3ee703ebdc2ae2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends a poll the bot created.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/addGroupDmUser": {
+      "hash": "1b3f6e7f145aad26c6534eef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a user to a group DM.",
+        "notes": "Needs an OAuth2 token with the `gdm.join` scope.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "channel_id": "1189456123784512456",
+            "access_token": "example-interaction-token-not-real",
+            "nick": "Maya"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteGroupDmUser": {
+      "hash": "5702d9a8462b8302d843ca3a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from a group DM.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/sendSoundboardSound": {
+      "hash": "89332b509da4c08756f27ede",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Plays a soundboard sound in a voice channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "sound_id": "1233481905716236288"
+          }
+        }
+      }
+    },
+    "operations/listThreadMembers": {
+      "hash": "cacdebad683753005d8fdbde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists members of a thread.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "with_member": true
+          },
+          "read": [
+            "[0].user_id"
+          ]
+        }
+      }
+    },
+    "operations/joinThread": {
+      "hash": "03de066b76beccd8ea42d72f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Joins the current user to a thread.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/leaveThread": {
+      "hash": "f29dc141d4cf308848d84036",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes the current user from a thread.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/getThreadMember": {
+      "hash": "fc463520ca9a8a86009eee41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one thread member.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "join_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/addThreadMember": {
+      "hash": "1df0310f39764355891d5226",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a user to a thread.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/deleteThreadMember": {
+      "hash": "4577460e3bb5b3b56f18fe0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a user from a thread.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/createThread": {
+      "hash": "d8b0cd8f9a6885806de0524b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a thread in a channel, or a post in a forum.",
+        "notes": "Forum and media channels require an initial `message`.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "body": {
+              "name": "Release planning",
+              "type": 11
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listPrivateArchivedThreads": {
+      "hash": "bcdda0f2bd881e7ccd20cbd8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists archived private threads.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "limit": 25
+          },
+          "read": [
+            "threads[0].name",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/listPublicArchivedThreads": {
+      "hash": "cc4e97e79d117e6c2ffaddfa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists archived public threads.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "limit": 25
+          },
+          "read": [
+            "threads[0].name",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/threadSearch": {
+      "hash": "2614e6c3047d8091690a159a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches threads in a channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "name": "feedback"
+          },
+          "read": [
+            "threads[0].name",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/triggerTypingIndicator": {
+      "hash": "552dee343076d9b8609c4024",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shows the typing indicator in a channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/listMyPrivateArchivedThreads": {
+      "hash": "5410f318cda5cfca69c6685f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists archived private threads the current user joined.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "limit": 25
+          },
+          "read": [
+            "threads[0].name",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/updateVoiceChannelStatus": {
+      "hash": "c82c18d60760200dab9d71a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the status text of a voice channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "status": "Pair programming"
+          }
+        }
+      }
+    },
+    "operations/listChannelWebhooks": {
+      "hash": "05405787b40e82ff8b2af6f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists webhooks in a channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createWebhook": {
+      "hash": "b9d1b59d52083e831a21c858",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an incoming webhook for a channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "name": "Build alerts"
+          },
+          "read": [
+            "id",
+            "token"
+          ]
+        }
+      }
+    },
+    "operations/getGateway": {
+      "hash": "c713259a27fea010699eef16",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Gateway WebSocket URL.",
+        "example": {
+          "args": {},
+          "read": [
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/getBotGateway": {
+      "hash": "1446866becc14af0949ca859",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Gateway URL, recommended shards, and session limits.",
+        "example": {
+          "args": {},
+          "read": [
+            "url",
+            "shards"
+          ]
+        }
+      }
+    },
+    "operations/getGuildTemplate": {
+      "hash": "ff903e2075c89d51689adacc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a guild template by code.",
+        "example": {
+          "args": {
+            "code": "hgM48av5Q69A"
+          },
+          "read": [
+            "name",
+            "usage_count"
+          ]
+        }
+      }
+    },
+    "operations/getGuild": {
+      "hash": "1f2186e85a9c6625f4cc9868",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "with_counts": true
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/updateGuild": {
+      "hash": "7ebf4d6c1aa907d69743a0f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates guild settings.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "name": "Acme Community",
+            "verification_level": 1
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/listGuildAuditLogEntries": {
+      "hash": "55ff67d4cfb48f3aff4e9a48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists audit log entries for a guild.",
+        "notes": "Action type 22 is a member ban.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "action_type": 22,
+            "limit": 20
+          },
+          "read": [
+            "audit_log_entries[0].action_type"
+          ]
+        }
+      }
+    },
+    "operations/listAutoModerationRules": {
+      "hash": "a2e3501737fa97d29c369fd3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists AutoMod rules.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAutoModerationRule": {
+      "hash": "df3853199d92d757fc99dc1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an AutoMod rule.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "body": {
+              "name": "Block spoilers",
+              "event_type": 1,
+              "trigger_type": 1,
+              "trigger_metadata": {
+                "keyword_filter": [
+                  "spoiler"
+                ]
+              },
+              "actions": [
+                {
+                  "type": 1
+                }
+              ],
+              "enabled": true
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getAutoModerationRule": {
+      "hash": "bb8baa7ffeb21f63e3b925ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one AutoMod rule.",
+        "example": {
+          "args": {
+            "rule_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateAutoModerationRule": {
+      "hash": "f79d8d28431ed84b931426d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an AutoMod rule.",
+        "example": {
+          "args": {
+            "rule_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "body": {
+              "enabled": false
+            }
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteAutoModerationRule": {
+      "hash": "6685ebe6fd57f394a0f78a60",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes an AutoMod rule.",
+        "example": {
+          "args": {
+            "rule_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/listGuildBans": {
+      "hash": "a7c700b596fe9a4edd60a824",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists banned users.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "limit": 100
+          },
+          "read": [
+            "[0].user.username",
+            "[0].reason"
+          ]
+        }
+      }
+    },
+    "operations/getGuildBan": {
+      "hash": "b64e0505e1232ae53ec66486",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the ban for one user.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "reason"
+          ]
+        }
+      }
+    },
+    "operations/banUserFromGuild": {
+      "hash": "0fbbd3d1ff7262305648d8e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bans a user from a guild.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390",
+            "delete_message_seconds": 3600
+          }
+        }
+      }
+    },
+    "operations/unbanUserFromGuild": {
+      "hash": "96e38a22e7b15a1b08aad542",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts a user's ban.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390",
+            "body": {}
+          }
+        }
+      }
+    },
+    "operations/bulkBanUsersFromGuild": {
+      "hash": "b8bd76c138c69cf2da3f7b6d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bans up to 200 users at once.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "user_ids": [
+              "80351110224678912"
+            ],
+            "delete_message_seconds": 86400
+          },
+          "read": [
+            "banned_users",
+            "failed_users"
+          ]
+        }
+      }
+    },
+    "operations/listGuildChannels": {
+      "hash": "a941a2fb7aac646f8a9fa7f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the channels in a guild, excluding threads.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGuildChannel": {
+      "hash": "be50e2a76a96407b4c602c81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a channel in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "name": "release-notes",
+            "type": 0,
+            "topic": "What changed in each release"
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateGuildChannels": {
+      "hash": "9894c4b2df4011b9836cc2f0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reorders channels in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "body": [
+              {
+                "id": "1189456123784512456",
+                "position": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/listGuildEmojis": {
+      "hash": "92b19a7631b17074b5a79a7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists custom emojis in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGuildEmoji": {
+      "hash": "d3669d3245b104829c57c4c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a custom emoji to a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "name": "party_cat",
+            "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getGuildEmoji": {
+      "hash": "418beab82a337b7f05a10953",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one guild emoji.",
+        "example": {
+          "args": {
+            "emoji_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildEmoji": {
+      "hash": "2d22ddb5c4105ce5ff11cf0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a guild emoji or restricts it to roles.",
+        "example": {
+          "args": {
+            "emoji_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "name": "happy_cat"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildEmoji": {
+      "hash": "5b18345a74cd587e5497d44f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a guild emoji.",
+        "example": {
+          "args": {
+            "emoji_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/listGuildIntegrations": {
+      "hash": "200746acf7b0420ec1f08b0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists integrations attached to a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildIntegration": {
+      "hash": "06b4c6836cbdc2c0b9919b7e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an integration from a guild.",
+        "example": {
+          "args": {
+            "integration_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/listGuildInvites": {
+      "hash": "942c82e503c0e63ebb118656",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all active invites for a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].code"
+          ]
+        }
+      }
+    },
+    "operations/listGuildMembers": {
+      "hash": "eb00a43119a003932f9845fe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists guild members.",
+        "notes": "Requires the Server Members privileged intent.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "limit": 100
+          },
+          "read": [
+            "[0].user.username"
+          ]
+        }
+      }
+    },
+    "operations/updateMyGuildMember": {
+      "hash": "df4141f51fe14b32b759698b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the bot's own profile in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "nick": "Deploy Helper"
+          },
+          "read": [
+            "nick"
+          ]
+        }
+      }
+    },
+    "operations/searchGuildMembers": {
+      "hash": "0fc73b3ddb867000ec96bc81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds members whose name starts with a query.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "query": "maya",
+            "limit": 10
+          },
+          "read": [
+            "[0].user.id"
+          ]
+        }
+      }
+    },
+    "operations/getGuildMember": {
+      "hash": "a3bcd99bb1d1e8a2b9235bb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one guild member.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "nick",
+            "roles"
+          ]
+        }
+      }
+    },
+    "operations/addGuildMember": {
+      "hash": "3c52ba86529365ca4fc7d568",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a user to a guild using their OAuth2 token.",
+        "notes": "The user's token needs the `guilds.join` scope.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390",
+            "access_token": "example-interaction-token-not-real",
+            "nick": "Maya"
+          },
+          "read": [
+            "joined_at"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildMember": {
+      "hash": "2ce759720a52b0fbf9ed1e4d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a member's nickname, roles, or timeout.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390",
+            "communication_disabled_until": "2027-01-01T00:00:00Z"
+          },
+          "read": [
+            "communication_disabled_until"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildMember": {
+      "hash": "8ddfb89d5c889b0ea095a45d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Kicks a member from the guild.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/addGuildMemberRole": {
+      "hash": "70653e5efaf870b3e76e2bf5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a role to a member.",
+        "example": {
+          "args": {
+            "role_id": "1233481905716236288",
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/deleteGuildMemberRole": {
+      "hash": "8eee40db3c59ffad75aa1e9e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a role from a member.",
+        "example": {
+          "args": {
+            "role_id": "1233481905716236288",
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/guildSearch": {
+      "hash": "e864d18e920c3c254ebdebe0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches messages across a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "content": "outage",
+            "sort_by": "timestamp"
+          },
+          "read": [
+            "total_results"
+          ]
+        }
+      }
+    },
+    "operations/getGuildNewMemberWelcome": {
+      "hash": "737a2d1a023f06148d5ddc1c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the server guide settings for new members.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "enabled",
+            "new_member_actions"
+          ]
+        }
+      }
+    },
+    "operations/getGuildsOnboarding": {
+      "hash": "21b0b0a998391e695d08b6c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the guild's onboarding setup.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "enabled",
+            "prompts"
+          ]
+        }
+      }
+    },
+    "operations/putGuildsOnboarding": {
+      "hash": "67e5a98f15712c3301e9b026",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates guild onboarding.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "default_channel_ids": [
+              "1189456123784512456"
+            ],
+            "enabled": true
+          },
+          "read": [
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/getGuildPreview": {
+      "hash": "f6c9fc60d4c28f38b768a815",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a public preview of a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/previewPruneGuild": {
+      "hash": "aa83008d8de69010d7188cf0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts inactive members a prune would remove.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "days": 30
+          },
+          "read": [
+            "pruned"
+          ]
+        }
+      }
+    },
+    "operations/pruneGuild": {
+      "hash": "89c79e60d01f6f7d12cdd524",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes inactive members from the guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "days": 30,
+            "compute_prune_count": true
+          },
+          "read": [
+            "pruned"
+          ]
+        }
+      }
+    },
+    "operations/listGuildVoiceRegions": {
+      "hash": "72b856868fdab34c03ee6851",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists voice regions available to a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getGuildJoinRequests": {
+      "hash": "bd1bace4fdf5e9e8096469e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists requests to join a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "limit": 25
+          },
+          "read": [
+            "total",
+            "guild_join_requests"
+          ]
+        }
+      }
+    },
+    "operations/actionGuildJoinRequest": {
+      "hash": "ae2203d02d04dbe4c33b6ed2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Approves or rejects a request to join a guild.",
+        "notes": "Set `action` to `APPROVED` or `REJECTED`.",
+        "example": {
+          "args": {
+            "request_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "rejection_reason": "Incomplete application"
+          },
+          "read": [
+            "application_status"
+          ]
+        }
+      }
+    },
+    "operations/listGuildRoles": {
+      "hash": "f3c3c5b269983623b7a0aebd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the roles in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGuildRole": {
+      "hash": "22fa357857adad7148efecc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a role.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "name": "Moderator",
+            "color": 3447003,
+            "hoist": true
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateGuildRoles": {
+      "hash": "1b95eccdbe3bae1f8e96b232",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reorders roles in the hierarchy.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "body": [
+              {
+                "id": "1233481905716236288",
+                "position": 3
+              }
+            ]
+          },
+          "read": [
+            "[0].position"
+          ]
+        }
+      }
+    },
+    "operations/guildRoleMemberCounts": {
+      "hash": "78bd558e455453014f2ae05b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Counts the members holding each role.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[\"1233481905716236288\"]"
+          ]
+        }
+      }
+    },
+    "operations/getGuildRole": {
+      "hash": "06cff33b59fef8df0c55d7ff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one role.",
+        "example": {
+          "args": {
+            "role_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "name",
+            "permissions"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildRole": {
+      "hash": "5c69b1cbfa9eac3867108230",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a role.",
+        "example": {
+          "args": {
+            "role_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "mentionable": true
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildRole": {
+      "hash": "efc102316983275629931754",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a role.",
+        "example": {
+          "args": {
+            "role_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/listGuildScheduledEvents": {
+      "hash": "518a3cf91be8ab82f932314b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists scheduled events.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "with_user_count": true
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGuildScheduledEvent": {
+      "hash": "6c6a5431362ee1d8b06d2057",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Schedules a guild event.",
+        "notes": "External events use `entity_type` 3 with a location and end time.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "body": {
+              "name": "Office hours",
+              "entity_type": 2,
+              "channel_id": "1189456123784512456",
+              "privacy_level": 2,
+              "scheduled_start_time": "2027-01-14T18:00:00Z"
+            }
+          },
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getGuildScheduledEvent": {
+      "hash": "8c591810d7b08b614020b934",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one scheduled event.",
+        "example": {
+          "args": {
+            "guild_scheduled_event_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "with_user_count": true
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildScheduledEvent": {
+      "hash": "bf6d6be86085a7fcc6a00b1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a scheduled event.",
+        "example": {
+          "args": {
+            "guild_scheduled_event_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "body": {
+              "name": "Weekly office hours"
+            }
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildScheduledEvent": {
+      "hash": "46c340bbc8cfc86430f4bf05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a scheduled event.",
+        "example": {
+          "args": {
+            "guild_scheduled_event_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/listGuildScheduledEventUsers": {
+      "hash": "ae229b07c453bf8ccdb8ad10",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists users interested in an event.",
+        "example": {
+          "args": {
+            "guild_scheduled_event_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "limit": 50
+          },
+          "read": [
+            "[0].user_id"
+          ]
+        }
+      }
+    },
+    "operations/listGuildSoundboardSounds": {
+      "hash": "95824b383e853c7ed5e86c12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the guild's soundboard sounds.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGuildSoundboardSound": {
+      "hash": "6f1f3b390b3a763dc56a6b8e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a soundboard sound.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "name": "chime",
+            "sound": "data:audio/mpeg;base64,SUQzBAAAAAAA",
+            "volume": 0.8
+          },
+          "read": [
+            "sound_id"
+          ]
+        }
+      }
+    },
+    "operations/getGuildSoundboardSound": {
+      "hash": "ff421bc31ebe482b99c32d5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one soundboard sound.",
+        "example": {
+          "args": {
+            "sound_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "name",
+            "volume"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildSoundboardSound": {
+      "hash": "2a9b6607b4e4f5adf376d237",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a soundboard sound.",
+        "example": {
+          "args": {
+            "sound_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "volume": 0.5
+          },
+          "read": [
+            "volume"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildSoundboardSound": {
+      "hash": "5083558909359c4ecdae00a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a soundboard sound.",
+        "example": {
+          "args": {
+            "sound_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/listGuildStickers": {
+      "hash": "5728cbbfe368cb8369a605e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the guild's stickers.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createGuildSticker": {
+      "hash": "eb892674857c8dff936de7de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a sticker to a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "name": "Ship it",
+            "tags": "rocket",
+            "file": "ship-it.png"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getGuildSticker": {
+      "hash": "88d7c3b6bd97c587f7aca4ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one guild sticker.",
+        "example": {
+          "args": {
+            "sticker_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildSticker": {
+      "hash": "2c4e2a0538ca023020bdd5c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a guild sticker.",
+        "example": {
+          "args": {
+            "sticker_id": "1233481905716236288",
+            "guild_id": "1189456123784512390",
+            "description": "Celebrate a release"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildSticker": {
+      "hash": "58009259f12c2798280071ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a guild sticker.",
+        "example": {
+          "args": {
+            "sticker_id": "1233481905716236288",
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/listGuildTemplates": {
+      "hash": "cfda39ebb7b9792c4a6a5ce3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists templates for a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].code"
+          ]
+        }
+      }
+    },
+    "operations/createGuildTemplate": {
+      "hash": "fc19b6db44752614eb1e2b57",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a shareable template from a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "name": "Study group"
+          },
+          "read": [
+            "code"
+          ]
+        }
+      }
+    },
+    "operations/syncGuildTemplate": {
+      "hash": "6bc01e8ac6c3d258843539b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Syncs a template with the guild's current layout.",
+        "example": {
+          "args": {
+            "code": "hgM48av5Q69A",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "code"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildTemplate": {
+      "hash": "5d91744a3c8769df60c59e3b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames or redescribes a template.",
+        "example": {
+          "args": {
+            "code": "hgM48av5Q69A",
+            "guild_id": "1189456123784512390",
+            "name": "Book club"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteGuildTemplate": {
+      "hash": "0a24610b32f7964d8a93334d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a guild template.",
+        "example": {
+          "args": {
+            "code": "hgM48av5Q69A",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "code"
+          ]
+        }
+      }
+    },
+    "operations/getActiveGuildThreads": {
+      "hash": "fcf49aeed5ee4e1586aebcd3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists active threads in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "threads[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getGuildVanityUrl": {
+      "hash": "d2ea3c74809f71634bb78c04",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the guild's vanity invite.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "code",
+            "uses"
+          ]
+        }
+      }
+    },
+    "operations/getSelfVoiceState": {
+      "hash": "2288fa30841bbbbb8ed7415f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current user's voice state.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "channel_id",
+            "mute"
+          ]
+        }
+      }
+    },
+    "operations/updateSelfVoiceState": {
+      "hash": "474612b4b6859cfa988d2625",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests to speak or changes your own stage state.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "channel_id": "1233481905716236288",
+            "suppress": false
+          }
+        }
+      }
+    },
+    "operations/getVoiceState": {
+      "hash": "d08af5750c63ca32c47196d7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns another member's voice state.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "channel_id",
+            "mute"
+          ]
+        }
+      }
+    },
+    "operations/updateVoiceState": {
+      "hash": "61bde2feecf09df4d30531cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invites a member to speak on stage or moves them to the audience.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "guild_id": "1189456123784512390",
+            "channel_id": "1233481905716236288",
+            "suppress": true
+          }
+        }
+      }
+    },
+    "operations/getGuildWebhooks": {
+      "hash": "5053c32cccf4a3c9178429ab",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every webhook in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getGuildWelcomeScreen": {
+      "hash": "36f1e5080502af227b04990b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the guild welcome screen.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildWelcomeScreen": {
+      "hash": "b834153483c39fc80e8ed519",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the welcome screen.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "description": "A friendly place for builders",
+            "enabled": true
+          },
+          "read": [
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/getGuildWidgetSettings": {
+      "hash": "416d6548988abc9d6f77673d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns guild widget settings.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/updateGuildWidgetSettings": {
+      "hash": "1e526f01227ba75628aabb83",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates guild widget settings.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "enabled": true,
+            "channel_id": "1233481905716236288"
+          },
+          "read": [
+            "enabled"
+          ]
+        }
+      }
+    },
+    "operations/getGuildWidget": {
+      "hash": "b85be37405bdc69aec742529",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns public widget data for a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "name",
+            "instant_invite"
+          ]
+        }
+      }
+    },
+    "operations/getGuildWidgetPng": {
+      "hash": "a4d7605d7cfd5beed1e55f05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a widget image for a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390",
+            "style": "shield"
+          }
+        }
+      }
+    },
+    "operations/createInteractionResponse": {
+      "hash": "62cfccc02a4c5ffe2be673a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Responds to an interaction such as a slash command.",
+        "notes": "Respond within three seconds. Use type 5 to defer.",
+        "example": {
+          "args": {
+            "interaction_id": "1233481905716236288",
+            "interaction_token": "example-interaction-token-not-real",
+            "body": {
+              "type": 4,
+              "data": {
+                "content": "All systems operational."
+              }
+            },
+            "with_response": true
+          },
+          "read": [
+            "interaction.id"
+          ]
+        }
+      }
+    },
+    "operations/inviteResolve": {
+      "hash": "f984ab6245880e5ab63dfa18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about an invite.",
+        "example": {
+          "args": {
+            "code": "k7Hq2ZxP",
+            "with_counts": true
+          },
+          "read": [
+            "code",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/inviteRevoke": {
+      "hash": "21d5671b0cfc40dcb8c41cc1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an invite.",
+        "example": {
+          "args": {
+            "code": "k7Hq2ZxP"
+          },
+          "read": [
+            "code"
+          ]
+        }
+      }
+    },
+    "operations/getInviteTargetUsers": {
+      "hash": "bcf745eab51ead3c40fd8121",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads the CSV of users allowed to use an invite.",
+        "example": {
+          "args": {
+            "code": "k7Hq2ZxP"
+          }
+        }
+      }
+    },
+    "operations/updateInviteTargetUsers": {
+      "hash": "d778e70dff7bab99aaba232b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the users allowed to use an invite from a CSV file.",
+        "example": {
+          "args": {
+            "code": "k7Hq2ZxP",
+            "target_users_file": "user_id\n80351110224678912"
+          }
+        }
+      }
+    },
+    "operations/getInviteTargetUsersJobStatus": {
+      "hash": "772e138df19ab1259c1aa534",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks processing of an invite's target user upload.",
+        "example": {
+          "args": {
+            "code": "k7Hq2ZxP"
+          },
+          "read": [
+            "status",
+            "processed_users"
+          ]
+        }
+      }
+    },
+    "operations/createLobby": {
+      "hash": "752ff40a8c55670d1c78ec96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a lobby for Social SDK players.",
+        "example": {
+          "args": {
+            "members": [
+              {
+                "id": "80351110224678912"
+              }
+            ],
+            "metadata": {
+              "mode": "coop"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/createOrJoinLobby": {
+      "hash": "57f5a07d89970dca33797479",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or joins a lobby identified by a shared secret.",
+        "notes": "Uses a user's bearer token.",
+        "example": {
+          "args": {
+            "secret": "example-lobby-secret"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getLobby": {
+      "hash": "9fc5e5478ace3ebd603545c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a lobby.",
+        "example": {
+          "args": {
+            "lobby_id": "1233481905716236288"
+          },
+          "read": [
+            "members"
+          ]
+        }
+      }
+    },
+    "operations/editLobby": {
+      "hash": "4587ad35d62b27f0856aef07",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a lobby.",
+        "example": {
+          "args": {
+            "lobby_id": "1233481905716236288",
+            "metadata": {
+              "mode": "ranked"
+            }
+          },
+          "read": [
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/editLobbyChannelLink": {
+      "hash": "b76e5ddf9a4bc8f0858f9eb0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Links a lobby to a guild text channel, or unlinks it.",
+        "example": {
+          "args": {
+            "lobby_id": "1233481905716236288",
+            "channel_id": "1233481905716236288"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/leaveLobby": {
+      "hash": "98b95fe8a18ef31d4e6705e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Leaves a lobby as the current user.",
+        "example": {
+          "args": {
+            "lobby_id": "1233481905716236288"
+          }
+        }
+      }
+    },
+    "operations/createLinkedLobbyGuildInviteForSelf": {
+      "hash": "62bc134ecd44f9643f750053",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a single-use invite to a lobby's linked channel.",
+        "example": {
+          "args": {
+            "lobby_id": "1233481905716236288"
+          },
+          "read": [
+            "code"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateLobbyMembers": {
+      "hash": "12c6992e0ab9040eafe4bebb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds, updates, or removes several lobby members.",
+        "example": {
+          "args": {
+            "lobby_id": "1233481905716236288",
+            "body": [
+              {
+                "id": "80351110224678912",
+                "metadata": {
+                  "team": "blue"
+                }
+              }
+            ]
+          },
+          "read": [
+            "[0].id"
+          ]
+        }
+      }
+    },
+    "operations/addLobbyMember": {
+      "hash": "e5a9bbe3efc41d57c525f386",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds or updates one lobby member.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "lobby_id": "1233481905716236288",
+            "metadata": {
+              "team": "blue"
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteLobbyMember": {
+      "hash": "b5086b85cf150f87291e2be2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a member from a lobby.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "lobby_id": "1233481905716236288"
+          }
+        }
+      }
+    },
+    "operations/createLinkedLobbyGuildInviteForUser": {
+      "hash": "ee47e10f6099782e09b55705",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a lobby channel invite for another member.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912",
+            "lobby_id": "1233481905716236288"
+          },
+          "read": [
+            "code"
+          ]
+        }
+      }
+    },
+    "operations/getLobbyMessages": {
+      "hash": "0576c66bf9dad03c74a7da9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists messages in a lobby.",
+        "example": {
+          "args": {
+            "lobby_id": "1233481905716236288",
+            "limit": 50
+          },
+          "read": [
+            "[0].content"
+          ]
+        }
+      }
+    },
+    "operations/createLobbyMessage": {
+      "hash": "4f44961c4b5d62aac685e17e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a message to a lobby.",
+        "example": {
+          "args": {
+            "lobby_id": "1233481905716236288",
+            "content": "Match starts in one minute."
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateLobbyMessageExternalModerationMetadata": {
+      "hash": "91eda4a3cd62c4152720b925",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches moderation metadata to a lobby message.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "lobby_id": "1233481905716236288",
+            "body": {
+              "verdict": "clean"
+            }
+          }
+        }
+      }
+    },
+    "operations/getMyOauth2Authorization": {
+      "hash": "4e8e7fbc8f1273aa01d949cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Describes the current OAuth2 authorization.",
+        "notes": "Requires an OAuth2 user token.",
+        "example": {
+          "args": {},
+          "read": [
+            "scopes",
+            "expires"
+          ]
+        }
+      }
+    },
+    "operations/getMyOauth2Application": {
+      "hash": "860c5d9fc9bb4a045a4e2698",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the application for the current authorization.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getPublicKeys": {
+      "hash": "b7c06876c405b5bc6dc62b36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns public keys for verifying Discord OAuth2 tokens.",
+        "example": {
+          "args": {},
+          "read": [
+            "keys"
+          ]
+        }
+      }
+    },
+    "operations/getOpenidConnectUserinfo": {
+      "hash": "79b45f7b88770fced8c76480",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns OpenID Connect claims for the authorized user.",
+        "example": {
+          "args": {},
+          "read": [
+            "sub",
+            "preferred_username"
+          ]
+        }
+      }
+    },
+    "operations/updateUserMessageExternalModerationMetadata": {
+      "hash": "df79cd7bf2a9886af5275a2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Attaches moderation metadata to a Social SDK direct message.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "user_id_1": "80351110224678912",
+            "user_id_2": "1233481905716236288",
+            "body": {
+              "verdict": "flagged"
+            }
+          }
+        }
+      }
+    },
+    "operations/partnerSdkUnmergeProvisionalAccount": {
+      "hash": "f325bb651ee6073ec9e64b92",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unmerges a provisional account using an external identity token.",
+        "example": {
+          "args": {
+            "client_id": "1210048936522514432",
+            "external_auth_type": "OIDC",
+            "external_auth_token": "example-interaction-token-not-real"
+          }
+        }
+      }
+    },
+    "operations/botPartnerSdkUnmergeProvisionalAccount": {
+      "hash": "045bc8f435bd7e3c253b5492",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unmerges a provisional account as the bot.",
+        "example": {
+          "args": {
+            "external_user_id": "player-48213"
+          }
+        }
+      }
+    },
+    "operations/partnerSdkToken": {
+      "hash": "4a6d087c716c62d33b004a3a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges an external identity token for a provisional account token.",
+        "example": {
+          "args": {
+            "client_id": "1210048936522514432",
+            "external_auth_type": "OIDC",
+            "external_auth_token": "example-interaction-token-not-real"
+          },
+          "read": [
+            "expires_in"
+          ]
+        }
+      }
+    },
+    "operations/botPartnerSdkToken": {
+      "hash": "c0d924578ab5674dce5e99bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues a provisional account token for one of your players.",
+        "example": {
+          "args": {
+            "external_user_id": "player-48213",
+            "preferred_global_name": "Maya"
+          },
+          "read": [
+            "expires_in"
+          ]
+        }
+      }
+    },
+    "operations/getSoundboardDefaultSounds": {
+      "hash": "61b9b5a3eb98e483b35ac0f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Discord's default soundboard sounds.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createStageInstance": {
+      "hash": "972c9d9ea47aaf59df880c15",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a live stage.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "topic": "Community Q&A",
+            "privacy_level": 2
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getStageInstance": {
+      "hash": "3115eafa86d20429b68c438d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the stage live in a channel.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          },
+          "read": [
+            "topic"
+          ]
+        }
+      }
+    },
+    "operations/updateStageInstance": {
+      "hash": "8f2e2cc43118d0fac5cd5a51",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a live stage.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456",
+            "topic": "Roadmap review"
+          },
+          "read": [
+            "topic"
+          ]
+        }
+      }
+    },
+    "operations/deleteStageInstance": {
+      "hash": "ab2ef090a2269315d0abcd3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends a live stage.",
+        "example": {
+          "args": {
+            "channel_id": "1189456123784512456"
+          }
+        }
+      }
+    },
+    "operations/listStickerPacks": {
+      "hash": "621663297e7f166594fa783f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists standard sticker packs.",
+        "example": {
+          "args": {},
+          "read": [
+            "sticker_packs[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getStickerPack": {
+      "hash": "7bf3606f757065fdcdcd3b24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one sticker pack.",
+        "example": {
+          "args": {
+            "pack_id": "1233481905716236288"
+          },
+          "read": [
+            "name",
+            "stickers"
+          ]
+        }
+      }
+    },
+    "operations/getSticker": {
+      "hash": "f42ce64872087002db2a2b1f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a sticker by ID.",
+        "example": {
+          "args": {
+            "sticker_id": "1233481905716236288"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getMyUser": {
+      "hash": "ea613597dfaf08208e367884",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current user or bot.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "username"
+          ]
+        }
+      }
+    },
+    "operations/updateMyUser": {
+      "hash": "82417c0f71c6735f3065365d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the current bot's username or avatar.",
+        "example": {
+          "args": {
+            "username": "DeployHelper"
+          },
+          "read": [
+            "username"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentUserApplicationEntitlements": {
+      "hash": "7b10ded87a7384a25f5f9656",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the current user's entitlements for an application.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "exclude_consumed": true
+          },
+          "read": [
+            "[0].sku_id"
+          ]
+        }
+      }
+    },
+    "operations/getApplicationUserRoleConnection": {
+      "hash": "b13c52271f97791a00c0ac21",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the user's linked role data for an application.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432"
+          },
+          "read": [
+            "platform_username",
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/updateApplicationUserRoleConnection": {
+      "hash": "2519ce909ccf78b107046f68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the user's linked role data.",
+        "notes": "Requires an OAuth2 token with `role_connections.write`.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432",
+            "platform_name": "Acme Arena",
+            "platform_username": "maya",
+            "metadata": {
+              "level": "12"
+            }
+          },
+          "read": [
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/deleteApplicationUserRoleConnection": {
+      "hash": "7ae458c1e3134d1513e9627c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes the user's linked role data.",
+        "example": {
+          "args": {
+            "application_id": "1210048936522514432"
+          }
+        }
+      }
+    },
+    "operations/createDm": {
+      "hash": "becdda74d8fee2812fc52103",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a direct message channel with a user.",
+        "example": {
+          "args": {
+            "recipient_id": "80351110224678912"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listMyConnections": {
+      "hash": "d3a079574aec705e1b2dcde7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's connected third-party accounts.",
+        "notes": "Requires an OAuth2 token with the `connections` scope.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/listMyGuilds": {
+      "hash": "a51724eeabb6f443b68197ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists guilds the current user belongs to.",
+        "example": {
+          "args": {
+            "limit": 100
+          },
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/leaveGuild": {
+      "hash": "15a74f26647b79fe1b23d3d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Leaves a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          }
+        }
+      }
+    },
+    "operations/getMyGuildMember": {
+      "hash": "e20cec220d7e6e98b1101be2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current user's membership in a guild.",
+        "example": {
+          "args": {
+            "guild_id": "1189456123784512390"
+          },
+          "read": [
+            "nick",
+            "roles"
+          ]
+        }
+      }
+    },
+    "operations/getUser": {
+      "hash": "e86e02620b1def08ef9bbb9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a user by ID.",
+        "example": {
+          "args": {
+            "user_id": "80351110224678912"
+          },
+          "read": [
+            "username"
+          ]
+        }
+      }
+    },
+    "operations/listVoiceRegions": {
+      "hash": "80a408b790a57a8b20070991",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists available voice regions.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].id",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getWebhook": {
+      "hash": "54e511ae9066cf3f1285cf50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "1233481905716236288"
+          },
+          "read": [
+            "name",
+            "channel_id"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhook": {
+      "hash": "7c5fb7d8317610865f735060",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "1233481905716236288",
+            "name": "CI alerts"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhook": {
+      "hash": "4afd9094ee7b13c4073c5dc1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook.",
+        "example": {
+          "args": {
+            "webhook_id": "1233481905716236288"
+          }
+        }
+      }
+    },
+    "operations/getWebhookByToken": {
+      "hash": "831d638a0dccefe622acc74d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a webhook using its token.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/executeWebhook": {
+      "hash": "90d61091687199efebd486d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Posts a message through a webhook.",
+        "notes": "Set `wait` to receive the created message.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288",
+            "body": {
+              "content": "Build 418 passed",
+              "username": "CI"
+            },
+            "wait": true
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhookByToken": {
+      "hash": "dca2446aae6cda320d00e8cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a webhook using its token.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288",
+            "name": "Deploys"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhookByToken": {
+      "hash": "5822d45e03be3e493a8f74f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a webhook using its token.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288"
+          }
+        }
+      }
+    },
+    "operations/executeGithubCompatibleWebhook": {
+      "hash": "eaf87ab4a2f14d34f13d9196",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Delivers a GitHub-formatted payload to a webhook.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288",
+            "sender": {
+              "id": 583231,
+              "login": "octocat",
+              "html_url": "https://github.com/octocat",
+              "avatar_url": "https://avatars.githubusercontent.com/u/583231"
+            }
+          }
+        }
+      }
+    },
+    "operations/getOriginalWebhookMessage": {
+      "hash": "19e505be5856da48fa5966d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the original response to an interaction.",
+        "notes": "Use the application ID and interaction token here.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288"
+          },
+          "read": [
+            "id",
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/updateOriginalWebhookMessage": {
+      "hash": "c0911903228fc4d6a238a8a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the original response to an interaction.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288",
+            "content": "Report is ready."
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/deleteOriginalWebhookMessage": {
+      "hash": "7fcb1ab2924fd0caa38b4a84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes the original interaction response.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288"
+          }
+        }
+      }
+    },
+    "operations/getWebhookMessage": {
+      "hash": "69b057670472cc2f164cb23e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a message sent by a webhook.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288"
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/updateWebhookMessage": {
+      "hash": "103670a382d074556756a981",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a message sent by a webhook.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288",
+            "content": "Build 418: passed"
+          },
+          "read": [
+            "content"
+          ]
+        }
+      }
+    },
+    "operations/deleteWebhookMessage": {
+      "hash": "58a0a9af11b93e5f97484943",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a message sent by a webhook.",
+        "example": {
+          "args": {
+            "message_id": "1245001829374651904",
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288"
+          }
+        }
+      }
+    },
+    "operations/executeSlackCompatibleWebhook": {
+      "hash": "7cad304a524edf7c41103387",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Delivers a Slack-formatted payload to a webhook.",
+        "example": {
+          "args": {
+            "webhook_token": "example-webhook-token-not-real",
+            "webhook_id": "1233481905716236288",
+            "text": "CPU usage is above 90%",
+            "username": "Monitoring"
+          }
+        }
+      }
+    }
+  }
+}

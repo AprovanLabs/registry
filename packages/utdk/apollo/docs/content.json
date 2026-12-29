@@ -1,0 +1,2276 @@
+{
+  "schemaVersion": 1,
+  "provider": "apollo",
+  "units": {
+    "overview": {
+      "hash": "1975e5a00fa871ea0d82ddec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Apollo.io API gives programmatic access to Apollo's database of people and companies and to the contacts, accounts, deals, and outreach sequences in your own sales workspace.",
+        "audience": "Revenue operations teams, sales engineers, and developers who enrich leads, build prospect lists, and automate outbound sales.",
+        "capabilities": [
+          "Search Apollo's database for people and companies",
+          "Enrich people and companies with contact details and firmographics",
+          "Create, update, and deduplicate contacts and accounts",
+          "Track deals, tasks, and custom fields",
+          "Build outreach sequences and enroll contacts in them",
+          "Draft and send one-off emails and review engagement",
+          "Review call records, recorded conversations, and sales analytics"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "124849994c22c78f5cf4faaa",
+      "refs": "186f97315bd1a100684f6f96",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "In Apollo, go to **Settings**, then **Integrations**, then **API Keys**, and create a key with access to `api/v1/users/api_profile`. Connect the key as this provider's credential.",
+        "call": {
+          "operation": "getCurrentUserProfile",
+          "args": {},
+          "description": "Fetches the user that the API key acts as.",
+          "read": [
+            "email",
+            "id"
+          ]
+        },
+        "result": "This prints the email and user ID of the acting user, which for an API key is your workspace's longest-standing active admin. The call consumes no credits."
+      }
+    },
+    "authentication": {
+      "hash": "955352c38038f7b116459395",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Apollo authenticates requests to your own workspace with an API key in the `x-api-key` header. A scoped key can call only the endpoints selected for it, identified by names such as those below. A master key can call every endpoint, and is required for call records and email stats. Requests act as the workspace's longest-standing active admin. Partners building for other Apollo customers use OAuth 2.0, which has its own separately named scopes.",
+        "setup": [
+          "In Apollo, open **Settings**, then **Integrations**, then **API Keys**.",
+          "Click **Create new key** and enter a name and description.",
+          "Select the endpoints your integration needs, or turn on **Set as master key** if one of them requires it.",
+          "Choose the integration type, usually **Private** for an internal tool, and click **Create API key**.",
+          "Copy the key and store it as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "api/v1/mixed_people/api_search",
+            "description": "Search Apollo's database for people."
+          },
+          {
+            "name": "api/v1/people/match",
+            "description": "Enrich one person."
+          },
+          {
+            "name": "api/v1/organizations/enrich",
+            "description": "Enrich one company."
+          },
+          {
+            "name": "api/v1/mixed_companies/search",
+            "description": "Search Apollo's database for companies."
+          },
+          {
+            "name": "api/v1/contacts/search",
+            "description": "Search saved contacts."
+          },
+          {
+            "name": "api/v1/contacts/create",
+            "description": "Create contacts."
+          },
+          {
+            "name": "api/v1/emailer_campaigns/add_contact_ids",
+            "description": "Add contacts to a sequence."
+          },
+          {
+            "name": "Master API key",
+            "description": "Access every endpoint, including call records and email stats."
+          }
+        ],
+        "docsUrl": "https://docs.apollo.io/reference/authentication"
+      }
+    },
+    "guides": {
+      "hash": "ea229bf02a268e3889b669bf",
+      "refs": "ee337c5a8464ae60f0be6d3c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "prospect-to-contact",
+            "title": "Turn a prospect into a contact",
+            "summary": "Find a prospect in Apollo's database, enrich their details, and save them to your workspace.",
+            "steps": [
+              {
+                "title": "Search for prospects",
+                "body": "People search is free but hides contact details.",
+                "call": {
+                  "as": "prospects",
+                  "operation": "peopleApiSearch",
+                  "args": {
+                    "person_titles[]": [
+                      "vp of sales"
+                    ],
+                    "person_locations[]": [
+                      "Texas, US"
+                    ],
+                    "per_page": 10
+                  }
+                },
+                "show": [
+                  "prospects.total_entries"
+                ]
+              },
+              {
+                "title": "Enrich the first match",
+                "body": "Look up the full profile by ID. This consumes a credit when Apollo finds chargeable data.",
+                "call": {
+                  "as": "match",
+                  "operation": "peopleEnrichment",
+                  "args": {},
+                  "bind": {
+                    "id": "prospects.people[0].id"
+                  }
+                },
+                "show": [
+                  "match.person.name",
+                  "match.person.email"
+                ]
+              },
+              {
+                "title": "Save the contact",
+                "body": "Copy the enriched fields into a contact on a list. `run_dedupe` reuses an existing contact if there is a match.",
+                "call": {
+                  "as": "saved",
+                  "operation": "createAContact",
+                  "args": {
+                    "label_names": [
+                      "Q4 prospects"
+                    ],
+                    "run_dedupe": true
+                  },
+                  "bind": {
+                    "first_name": "match.person.first_name",
+                    "last_name": "match.person.last_name",
+                    "email": "match.person.email",
+                    "title": "match.person.title"
+                  }
+                },
+                "show": [
+                  "saved.contact.id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "account-and-deal",
+            "title": "Open an account and a deal from a domain",
+            "summary": "Enrich a company by domain, save it as an account, and create a deal against it.",
+            "steps": [
+              {
+                "title": "Enrich the company",
+                "body": "Resolve the domain to a company profile. This costs one credit.",
+                "call": {
+                  "as": "company",
+                  "operation": "organizationEnrichment",
+                  "args": {
+                    "domain": "brightlinelogistics.com"
+                  }
+                },
+                "show": [
+                  "company.organization.industry"
+                ]
+              },
+              {
+                "title": "Create the account",
+                "body": "Apollo does not deduplicate here, so check `searchForAccounts` first in production.",
+                "call": {
+                  "as": "record",
+                  "operation": "createAnAccount",
+                  "args": {},
+                  "bind": {
+                    "name": "company.organization.name",
+                    "domain": "company.organization.primary_domain"
+                  }
+                }
+              },
+              {
+                "title": "Create the deal",
+                "body": "Link the deal to the new account. Pass the amount as digits only.",
+                "call": {
+                  "as": "deal",
+                  "operation": "createDeal",
+                  "args": {
+                    "name": "Annual platform subscription",
+                    "amount": "48000",
+                    "closed_date": "2026-12-18"
+                  },
+                  "bind": {
+                    "account_id": "record.account.id"
+                  }
+                },
+                "show": [
+                  "deal.opportunity.id",
+                  "deal.opportunity.amount"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "send-follow-up",
+            "title": "Send a one-off follow-up email",
+            "summary": "Find a saved contact, draft an email, send it, and check whether it went out.",
+            "steps": [
+              {
+                "title": "Find the contact",
+                "body": "Search your saved contacts by name.",
+                "call": {
+                  "as": "found",
+                  "operation": "searchForContacts",
+                  "args": {
+                    "q_keywords": "Jordan Blake",
+                    "per_page": 1
+                  }
+                },
+                "show": [
+                  "found.contacts[0].name"
+                ]
+              },
+              {
+                "title": "Draft the email",
+                "body": "The draft stays unsent until the next step.",
+                "call": {
+                  "as": "draft",
+                  "operation": "createAnEmailDraft",
+                  "args": {
+                    "subject": "Following up on our call",
+                    "body_html": "<p>Hi Jordan, thanks for your time today. Does Tuesday work for the demo?</p>"
+                  },
+                  "bind": {
+                    "contact_id": "found.contacts[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Send it",
+                "body": "Apollo queues the email for immediate delivery.",
+                "call": {
+                  "as": "queued",
+                  "operation": "sendEmailNow",
+                  "args": {},
+                  "bind": {
+                    "id": "draft.emailer_message.id"
+                  }
+                }
+              },
+              {
+                "title": "Check delivery",
+                "body": "If the email is still processing, wait for `retry_after_seconds` and check again.",
+                "call": {
+                  "as": "delivery",
+                  "operation": "checkEmailSendStatus",
+                  "args": {},
+                  "bind": {
+                    "id": "queued.emailer_message.id"
+                  }
+                },
+                "show": [
+                  "delivery.status",
+                  "delivery.message"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "launch-sequence",
+            "title": "Build and launch a sequence",
+            "summary": "Create a one-step sequence on an existing sending schedule and activate it.",
+            "steps": [
+              {
+                "title": "Pick a sending schedule",
+                "body": "Schedules control the days and hours when sequence emails go out.",
+                "call": {
+                  "as": "schedules",
+                  "operation": "listEmailSchedules",
+                  "args": {}
+                },
+                "show": [
+                  "schedules.emailer_schedules[0].name"
+                ]
+              },
+              {
+                "title": "Create the sequence",
+                "body": "Approve the email touch now, because unapproved touches never send.",
+                "call": {
+                  "as": "sequence",
+                  "operation": "createSequence",
+                  "args": {
+                    "name": "Q4 intro outreach",
+                    "mark_finished_if_reply": true,
+                    "emailer_steps": [
+                      {
+                        "type": "auto_email",
+                        "wait_time": 0,
+                        "wait_mode": "day",
+                        "emailer_touches": [
+                          {
+                            "type": "new_thread",
+                            "status": "approved",
+                            "emailer_template": {
+                              "subject": "A quicker way to dispatch",
+                              "body_html": "<p>Hi {{first_name}}, open to a quick chat about faster dispatch?</p>"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "bind": {
+                    "emailer_schedule_id": "schedules.emailer_schedules[0].id"
+                  }
+                }
+              },
+              {
+                "title": "Activate it",
+                "body": "Once active, the sequence sends to any contacts you add with `addContactsToSequence`.",
+                "call": {
+                  "as": "active",
+                  "operation": "approveSequence",
+                  "args": {},
+                  "bind": {
+                    "sequence_id": "sequence.emailer_campaign.id"
+                  }
+                },
+                "show": [
+                  "active.emailer_campaign.active"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "a40f5e51aeb52e17fa6e9981",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most searches page with `page` and `per_page` and report `total_pages` in a `pagination` object. Many of them cap results at 50,000 records, 100 per page across 500 pages, so split broad queries with narrower filters. `peopleApiSearch` returns only `total_entries`. `getAListOfNotes` uses `skip` and `limit`. Many filters are named with brackets, such as `person_titles[]`, and take an array.",
+        "errors": "Branch on `error_details.code`, a stable identifier such as `USAGE.RATE_LIMIT.API_RATE_LIMIT_EXCEEDED`. The same object carries a readable `message` and suggested fixes. Older root-level fields like `error` are deprecated. A 401 means the key is missing or invalid, a 403 means the key, plan, or account lacks access to the endpoint, and a 422 usually means invalid input.",
+        "rateLimits": "Limits apply per team and per endpoint, across per-minute, hourly, and daily windows, and depend on your plan. Check yours with `postApiusage`. A 429 includes a `retry-after` header giving the seconds to wait. Enrichment and some search operations also spend credits, which you can track with `viewCreditUsageStats`.",
+        "webhooks": "Webhooks in this API deliver the results of individual asynchronous jobs: phone and waterfall enrichment from `peopleEnrichment` or `bulkPeopleEnrichment`, and checks from `validateEmailsAndPhoneNumbers`. Pass a public HTTPS `webhook_url` on the request, or set `poll_only` and collect the result with `pollWebhookResult`. There are no general event subscriptions, so poll operations such as `searchForContacts` or `getContactSequenceActivity` to follow changes."
+      }
+    },
+    "groups": {
+      "hash": "5e0b5eb4e60633bb545ca2e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "people",
+            "title": "People",
+            "summary": "Search and enrich people and validate their contact details.",
+            "operations": [
+              "peopleEnrichment",
+              "bulkPeopleEnrichment",
+              "peopleApiSearch",
+              "getPeopleId",
+              "validateEmailsAndPhoneNumbers",
+              "pollWebhookResult"
+            ]
+          },
+          {
+            "id": "companies",
+            "title": "Companies",
+            "summary": "Search and enrich companies and read their job postings and news.",
+            "operations": [
+              "organizationEnrichment",
+              "bulkOrganizationEnrichment",
+              "organizationSearch",
+              "organizationJobsPostings",
+              "getOrganizationsId",
+              "newsArticlesSearch"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Manage saved contacts, their owners and stages, and duplicates.",
+            "operations": [
+              "createAContact",
+              "viewAContact",
+              "updateAContact",
+              "findPotentialDuplicateContact",
+              "mergeDuplicateContacts",
+              "viewAContactMergeJob",
+              "searchForContacts",
+              "updateContactStage",
+              "updateContactOwnership",
+              "bulkCreateContacts",
+              "bulkUpdateContacts",
+              "listContactStages"
+            ]
+          },
+          {
+            "id": "accounts",
+            "title": "Accounts",
+            "summary": "Manage the companies saved in your workspace.",
+            "operations": [
+              "createAnAccount",
+              "updateAnAccount",
+              "searchForAccounts",
+              "bulkCreateAccounts",
+              "bulkUpdateAccounts",
+              "updateAccountOwnership",
+              "listAccountStages",
+              "getAccountsId"
+            ]
+          },
+          {
+            "id": "deals",
+            "title": "Deals",
+            "summary": "Create, find, and update sales opportunities.",
+            "operations": [
+              "viewAssociatedDeals",
+              "createDeal",
+              "listAllDeals",
+              "viewDeal",
+              "updateDeal",
+              "listDealStages"
+            ]
+          },
+          {
+            "id": "lists",
+            "title": "Lists",
+            "summary": "Group contacts and accounts into named lists.",
+            "operations": [
+              "getAListOfAllLists",
+              "createAList",
+              "updateAList",
+              "addRecordsToAList",
+              "removeRecordsFromAList"
+            ]
+          },
+          {
+            "id": "fields",
+            "title": "Fields",
+            "summary": "Inspect record fields and define custom ones.",
+            "operations": [
+              "getAListOfFields",
+              "createACustomField",
+              "updateACustomField"
+            ]
+          },
+          {
+            "id": "sequences",
+            "title": "Sequences",
+            "summary": "Build and run outreach sequences and manage enrollments.",
+            "operations": [
+              "listEmailSchedules",
+              "searchForSequences",
+              "addContactsToSequence",
+              "updateContactStatusSequence",
+              "createSequence",
+              "updateSequence",
+              "getContactSequenceActivity",
+              "approveSequence",
+              "abortSequence",
+              "archiveSequence"
+            ]
+          },
+          {
+            "id": "emails",
+            "title": "Emails",
+            "summary": "Draft and send emails, review outreach activity, and list linked mailboxes.",
+            "operations": [
+              "createAnEmailDraft",
+              "sendEmailNow",
+              "getEmailContent",
+              "checkEmailSendStatus",
+              "getAListOfEmailAccounts",
+              "getEmailstats",
+              "emailerMessages.search"
+            ]
+          },
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "summary": "Assign, track, and close sales tasks.",
+            "operations": [
+              "createATask",
+              "bulkCreateTasks",
+              "getATask",
+              "updateATask",
+              "completeATask",
+              "skipATask",
+              "searchTasks"
+            ]
+          },
+          {
+            "id": "calls",
+            "title": "Calls and conversations",
+            "summary": "Log and search calls and read or export recorded conversations.",
+            "operations": [
+              "getPhoneCallssearch",
+              "phonecallsCreate",
+              "putPhoneCallsupdate",
+              "searchConversations",
+              "getConversationsInfo",
+              "exportConversations",
+              "getConversationsExport"
+            ]
+          },
+          {
+            "id": "analytics",
+            "title": "Analytics and notes",
+            "summary": "Query sales metrics, website visitor activity, and record notes.",
+            "operations": [
+              "getAListOfNotes",
+              "getWebsiteVisitorDomainAggregates",
+              "syncReport"
+            ]
+          },
+          {
+            "id": "assistant",
+            "title": "AI assistant",
+            "summary": "Run Apollo's AI assistant on natural-language tasks.",
+            "operations": [
+              "pollAnAssistantTask",
+              "runAnAssistantTask"
+            ]
+          },
+          {
+            "id": "users",
+            "title": "Users and usage",
+            "summary": "Look up workspace users and monitor credit and API usage.",
+            "operations": [
+              "getAListOfUsers",
+              "getCurrentUserProfile",
+              "viewCreditUsageStats",
+              "postApiusage"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/pollAnAssistantTask": {
+      "hash": "bc388a35f1efc077069286f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the progress of an AI assistant task and returns messages added since the given cursor.",
+        "notes": "Wait `poll_after_ms`, usually 10 seconds, between polls. An empty `messages` list does not mean the task is done, so check `status`.",
+        "example": {
+          "args": {
+            "task_id": "507f1f77bcf86cd799439011",
+            "cursor": 2
+          },
+          "read": [
+            "status",
+            "messages[0].text"
+          ]
+        }
+      }
+    },
+    "operations/runAnAssistantTask": {
+      "hash": "00c299fa82fa49483601b604",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an AI assistant conversation, or continues one when a task ID is supplied.",
+        "notes": "The task runs in the background, and actions such as enrichment consume credits. The assistant acts with the permissions of the acting user even if the API key is limited to a few endpoints. When `status` is `awaiting_input`, answer by sending the same `task_id` with a new `instruction`.",
+        "example": {
+          "args": {
+            "body": {
+              "instruction": "Find ten logistics companies in Texas that are hiring sales managers."
+            }
+          },
+          "read": [
+            "task_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/peopleEnrichment": {
+      "hash": "0d11aecadbaa3437dcea61c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Matches one person in Apollo's database and returns their profile and contact details.",
+        "notes": "Costs 1 credit when profile or email data is found, plus 8 if a mobile number is returned. Phone and waterfall results arrive later through `webhook_url`, or through `pollWebhookResult` when `poll_only` is set.",
+        "example": {
+          "args": {
+            "first_name": "Jordan",
+            "last_name": "Blake",
+            "domain": "brightlinelogistics.com"
+          },
+          "read": [
+            "person.email",
+            "person.title"
+          ]
+        }
+      }
+    },
+    "operations/bulkPeopleEnrichment": {
+      "hash": "94eee4c126b616dbc590ac8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enriches up to ten people in a single request.",
+        "notes": "Unmatched people come back as null entries in `matches` on standard requests. Each matched person is billed at the single-enrichment rate.",
+        "example": {
+          "args": {
+            "details": [
+              {
+                "email": "jordan.blake@brightlinelogistics.com"
+              },
+              {
+                "name": "Priya Raman",
+                "domain": "harborlinefreight.com"
+              }
+            ]
+          },
+          "read": [
+            "matches[0].title",
+            "credits_consumed"
+          ]
+        }
+      }
+    },
+    "operations/organizationEnrichment": {
+      "hash": "0f5d94b2d6b0ae75434517e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks up one company's firmographics, funding, and corporate hierarchy.",
+        "notes": "Costs 1 credit. Identify the company by `domain`, `linkedin_url`, or `website`, and give `domain` without `www.`.",
+        "example": {
+          "args": {
+            "domain": "brightlinelogistics.com",
+            "name": "Brightline Logistics"
+          },
+          "read": [
+            "organization.industry",
+            "organization.estimated_num_employees"
+          ]
+        }
+      }
+    },
+    "operations/bulkOrganizationEnrichment": {
+      "hash": "b0f533659542e0a5ac3311cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enriches up to ten companies in one request.",
+        "example": {
+          "args": {
+            "domains[]": [
+              "brightlinelogistics.com",
+              "harborlinefreight.com"
+            ]
+          },
+          "read": [
+            "organizations[0].name",
+            "missing_records"
+          ]
+        }
+      }
+    },
+    "operations/peopleApiSearch": {
+      "hash": "c8c3f2b18fee92a8d0cb11c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches Apollo's prospect database for people by title, location, employer, and other filters.",
+        "notes": "This search is free and leaves out emails and phone numbers. Pass a returned `id` to `peopleEnrichment` to reveal them. Results stop at 50,000 records, 100 per page.",
+        "example": {
+          "args": {
+            "person_titles[]": [
+              "vp of sales"
+            ],
+            "person_locations[]": [
+              "Texas, US"
+            ],
+            "per_page": 25
+          },
+          "read": [
+            "people[0].id",
+            "total_entries"
+          ]
+        }
+      }
+    },
+    "operations/organizationSearch": {
+      "hash": "cf4ee8af4197e89376b595c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches Apollo's database for companies that match size, location, funding, hiring, and other filters.",
+        "notes": "Each page costs 1 credit and holds up to 100 companies, with a ceiling of 50,000 results.",
+        "example": {
+          "args": {
+            "q_organization_keyword_tags[]": [
+              "logistics"
+            ],
+            "organization_num_employees_ranges[]": [
+              "50,200"
+            ],
+            "organization_locations[]": [
+              "Texas, US"
+            ],
+            "per_page": 25
+          },
+          "read": [
+            "organizations[0].name",
+            "pagination.total_entries"
+          ]
+        }
+      }
+    },
+    "operations/organizationJobsPostings": {
+      "hash": "0ae8eb995c778df12c9a3a19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the current job openings at one company.",
+        "example": {
+          "args": {
+            "organization_id": "5e66b6381e05b4008c8331b8",
+            "per_page": 50
+          },
+          "read": [
+            "organization_job_postings[0].title",
+            "organization_job_postings[0].url"
+          ]
+        }
+      }
+    },
+    "operations/createAnAccount": {
+      "hash": "767b9b91717f912d31755344",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a company as an account in your team's workspace.",
+        "notes": "Apollo does not check for duplicates here, so repeating a call creates another account.",
+        "example": {
+          "args": {
+            "name": "Brightline Logistics",
+            "domain": "brightlinelogistics.com",
+            "owner_id": "66302798d03b9601c7934ebf",
+            "raw_address": "Austin, Texas, United States"
+          },
+          "read": [
+            "account.id"
+          ]
+        }
+      }
+    },
+    "operations/updateAnAccount": {
+      "hash": "f7d7052fd2f986684f8bd931",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the details, stage, or owner of one saved account.",
+        "example": {
+          "args": {
+            "account_id": "66e9abf95ac32901b20d1a0d",
+            "account_stage_id": "6095a710bd01d100a506d4c3"
+          },
+          "read": [
+            "account.account_stage_id"
+          ]
+        }
+      }
+    },
+    "operations/searchForAccounts": {
+      "hash": "5c84d72871b37a1ddf019f98",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the accounts your team has saved.",
+        "example": {
+          "args": {
+            "q_organization_name": "Brightline",
+            "sort_by_field": "account_last_activity_date",
+            "per_page": 20
+          },
+          "read": [
+            "accounts[0].id",
+            "accounts[0].name"
+          ]
+        }
+      }
+    },
+    "operations/bulkCreateAccounts": {
+      "hash": "3db04e2f32ecd64533616043",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates up to 100 accounts and reports any that already existed.",
+        "notes": "By default only CRM IDs are matched. Set `run_dedupe` to also match on domain, organization ID, and name. Existing accounts are left unchanged.",
+        "example": {
+          "args": {
+            "accounts": [
+              {
+                "name": "Brightline Logistics",
+                "domain": "brightlinelogistics.com"
+              },
+              {
+                "name": "Harborline Freight",
+                "domain": "harborlinefreight.com"
+              }
+            ],
+            "run_dedupe": true
+          },
+          "read": [
+            "created_accounts[0].id",
+            "existing_accounts"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateAccounts": {
+      "hash": "8feff3d38790a34c26c5cc39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies shared or individual changes to up to 1,000 accounts.",
+        "notes": "`async` works only with `account_ids`. Combining it with `account_attributes` returns 422.",
+        "example": {
+          "args": {
+            "account_ids": [
+              "66e9abf95ac32901b20d1a0d",
+              "66e9abf95ac32901b20d1a1e"
+            ],
+            "account_stage_id": "6095a710bd01d100a506d4c3"
+          },
+          "read": [
+            "accounts[0].account_stage_id"
+          ]
+        }
+      }
+    },
+    "operations/updateAccountOwnership": {
+      "hash": "f7d46010e32f8a6fc675dae7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns several accounts to one user on your team.",
+        "example": {
+          "args": {
+            "account_ids[]": [
+              "66e9abf95ac32901b20d1a0d",
+              "66e9abf95ac32901b20d1a1e"
+            ],
+            "owner_id": "66302798d03b9601c7934ebf"
+          },
+          "read": [
+            "accounts[0].owner_id"
+          ]
+        }
+      }
+    },
+    "operations/listAccountStages": {
+      "hash": "913791fc351a166414011d79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the pipeline stages available for accounts.",
+        "example": {
+          "args": {},
+          "read": [
+            "account_stages[0].id",
+            "account_stages[0].display_name"
+          ]
+        }
+      }
+    },
+    "operations/createAContact": {
+      "hash": "b6fa7938866ae7c463c32a0d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves a person as a contact in your team's workspace.",
+        "notes": "Duplicates are created by default. With `run_dedupe`, a match updates the existing contact in place and returns its ID. Matches can come from CRM IDs, email, or name plus company.",
+        "example": {
+          "args": {
+            "first_name": "Jordan",
+            "last_name": "Blake",
+            "email": "jordan.blake@brightlinelogistics.com",
+            "title": "VP of Sales",
+            "account_id": "66e9abf95ac32901b20d1a0d",
+            "run_dedupe": true
+          },
+          "read": [
+            "contact.id"
+          ]
+        }
+      }
+    },
+    "operations/viewAContact": {
+      "hash": "78d974ad92b3a5dde23fb855",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full record of one saved contact.",
+        "example": {
+          "args": {
+            "contact_id": "66e34b81740c50074e3d1bd4"
+          },
+          "read": [
+            "contact.name",
+            "contact.email"
+          ]
+        }
+      }
+    },
+    "operations/updateAContact": {
+      "hash": "ccc28df577d4aeab95524f72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the profile, account, stage, or lists of one contact.",
+        "notes": "Passing `label_names` replaces all of the contact's existing lists.",
+        "example": {
+          "args": {
+            "contact_id": "66e34b81740c50074e3d1bd4",
+            "title": "Chief Revenue Officer"
+          },
+          "read": [
+            "contact.title"
+          ]
+        }
+      }
+    },
+    "operations/findPotentialDuplicateContact": {
+      "hash": "e12e0a45f125848bd6f9a497",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Looks for one other contact that is likely the same person.",
+        "notes": "A match returns the checked contact first and the suggested duplicate second. With no match, the response is an empty object.",
+        "example": {
+          "args": {
+            "contact_id": "66e34b81740c50074e3d1bd4"
+          },
+          "read": [
+            "contacts[0].duplicate_contact_id"
+          ]
+        }
+      }
+    },
+    "operations/mergeDuplicateContacts": {
+      "hash": "a324f194f115fefb3d7079b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Merges groups of duplicate contacts into a contact you keep in each group.",
+        "notes": "This beta operation permanently deletes the duplicates and may delete their synced CRM records. Accepts up to 100 groups of 10 duplicates. One group merges immediately, and larger requests run in the background.",
+        "example": {
+          "args": {
+            "contacts": [
+              {
+                "master_contact_id": "66e34b81740c50074e3d1bd4",
+                "duplicate_contact_ids": [
+                  "64a7ff0cc4dfae00013df1a5"
+                ]
+              }
+            ]
+          },
+          "read": [
+            "message",
+            "deduplication_job_id"
+          ]
+        }
+      }
+    },
+    "operations/viewAContactMergeJob": {
+      "hash": "19c7805d30614d9c65a067d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the progress of a background contact merge.",
+        "notes": "This beta operation matters only for merges of two or more groups. A `failed` job may have already merged some groups.",
+        "example": {
+          "args": {
+            "id": "6721f0c9a1b2c3d4e5f60718"
+          },
+          "read": [
+            "status",
+            "finished_at"
+          ]
+        }
+      }
+    },
+    "operations/viewAssociatedDeals": {
+      "hash": "4f1ff4d7feefe51b0ce45183",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the deals linked to one contact.",
+        "example": {
+          "args": {
+            "contact_id": "66e34b81740c50074e3d1bd4"
+          },
+          "read": [
+            "opportunities[0].name",
+            "opportunities[0].amount"
+          ]
+        }
+      }
+    },
+    "operations/searchForContacts": {
+      "hash": "905b092f56200203352231a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the contacts your team has saved by keyword, stage, or list.",
+        "example": {
+          "args": {
+            "q_keywords": "Brightline Logistics",
+            "sort_by_field": "contact_last_activity_date",
+            "per_page": 25
+          },
+          "read": [
+            "contacts[0].name",
+            "pagination.total_entries"
+          ]
+        }
+      }
+    },
+    "operations/updateContactStage": {
+      "hash": "79aa308fd2e6bc7dcb047ea9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves several contacts to the same pipeline stage.",
+        "example": {
+          "args": {
+            "contact_ids[]": [
+              "66e34b81740c50074e3d1bd4",
+              "64a7ff0cc4dfae00013df1a5"
+            ],
+            "contact_stage_id": "6095a710bd01d100a506d4ae"
+          },
+          "read": [
+            "contacts[0].contact_stage_id"
+          ]
+        }
+      }
+    },
+    "operations/updateContactOwnership": {
+      "hash": "bee1d4f8deb20794a95cca39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Assigns several contacts to one user on your team.",
+        "example": {
+          "args": {
+            "contact_ids[]": [
+              "66e34b81740c50074e3d1bd4",
+              "64a7ff0cc4dfae00013df1a5"
+            ],
+            "owner_id": "66302798d03b9601c7934ebf"
+          },
+          "read": [
+            "contacts[0].owner_id"
+          ]
+        }
+      }
+    },
+    "operations/bulkCreateContacts": {
+      "hash": "cabd7254b86bacc1c208b6ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates up to 100 contacts in one request.",
+        "notes": "Deduplication is off by default, apart from placeholders created by email imports. With `run_dedupe`, matched contacts are returned unchanged in `existing_contacts`.",
+        "example": {
+          "args": {
+            "contacts": [
+              {
+                "first_name": "Jordan",
+                "last_name": "Blake",
+                "email": "jordan.blake@brightlinelogistics.com"
+              },
+              {
+                "first_name": "Priya",
+                "last_name": "Raman",
+                "email": "priya.raman@harborlinefreight.com"
+              }
+            ],
+            "append_label_names": [
+              "Q4 logistics prospects"
+            ],
+            "run_dedupe": true
+          },
+          "read": [
+            "created_contacts[0].id",
+            "existing_contacts"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateContacts": {
+      "hash": "1458762b8209503b0e26d236",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Applies shared or individual changes to up to 1,000 contacts.",
+        "notes": "More than 100 contacts, or `async`, runs in the background and returns an `entity_progress_job`. Change stages with `updateContactStage`.",
+        "example": {
+          "args": {
+            "body": {
+              "contact_ids": [
+                "66e34b81740c50074e3d1bd4",
+                "64a7ff0cc4dfae00013df1a5"
+              ],
+              "account_id": "66e9abf95ac32901b20d1a0d"
+            }
+          },
+          "read": [
+            "contacts[0].account_id"
+          ]
+        }
+      }
+    },
+    "operations/listContactStages": {
+      "hash": "0fa2ca93b53136f546382535",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the pipeline stages available for contacts.",
+        "example": {
+          "args": {},
+          "read": [
+            "contact_stages[0].id",
+            "contact_stages[0].display_name"
+          ]
+        }
+      }
+    },
+    "operations/listEmailSchedules": {
+      "hash": "8504f18c75d373eb25da1bf6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the sending schedules that control when sequence emails go out.",
+        "example": {
+          "args": {},
+          "read": [
+            "emailer_schedules[0].id",
+            "emailer_schedules[0].time_zone"
+          ]
+        }
+      }
+    },
+    "operations/createDeal": {
+      "hash": "adec888e56d89007d28f1115",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a deal in your team's pipeline.",
+        "example": {
+          "args": {
+            "name": "Brightline fleet rollout",
+            "account_id": "66e9abf95ac32901b20d1a0d",
+            "amount": "48000",
+            "closed_date": "2026-12-18"
+          },
+          "read": [
+            "opportunity.id"
+          ]
+        }
+      }
+    },
+    "operations/listAllDeals": {
+      "hash": "1ecc713eda58e1939a16a76a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists deals, with filters for account, owner, stage, amount, and dates.",
+        "example": {
+          "args": {
+            "opportunity_is_closed": false,
+            "opportunity_amount_range[min]": 10000,
+            "opportunity_amount_range[max]": 100000,
+            "per_page": 25
+          },
+          "read": [
+            "opportunities[0].name",
+            "pagination.total_entries"
+          ]
+        }
+      }
+    },
+    "operations/viewDeal": {
+      "hash": "ff88c0bf91fafb609c42361b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the full details of one deal.",
+        "example": {
+          "args": {
+            "opportunity_id": "652ec5544d6c870001a2b7f3"
+          },
+          "read": [
+            "opportunity.name",
+            "opportunity.amount"
+          ]
+        }
+      }
+    },
+    "operations/updateDeal": {
+      "hash": "6d2dd7fecd08070ca64bb1b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a deal's name, owner, amount, stage, close date, or custom fields.",
+        "example": {
+          "args": {
+            "opportunity_id": "652ec5544d6c870001a2b7f3",
+            "amount": "56000",
+            "closed_date": "2026-12-22"
+          },
+          "read": [
+            "opportunity.amount",
+            "opportunity.closed_date"
+          ]
+        }
+      }
+    },
+    "operations/listDealStages": {
+      "hash": "61c8f861d3d7dba16f065004",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every deal stage configured for your team.",
+        "example": {
+          "args": {},
+          "read": [
+            "opportunity_stages[0].id",
+            "opportunity_stages[0].name"
+          ]
+        }
+      }
+    },
+    "operations/searchForSequences": {
+      "hash": "10b754c90a034ccbb49c4fc0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches your team's outreach sequences by name.",
+        "example": {
+          "args": {
+            "q_name": "logistics",
+            "per_page": "20"
+          },
+          "read": [
+            "emailer_campaigns[0].id",
+            "emailer_campaigns[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addContactsToSequence": {
+      "hash": "91c993148f71194167ee79a3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enrolls contacts in a sequence and sets the mailbox that sends to them.",
+        "notes": "Set `emailer_campaign_id` to the same value as `sequence_id`. Apollo skips contacts without an email or already in another sequence unless you pass the matching override flag.",
+        "example": {
+          "args": {
+            "sequence_id": "66e9e215ece19801b219997f",
+            "emailer_campaign_id": "66e9e215ece19801b219997f",
+            "contact_ids[]": [
+              "66e34b81740c50074e3d1bd4"
+            ],
+            "send_email_from_email_account_id": "6633baaece5fbd01c791d7ca"
+          },
+          "read": [
+            "contacts[0].id",
+            "skipped_contact_ids"
+          ]
+        }
+      }
+    },
+    "operations/updateContactStatusSequence": {
+      "hash": "5472c5d1bd8088242f498799",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks contacts as finished or stopped in sequences, or removes them entirely.",
+        "notes": "`mode` accepts `mark_as_finished`, `remove`, or `stop`.",
+        "example": {
+          "args": {
+            "emailer_campaign_ids[]": [
+              "66e9e215ece19801b219997f"
+            ],
+            "contact_ids[]": [
+              "66e34b81740c50074e3d1bd4"
+            ],
+            "mode": "mark_as_finished"
+          },
+          "read": [
+            "entity_progress_job.id"
+          ]
+        }
+      }
+    },
+    "operations/createSequence": {
+      "hash": "0a3d06d32482aad7a3278c24",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an outreach sequence with its steps and email content.",
+        "notes": "Sequences start inactive unless `active` is true, and emails send only when their touch is `approved`. The owner is the user the key acts as; reassign it afterward with `updateSequence`.",
+        "example": {
+          "args": {
+            "name": "Q4 logistics outreach",
+            "max_emails_per_day": 50,
+            "mark_finished_if_reply": true,
+            "emailer_steps": [
+              {
+                "type": "auto_email",
+                "wait_time": 0,
+                "wait_mode": "day",
+                "emailer_touches": [
+                  {
+                    "type": "new_thread",
+                    "status": "approved",
+                    "emailer_template": {
+                      "subject": "Cutting dispatch time at {{company}}",
+                      "body_html": "<p>Hi {{first_name}}, open to a quick chat about faster dispatch?</p>"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "emailer_campaign.id",
+            "emailer_campaign.active"
+          ]
+        }
+      }
+    },
+    "operations/updateSequence": {
+      "hash": "95fa20232cbbc913a00b8987",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a sequence's settings, owner, sharing, or steps.",
+        "notes": "If you send `emailer_steps`, any existing step left out of the array is removed.",
+        "example": {
+          "args": {
+            "id": "66e9e215ece19801b219997f",
+            "user_id": "66302798d03b9601c7934ebf",
+            "max_emails_per_day": 80
+          },
+          "read": [
+            "id",
+            "active"
+          ]
+        }
+      }
+    },
+    "operations/createATask": {
+      "hash": "7228c29eb044bc393b4bc60f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a sales task for one contact and assigns it to a user.",
+        "example": {
+          "args": {
+            "user_id": "66302798d03b9601c7934ebf",
+            "contact_id": "66e34b81740c50074e3d1bd4",
+            "type": "call",
+            "status": "scheduled",
+            "priority": "high",
+            "due_at": "2026-11-10T16:00:00Z",
+            "note": "Follow up on the demo request."
+          },
+          "read": [
+            "task.id",
+            "task.due_at"
+          ]
+        }
+      }
+    },
+    "operations/bulkCreateTasks": {
+      "hash": "b974f7674d1528d19cf176cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates the same task once for each of several contacts.",
+        "example": {
+          "args": {
+            "user_id": "66302798d03b9601c7934ebf",
+            "contact_ids": [
+              "66e34b81740c50074e3d1bd4",
+              "64a7ff0cc4dfae00013df1a5"
+            ],
+            "type": "outreach_manual_email",
+            "status": "scheduled",
+            "due_at": "2026-11-12T15:00:00Z"
+          },
+          "read": [
+            "success",
+            "tasks[0].id"
+          ]
+        }
+      }
+    },
+    "operations/getATask": {
+      "hash": "4766334363973afd3f91d3df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one task along with its related contact and account.",
+        "example": {
+          "args": {
+            "id": "67a1b2c3d4e5f60001234567"
+          },
+          "read": [
+            "task.status",
+            "task.due_at"
+          ]
+        }
+      }
+    },
+    "operations/updateATask": {
+      "hash": "076691bb05c29444c3b06c02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the details of an existing task.",
+        "notes": "On a scheduled task, omitting `priority` or `creator_id` resets those fields, so always resend them. Completed and skipped tasks accept only changes to the note, priority, and contact.",
+        "example": {
+          "args": {
+            "id": "67a1b2c3d4e5f60001234567",
+            "due_at": "2026-11-13T16:00:00Z",
+            "priority": "high",
+            "creator_id": "66302798d03b9601c7934ebf"
+          },
+          "read": [
+            "task.due_at",
+            "task.priority"
+          ]
+        }
+      }
+    },
+    "operations/completeATask": {
+      "hash": "3a603e455f9092537c6ba58a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a task as completed.",
+        "notes": "A task that is already completed or skipped returns 422, while a deleted task returns success with `deleted` set to true.",
+        "example": {
+          "args": {
+            "id": "67a1b2c3d4e5f60001234567",
+            "note": "Booked a demo for next Tuesday."
+          },
+          "read": [
+            "task.status",
+            "task.completed_at"
+          ]
+        }
+      }
+    },
+    "operations/skipATask": {
+      "hash": "eaedb2a20c656b133186b08f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Marks a task as skipped without completing it.",
+        "example": {
+          "args": {
+            "id": "67a1b2c3d4e5f60001234567",
+            "note": "Contact asked us to revisit next quarter."
+          },
+          "read": [
+            "task.status"
+          ]
+        }
+      }
+    },
+    "operations/searchTasks": {
+      "hash": "446a8fc3b8b91673c4236b80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your team's tasks, sorted by due date or priority.",
+        "example": {
+          "args": {
+            "sort_by_field": "task_due_at",
+            "per_page": 25
+          },
+          "read": [
+            "tasks[0].id",
+            "pagination.total_entries"
+          ]
+        }
+      }
+    },
+    "operations/createAnEmailDraft": {
+      "hash": "30698bb0c08d72c8eef65c22",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves an unsent one-off email to a contact.",
+        "notes": "Send the draft with `sendEmailNow`. The user must have permission to email the contact, and do-not-contact settings apply.",
+        "example": {
+          "args": {
+            "contact_id": "66e34b81740c50074e3d1bd4",
+            "subject": "Following up on our call",
+            "body_html": "<p>Hi Jordan, thanks for your time today. Does Tuesday work for the demo?</p>",
+            "enable_tracking": true
+          },
+          "read": [
+            "emailer_message.id",
+            "emailer_message.status"
+          ]
+        }
+      }
+    },
+    "operations/sendEmailNow": {
+      "hash": "a8f60b14bf6d4e72deea5653",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queues a drafted, scheduled, or failed email for immediate sending.",
+        "notes": "Success means the email is queued. Confirm the outcome with `checkEmailSendStatus`.",
+        "example": {
+          "args": {
+            "id": "66e8cc45028aed019c25d724"
+          },
+          "read": [
+            "emailer_message.status"
+          ]
+        }
+      }
+    },
+    "operations/getEmailContent": {
+      "hash": "12be766c439a09299d72699c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the subject, body, and recipients of up to ten sent emails.",
+        "notes": "Only emails your team has finished sending are returned. Other IDs are silently left out.",
+        "example": {
+          "args": {
+            "ids": [
+              "66e8cc45028aed019c25d724"
+            ],
+            "body_format": "plain"
+          },
+          "read": [
+            "emailer_messages[0].subject",
+            "emailer_messages[0].body"
+          ]
+        }
+      }
+    },
+    "operations/checkEmailSendStatus": {
+      "hash": "e68d461e13a2952273ec37d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether an email has been sent, failed, or is still pending.",
+        "example": {
+          "args": {
+            "id": "66e8cc45028aed019c25d724"
+          },
+          "read": [
+            "status",
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/getAListOfUsers": {
+      "hash": "9908136174bdfc5012564f1f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the users in your Apollo workspace.",
+        "example": {
+          "args": {
+            "per_page": 50
+          },
+          "read": [
+            "users[0].id",
+            "users[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentUserProfile": {
+      "hash": "108b3acebdd25c071392c055",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of the user associated with the current credentials.",
+        "example": {
+          "args": {
+            "include_credit_usage": true
+          },
+          "read": [
+            "email",
+            "team_id"
+          ]
+        }
+      }
+    },
+    "operations/getAListOfEmailAccounts": {
+      "hash": "b06b4accd1a7686e151ff482",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the mailboxes your teammates have linked to Apollo.",
+        "example": {
+          "args": {},
+          "read": [
+            "email_accounts[0].id",
+            "email_accounts[0].email"
+          ]
+        }
+      }
+    },
+    "operations/getAListOfAllLists": {
+      "hash": "4ed55bc62b40a16c1a1cbdfe",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns every contact and account list in the workspace.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].name",
+            "[0].modality"
+          ]
+        }
+      }
+    },
+    "operations/createAList": {
+      "hash": "cb14dfba63ed6d4a92cb3eb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty list for contacts or accounts.",
+        "notes": "Names must be unique within each `modality`, and a duplicate returns 422.",
+        "example": {
+          "args": {
+            "name": "Q4 logistics prospects",
+            "modality": "contacts"
+          },
+          "read": [
+            "label.id"
+          ]
+        }
+      }
+    },
+    "operations/updateAList": {
+      "hash": "0901769b4d8ccffdeefdb1fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a list or toggles its book-of-business flag.",
+        "example": {
+          "args": {
+            "id": "6612a4b7c8d9e0f123456789",
+            "name": "Q4 logistics prospects - Texas"
+          },
+          "read": [
+            "label.name"
+          ]
+        }
+      }
+    },
+    "operations/addRecordsToAList": {
+      "hash": "b6729a60788a547e1eff452e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds contacts or accounts to one or more lists named in the request.",
+        "notes": "Apollo creates any list name that does not exist yet, so a typo produces a new list. Invalid record IDs are ignored.",
+        "example": {
+          "args": {
+            "entity_ids": [
+              "66e34b81740c50074e3d1bd4",
+              "64a7ff0cc4dfae00013df1a5"
+            ],
+            "label_names": [
+              "Q4 logistics prospects"
+            ],
+            "modality": "contacts"
+          },
+          "read": [
+            "labels[0].name",
+            "labels[0].cached_count"
+          ]
+        }
+      }
+    },
+    "operations/removeRecordsFromAList": {
+      "hash": "a6570471e755e11d6f3d25cd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes contacts or accounts from the named lists without deleting the records.",
+        "example": {
+          "args": {
+            "entity_ids": [
+              "64a7ff0cc4dfae00013df1a5"
+            ],
+            "label_names": [
+              "Q4 logistics prospects"
+            ],
+            "modality": "contacts"
+          },
+          "read": [
+            "labels[0].cached_count"
+          ]
+        }
+      }
+    },
+    "operations/getAListOfFields": {
+      "hash": "99bb964e6461d493b9cd2204",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the system, custom, and CRM-synced fields in the workspace.",
+        "example": {
+          "args": {
+            "source": "custom"
+          },
+          "read": [
+            "fields[0].id",
+            "fields[0].label"
+          ]
+        }
+      }
+    },
+    "operations/createACustomField": {
+      "hash": "15f0e7e91b9d40e9ce81148e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a custom field to contacts, accounts, or deals.",
+        "example": {
+          "args": {
+            "label": "Fleet size",
+            "modality": "account",
+            "type": "number"
+          },
+          "read": [
+            "typed_custom_fields[0].id"
+          ]
+        }
+      }
+    },
+    "operations/updateACustomField": {
+      "hash": "4fb6ddfa56c154e1833b2701",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a custom field or changes settings such as text length and picklist options.",
+        "notes": "Update one field per call, using its `modality.field_id` identifier. A field's type and modality are fixed. Every update to a picklist must include the full set of options, and dropping options can remove stored data.",
+        "example": {
+          "args": {
+            "fields": [
+              {
+                "id": "contact.694095a80f1b6000110fc556",
+                "label": "Discovery notes"
+              }
+            ]
+          },
+          "read": [
+            "fields[0].label"
+          ]
+        }
+      }
+    },
+    "operations/getOrganizationsId": {
+      "hash": "d60a1fbe1e7b633068b3c6b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the complete Apollo profile of a company by its organization ID.",
+        "example": {
+          "args": {
+            "id": "5e66b6381e05b4008c8331b8"
+          },
+          "read": [
+            "organization.name",
+            "organization.website_url"
+          ]
+        }
+      }
+    },
+    "operations/getPeopleId": {
+      "hash": "3a3dca09ec0aa4afe69d03ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a person's full Apollo profile, including employment history and current employer.",
+        "notes": "Costs 1 credit. For people you have not saved as contacts, `email` holds the fixed stand-in `email_not_unlocked@domain.com`, even when `email_status` says verified.",
+        "example": {
+          "args": {
+            "id": "65f0a1b2c3d4e5f600012345"
+          },
+          "read": [
+            "person.name",
+            "person.linkedin_url"
+          ]
+        }
+      }
+    },
+    "operations/getAccountsId": {
+      "hash": "4536c1c91d3346ce7ab4dc6b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the record for one account your team has saved.",
+        "example": {
+          "args": {
+            "id": "66e9abf95ac32901b20d1a0d"
+          },
+          "read": [
+            "account.name",
+            "account.website_url"
+          ]
+        }
+      }
+    },
+    "operations/getPhoneCallssearch": {
+      "hash": "050e2df3974c262f9a588313",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches calls made or received through Apollo's dialer.",
+        "notes": "All call operations require a master API key. Duration filters are in seconds.",
+        "example": {
+          "args": {
+            "date_range[min]": "2026-11-01",
+            "date_range[max]": "2026-11-30",
+            "inbound": "outgoing",
+            "per_page": "25"
+          },
+          "read": [
+            "phone_calls[0].status",
+            "pagination.total_entries"
+          ]
+        }
+      }
+    },
+    "operations/getEmailstats": {
+      "hash": "51897658ad1ce43223b81419",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the content and engagement activity of one sequence email.",
+        "notes": "Requires a master API key.",
+        "example": {
+          "args": {
+            "id": "66e8cc45028aed019c25d724"
+          },
+          "read": [
+            "emailer_message.status",
+            "activities[0].type"
+          ]
+        }
+      }
+    },
+    "operations/emailerMessages.search": {
+      "hash": "cb123c0788efdfddd5303b1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches sequence emails by status, reply sentiment, sender, sequence, or date.",
+        "example": {
+          "args": {
+            "emailer_campaign_ids[]": [
+              "66e9e215ece19801b219997f"
+            ],
+            "emailer_message_stats[]": [
+              "opened"
+            ],
+            "per_page": 25
+          },
+          "read": [
+            "emailer_messages[0].id",
+            "emailer_messages[0].to_name"
+          ]
+        }
+      }
+    },
+    "operations/validateEmailsAndPhoneNumbers": {
+      "hash": "53183ca05aad09162e5984af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts background checks on whether up to ten email addresses or phone numbers are still valid.",
+        "notes": "This beta operation needs a unified credits plan. Checks are charged whatever the verdict, including rechecks within 30 days: 1 credit per email and 8 or 20 per phone number depending on plan. Collect results by webhook or `pollWebhookResult`.",
+        "example": {
+          "args": {
+            "action": "email_verifier",
+            "action_type": "tool",
+            "input_attributes": [
+              {
+                "email": "jordan.blake@brightlinelogistics.com"
+              },
+              {
+                "email": "priya.raman@harborlinefreight.com"
+              }
+            ],
+            "poll_only": true
+          },
+          "read": [
+            "request_id",
+            "accepted_count"
+          ]
+        }
+      }
+    },
+    "operations/pollWebhookResult": {
+      "hash": "f7417612a43d7e7d9b9c3f64",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fetches the result of an asynchronous enrichment or validation request.",
+        "notes": "For enrichment, pass the original `request_id_str`, because the numeric `request_id` can lose precision. A 404 with `WEBHOOK_RESULT.NOT_FOUND.RESULT_PENDING` means retry later. Results are kept for 30 days.",
+        "example": {
+          "args": {
+            "request_id": "1039995589705121900"
+          },
+          "read": [
+            "webhook_status",
+            "webhook_result"
+          ]
+        }
+      }
+    },
+    "operations/viewCreditUsageStats": {
+      "hash": "e506992e83a3fd2bd10fe72c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports your team's limit, usage, and balance for each credit type this billing cycle.",
+        "example": {
+          "args": {},
+          "read": [
+            "credit_usage_stats.lead_credit.left_over",
+            "current_credit_cycle.end_date"
+          ]
+        }
+      }
+    },
+    "operations/postApiusage": {
+      "hash": "85b12588bde73c510a1e9a42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports per-minute, hourly, and daily API usage and rate limits for each endpoint.",
+        "notes": "Without `endpoints[]`, only a fixed set of endpoints is covered. Name up to 74 endpoints by their API key access path with no leading slash.",
+        "example": {
+          "args": {
+            "endpoints[]": [
+              "api/v1/contacts/search"
+            ]
+          },
+          "read": [
+            "[\"[\\\"api/v1/contacts\\\", \\\"search\\\"]\"].minute.left_over"
+          ]
+        }
+      }
+    },
+    "operations/phonecallsCreate": {
+      "hash": "7368f1db4e8f746365d6a94f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Logs a call that took place in an outside dialer.",
+        "example": {
+          "args": {
+            "logged": true,
+            "user_id[]": [
+              "66302798d03b9601c7934ebf"
+            ],
+            "contact_id": "66e34b81740c50074e3d1bd4",
+            "to_number": "5555550164",
+            "status": "completed",
+            "start_time": "2026-11-10T16:00:00Z",
+            "duration": 420
+          },
+          "read": [
+            "phone_call.id"
+          ]
+        }
+      }
+    },
+    "operations/putPhoneCallsupdate": {
+      "hash": "9946297c9e18713e2a0f4a1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the details of an existing call record.",
+        "example": {
+          "args": {
+            "id": "6859b0dd828b270021e69648",
+            "note": "Interested in the fleet rollout. Send pricing."
+          },
+          "read": [
+            "phone_call.note"
+          ]
+        }
+      }
+    },
+    "operations/newsArticlesSearch": {
+      "hash": "a68ea6930d00fee174a53645",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds news articles about specific companies.",
+        "example": {
+          "args": {
+            "organization_ids[]": [
+              "5e66b6381e05b4008c8331b8"
+            ],
+            "categories[]": [
+              "investment"
+            ],
+            "published_at[min]": "2026-09-01",
+            "published_at[max]": "2026-11-30"
+          },
+          "read": [
+            "news_articles[0].title",
+            "news_articles[0].url"
+          ]
+        }
+      }
+    },
+    "operations/getContactSequenceActivity": {
+      "hash": "e3e4480b6af541a22ef2bb9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one contact's recent sequence events, such as enrollment, pauses, and replies.",
+        "notes": "Only the 50 most recent events are available, and there is no way to page further back.",
+        "example": {
+          "args": {
+            "contact_id": "66e34b81740c50074e3d1bd4",
+            "sequence_id": "66e9e215ece19801b219997f"
+          },
+          "read": [
+            "events[0].type",
+            "events[0].occurred_at"
+          ]
+        }
+      }
+    },
+    "operations/approveSequence": {
+      "hash": "0535ac4fcf5f07f12b3a7108",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Activates a sequence so it starts sending to enrolled contacts on schedule.",
+        "example": {
+          "args": {
+            "sequence_id": "66e9e215ece19801b219997f"
+          },
+          "read": [
+            "emailer_campaign.active",
+            "emailer_campaign.unique_scheduled"
+          ]
+        }
+      }
+    },
+    "operations/abortSequence": {
+      "hash": "917d24bddef0c3a94079f131",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deactivates a sequence, pausing its contacts and stopping sends.",
+        "example": {
+          "args": {
+            "sequence_id": "66e9e215ece19801b219997f"
+          },
+          "read": [
+            "emailer_campaign.active"
+          ]
+        }
+      }
+    },
+    "operations/archiveSequence": {
+      "hash": "f0c345f283ce4a6fade63f86",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Archives a sequence and finishes every contact enrolled in it.",
+        "notes": "Only the sequence owner or a user with full access can archive it.",
+        "example": {
+          "args": {
+            "sequence_id": "66e9e215ece19801b219997f"
+          },
+          "read": [
+            "emailer_campaign.archived"
+          ]
+        }
+      }
+    },
+    "operations/getAListOfNotes": {
+      "hash": "1ef5c222de404859b3518645",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists notes attached to a contact, account, deal, meeting, or conversation.",
+        "notes": "At least one related record ID is required.",
+        "example": {
+          "args": {
+            "contact_id": "66e34b81740c50074e3d1bd4",
+            "limit": 25
+          },
+          "read": [
+            "notes[0].content",
+            "notes[0].created_at"
+          ]
+        }
+      }
+    },
+    "operations/getWebsiteVisitorDomainAggregates": {
+      "hash": "199bfbc91a8d3d67f1f93e61",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Summarizes how often one company visited the websites you track.",
+        "notes": "Dates are integers in `YYYYMMDD` form. Ranges under 90 days need `domain`. Ranges of 90 days or more return the latest stored summary for every domain. A company with no visitor data returns 404.",
+        "example": {
+          "args": {
+            "organization_id": "5e66b6381e05b4008c8331b8",
+            "domain": "dispatchly.com",
+            "from": 20261101,
+            "to": 20261130
+          },
+          "read": [
+            "domain_aggregates[0].total_visits",
+            "intent"
+          ]
+        }
+      }
+    },
+    "operations/syncReport": {
+      "hash": "66b2e692c0360dd2e393e0c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Queries aggregated sales activity metrics, optionally grouped or pivoted.",
+        "notes": "Limited to 5 requests per hour. Each metric has its own date and user reference fields, and wrong ones return no data. Only one grouping and one pivot dimension are allowed.",
+        "example": {
+          "args": {
+            "metrics": [
+              {
+                "value": "num_emails_sent",
+                "smart_datetime_reference": "activity_datetime",
+                "smart_user_id_reference": "user_id"
+              }
+            ],
+            "group_by": [
+              {
+                "name": "smart_user_id"
+              }
+            ],
+            "sorts": [],
+            "filters": {},
+            "group_by_totals_selected": false,
+            "pivot_group_by_totals_selected": false,
+            "date_ranges": [
+              {
+                "modality": "last_30_days"
+              }
+            ]
+          },
+          "read": [
+            "response.table_response.smart_user_id.buckets"
+          ]
+        }
+      }
+    },
+    "operations/searchConversations": {
+      "hash": "53044de6cb53922b4a5eb1ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches recorded meetings and calls, returning a summary of each.",
+        "example": {
+          "args": {
+            "conversation_type": "video_conference",
+            "account_id": "66e9abf95ac32901b20d1a0d",
+            "num_fetch_result": 20
+          },
+          "read": [
+            "conversations[0].id",
+            "conversations[0].topic"
+          ]
+        }
+      }
+    },
+    "operations/getConversationsInfo": {
+      "hash": "3220679697ffd9642f0dde2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a conversation's full details, including its transcript and recording.",
+        "notes": "Costs 1 credit when the conversation has AI insights and nothing otherwise.",
+        "example": {
+          "args": {
+            "id": "60a5c0b8e4b0c7001c4f7890"
+          },
+          "read": [
+            "topic",
+            "video_recording.url"
+          ]
+        }
+      }
+    },
+    "operations/exportConversations": {
+      "hash": "b1340982ffa51b82c5723379",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an export of the conversations in a time range as gzipped JSON.",
+        "notes": "Each exported conversation with AI insights costs 1 credit. `email` must belong to a teammate, who is notified when the file is ready.",
+        "example": {
+          "args": {
+            "start_time": "2026-10-01T00:00:00Z",
+            "end_time": "2026-10-31T23:59:59Z",
+            "email": "alex.morgan@dispatchly.com"
+          },
+          "read": [
+            "export_id"
+          ]
+        }
+      }
+    },
+    "operations/getConversationsExport": {
+      "hash": "2c880a7fa5baddd3f86414af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the download link for a finished conversation export.",
+        "example": {
+          "args": {
+            "id": "6730c4e19a2b7f0012d8e5a6"
+          },
+          "read": [
+            "redirect_url"
+          ]
+        }
+      }
+    }
+  }
+}

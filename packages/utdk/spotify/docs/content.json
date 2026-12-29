@@ -1,0 +1,2027 @@
+{
+  "schemaVersion": 1,
+  "provider": "spotify",
+  "units": {
+    "overview": {
+      "hash": "12a0ac6f3620152b2dc8ac7e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Spotify Web API searches the Spotify catalog, reads a listener's library and taste, manages playlists, and controls playback on their devices.",
+        "audience": "Developers building music discovery apps, listening dashboards, smart-home controls, and playlist tools.",
+        "capabilities": [
+          "Search for tracks, artists, albums, podcasts, and audiobooks",
+          "Read catalog details for artists, albums, shows, and episodes",
+          "Create playlists and edit their items",
+          "Manage items saved in a user's library",
+          "Read a user's top artists, top tracks, and recent plays",
+          "Control playback and the queue on Spotify Connect devices"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "942f98fa80c30db9a2a500bc",
+      "refs": "05a736096afec835781af231",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Register an app in the Spotify Developer Dashboard, authorize it with the OAuth 2.0 authorization code flow, and connect the resulting credential.",
+        "call": {
+          "operation": "getCurrentUsersProfile",
+          "args": {},
+          "description": "Fetches the profile of the authorized listener.",
+          "read": [
+            "id",
+            "display_name"
+          ]
+        },
+        "result": "This prints the Spotify user ID and display name of the person who authorized the token."
+      }
+    },
+    "authentication": {
+      "hash": "7b3e7eb28f3964bbaa851193",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Spotify uses OAuth 2.0 access tokens, which expire after one hour. Anything tied to a listener needs the authorization code flow with the relevant scopes.",
+        "setup": [
+          "Create an app in the Spotify Developer Dashboard.",
+          "Add a redirect URI and note the client ID and client secret.",
+          "While the app is in development mode, add each listener who will use it to the app's user list.",
+          "Send the user through the authorization flow with the scopes you need and connect the credential."
+        ],
+        "scopes": [
+          {
+            "name": "playlist-read-private",
+            "description": "Read the user's private playlists."
+          },
+          {
+            "name": "playlist-modify-private",
+            "description": "Change the user's private playlists."
+          },
+          {
+            "name": "playlist-modify-public",
+            "description": "Change the user's public playlists."
+          },
+          {
+            "name": "user-library-read",
+            "description": "Read saved items in the user's library."
+          },
+          {
+            "name": "user-library-modify",
+            "description": "Save and remove library items."
+          },
+          {
+            "name": "user-top-read",
+            "description": "Read the user's top artists and tracks."
+          },
+          {
+            "name": "user-read-playback-state",
+            "description": "Read current playback and devices."
+          },
+          {
+            "name": "user-modify-playback-state",
+            "description": "Control playback and the queue."
+          },
+          {
+            "name": "user-read-recently-played",
+            "description": "Read recently played tracks."
+          }
+        ],
+        "docsUrl": "https://developer.spotify.com/documentation/web-api/concepts/authorization"
+      }
+    },
+    "guides": {
+      "hash": "50c916fb047c457039470af8",
+      "refs": "8e32609a85dca53e103ba11b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "build-playlist",
+            "title": "Build a playlist from search",
+            "summary": "Find a track and start a new private playlist with it.",
+            "inputs": {
+              "query": "Daft Punk One More Time"
+            },
+            "steps": [
+              {
+                "title": "Search for a track",
+                "body": "Search the catalog and take the top match.",
+                "call": {
+                  "operation": "search",
+                  "as": "hits",
+                  "args": {
+                    "type": [
+                      "track"
+                    ],
+                    "limit": 1
+                  },
+                  "bind": {
+                    "q": "query"
+                  }
+                },
+                "show": [
+                  "hits.tracks.items[0].name"
+                ]
+              },
+              {
+                "title": "Create a playlist",
+                "body": "This needs the `playlist-modify-private` scope.",
+                "call": {
+                  "operation": "createPlaylist",
+                  "as": "playlist",
+                  "args": {
+                    "name": "Late night grooves",
+                    "public": false
+                  }
+                }
+              },
+              {
+                "title": "Add the track",
+                "body": "Add up to 100 Spotify URIs per call.",
+                "call": {
+                  "operation": "addItemsToPlaylist",
+                  "as": "added",
+                  "args": {},
+                  "bind": {
+                    "playlist_id": "playlist.id",
+                    "uris[0]": "hits.tracks.items[0].uri"
+                  }
+                },
+                "show": [
+                  "added.snapshot_id"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "play-on-device",
+            "title": "Start an album on a device",
+            "summary": "Look up an album and play it on one of the listener's devices.",
+            "inputs": {
+              "albumId": "4aawyAB9vmqN3uQ7FjRGTy"
+            },
+            "steps": [
+              {
+                "title": "Check the album",
+                "body": "Confirm which album you are about to play.",
+                "call": {
+                  "operation": "getAnAlbum",
+                  "as": "album",
+                  "args": {},
+                  "bind": {
+                    "id": "albumId"
+                  }
+                },
+                "show": [
+                  "album.name"
+                ]
+              },
+              {
+                "title": "Find a device",
+                "body": "Only devices with an open Spotify session appear.",
+                "call": {
+                  "operation": "getAUsersAvailableDevices",
+                  "as": "found",
+                  "args": {}
+                },
+                "show": [
+                  "found.devices[0].name"
+                ]
+              },
+              {
+                "title": "Start playback",
+                "body": "Playback control requires Spotify Premium.",
+                "call": {
+                  "operation": "startAUsersPlayback",
+                  "as": "started",
+                  "args": {},
+                  "bind": {
+                    "context_uri": "album.uri",
+                    "device_id": "found.devices[0].id"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "save-favorite-artist",
+            "title": "Save a favorite artist's latest album",
+            "summary": "Find the listener's top artist and add one of that artist's albums to their library.",
+            "steps": [
+              {
+                "title": "Find the top artist",
+                "body": "`short_term` covers roughly the last four weeks.",
+                "call": {
+                  "operation": "getUsersTopArtistsAndTracks",
+                  "as": "top",
+                  "args": {
+                    "type": "artists",
+                    "time_range": "short_term",
+                    "limit": 1
+                  }
+                },
+                "show": [
+                  "top.items[0].name"
+                ]
+              },
+              {
+                "title": "List their albums",
+                "body": "Fetch a few albums by that artist.",
+                "call": {
+                  "operation": "getAnArtistsAlbums",
+                  "as": "albums",
+                  "args": {
+                    "include_groups": "album",
+                    "limit": 5
+                  },
+                  "bind": {
+                    "id": "top.items[0].id"
+                  }
+                },
+                "show": [
+                  "albums.items[0].name"
+                ]
+              },
+              {
+                "title": "Check the library",
+                "body": "See whether the album is already saved.",
+                "call": {
+                  "operation": "checkLibraryContains",
+                  "as": "saved",
+                  "args": {},
+                  "bind": {
+                    "uris": "albums.items[0].uri"
+                  }
+                },
+                "show": [
+                  "saved[0]"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "7bb323ee77177b68dc32c187",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most lists use `limit` and `offset` and include `next` and `total`. Followed artists and recently played tracks use cursors such as `after` and `before`.",
+        "errors": "Errors contain an `error` object with `status` and `message`. A 401 means the token expired or is invalid. A 403 often means a missing scope, no Premium subscription, or an endpoint unavailable to your app. Player reads return an empty 204 when nothing is playing.",
+        "rateLimits": "Spotify counts requests over a rolling 30-second window. After a 429, wait the number of seconds in the `Retry-After` header.",
+        "webhooks": "The Web API has no webhooks. Poll `getInformationAboutTheUsersCurrentPlayback` for player changes and compare playlist `snapshot_id` values to detect edits."
+      }
+    },
+    "groups": {
+      "hash": "58d0e26c68dc898e6b479523",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "albums-and-tracks",
+            "title": "Albums and tracks",
+            "summary": "Read album and track details from the catalog.",
+            "operations": [
+              "getAnAlbum",
+              "getMultipleAlbums",
+              "getAnAlbumsTracks",
+              "getTrack",
+              "getSeveralTracks"
+            ]
+          },
+          {
+            "id": "artists",
+            "title": "Artists",
+            "summary": "Read artist profiles and discographies.",
+            "operations": [
+              "getAnArtist",
+              "getMultipleArtists",
+              "getAnArtistsAlbums",
+              "getAnArtistsTopTracks",
+              "getAnArtistsRelatedArtists"
+            ]
+          },
+          {
+            "id": "podcasts",
+            "title": "Podcasts",
+            "summary": "Browse shows and episodes.",
+            "operations": [
+              "getAShow",
+              "getMultipleShows",
+              "getAShowsEpisodes",
+              "getAnEpisode",
+              "getMultipleEpisodes"
+            ]
+          },
+          {
+            "id": "audiobooks",
+            "title": "Audiobooks",
+            "summary": "Browse audiobooks and their chapters.",
+            "operations": [
+              "getAnAudiobook",
+              "getMultipleAudiobooks",
+              "getAudiobookChapters",
+              "getAChapter",
+              "getSeveralChapters"
+            ]
+          },
+          {
+            "id": "playlists",
+            "title": "Playlists",
+            "summary": "Create, read, and edit playlists.",
+            "operations": [
+              "getPlaylist",
+              "changePlaylistDetails",
+              "getPlaylistsTracks",
+              "addTracksToPlaylist",
+              "reorderOrReplacePlaylistsTracks",
+              "removeTracksPlaylist",
+              "getPlaylistsItems",
+              "addItemsToPlaylist",
+              "reorderOrReplacePlaylistsItems",
+              "removeItemsPlaylist",
+              "getAListOfCurrentUsersPlaylists",
+              "createPlaylist",
+              "getListUsersPlaylists",
+              "createPlaylistForUser",
+              "followPlaylist",
+              "unfollowPlaylist",
+              "getPlaylistCover",
+              "uploadCustomPlaylistCover",
+              "checkIfUserFollowsPlaylist"
+            ]
+          },
+          {
+            "id": "library",
+            "title": "Library",
+            "summary": "Manage saved items in the user's library.",
+            "operations": [
+              "getUsersSavedAudiobooks",
+              "saveAudiobooksUser",
+              "removeAudiobooksUser",
+              "checkUsersSavedAudiobooks",
+              "saveLibraryItems",
+              "removeLibraryItems",
+              "checkLibraryContains",
+              "getUsersSavedAlbums",
+              "saveAlbumsUser",
+              "removeAlbumsUser",
+              "checkUsersSavedAlbums",
+              "getUsersSavedTracks",
+              "saveTracksUser",
+              "removeTracksUser",
+              "checkUsersSavedTracks",
+              "getUsersSavedEpisodes",
+              "saveEpisodesUser",
+              "removeEpisodesUser",
+              "checkUsersSavedEpisodes",
+              "getUsersSavedShows",
+              "saveShowsUser",
+              "removeShowsUser",
+              "checkUsersSavedShows"
+            ]
+          },
+          {
+            "id": "user-profile",
+            "title": "User profile",
+            "summary": "Read the user's profile, taste, and followed artists.",
+            "operations": [
+              "getCurrentUsersProfile",
+              "getUsersTopArtistsAndTracks",
+              "getUsersProfile",
+              "getFollowed",
+              "followArtistsUsers",
+              "unfollowArtistsUsers",
+              "checkCurrentUserFollows"
+            ]
+          },
+          {
+            "id": "player",
+            "title": "Player",
+            "summary": "Inspect and control playback on the user's devices.",
+            "operations": [
+              "getInformationAboutTheUsersCurrentPlayback",
+              "transferAUsersPlayback",
+              "getAUsersAvailableDevices",
+              "getTheUsersCurrentlyPlayingTrack",
+              "startAUsersPlayback",
+              "pauseAUsersPlayback",
+              "skipUsersPlaybackToNextTrack",
+              "skipUsersPlaybackToPreviousTrack",
+              "seekToPositionInCurrentlyPlayingTrack",
+              "setRepeatModeOnUsersPlayback",
+              "setVolumeForUsersPlayback",
+              "toggleShuffleForUsersPlayback",
+              "getRecentlyPlayed",
+              "getQueue",
+              "addToQueue"
+            ]
+          },
+          {
+            "id": "recommendations",
+            "title": "Recommendations",
+            "summary": "Deprecated audio analysis and recommendation endpoints.",
+            "operations": [
+              "getSeveralAudioFeatures",
+              "getAudioFeatures",
+              "getAudioAnalysis",
+              "getRecommendations",
+              "getRecommendationGenres"
+            ]
+          },
+          {
+            "id": "search-and-browse",
+            "title": "Search and browse",
+            "summary": "Search the catalog and browse categories and markets.",
+            "operations": [
+              "search",
+              "getFeaturedPlaylists",
+              "getCategories",
+              "getACategory",
+              "getACategoriesPlaylists",
+              "getNewReleases",
+              "getAvailableMarkets"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getAnAlbum": {
+      "hash": "09f3b14b8379555ecbd97a4c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns catalog details for one album.",
+        "example": {
+          "args": {
+            "id": "4aawyAB9vmqN3uQ7FjRGTy",
+            "market": "US"
+          },
+          "read": [
+            "name",
+            "total_tracks"
+          ]
+        }
+      }
+    },
+    "operations/getMultipleAlbums": {
+      "hash": "1ca4dfe8be123fb6e2eddf43",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several albums by their comma-separated IDs.",
+        "notes": "Deprecated. Fetch albums one at a time with `getAnAlbum`.",
+        "example": {
+          "args": {
+            "ids": "4aawyAB9vmqN3uQ7FjRGTy"
+          },
+          "read": [
+            "albums[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAnAlbumsTracks": {
+      "hash": "d12c4cfea2827b4c2bf6dc0a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tracks on an album.",
+        "example": {
+          "args": {
+            "id": "4aawyAB9vmqN3uQ7FjRGTy",
+            "limit": 10
+          },
+          "read": [
+            "items[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/getAnArtist": {
+      "hash": "a3e37c6877ffbed0fb3836a7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns catalog details for one artist.",
+        "example": {
+          "args": {
+            "id": "0TnOYISbd1XYRBk9myaseg"
+          },
+          "read": [
+            "name",
+            "external_urls.spotify"
+          ]
+        }
+      }
+    },
+    "operations/getMultipleArtists": {
+      "hash": "37f72295d29b75ee9f6b99ea",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several artists by their comma-separated IDs.",
+        "notes": "Deprecated. Use `getAnArtist`.",
+        "example": {
+          "args": {
+            "ids": "0TnOYISbd1XYRBk9myaseg"
+          },
+          "read": [
+            "artists[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAnArtistsAlbums": {
+      "hash": "5328e46656f6df4631b90a5c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an artist's albums, singles, and appearances.",
+        "example": {
+          "args": {
+            "id": "0TnOYISbd1XYRBk9myaseg",
+            "include_groups": "album,single",
+            "limit": 10
+          },
+          "read": [
+            "items[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/getAnArtistsTopTracks": {
+      "hash": "1ce8a0934f2938273e59b8b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an artist's most popular tracks.",
+        "example": {
+          "args": {
+            "id": "0TnOYISbd1XYRBk9myaseg",
+            "market": "US"
+          },
+          "read": [
+            "tracks[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAnArtistsRelatedArtists": {
+      "hash": "f9f63fc9ccc52c3b1f77fc36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns artists similar to the given artist.",
+        "notes": "Unavailable to apps created after November 2024.",
+        "example": {
+          "args": {
+            "id": "0TnOYISbd1XYRBk9myaseg"
+          },
+          "read": [
+            "artists[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAShow": {
+      "hash": "017ca4e1c75f981dc3505be9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns catalog details for one podcast show.",
+        "example": {
+          "args": {
+            "id": "38bS44xjbVVZ3No3ByF1dJ"
+          },
+          "read": [
+            "name",
+            "description"
+          ]
+        }
+      }
+    },
+    "operations/getMultipleShows": {
+      "hash": "f19e859448882d33c669653d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several podcast shows by their IDs.",
+        "example": {
+          "args": {
+            "ids": "38bS44xjbVVZ3No3ByF1dJ"
+          },
+          "read": [
+            "shows[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAShowsEpisodes": {
+      "hash": "1424da180bd954be5faf8c4d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the episodes of a podcast show.",
+        "example": {
+          "args": {
+            "id": "38bS44xjbVVZ3No3ByF1dJ",
+            "limit": 10
+          },
+          "read": [
+            "items[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/getAnEpisode": {
+      "hash": "1327a98235a2c422245c4dc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns catalog details for one podcast episode.",
+        "example": {
+          "args": {
+            "id": "512ojhOuo1ktJprKbVcKyQ"
+          },
+          "read": [
+            "name",
+            "duration_ms"
+          ]
+        }
+      }
+    },
+    "operations/getMultipleEpisodes": {
+      "hash": "b50264e0af30ee7f9e434fd2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several podcast episodes by their IDs.",
+        "example": {
+          "args": {
+            "ids": "512ojhOuo1ktJprKbVcKyQ"
+          },
+          "read": [
+            "episodes[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAnAudiobook": {
+      "hash": "c0ce1e7471f96bf97e3af04b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns catalog details for one audiobook.",
+        "notes": "Audiobook availability depends on the market.",
+        "example": {
+          "args": {
+            "id": "7iHfbu1YPACw6oZPAFJtqe"
+          },
+          "read": [
+            "name",
+            "authors"
+          ]
+        }
+      }
+    },
+    "operations/getMultipleAudiobooks": {
+      "hash": "c12124bfaaebdea54090cb52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several audiobooks by their IDs.",
+        "example": {
+          "args": {
+            "ids": "7iHfbu1YPACw6oZPAFJtqe"
+          },
+          "read": [
+            "audiobooks[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getAudiobookChapters": {
+      "hash": "da65bca743ea3e404373bbff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the chapters of an audiobook.",
+        "example": {
+          "args": {
+            "id": "7iHfbu1YPACw6oZPAFJtqe",
+            "limit": 10
+          },
+          "read": [
+            "items[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/getUsersSavedAudiobooks": {
+      "hash": "4e8651a7bffdd9664bb09afd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the audiobooks saved in the user's library.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/saveAudiobooksUser": {
+      "hash": "98b1e8d956a2338192639304",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves audiobooks to the user's library.",
+        "notes": "Deprecated in favor of `saveLibraryItems`.",
+        "example": {
+          "args": {
+            "ids": "7iHfbu1YPACw6oZPAFJtqe"
+          }
+        }
+      }
+    },
+    "operations/removeAudiobooksUser": {
+      "hash": "c72035b996630d32a87e6f90",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes audiobooks from the user's library.",
+        "notes": "Deprecated in favor of `removeLibraryItems`.",
+        "example": {
+          "args": {
+            "ids": "7iHfbu1YPACw6oZPAFJtqe"
+          }
+        }
+      }
+    },
+    "operations/checkUsersSavedAudiobooks": {
+      "hash": "c582961cd46fb16397c56716",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether audiobooks are saved in the user's library.",
+        "example": {
+          "args": {
+            "ids": "7iHfbu1YPACw6oZPAFJtqe"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getAChapter": {
+      "hash": "584edd50ee3f1d4116a7e68c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns catalog details for one audiobook chapter.",
+        "example": {
+          "args": {
+            "id": "0D5wENdkdwbqlrHoaJ9rH9"
+          },
+          "read": [
+            "name",
+            "chapter_number"
+          ]
+        }
+      }
+    },
+    "operations/getSeveralChapters": {
+      "hash": "066c4e547b056a823d0abbff",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several audiobook chapters by their IDs.",
+        "example": {
+          "args": {
+            "ids": "0D5wENdkdwbqlrHoaJ9rH9"
+          },
+          "read": [
+            "chapters[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTrack": {
+      "hash": "011c2e1e13f38d77647334d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns catalog details for one track.",
+        "example": {
+          "args": {
+            "id": "11dFghVXANMlKmJXsNCbNl"
+          },
+          "read": [
+            "name",
+            "artists[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getSeveralTracks": {
+      "hash": "2863ae6711742c9dd558b6e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns several tracks by their comma-separated IDs.",
+        "notes": "Deprecated. Use `getTrack`.",
+        "example": {
+          "args": {
+            "ids": "11dFghVXANMlKmJXsNCbNl"
+          },
+          "read": [
+            "tracks[0].name"
+          ]
+        }
+      }
+    },
+    "operations/search": {
+      "hash": "363902fc9ebf1f4de4b31e55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the Spotify catalog for one or more item types.",
+        "notes": "`q` accepts field filters such as `artist:`, `album:`, and `year:`.",
+        "example": {
+          "args": {
+            "q": "artist:Radiohead album:In Rainbows",
+            "type": [
+              "album"
+            ],
+            "limit": 5
+          },
+          "read": [
+            "albums.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getCurrentUsersProfile": {
+      "hash": "02762f7556c8888a0202c6dc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of the authorized user.",
+        "example": {
+          "args": {},
+          "read": [
+            "id",
+            "display_name"
+          ]
+        }
+      }
+    },
+    "operations/getPlaylist": {
+      "hash": "6b883c9715df6f3f0391ecb3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a playlist and its details.",
+        "notes": "For development mode apps, contents are included only for playlists the user owns or collaborates on.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "fields": "name,owner(id),snapshot_id"
+          },
+          "read": [
+            "name",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/changePlaylistDetails": {
+      "hash": "ca25fa4e075a940cd148f5df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a playlist's name, description, or visibility.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "name": "Summer drive 2027",
+            "public": false
+          }
+        }
+      }
+    },
+    "operations/getPlaylistsTracks": {
+      "hash": "a08f1919065a0366d19f2f08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a playlist's items through the legacy tracks endpoint.",
+        "notes": "Deprecated. Use `getPlaylistsItems`.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "limit": 10
+          },
+          "read": [
+            "items[0].track.name"
+          ]
+        }
+      }
+    },
+    "operations/addTracksToPlaylist": {
+      "hash": "9893ab36ba3b4c66a9d0866d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds tracks through the legacy tracks endpoint.",
+        "notes": "Deprecated. Use `addItemsToPlaylist`.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "uris": [
+              "spotify:track:11dFghVXANMlKmJXsNCbNl"
+            ]
+          },
+          "read": [
+            "snapshot_id"
+          ]
+        }
+      }
+    },
+    "operations/reorderOrReplacePlaylistsTracks": {
+      "hash": "2e0e65cdef44796d9099cf0e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reorders or replaces tracks through the legacy endpoint.",
+        "notes": "Deprecated. Use `reorderOrReplacePlaylistsItems`.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "range_start": 1,
+            "insert_before": 0
+          },
+          "read": [
+            "snapshot_id"
+          ]
+        }
+      }
+    },
+    "operations/removeTracksPlaylist": {
+      "hash": "1043379d5a7c64f3e3be6ab7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes tracks through the legacy endpoint.",
+        "notes": "Deprecated. Use `removeItemsPlaylist`.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "tracks": [
+              {
+                "uri": "spotify:track:11dFghVXANMlKmJXsNCbNl"
+              }
+            ]
+          },
+          "read": [
+            "snapshot_id"
+          ]
+        }
+      }
+    },
+    "operations/getPlaylistsItems": {
+      "hash": "8d2cccc6d3137fc02315ec9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tracks and episodes in a playlist.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "limit": 50,
+            "fields": "items(item(name,uri)),total"
+          },
+          "read": [
+            "items[0].item.name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/addItemsToPlaylist": {
+      "hash": "ff6e9d28e68cc7b950a85427",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds up to 100 items to a playlist.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "uris": [
+              "spotify:track:11dFghVXANMlKmJXsNCbNl"
+            ],
+            "position": 0
+          },
+          "read": [
+            "snapshot_id"
+          ]
+        }
+      }
+    },
+    "operations/reorderOrReplacePlaylistsItems": {
+      "hash": "e60d3cd4d0dd404d5769109b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a range of playlist items or replaces the whole playlist.",
+        "notes": "Supplying `uris` replaces the playlist's contents.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "range_start": 3,
+            "insert_before": 0,
+            "range_length": 2
+          },
+          "read": [
+            "snapshot_id"
+          ]
+        }
+      }
+    },
+    "operations/removeItemsPlaylist": {
+      "hash": "b82aa20188c7cedbf7d3b4ad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes items from a playlist by URI.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "items": [
+              {
+                "uri": "spotify:track:11dFghVXANMlKmJXsNCbNl"
+              }
+            ]
+          },
+          "read": [
+            "snapshot_id"
+          ]
+        }
+      }
+    },
+    "operations/getAListOfCurrentUsersPlaylists": {
+      "hash": "851353245efc033a8fe0e12a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the playlists the user owns or follows.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/createPlaylist": {
+      "hash": "4ff100e0b7f7e86000a3b760",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an empty playlist for the current user.",
+        "example": {
+          "args": {
+            "name": "Morning run",
+            "public": false,
+            "description": "Upbeat tracks for running"
+          },
+          "read": [
+            "id",
+            "uri"
+          ]
+        }
+      }
+    },
+    "operations/saveLibraryItems": {
+      "hash": "1da7014add7458f08d604256",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves or follows items by their Spotify URIs.",
+        "notes": "Accepts comma-separated track, album, episode, show, audiobook, artist, user, and playlist URIs.",
+        "example": {
+          "args": {
+            "uris": "spotify:track:11dFghVXANMlKmJXsNCbNl"
+          }
+        }
+      }
+    },
+    "operations/removeLibraryItems": {
+      "hash": "458756ab7fe6a787611e448f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes or unfollows items by their Spotify URIs.",
+        "example": {
+          "args": {
+            "uris": "spotify:track:11dFghVXANMlKmJXsNCbNl"
+          }
+        }
+      }
+    },
+    "operations/checkLibraryContains": {
+      "hash": "e880ba4434137f20bd1ea3a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether items are in the user's library.",
+        "example": {
+          "args": {
+            "uris": "spotify:track:11dFghVXANMlKmJXsNCbNl"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getUsersSavedAlbums": {
+      "hash": "de44644a58b2948b50e6ad88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists albums saved in the user's library.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].album.name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/saveAlbumsUser": {
+      "hash": "385ca2644fe8ab071980a1e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves albums to the user's library.",
+        "notes": "Deprecated in favor of `saveLibraryItems`.",
+        "example": {
+          "args": {
+            "queryIds": "4aawyAB9vmqN3uQ7FjRGTy"
+          }
+        }
+      }
+    },
+    "operations/removeAlbumsUser": {
+      "hash": "c03c8d75320cb4c798288646",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes albums from the user's library.",
+        "notes": "Deprecated in favor of `removeLibraryItems`.",
+        "example": {
+          "args": {
+            "queryIds": "4aawyAB9vmqN3uQ7FjRGTy"
+          }
+        }
+      }
+    },
+    "operations/checkUsersSavedAlbums": {
+      "hash": "2895d3354e5b352230889a68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether albums are saved.",
+        "example": {
+          "args": {
+            "ids": "4aawyAB9vmqN3uQ7FjRGTy"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getUsersSavedTracks": {
+      "hash": "9ec9bcfc6f7518d5a2df2cc2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tracks the user has liked.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].track.name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/saveTracksUser": {
+      "hash": "cd0a055c3d2ee80359b2c8be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds tracks to the user's liked songs.",
+        "notes": "Deprecated in favor of `saveLibraryItems`.",
+        "example": {
+          "args": {
+            "ids": [
+              "11dFghVXANMlKmJXsNCbNl"
+            ],
+            "uris": "spotify:track:11dFghVXANMlKmJXsNCbNl"
+          }
+        }
+      }
+    },
+    "operations/removeTracksUser": {
+      "hash": "c82ae5223a7c5c039c86e157",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes tracks from the user's liked songs.",
+        "notes": "Deprecated in favor of `removeLibraryItems`.",
+        "example": {
+          "args": {
+            "queryIds": "11dFghVXANMlKmJXsNCbNl"
+          }
+        }
+      }
+    },
+    "operations/checkUsersSavedTracks": {
+      "hash": "9c7ab3900db699ceb074b2e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether tracks are in the user's liked songs.",
+        "example": {
+          "args": {
+            "ids": "11dFghVXANMlKmJXsNCbNl"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getUsersSavedEpisodes": {
+      "hash": "dabe30b05c071c41eca00f5a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists podcast episodes saved by the user.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].episode.name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/saveEpisodesUser": {
+      "hash": "0572f9853bcd8dc221db5268",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Saves podcast episodes to the user's library.",
+        "notes": "Deprecated in favor of `saveLibraryItems`.",
+        "example": {
+          "args": {
+            "queryIds": "512ojhOuo1ktJprKbVcKyQ",
+            "uris": "spotify:episode:512ojhOuo1ktJprKbVcKyQ"
+          }
+        }
+      }
+    },
+    "operations/removeEpisodesUser": {
+      "hash": "a41a2cc4fb68d61b4b7ace2a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes podcast episodes from the user's library.",
+        "example": {
+          "args": {
+            "queryIds": "512ojhOuo1ktJprKbVcKyQ"
+          }
+        }
+      }
+    },
+    "operations/checkUsersSavedEpisodes": {
+      "hash": "988aee3ced298b15989740b7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether podcast episodes are saved.",
+        "example": {
+          "args": {
+            "ids": "512ojhOuo1ktJprKbVcKyQ"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getUsersSavedShows": {
+      "hash": "2c6a57a38371fbc7a30be6e6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists podcast shows the user follows.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].show.name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/saveShowsUser": {
+      "hash": "fec8e02feffbb7b771a31a7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds podcast shows to the user's library.",
+        "notes": "Deprecated in favor of `saveLibraryItems`.",
+        "example": {
+          "args": {
+            "ids": "38bS44xjbVVZ3No3ByF1dJ"
+          }
+        }
+      }
+    },
+    "operations/removeShowsUser": {
+      "hash": "6cd3ced2874c2a3b135da973",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes podcast shows from the user's library.",
+        "example": {
+          "args": {
+            "ids": "38bS44xjbVVZ3No3ByF1dJ"
+          }
+        }
+      }
+    },
+    "operations/checkUsersSavedShows": {
+      "hash": "d027dd052a92aa35fc5f8857",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether podcast shows are saved.",
+        "example": {
+          "args": {
+            "ids": "38bS44xjbVVZ3No3ByF1dJ"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getUsersTopArtistsAndTracks": {
+      "hash": "ab03d030d0104498f5874d02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's most listened artists or tracks.",
+        "notes": "`time_range` is `short_term`, `medium_term`, or `long_term`.",
+        "example": {
+          "args": {
+            "type": "tracks",
+            "time_range": "medium_term",
+            "limit": 10
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getUsersProfile": {
+      "hash": "8efbfc5dded286263c8c071c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns another user's public profile.",
+        "example": {
+          "args": {
+            "user_id": "smedjan"
+          },
+          "read": [
+            "display_name"
+          ]
+        }
+      }
+    },
+    "operations/getListUsersPlaylists": {
+      "hash": "2a62e3ee296d0bd8f5845827",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the public playlists of another user.",
+        "example": {
+          "args": {
+            "user_id": "smedjan",
+            "limit": 10
+          },
+          "read": [
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createPlaylistForUser": {
+      "hash": "d996008ac1c1656651630d49",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a playlist for a given user ID.",
+        "notes": "Deprecated. Use `createPlaylist`.",
+        "example": {
+          "args": {
+            "user_id": "smedjan",
+            "name": "Focus",
+            "public": false
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/followPlaylist": {
+      "hash": "4c648ad9bc34441e0d13f788",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Follows a playlist.",
+        "notes": "Deprecated in favor of `saveLibraryItems`.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "public": false
+          }
+        }
+      }
+    },
+    "operations/unfollowPlaylist": {
+      "hash": "2bb1193e1e5cc85afb654ad9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unfollows a playlist.",
+        "notes": "Deprecated in favor of `removeLibraryItems`.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n"
+          }
+        }
+      }
+    },
+    "operations/getFeaturedPlaylists": {
+      "hash": "9d1bdbf5d7a07500b7bec3bf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists playlists featured by Spotify.",
+        "example": {
+          "args": {
+            "locale": "en_US",
+            "limit": 5
+          },
+          "read": [
+            "message",
+            "playlists.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getCategories": {
+      "hash": "b575d35d7c0273b225ccedf5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists browse categories.",
+        "example": {
+          "args": {
+            "locale": "en_US",
+            "limit": 10
+          },
+          "read": [
+            "categories.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getACategory": {
+      "hash": "54ea5c5e2a0ff98b209cbf1d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one browse category.",
+        "example": {
+          "args": {
+            "category_id": "dinner"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getACategoriesPlaylists": {
+      "hash": "ad472bcc7f80eecbc34cdc0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Spotify playlists in a browse category.",
+        "example": {
+          "args": {
+            "category_id": "dinner",
+            "limit": 5
+          },
+          "read": [
+            "playlists.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getPlaylistCover": {
+      "hash": "32ab2a31ae18ae6b6780f16f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the cover images of a playlist.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n"
+          },
+          "read": [
+            "[0].url"
+          ]
+        }
+      }
+    },
+    "operations/uploadCustomPlaylistCover": {
+      "hash": "92f2ca06b8879d8be3e7da09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces a playlist's cover image.",
+        "notes": "Send a base64-encoded JPEG of at most 256 KB.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n",
+            "body": "/9j/4AAQSkZJRgABAQEASABIAAD/2wBD"
+          }
+        }
+      }
+    },
+    "operations/getNewReleases": {
+      "hash": "3db35533d65c1e71282f06b0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists new album releases featured in Spotify.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "albums.items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getFollowed": {
+      "hash": "f1dc552251ccdc001c330e68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the artists the current user follows.",
+        "example": {
+          "args": {
+            "type": "artist",
+            "limit": 10
+          },
+          "read": [
+            "artists.items[0].name",
+            "artists.cursors.after"
+          ]
+        }
+      }
+    },
+    "operations/followArtistsUsers": {
+      "hash": "83042f2822ee3ee12a888eb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Follows artists or users.",
+        "notes": "Deprecated in favor of `saveLibraryItems`.",
+        "example": {
+          "args": {
+            "type": "artist",
+            "ids": [
+              "0TnOYISbd1XYRBk9myaseg"
+            ],
+            "queryIds": "0TnOYISbd1XYRBk9myaseg"
+          }
+        }
+      }
+    },
+    "operations/unfollowArtistsUsers": {
+      "hash": "455970a84da3fe4d4ddb197f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Unfollows artists or users.",
+        "notes": "Deprecated in favor of `removeLibraryItems`.",
+        "example": {
+          "args": {
+            "type": "artist",
+            "queryIds": "0TnOYISbd1XYRBk9myaseg"
+          }
+        }
+      }
+    },
+    "operations/checkCurrentUserFollows": {
+      "hash": "2a4587314ab32d305b3c332c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether the current user follows artists or users.",
+        "example": {
+          "args": {
+            "type": "artist",
+            "ids": "0TnOYISbd1XYRBk9myaseg"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/checkIfUserFollowsPlaylist": {
+      "hash": "40d381521898ce838ba74627",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether the current user follows a playlist.",
+        "example": {
+          "args": {
+            "playlist_id": "3cEYpjA9oz9GiPac4AsH4n"
+          },
+          "read": [
+            "[0]"
+          ]
+        }
+      }
+    },
+    "operations/getSeveralAudioFeatures": {
+      "hash": "cf4b640c4a3f399b102db7f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns audio features for several tracks.",
+        "notes": "Unavailable to apps created after November 2024.",
+        "example": {
+          "args": {
+            "ids": "11dFghVXANMlKmJXsNCbNl"
+          },
+          "read": [
+            "audio_features[0].tempo"
+          ]
+        }
+      }
+    },
+    "operations/getAudioFeatures": {
+      "hash": "796dd1ac752f36e479942555",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns audio features such as tempo and energy for a track.",
+        "notes": "Unavailable to apps created after November 2024.",
+        "example": {
+          "args": {
+            "id": "11dFghVXANMlKmJXsNCbNl"
+          },
+          "read": [
+            "tempo",
+            "energy"
+          ]
+        }
+      }
+    },
+    "operations/getAudioAnalysis": {
+      "hash": "aaa20e6bada661ce89fc0e3e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a low-level analysis of a track's beats and sections.",
+        "notes": "Unavailable to apps created after November 2024.",
+        "example": {
+          "args": {
+            "id": "11dFghVXANMlKmJXsNCbNl"
+          },
+          "read": [
+            "track.tempo"
+          ]
+        }
+      }
+    },
+    "operations/getRecommendations": {
+      "hash": "cdad4ae7dcd00e5ff6e8443d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Suggests tracks based on seed artists, genres, and tracks.",
+        "notes": "Unavailable to apps created after November 2024.",
+        "example": {
+          "args": {
+            "seed_artists": "0TnOYISbd1XYRBk9myaseg",
+            "seed_genres": "pop",
+            "seed_tracks": "11dFghVXANMlKmJXsNCbNl"
+          },
+          "read": [
+            "tracks[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getRecommendationGenres": {
+      "hash": "b1e0e8e5e71b63f8ee9029f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists genres usable as recommendation seeds.",
+        "example": {
+          "args": {},
+          "read": [
+            "genres[0]"
+          ]
+        }
+      }
+    },
+    "operations/getInformationAboutTheUsersCurrentPlayback": {
+      "hash": "17614da528db1c1531573f72",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the user's playback state, device, and current item.",
+        "example": {
+          "args": {},
+          "read": [
+            "is_playing",
+            "item.name"
+          ]
+        }
+      }
+    },
+    "operations/transferAUsersPlayback": {
+      "hash": "d7ddbcba84b1ec4f22329c30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Transfers playback to another device.",
+        "notes": "Only one device ID is supported.",
+        "example": {
+          "args": {
+            "device_ids": [
+              "0d1841b0976bae2a3a310dd74c0f3df354899bc8"
+            ],
+            "play": true
+          }
+        }
+      }
+    },
+    "operations/getAUsersAvailableDevices": {
+      "hash": "857478c3292e6ccaa8907d50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the user's available Spotify Connect devices.",
+        "example": {
+          "args": {},
+          "read": [
+            "devices[0].id",
+            "devices[0].name"
+          ]
+        }
+      }
+    },
+    "operations/getTheUsersCurrentlyPlayingTrack": {
+      "hash": "6625eaa5267fd162a23b956c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns what the user is currently playing.",
+        "example": {
+          "args": {
+            "additional_types": "track,episode"
+          },
+          "read": [
+            "item.name",
+            "progress_ms"
+          ]
+        }
+      }
+    },
+    "operations/startAUsersPlayback": {
+      "hash": "f2c89f69fc6dd7d03bfe1495",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts playing a context or list of tracks, or resumes playback.",
+        "notes": "Call without a context or URIs to resume. Requires Premium.",
+        "example": {
+          "args": {
+            "context_uri": "spotify:album:4aawyAB9vmqN3uQ7FjRGTy",
+            "device_id": "0d1841b0976bae2a3a310dd74c0f3df354899bc8"
+          }
+        }
+      }
+    },
+    "operations/pauseAUsersPlayback": {
+      "hash": "f2a8a1fc31b337be1bce9cb4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pauses playback.",
+        "example": {
+          "args": {
+            "device_id": "0d1841b0976bae2a3a310dd74c0f3df354899bc8"
+          }
+        }
+      }
+    },
+    "operations/skipUsersPlaybackToNextTrack": {
+      "hash": "43101c28f1f119f6e7a97d2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Skips to the next item in the queue.",
+        "example": {
+          "args": {
+            "device_id": "0d1841b0976bae2a3a310dd74c0f3df354899bc8"
+          }
+        }
+      }
+    },
+    "operations/skipUsersPlaybackToPreviousTrack": {
+      "hash": "dc45481dea3066436aa98175",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Skips back to the previous item.",
+        "example": {
+          "args": {
+            "device_id": "0d1841b0976bae2a3a310dd74c0f3df354899bc8"
+          }
+        }
+      }
+    },
+    "operations/seekToPositionInCurrentlyPlayingTrack": {
+      "hash": "bacddae0649ecd677d871ff0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Seeks to a position in the current item.",
+        "example": {
+          "args": {
+            "position_ms": 30000
+          }
+        }
+      }
+    },
+    "operations/setRepeatModeOnUsersPlayback": {
+      "hash": "0bf82e6471fe0df216d33b23",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets repeat mode for the current track or context.",
+        "notes": "`state` is `track`, `context`, or `off`.",
+        "example": {
+          "args": {
+            "state": "context"
+          }
+        }
+      }
+    },
+    "operations/setVolumeForUsersPlayback": {
+      "hash": "a64233513f11938d01b72996",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the playback volume as a percentage.",
+        "example": {
+          "args": {
+            "volume_percent": 60
+          }
+        }
+      }
+    },
+    "operations/toggleShuffleForUsersPlayback": {
+      "hash": "9f4a24f2ec749ca1b3a21a2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns shuffle on or off.",
+        "example": {
+          "args": {
+            "state": true
+          }
+        }
+      }
+    },
+    "operations/getRecentlyPlayed": {
+      "hash": "b29dc13621346910f9967ccf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists up to 50 recently played tracks.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].track.name",
+            "cursors.before"
+          ]
+        }
+      }
+    },
+    "operations/getQueue": {
+      "hash": "76e7409fe6a587938e7f1293",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the current item and the upcoming queue.",
+        "example": {
+          "args": {},
+          "read": [
+            "currently_playing.name",
+            "queue[0].name"
+          ]
+        }
+      }
+    },
+    "operations/addToQueue": {
+      "hash": "b6cf4a2cee3c81267810c3e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a track or episode to the end of the queue.",
+        "example": {
+          "args": {
+            "uri": "spotify:track:11dFghVXANMlKmJXsNCbNl"
+          }
+        }
+      }
+    },
+    "operations/getAvailableMarkets": {
+      "hash": "4133e8458bd616f80d868e7a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the country codes where Spotify is available.",
+        "example": {
+          "args": {},
+          "read": [
+            "markets[0]"
+          ]
+        }
+      }
+    }
+  }
+}

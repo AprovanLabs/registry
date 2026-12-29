@@ -1,0 +1,3135 @@
+{
+  "schemaVersion": 1,
+  "provider": "retell",
+  "units": {
+    "overview": {
+      "hash": "7135351defdee87ea57ec5c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Retell AI API builds and runs AI voice and chat agents that handle phone calls, web calls, SMS, and in-app chat.",
+        "audience": "Developers and operations teams who automate customer support, reception, appointment booking, and follow-up outreach.",
+        "capabilities": [
+          "Create prompt-based or flow-based agents and ground them in knowledge bases",
+          "Place and receive phone calls, start web calls, and buy or import numbers",
+          "Run text chats and SMS conversations with chat agents",
+          "Review transcripts, recordings, and post-call analysis",
+          "Monitor live calls and hand them to a human",
+          "Schedule batches of calls and multi-step outreach campaigns",
+          "Manage contacts and sync them with a CRM",
+          "Check agent behavior with simulated conversations before publishing"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "ab40809a62cfeadeb2606e37",
+      "refs": "63a77adf552aa2a9397b9826",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Create an API key in the **API Keys** section of your Retell dashboard settings and connect it as this provider's credential.",
+        "call": {
+          "operation": "getApiKeyInfo",
+          "args": {},
+          "description": "Identifies the API key and its organization.",
+          "read": [
+            "api_key_name",
+            "org_name"
+          ]
+        },
+        "result": "This prints the name of the API key and the Retell organization it belongs to, which confirms the key works."
+      }
+    },
+    "authentication": {
+      "hash": "3eb48e0f7766ee4266df3d9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Every request sends a Retell API key as a bearer token in the `Authorization` header. A key has full access by default. You can restrict it by giving each permission group no access, read access, or edit access, and limit it to specific IP addresses.",
+        "setup": [
+          "Open settings in the Retell dashboard and go to **API Keys**.",
+          "Click **Add** and give the key a descriptive name.",
+          "Optionally turn on **Restrict permissions** and grant only the groups your integration needs.",
+          "Copy the key and store it as this provider's credential."
+        ],
+        "scopes": [
+          {
+            "name": "Agent",
+            "description": "Read or edit agents, response engines, knowledge bases, and voices."
+          },
+          {
+            "name": "Testing",
+            "description": "Read or edit test cases, batch tests, and playground completions."
+          },
+          {
+            "name": "History",
+            "description": "Read or edit call and chat history, transcripts, and recordings."
+          },
+          {
+            "name": "Export",
+            "description": "Create and manage exports of history data."
+          },
+          {
+            "name": "Call",
+            "description": "Start and control web, phone, and batch calls and chat sessions."
+          },
+          {
+            "name": "Phone",
+            "description": "Read or edit phone numbers and related telephony settings."
+          }
+        ],
+        "docsUrl": "https://docs.retellai.com/accounts/manage-api-keys"
+      }
+    },
+    "guides": {
+      "hash": "e2bedd879b5b719dd68b6ca1",
+      "refs": "133936fdc5ac507231eddfb2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "publish-voice-agent",
+            "title": "Revise and publish a voice agent",
+            "summary": "Add a knowledge base to a voice agent's response engine and publish the change.",
+            "steps": [
+              {
+                "title": "Find a knowledge base",
+                "body": "Pick a knowledge base whose `status` is `complete`.",
+                "call": {
+                  "operation": "listKnowledgeBases",
+                  "as": "knowledgeBases",
+                  "args": {}
+                },
+                "show": [
+                  "knowledgeBases[0].knowledge_base_name"
+                ]
+              },
+              {
+                "title": "Load the draft agent",
+                "body": "Use a draft created with `createAgentVersion` and note the `llm_id` in its `response_engine`.",
+                "call": {
+                  "operation": "getAgent",
+                  "as": "agent",
+                  "args": {
+                    "agent_id": "agent_1ffdb9717444d0e77346838911",
+                    "version": 3
+                  }
+                },
+                "show": [
+                  "agent.response_engine"
+                ]
+              },
+              {
+                "title": "Attach the knowledge base",
+                "body": "The draft engine shares the draft agent's version number. This list replaces any knowledge bases already attached.",
+                "call": {
+                  "operation": "updateRetellLlm",
+                  "as": "engine",
+                  "args": {
+                    "knowledge_base_ids": [],
+                    "llm_id": "llm_234sdertfsdsfsdf"
+                  },
+                  "bind": {
+                    "version": "agent.version",
+                    "knowledge_base_ids[0]": "knowledgeBases[0].knowledge_base_id"
+                  }
+                }
+              },
+              {
+                "title": "Publish the draft",
+                "body": "Publishing locks this version so phone numbers can rely on it.",
+                "call": {
+                  "operation": "publishAgentVersion",
+                  "as": "published",
+                  "args": {
+                    "version_title": "Add support FAQ"
+                  },
+                  "bind": {
+                    "agent_id": "agent.agent_id",
+                    "version": "engine.version"
+                  }
+                }
+              },
+              {
+                "title": "Confirm it is live",
+                "body": "Read back the latest published version.",
+                "call": {
+                  "operation": "getAgent",
+                  "as": "liveAgent",
+                  "args": {
+                    "version": "latest_published"
+                  },
+                  "bind": {
+                    "agent_id": "agent.agent_id"
+                  }
+                },
+                "show": [
+                  "liveAgent.agent_id",
+                  "liveAgent.version"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "run-support-chat",
+            "title": "Hold a support chat",
+            "summary": "Open a chat with a chat agent, exchange a message, and review the transcript.",
+            "steps": [
+              {
+                "title": "Open the chat",
+                "body": "Use the ID of a chat agent created with `createChatAgent`.",
+                "call": {
+                  "operation": "createChat",
+                  "as": "chat",
+                  "args": {
+                    "agent_id": "agent_8c4e2a91f7b35d60a1e94c27d5"
+                  }
+                }
+              },
+              {
+                "title": "Send the customer's message",
+                "body": "Retell stores the message and returns the agent's reply.",
+                "call": {
+                  "operation": "createChatCompletion",
+                  "as": "reply",
+                  "args": {
+                    "content": "How long does a standard bike tune-up take?"
+                  },
+                  "bind": {
+                    "chat_id": "chat.chat_id"
+                  }
+                },
+                "show": [
+                  "reply.messages"
+                ]
+              },
+              {
+                "title": "Close the chat",
+                "body": "End the session once the customer is done.",
+                "call": {
+                  "operation": "endChat",
+                  "as": "closed",
+                  "args": {},
+                  "bind": {
+                    "chat_id": "chat.chat_id"
+                  }
+                }
+              },
+              {
+                "title": "Review the transcript",
+                "body": "Load the stored chat for your support records.",
+                "call": {
+                  "operation": "getChat",
+                  "as": "record",
+                  "args": {},
+                  "bind": {
+                    "chat_id": "chat.chat_id"
+                  }
+                },
+                "show": [
+                  "record.chat_status",
+                  "record.transcript"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "review-call",
+            "title": "Review a recent call",
+            "summary": "Find the latest completed call, read its summary, and tag it with a support ticket.",
+            "steps": [
+              {
+                "title": "Find the latest call",
+                "body": "Limit the list to completed calls.",
+                "call": {
+                  "operation": "listCalls",
+                  "as": "calls",
+                  "args": {
+                    "filter_criteria": {
+                      "call_status": {
+                        "type": "enum",
+                        "op": "in",
+                        "value": [
+                          "ended"
+                        ]
+                      }
+                    },
+                    "sort_order": "descending",
+                    "limit": 1
+                  }
+                }
+              },
+              {
+                "title": "Read the details",
+                "body": "Analysis is filled in shortly after a call ends.",
+                "call": {
+                  "operation": "getCall",
+                  "as": "call",
+                  "args": {},
+                  "bind": {
+                    "call_id": "calls.items[0].call_id"
+                  }
+                },
+                "show": [
+                  "call.duration_ms",
+                  "call.call_analysis.call_summary"
+                ]
+              },
+              {
+                "title": "Attach a ticket reference",
+                "body": "Metadata stays on the call record for your own use.",
+                "call": {
+                  "operation": "updateCallMetadata",
+                  "as": "taggedCall",
+                  "args": {
+                    "metadata": {
+                      "ticket_id": "SUP-4821"
+                    }
+                  },
+                  "bind": {
+                    "call_id": "call.call_id"
+                  }
+                },
+                "show": [
+                  "taggedCall.metadata"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "opt-out-contact",
+            "title": "Honor a do-not-call request",
+            "summary": "Look up a contact by phone number and mark them as do not call.",
+            "steps": [
+              {
+                "title": "Find the contact",
+                "body": "Each phone number maps to at most one contact in the organization.",
+                "call": {
+                  "operation": "getContactByPhone",
+                  "as": "contact",
+                  "args": {
+                    "phone_number": "+14155550142"
+                  }
+                },
+                "show": [
+                  "contact.first_name"
+                ]
+              },
+              {
+                "title": "Check recent conversations",
+                "body": "See the latest interaction with this contact.",
+                "call": {
+                  "operation": "listContactConversations",
+                  "as": "history",
+                  "args": {
+                    "limit": 1
+                  },
+                  "bind": {
+                    "contact_id": "contact.contact_id"
+                  }
+                },
+                "show": [
+                  "history.items[0].type"
+                ]
+              },
+              {
+                "title": "Mark as do not call",
+                "body": "Record the preference so outreach that honors the internal do-not-call list skips this contact.",
+                "call": {
+                  "operation": "updateContact",
+                  "as": "updatedContact",
+                  "args": {
+                    "do_not_call": true
+                  },
+                  "bind": {
+                    "contact_id": "contact.contact_id"
+                  }
+                },
+                "show": [
+                  "updatedContact.do_not_call"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "feac6c2d8d4d17fd0d3c7235",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Paginated lists return `items`, `has_more`, and a `pagination_key`. While `has_more` is true, send that `pagination_key` on the next request. Set the page size with `limit`. Sort values vary by endpoint, using either `ascending` and `descending` or `asc` and `desc`. `listVoices` and `listKnowledgeBases` return the full list at once.",
+        "errors": "Retell reports errors with HTTP status codes. A 401 points to an invalid API key, a 402 to a billing problem, and a 400 or 422 to invalid input. A 409 usually means the resource is in the wrong state, as when editing a campaign that is still launching. `createPhoneCall` and `createChatCompletion` accept an `idempotency_key` so retries do not repeat the action.",
+        "rateLimits": "Throttled requests return 429, so retry with backoff. Voice calls also share a per-workspace concurrency limit, 20 calls by default on pay-as-you-go workspaces, which you can check with `getConcurrency`. Separate calls-per-second limits apply to each telephony path. Both can be raised in the dashboard's limits settings.",
+        "webhooks": "Retell posts events such as `call_started`, `call_ended`, `call_analyzed`, and their chat equivalents to an account-wide URL or an agent's `webhook_url`. Choose events with `webhook_events`. Verify the `X-Retell-Signature` header using the API key marked for webhooks. Respond with a 2xx promptly, and handle duplicates, because failed deliveries are retried."
+      }
+    },
+    "groups": {
+      "hash": "a77a86b2daeaa82fe8cc8170",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "agents",
+            "title": "Voice agents",
+            "summary": "Create and configure agents for phone and web calls.",
+            "operations": [
+              "createAgent",
+              "deleteAgent",
+              "getAgent",
+              "listAgents",
+              "updateAgent",
+              "getHandbookPresets",
+              "getMcpTools",
+              "createAsset",
+              "repairAgent"
+            ]
+          },
+          {
+            "id": "agent-versions",
+            "title": "Agent versions",
+            "summary": "Manage drafts, published versions, and environment tags.",
+            "operations": [
+              "listAgentVersions",
+              "createAgentVersion",
+              "publishAgentVersion",
+              "deleteAgentVersion",
+              "getAgentRoot",
+              "updateAgentRoot"
+            ]
+          },
+          {
+            "id": "chat-agents",
+            "title": "Chat agents",
+            "summary": "Create and configure agents for text chat and SMS.",
+            "operations": [
+              "createChatAgent",
+              "deleteChatAgent",
+              "getChatAgent",
+              "updateChatAgent"
+            ]
+          },
+          {
+            "id": "retell-llms",
+            "title": "Retell LLMs",
+            "summary": "Manage prompt-based response engines.",
+            "operations": [
+              "createRetellLlm",
+              "deleteRetellLlm",
+              "getRetellLlm",
+              "listRetellLlm",
+              "updateRetellLlm"
+            ]
+          },
+          {
+            "id": "conversation-flows",
+            "title": "Conversation flows",
+            "summary": "Manage node-based response engines and shared components.",
+            "operations": [
+              "createConversationFlowComponent",
+              "createConversationFlow",
+              "deleteConversationFlowComponent",
+              "deleteConversationFlow",
+              "getConversationFlowComponent",
+              "getConversationFlow",
+              "listConversationFlowComponents",
+              "listConversationFlows",
+              "updateConversationFlowComponent",
+              "updateConversationFlow"
+            ]
+          },
+          {
+            "id": "voices",
+            "title": "Voices",
+            "summary": "Browse, add, and clone voices.",
+            "operations": [
+              "getVoice",
+              "cloneVoice",
+              "listVoices",
+              "addCommunityVoice",
+              "searchCommunityVoice"
+            ]
+          },
+          {
+            "id": "knowledge-bases",
+            "title": "Knowledge bases",
+            "summary": "Manage the content agents can draw on.",
+            "operations": [
+              "addKnowledgeBaseSources",
+              "createKnowledgeBase",
+              "deleteKnowledgeBaseSource",
+              "deleteKnowledgeBase",
+              "getKnowledgeBase",
+              "listKnowledgeBases",
+              "refreshKnowledgeBase"
+            ]
+          },
+          {
+            "id": "calls",
+            "title": "Calls",
+            "summary": "Start, review, and control phone and web calls.",
+            "operations": [
+              "deleteCall",
+              "getCall",
+              "listCalls",
+              "updateCallMetadata",
+              "stopCall",
+              "createPhoneCall",
+              "registerPhoneCall",
+              "createBatchCall",
+              "rerunCallAnalysis",
+              "createWebCall",
+              "listenLiveCall",
+              "takeOverLiveCall",
+              "updateLiveCall",
+              "listExportRequests"
+            ]
+          },
+          {
+            "id": "chats",
+            "title": "Chats",
+            "summary": "Run and review chat and SMS conversations.",
+            "operations": [
+              "createChatCompletion",
+              "createChat",
+              "deleteChat",
+              "endChat",
+              "recordChatMessage",
+              "getChat",
+              "listChats",
+              "updateChatMetadata",
+              "createSmsChat",
+              "rerunChatAnalysis"
+            ]
+          },
+          {
+            "id": "phone-numbers",
+            "title": "Phone numbers",
+            "summary": "Buy, import, and configure phone numbers.",
+            "operations": [
+              "createPhoneNumber",
+              "deletePhoneNumber",
+              "getPhoneNumber",
+              "importPhoneNumber",
+              "listPhoneNumbers",
+              "searchPhoneNumbers",
+              "updatePhoneNumber"
+            ]
+          },
+          {
+            "id": "campaigns",
+            "title": "Campaigns",
+            "summary": "Run multi-step outreach by call or SMS.",
+            "operations": [
+              "createCampaign",
+              "duplicateCampaign",
+              "getCampaign",
+              "getCampaignContact",
+              "listCampaignContacts",
+              "stopCampaignContact",
+              "validateCampaign",
+              "resumeCampaign",
+              "stopCampaign",
+              "listCampaigns",
+              "updateCampaign",
+              "deleteCampaign",
+              "launchCampaign",
+              "uploadAndLaunchCampaign",
+              "purchaseCampaignNumbers",
+              "pauseCampaign"
+            ]
+          },
+          {
+            "id": "contacts",
+            "title": "Contacts",
+            "summary": "Store customer details and conversation history.",
+            "operations": [
+              "createContact",
+              "uploadContactImportFile",
+              "createContactImport",
+              "getContact",
+              "getContactByPhone",
+              "updateContact",
+              "deleteContact",
+              "listContacts",
+              "listContactConversations"
+            ]
+          },
+          {
+            "id": "integrations",
+            "title": "Integrations",
+            "summary": "Connect CRMs, calendars, and other external systems.",
+            "operations": [
+              "createApp",
+              "getApp",
+              "updateApp",
+              "deleteApp",
+              "listApps",
+              "listAppUsages",
+              "testAppAuth",
+              "listAppTemplates",
+              "getAppToolSchema"
+            ]
+          },
+          {
+            "id": "crm-sync",
+            "title": "CRM sync",
+            "summary": "Configure contact fields and syncing with a CRM.",
+            "operations": [
+              "getCrmConfig",
+              "updateCrmConfig",
+              "getCrmSchema",
+              "runSyncJob",
+              "getSyncJobStatus",
+              "backfillContactAnalysisData",
+              "getBackfillContactJobStatus"
+            ]
+          },
+          {
+            "id": "testing",
+            "title": "Testing",
+            "summary": "Check agent behavior with simulated conversations.",
+            "operations": [
+              "agentPlaygroundCompletion",
+              "createTestCaseDefinition",
+              "deleteTestCaseDefinition",
+              "getTestCaseDefinition",
+              "listTestCaseDefinitions",
+              "updateTestCaseDefinition",
+              "getTestRun",
+              "listTestRuns",
+              "createBatchTest",
+              "getBatchTest",
+              "listBatchTests"
+            ]
+          },
+          {
+            "id": "account",
+            "title": "Account",
+            "summary": "Check the current API key and call concurrency.",
+            "operations": [
+              "getApiKeyInfo",
+              "getConcurrency"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/addKnowledgeBaseSources": {
+      "hash": "4f47e5719f842879b3af657b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds text, files, or web pages to an existing knowledge base.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knowledge_base_a456426614174000",
+            "knowledge_base_texts": [
+              {
+                "title": "Holiday hours",
+                "text": "Our support desk is open 9 AM to 1 PM on December 24 and closed on December 25."
+              }
+            ]
+          },
+          "read": [
+            "status",
+            "remaining_ingestion_quota.texts"
+          ]
+        }
+      }
+    },
+    "operations/createAgent": {
+      "hash": "e662fd62a62a56d794b9e774",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a voice agent for phone and web calls.",
+        "notes": "Create the response engine first with `createRetellLlm` or `createConversationFlow`. The prompt and tools live there.",
+        "example": {
+          "args": {
+            "agent_name": "Front desk receptionist",
+            "response_engine": {
+              "type": "retell-llm",
+              "llm_id": "llm_234sdertfsdsfsdf"
+            },
+            "voice_id": "retell-Cimo",
+            "language": "en-US"
+          },
+          "read": [
+            "agent_id",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/createBatchCall": {
+      "hash": "87a004e0afaacc088d741c5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts or schedules a batch of outbound calls from one phone number.",
+        "notes": "`from_number` needs an outbound agent. `trigger_timestamp` is in milliseconds, and omitting it starts the batch immediately.",
+        "example": {
+          "args": {
+            "name": "Appointment reminders",
+            "from_number": "+14155550100",
+            "tasks": [
+              {
+                "to_number": "+14155550142",
+                "retell_llm_dynamic_variables": {
+                  "customer_name": "Elena",
+                  "appointment_time": "10:30 AM"
+                }
+              }
+            ],
+            "reserved_concurrency": 2
+          },
+          "read": [
+            "batch_call_id",
+            "total_task_count"
+          ]
+        }
+      }
+    },
+    "operations/createBatchTest": {
+      "hash": "c80061a5a28126b97089eb2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a set of simulated conversations against a response engine.",
+        "example": {
+          "args": {
+            "test_case_definition_ids": [
+              "test_case_7d21c9a4e8b63051"
+            ],
+            "response_engine": {
+              "type": "retell-llm",
+              "llm_id": "llm_234sdertfsdsfsdf",
+              "version": 0
+            }
+          },
+          "read": [
+            "test_case_batch_job_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createCampaign": {
+      "hash": "badc646cb41d6db8ec499f93",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an outbound campaign that calls or texts contacts through a sequence of steps.",
+        "notes": "Without `schedule_type` the campaign stays a draft and places no calls.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "Customer satisfaction follow-up",
+              "campaign_type": "one_time",
+              "number_config": {
+                "number_pool": {
+                  "+14155550100": {
+                    "coverage": [
+                      {
+                        "country": "US",
+                        "area_codes": [
+                          "415"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "number_rotation_mode": "round_robin"
+              },
+              "campaign_contact_validation_config": {
+                "internal_dnc": true
+              }
+            }
+          },
+          "read": [
+            "campaign_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/duplicateCampaign": {
+      "hash": "6c36a8892f2cde33a1d2bf6f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Copies a campaign's settings into a new draft.",
+        "notes": "Duplicating is the way to run a stopped or completed campaign again.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb",
+            "mode": "settings_and_uncontacted_contacts"
+          },
+          "read": [
+            "campaign_id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/getCampaign": {
+      "hash": "cb53a3a8329cdbf0ffcf45f1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration and current status of a campaign.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getCampaignContact": {
+      "hash": "50b4899f68fb82f4ec30c175",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one contact's progress through a campaign.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb",
+            "campaign_contact_id": "campaign_contact_5b8e01f3c7a29d64"
+          },
+          "read": [
+            "stage",
+            "next_attempt_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/listCampaignContacts": {
+      "hash": "1ad8a1f4934b7bdaf6cde7a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the contacts enrolled in a campaign and where each stands.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb",
+            "limit": 50
+          },
+          "read": [
+            "total",
+            "items[0].campaign_contact_id"
+          ]
+        }
+      }
+    },
+    "operations/stopCampaignContact": {
+      "hash": "ec0c7a6c6ccfc72faddbd763",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently stops a campaign from reaching one enrolled contact again.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb",
+            "campaign_contact_id": "campaign_contact_5b8e01f3c7a29d64"
+          },
+          "read": [
+            "stage"
+          ]
+        }
+      }
+    },
+    "operations/launchCampaign": {
+      "hash": "34d5429fdd30c7ebd2aeb769",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Launches a draft campaign now or at a scheduled time.",
+        "notes": "Enrollment runs in the background. A draft that is not ready fails with 422, so check it with `validateCampaign` first.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb",
+            "body": {
+              "schedule_type": "scheduled",
+              "schedule_timestamp": 1799769600000
+            }
+          },
+          "read": [
+            "campaign_id"
+          ]
+        }
+      }
+    },
+    "operations/validateCampaign": {
+      "hash": "6ef7c25133a7a9a8ce081777",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists anything that would prevent a draft campaign from launching.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb"
+          },
+          "read": [
+            "problems"
+          ]
+        }
+      }
+    },
+    "operations/purchaseCampaignNumbers": {
+      "hash": "a2d6e2114c6a53d75e6f469d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Buys the phone numbers configured for a campaign and adds them to its pool.",
+        "notes": "Retell skips entries the chosen provider does not sell.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb",
+            "number_provider": "twilio"
+          },
+          "read": [
+            "number_config.number_pool"
+          ]
+        }
+      }
+    },
+    "operations/uploadAndLaunchCampaign": {
+      "hash": "d449761cf2d63f899b6f4ae8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a one-time campaign from a CSV of contacts and launches it.",
+        "notes": "Exactly one column must map to `phone_number`. Unmapped columns, other than `metadata`, become dynamic variables.",
+        "example": {
+          "args": {
+            "file": "name,phone\nElena,+14155550142\n",
+            "campaign": {
+              "name": "Service appointment confirmations",
+              "schedule_type": "now",
+              "column_mapping": [
+                {
+                  "field_name": "first_name",
+                  "external_field_name": "name"
+                },
+                {
+                  "field_name": "phone_number",
+                  "external_field_name": "phone"
+                }
+              ],
+              "number_config": {
+                "number_pool": {
+                  "+14155550100": {
+                    "coverage": [
+                      {
+                        "country": "US",
+                        "area_codes": [
+                          "415"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "number_rotation_mode": "round_robin"
+              },
+              "sequence": {
+                "start_node_id": "confirm",
+                "nodes": {
+                  "confirm": {
+                    "campaign_sequence_node_id": "confirm",
+                    "name": "Confirm appointment",
+                    "node_type": "phone_call",
+                    "attempts": [
+                      {
+                        "delay_ms": 0
+                      }
+                    ],
+                    "outbound_agent": {
+                      "type": "const",
+                      "agent_id": "agent_1ffdb9717444d0e77346838911"
+                    },
+                    "outcomes": [],
+                    "else_outcome": {
+                      "outcome_id": "done",
+                      "name": "Done",
+                      "destination_node_id": "exit",
+                      "transition_condition": {
+                        "type": "prompt",
+                        "prompt": "Else"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "read": [
+            "campaign_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/pauseCampaign": {
+      "hash": "91d29400ae135eff02bf28d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pauses a campaign so it places no new calls.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/resumeCampaign": {
+      "hash": "7e37adcb36496eb363fb4fdb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resumes a paused campaign.",
+        "notes": "If the scheduled launch time passed while paused, the campaign launches immediately.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/stopCampaign": {
+      "hash": "b49148c2c589762d0fb1b5fa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently stops a campaign while letting active calls finish.",
+        "notes": "A stopped campaign cannot be resumed.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/listCampaigns": {
+      "hash": "614292a7f0dfd41cd888a5b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists campaigns in the organization.",
+        "example": {
+          "args": {
+            "search_query": "follow-up",
+            "limit": 20
+          },
+          "read": [
+            "items[0].name",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/updateCampaign": {
+      "hash": "06c4aff75bdaf267f40e0b75",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a campaign's configuration without changing its status.",
+        "notes": "After launch, only the name and some dialing settings can change.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb",
+            "number_config": {
+              "max_concurrency": 5
+            }
+          },
+          "read": [
+            "name",
+            "number_config.max_concurrency"
+          ]
+        }
+      }
+    },
+    "operations/deleteCampaign": {
+      "hash": "c920c6596ab2d7fbf4b5d8e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a campaign that is not active.",
+        "notes": "Stop a launching, scheduled, running, or paused campaign before deleting it.",
+        "example": {
+          "args": {
+            "campaign_id": "campaign_dbcc4412483ebfc348abb"
+          }
+        }
+      }
+    },
+    "operations/createTestCaseDefinition": {
+      "hash": "7524f1d9d0e7386a093a5d84",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Defines a simulated caller and the criteria an agent must meet.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "Refund policy question",
+              "response_engine": {
+                "type": "retell-llm",
+                "llm_id": "llm_234sdertfsdsfsdf"
+              },
+              "user_prompt": "You bought headphones 10 days ago and want to know if you can return them.",
+              "metrics": [
+                "The agent explains the 30-day return policy."
+              ]
+            }
+          },
+          "read": [
+            "test_case_definition_id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteTestCaseDefinition": {
+      "hash": "05c39092ee3d0f84a2750104",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a saved simulation test case.",
+        "example": {
+          "args": {
+            "test_case_definition_id": "test_case_7d21c9a4e8b63051"
+          }
+        }
+      }
+    },
+    "operations/getTestCaseDefinition": {
+      "hash": "8e7ffa98e022edc546341430",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the prompt and criteria of one simulation test case.",
+        "example": {
+          "args": {
+            "test_case_definition_id": "test_case_7d21c9a4e8b63051"
+          },
+          "read": [
+            "user_prompt",
+            "metrics"
+          ]
+        }
+      }
+    },
+    "operations/listTestCaseDefinitions": {
+      "hash": "d96f8fd4e566d4ea9dcaf349",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the simulation test cases for a Retell LLM or conversation flow.",
+        "example": {
+          "args": {
+            "type": "retell-llm",
+            "llm_id": "llm_234sdertfsdsfsdf"
+          },
+          "read": [
+            "items[0].test_case_definition_id",
+            "items[0].name"
+          ]
+        }
+      }
+    },
+    "operations/updateTestCaseDefinition": {
+      "hash": "c2cb61967efaae1acd127618",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the scenario or criteria of a simulation test case.",
+        "example": {
+          "args": {
+            "test_case_definition_id": "test_case_7d21c9a4e8b63051",
+            "metrics": [
+              "The agent explains the 30-day return policy.",
+              "The agent offers to start a return."
+            ]
+          },
+          "read": [
+            "test_case_definition_id",
+            "metrics"
+          ]
+        }
+      }
+    },
+    "operations/getBatchTest": {
+      "hash": "70938d617541fc1da61799be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and pass and fail counts of a batch test.",
+        "example": {
+          "args": {
+            "test_case_batch_job_id": "test_batch_3f90a6c2d17e4b85"
+          },
+          "read": [
+            "status",
+            "pass_count"
+          ]
+        }
+      }
+    },
+    "operations/listBatchTests": {
+      "hash": "7672dfef9db9d3b5719958d5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past and running batch tests for a response engine.",
+        "example": {
+          "args": {
+            "type": "retell-llm",
+            "llm_id": "llm_234sdertfsdsfsdf",
+            "limit": 10
+          },
+          "read": [
+            "items[0].test_case_batch_job_id",
+            "items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/getTestRun": {
+      "hash": "72fa0a4404425b973454f52b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the outcome and transcript of one simulated conversation.",
+        "example": {
+          "args": {
+            "test_case_job_id": "test_case_job_c48b1e7f02a9d356"
+          },
+          "read": [
+            "status",
+            "result_explanation"
+          ]
+        }
+      }
+    },
+    "operations/listTestRuns": {
+      "hash": "d18b393d84256614a513b886",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the individual test runs inside a batch test.",
+        "example": {
+          "args": {
+            "test_case_batch_job_id": "test_batch_3f90a6c2d17e4b85"
+          },
+          "read": [
+            "items[0].test_case_job_id",
+            "items[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createChatAgent": {
+      "hash": "1cc75ecdc32a58cf69482028",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an agent for text chat and SMS conversations.",
+        "example": {
+          "args": {
+            "body": {
+              "agent_name": "Website support chat",
+              "response_engine": {
+                "type": "retell-llm",
+                "llm_id": "llm_234sdertfsdsfsdf"
+              },
+              "auto_close_message": "This chat closed because we didn't hear back. Start a new chat anytime."
+            }
+          },
+          "read": [
+            "agent_id",
+            "is_published"
+          ]
+        }
+      }
+    },
+    "operations/agentPlaygroundCompletion": {
+      "hash": "8ceabd35f0f6c8d108977382",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates an agent's next reply to a sample conversation without saving anything.",
+        "notes": "Send the full history each time, because the caller keeps the conversation state.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "messages": [
+              {
+                "role": "user",
+                "content": "Hi, are you open on Saturdays?"
+              }
+            ]
+          },
+          "read": [
+            "messages[0].content",
+            "call_ended"
+          ]
+        }
+      }
+    },
+    "operations/createChatCompletion": {
+      "hash": "5348c898f35bbe4ac7c795f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a user message in an ongoing chat and returns the agent's reply.",
+        "notes": "Reuse the same `idempotency_key` when retrying so the message is stored once.",
+        "example": {
+          "args": {
+            "chat_id": "chat_16b980523634a6dc504898cda",
+            "content": "Where can I download my invoice?",
+            "idempotency_key": "c0f595c6-bb6a-4f82-bf7f-923f832af7b4"
+          },
+          "read": [
+            "messages[0].role",
+            "messages[0].content"
+          ]
+        }
+      }
+    },
+    "operations/createChat": {
+      "hash": "1d613459c6f3ee6b7fa40e67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opens a chat session with a chat agent for use in your own app.",
+        "example": {
+          "args": {
+            "agent_id": "agent_8c4e2a91f7b35d60a1e94c27d5",
+            "metadata": {
+              "ticket_source": "help-center"
+            }
+          },
+          "read": [
+            "chat_id",
+            "chat_status"
+          ]
+        }
+      }
+    },
+    "operations/createConversationFlowComponent": {
+      "hash": "4ac759735adc23c56f1e4dbb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a reusable component that several conversation flows can share.",
+        "example": {
+          "args": {
+            "body": {
+              "name": "Collect callback details",
+              "start_node_id": "collect_info",
+              "nodes": [
+                {
+                  "id": "collect_info",
+                  "name": "Collect details",
+                  "type": "conversation",
+                  "instruction": {
+                    "type": "prompt",
+                    "text": "Ask the caller for their name and the best time for a callback."
+                  }
+                }
+              ]
+            }
+          },
+          "read": [
+            "conversation_flow_component_id"
+          ]
+        }
+      }
+    },
+    "operations/createConversationFlow": {
+      "hash": "74327cba83956672349e41ba",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a node-based conversation flow to serve as an agent's response engine.",
+        "example": {
+          "args": {
+            "body": {
+              "start_speaker": "agent",
+              "start_node_id": "greet",
+              "global_prompt": "You are a friendly support agent for Acme Bikes.",
+              "nodes": [
+                {
+                  "id": "greet",
+                  "type": "conversation",
+                  "instruction": {
+                    "type": "prompt",
+                    "text": "Greet the caller and answer their question about store hours."
+                  },
+                  "edges": [
+                    {
+                      "id": "edge_done",
+                      "transition_condition": {
+                        "type": "prompt",
+                        "prompt": "The caller has no more questions"
+                      },
+                      "destination_node_id": "end_call"
+                    }
+                  ]
+                },
+                {
+                  "id": "end_call",
+                  "type": "end"
+                }
+              ]
+            }
+          },
+          "read": [
+            "conversation_flow_id",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/createAsset": {
+      "hash": "483c5ea878ef0e467bc77cc5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads an image or an audio clip for use by agents.",
+        "notes": "Files can be up to 10 MB, and audio clips up to 210 seconds.",
+        "example": {
+          "args": {
+            "file": "office-ambience.mp3"
+          },
+          "read": [
+            "asset_id",
+            "url"
+          ]
+        }
+      }
+    },
+    "operations/createKnowledgeBase": {
+      "hash": "e46abf9560f6ad5439e35c81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a knowledge base from documents, web pages, or text.",
+        "notes": "Indexing happens in the background. Attach the ID through `knowledge_base_ids` on a response engine.",
+        "example": {
+          "args": {
+            "knowledge_base_name": "Support FAQ",
+            "knowledge_base_urls": [
+              "https://help.example.com/faq"
+            ],
+            "enable_auto_refresh": true
+          },
+          "read": [
+            "knowledge_base_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createPhoneNumber": {
+      "hash": "95397e3e2f00cc52b17189ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Purchases a phone number from Retell and optionally assigns agents to it.",
+        "example": {
+          "args": {
+            "area_code": 415,
+            "nickname": "Main support line",
+            "inbound_agents": [
+              {
+                "agent_id": "agent_1ffdb9717444d0e77346838911",
+                "weight": 1
+              }
+            ]
+          },
+          "read": [
+            "phone_number",
+            "phone_number_pretty"
+          ]
+        }
+      }
+    },
+    "operations/createRetellLlm": {
+      "hash": "267d987090927c9b22320cd0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a prompt-based response engine that defines what an agent says.",
+        "example": {
+          "args": {
+            "general_prompt": "You are the receptionist for Acme Bikes. Answer questions about hours and repairs.",
+            "begin_message": "Thanks for calling Acme Bikes. How can I help?",
+            "start_speaker": "agent"
+          },
+          "read": [
+            "llm_id",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/createSmsChat": {
+      "hash": "5f7d71cffd8c7f831707184e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an outbound SMS conversation handled by a chat agent.",
+        "example": {
+          "args": {
+            "from_number": "+14155550100",
+            "to_number": "+14155550142",
+            "override_agent_id": "agent_8c4e2a91f7b35d60a1e94c27d5",
+            "honor_internal_dnc": true
+          },
+          "read": [
+            "chat_id",
+            "chat_status"
+          ]
+        }
+      }
+    },
+    "operations/deleteAgent": {
+      "hash": "e945f4d400a8ec603b4ad32d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a voice agent and all of its versions.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911"
+          }
+        }
+      }
+    },
+    "operations/deleteChat": {
+      "hash": "6edeb18c6c53c02f83a8a419",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a finished chat and its messages.",
+        "notes": "End an ongoing chat with `endChat` before deleting it.",
+        "example": {
+          "args": {
+            "chat_id": "chat_16b980523634a6dc504898cda"
+          }
+        }
+      }
+    },
+    "operations/deleteChatAgent": {
+      "hash": "74b07a404ef367b19298df19",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a chat agent and all of its versions.",
+        "example": {
+          "args": {
+            "agent_id": "agent_8c4e2a91f7b35d60a1e94c27d5"
+          }
+        }
+      }
+    },
+    "operations/deleteConversationFlowComponent": {
+      "hash": "3305cb02100cfbf43433efae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a shared conversation flow component.",
+        "notes": "Flows that use the component keep a local copy of it.",
+        "example": {
+          "args": {
+            "conversation_flow_component_id": "conversation_flow_component_6e2d94b1a7c3"
+          }
+        }
+      }
+    },
+    "operations/deleteConversationFlow": {
+      "hash": "33cda2195dcf63de5bc0137c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a conversation flow and every version of it.",
+        "example": {
+          "args": {
+            "conversation_flow_id": "conversation_flow_351476858791"
+          }
+        }
+      }
+    },
+    "operations/deleteKnowledgeBaseSource": {
+      "hash": "d52e3b41a128fa2dead730e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a single source from a knowledge base.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knowledge_base_a456426614174000",
+            "source_id": "kb_source_7c31e09b52d84f16"
+          },
+          "read": [
+            "status",
+            "knowledge_base_sources"
+          ]
+        }
+      }
+    },
+    "operations/deleteKnowledgeBase": {
+      "hash": "e92e872c3eab5a1aad617e56",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a knowledge base and its sources.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knowledge_base_a456426614174000"
+          }
+        }
+      }
+    },
+    "operations/deletePhoneNumber": {
+      "hash": "097ffc300efead7ef8c70217",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a phone number from your Retell organization.",
+        "notes": "Numbers bought from Retell go back to the carrier and may not be available again.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550100"
+          }
+        }
+      }
+    },
+    "operations/deleteRetellLlm": {
+      "hash": "ae07c6b321a252bdb8c9c76c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a Retell LLM response engine and all of its versions.",
+        "notes": "Retell rejects the request while an agent still uses this engine, unless you set `force_delete`.",
+        "example": {
+          "args": {
+            "llm_id": "llm_234sdertfsdsfsdf"
+          }
+        }
+      }
+    },
+    "operations/endChat": {
+      "hash": "8fc1bedf80dd1b2b1b13c743",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Closes an ongoing chat session.",
+        "example": {
+          "args": {
+            "chat_id": "chat_16b980523634a6dc504898cda"
+          }
+        }
+      }
+    },
+    "operations/listAgentVersions": {
+      "hash": "c94d654046f058758f95c4b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the saved versions of a voice or chat agent.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "limit": 10
+          },
+          "read": [
+            "items[0].version",
+            "items[0].is_published"
+          ]
+        }
+      }
+    },
+    "operations/getAgent": {
+      "hash": "bbba6481ec43ad0bd75ccccc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration of a voice agent.",
+        "notes": "`version` accepts a number, `latest`, `latest_published`, or a tag, and defaults to the latest version.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "version": "latest_published"
+          },
+          "read": [
+            "agent_name",
+            "response_engine"
+          ]
+        }
+      }
+    },
+    "operations/getHandbookPresets": {
+      "hash": "66893329cf6cb51232203cf9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns Retell's built-in handbook prompts for common agent behaviors.",
+        "example": {
+          "args": {},
+          "read": [
+            "customer_support",
+            "high_empathy"
+          ]
+        }
+      }
+    },
+    "operations/getChatAgent": {
+      "hash": "4b1526a626feeb0e54f4a4de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the configuration of a chat agent.",
+        "example": {
+          "args": {
+            "agent_id": "agent_8c4e2a91f7b35d60a1e94c27d5"
+          },
+          "read": [
+            "agent_name",
+            "end_chat_after_silence_ms"
+          ]
+        }
+      }
+    },
+    "operations/recordChatMessage": {
+      "hash": "c403dea56ed6889784671e76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a message from the customer or a human agent to an escalated chat.",
+        "notes": "For API chats this only records the message, and your app must deliver it.",
+        "example": {
+          "args": {
+            "chat_id": "chat_16b980523634a6dc504898cda",
+            "body": {
+              "role": "transfer_target",
+              "message": "Hi, this is Sam from support. I can help with that invoice.",
+              "idempotency_key": "helpdesk-msg-48213",
+              "metadata": {
+                "transfer_target_name": "Sam"
+              }
+            }
+          },
+          "read": [
+            "message_id",
+            "created_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/getChat": {
+      "hash": "7d1b1a11312f17d1a183ae09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a chat's status, transcript, and analysis.",
+        "example": {
+          "args": {
+            "chat_id": "chat_16b980523634a6dc504898cda"
+          },
+          "read": [
+            "chat_status",
+            "transcript"
+          ]
+        }
+      }
+    },
+    "operations/getConcurrency": {
+      "hash": "9ec67e633d778e1f9e8683fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports how many concurrent calls are active and the organization's limit.",
+        "example": {
+          "args": {},
+          "read": [
+            "current_concurrency",
+            "concurrency_limit"
+          ]
+        }
+      }
+    },
+    "operations/getApiKeyInfo": {
+      "hash": "919950d2d1cfa3cb52b58cef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the name of the current API key and the organization that owns it.",
+        "example": {
+          "args": {},
+          "read": [
+            "api_key_name",
+            "org_name"
+          ]
+        }
+      }
+    },
+    "operations/getConversationFlowComponent": {
+      "hash": "56d969d59d0d6557089c6ec2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a shared conversation flow component and the flows linked to it.",
+        "example": {
+          "args": {
+            "conversation_flow_component_id": "conversation_flow_component_6e2d94b1a7c3"
+          },
+          "read": [
+            "linked_conversation_flow_ids",
+            "user_modified_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/getConversationFlow": {
+      "hash": "b4766bab49fbad736389c780",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the nodes and settings of a conversation flow.",
+        "example": {
+          "args": {
+            "conversation_flow_id": "conversation_flow_351476858791",
+            "version": 1
+          },
+          "read": [
+            "conversation_flow_id",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/getKnowledgeBase": {
+      "hash": "4b79ef83d1ec377033786430",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a knowledge base's indexing status, sources, and remaining quota.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knowledge_base_a456426614174000"
+          },
+          "read": [
+            "status",
+            "knowledge_base_sources"
+          ]
+        }
+      }
+    },
+    "operations/getMcpTools": {
+      "hash": "5ec37dcfb69032b4b1e33ddd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the tools offered by an MCP server configured on an agent.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "mcp_id": "mcp-orders-1"
+          },
+          "read": [
+            "[0].name",
+            "[0].description"
+          ]
+        }
+      }
+    },
+    "operations/getPhoneNumber": {
+      "hash": "6f884b7ef7ca9abf87513fa4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the settings and assigned agents of one phone number.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550100"
+          },
+          "read": [
+            "nickname",
+            "inbound_agents"
+          ]
+        }
+      }
+    },
+    "operations/getRetellLlm": {
+      "hash": "24e14a48b4ad1d6b25e84e99",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the prompt, tools, and model settings of a Retell LLM.",
+        "example": {
+          "args": {
+            "llm_id": "llm_234sdertfsdsfsdf"
+          },
+          "read": [
+            "version",
+            "is_published"
+          ]
+        }
+      }
+    },
+    "operations/getVoice": {
+      "hash": "6230798b87a230f94247fb1f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the details and audio preview of one voice.",
+        "example": {
+          "args": {
+            "voice_id": "retell-Cimo"
+          },
+          "read": [
+            "voice_name",
+            "preview_audio_url"
+          ]
+        }
+      }
+    },
+    "operations/cloneVoice": {
+      "hash": "f62ad804e2c780b324ae573a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom voice from recordings of a speaker.",
+        "notes": "Use only recordings of a speaker who has agreed to the cloning. OpenAI clones require a `consent_recording`.",
+        "example": {
+          "args": {
+            "files": [
+              "staff-narration-sample.mp3"
+            ],
+            "voice_name": "Acme support voice",
+            "voice_provider": "elevenlabs",
+            "accent": "American"
+          },
+          "read": [
+            "voice_id",
+            "voice_name"
+          ]
+        }
+      }
+    },
+    "operations/addCommunityVoice": {
+      "hash": "53c7f06d118d455c37ab62cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a community voice from a search result to your voice library.",
+        "notes": "Pass the same `voice_provider` used in the search. ElevenLabs voices also need `public_user_id`.",
+        "example": {
+          "args": {
+            "voice_provider": "cartesia",
+            "provider_voice_id": "694f9389-aac1-45b6-b726-9d9369183238",
+            "voice_name": "Calm support agent"
+          },
+          "read": [
+            "voice_id",
+            "provider"
+          ]
+        }
+      }
+    },
+    "operations/searchCommunityVoice": {
+      "hash": "749fd275668f646a5d00bf8a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches the shared voices offered by a voice provider.",
+        "example": {
+          "args": {
+            "search_query": "friendly customer service",
+            "voice_provider": "cartesia"
+          },
+          "read": [
+            "voices[0].name",
+            "voices[0].provider_voice_id"
+          ]
+        }
+      }
+    },
+    "operations/importPhoneNumber": {
+      "hash": "5dda76f7c113a694c879f3b3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Connects a phone number from your own SIP trunk to Retell.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550188",
+            "termination_uri": "acme-support.pstn.twilio.com",
+            "nickname": "Branch office line",
+            "outbound_agents": [
+              {
+                "agent_id": "agent_1ffdb9717444d0e77346838911",
+                "weight": 1
+              }
+            ]
+          },
+          "read": [
+            "phone_number",
+            "phone_number_type"
+          ]
+        }
+      }
+    },
+    "operations/listAgents": {
+      "hash": "a4e0fd70a2ecce9ad1932ca4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists voice and chat agents, with optional channel and name filters.",
+        "example": {
+          "args": {
+            "filter_criteria": {
+              "query": "support"
+            },
+            "limit": 20
+          },
+          "read": [
+            "items[0].agent_id",
+            "items[0].agent_name"
+          ]
+        }
+      }
+    },
+    "operations/listChats": {
+      "hash": "f06ead562231ab36a0e38505",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists chats that match the given filters.",
+        "example": {
+          "args": {
+            "filter_criteria": {
+              "is_escalated": {
+                "type": "boolean",
+                "op": "eq",
+                "value": true
+              }
+            },
+            "limit": 20,
+            "include_total": true
+          },
+          "read": [
+            "total",
+            "items[0].chat_id"
+          ]
+        }
+      }
+    },
+    "operations/listConversationFlowComponents": {
+      "hash": "315e808babef6deb12580cf0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the shared conversation flow components in the organization.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "items[0].conversation_flow_component_id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/listConversationFlows": {
+      "hash": "8aae75769c3e66917664b644",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organization's conversation flows.",
+        "example": {
+          "args": {
+            "limit": 20,
+            "sort_order": "descending"
+          },
+          "read": [
+            "items[0].conversation_flow_id",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/listKnowledgeBases": {
+      "hash": "aefde8140a6d11a8ec84e311",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every knowledge base in the organization.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].knowledge_base_id",
+            "[0].knowledge_base_name"
+          ]
+        }
+      }
+    },
+    "operations/listPhoneNumbers": {
+      "hash": "30b73d83573bce7b4e0cbb30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the phone numbers in the organization.",
+        "example": {
+          "args": {
+            "limit": 50
+          },
+          "read": [
+            "items[0].phone_number",
+            "items[0].nickname"
+          ]
+        }
+      }
+    },
+    "operations/searchPhoneNumbers": {
+      "hash": "8a640281ec3d630af669ea2c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds phone numbers by text or by attributes such as SMS support.",
+        "example": {
+          "args": {
+            "filter_criteria": {
+              "query": "support"
+            },
+            "limit": 10
+          },
+          "read": [
+            "items[0].phone_number",
+            "items[0].nickname"
+          ]
+        }
+      }
+    },
+    "operations/listRetellLlm": {
+      "hash": "c438ebc867af1cc95fa29c09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organization's Retell LLM response engines.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "items[0].llm_id",
+            "items[0].is_published"
+          ]
+        }
+      }
+    },
+    "operations/listVoices": {
+      "hash": "c3d17dec4c5e5c6d753988e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists all voices available to your agents.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].voice_id",
+            "[0].voice_name"
+          ]
+        }
+      }
+    },
+    "operations/createAgentVersion": {
+      "hash": "aa0c76bd46d0a00f0adf7183",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new draft of an agent and its response engine from an existing version.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "base_version": 2
+          },
+          "read": [
+            "version",
+            "base_version"
+          ]
+        }
+      }
+    },
+    "operations/publishAgentVersion": {
+      "hash": "4e21bbd5c01c3c9bc30dce1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Publishes a draft agent version together with its response engine.",
+        "notes": "Published versions are read-only. Numbers pinned to a specific version number keep using that version.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "version": 3,
+            "version_title": "Holiday hours update"
+          }
+        }
+      }
+    },
+    "operations/deleteAgentVersion": {
+      "hash": "296712c5bcb092fa01ae3e9b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one version of an agent.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "version": 1
+          }
+        }
+      }
+    },
+    "operations/getAgentRoot": {
+      "hash": "2c157e6bec93e67906d5f60c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns settings shared by all versions of an agent, such as environment tags.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911"
+          },
+          "read": [
+            "tags",
+            "is_suspended"
+          ]
+        }
+      }
+    },
+    "operations/updateAgentRoot": {
+      "hash": "a5e5a652b120cbb8ed7d01af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Points an agent's environment tags at versions or changes their variables.",
+        "notes": "Tags you leave out are unchanged. Send an earlier ETag in `If-Match` to guard against concurrent edits.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "tags": {
+              "prod": {
+                "version": 3
+              }
+            }
+          },
+          "read": [
+            "tags",
+            "user_modified_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/refreshKnowledgeBase": {
+      "hash": "73d5002cac64442f886fd04f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes the refreshable sources in a knowledge base.",
+        "notes": "Refreshes do not use ingestion quota.",
+        "example": {
+          "args": {
+            "knowledge_base_id": "knowledge_base_a456426614174000"
+          }
+        }
+      }
+    },
+    "operations/rerunCallAnalysis": {
+      "hash": "2f51fcbcbc70a5192e9b96eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs post-call analysis again for a call.",
+        "notes": "Each rerun is billed.",
+        "example": {
+          "args": {
+            "call_id": "call_119c3f8e47135a29e65947eeb34cf12d"
+          },
+          "read": [
+            "call_analysis.call_summary",
+            "call_analysis.call_successful"
+          ]
+        }
+      }
+    },
+    "operations/rerunChatAnalysis": {
+      "hash": "34620d5780e11569d29f1ae7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs post-chat analysis again for a chat.",
+        "example": {
+          "args": {
+            "chat_id": "chat_16b980523634a6dc504898cda"
+          },
+          "read": [
+            "chat_analysis"
+          ]
+        }
+      }
+    },
+    "operations/updateAgent": {
+      "hash": "2e8b88826531adc3eedee8bc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a voice agent's settings, such as its voice, language, or webhook.",
+        "notes": "Edit the prompt with `updateRetellLlm` or `updateConversationFlow`. Published versions need a new draft from `createAgentVersion`.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "webhook_url": "https://support.example.com/webhooks/retell",
+            "enable_backchannel": true
+          },
+          "read": [
+            "version",
+            "webhook_url"
+          ]
+        }
+      }
+    },
+    "operations/repairAgent": {
+      "hash": "4dac1b1a3226fb8041d3d39d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes references to missing resources from an agent draft and replaces unavailable voices.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "version": 3
+          },
+          "read": [
+            "version",
+            "voice_id"
+          ]
+        }
+      }
+    },
+    "operations/updateChatAgent": {
+      "hash": "85fddb3eadbc171922731a08",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a chat agent's settings, such as its idle timeout or webhook.",
+        "example": {
+          "args": {
+            "agent_id": "agent_8c4e2a91f7b35d60a1e94c27d5",
+            "end_chat_after_silence_ms": 900000,
+            "webhook_events": [
+              "chat_ended",
+              "chat_analyzed"
+            ]
+          },
+          "read": [
+            "version",
+            "end_chat_after_silence_ms"
+          ]
+        }
+      }
+    },
+    "operations/updateChatMetadata": {
+      "hash": "d250e4a0dc7bf5e11cac3dc8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the metadata or data storage setting of a chat.",
+        "example": {
+          "args": {
+            "chat_id": "chat_16b980523634a6dc504898cda",
+            "metadata": {
+              "ticket_id": "SUP-4821",
+              "resolved": true
+            }
+          },
+          "read": [
+            "chat_id",
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/updateConversationFlowComponent": {
+      "hash": "a5011749ad83f0c3550737c1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits a shared conversation flow component.",
+        "notes": "Changes apply immediately to every flow using the component, including published versions.",
+        "example": {
+          "args": {
+            "conversation_flow_component_id": "conversation_flow_component_6e2d94b1a7c3",
+            "name": "Collect callback details (US)"
+          },
+          "read": [
+            "linked_conversation_flow_ids",
+            "user_modified_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/updateConversationFlow": {
+      "hash": "0ced6851df5a75b150eba922",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the nodes, prompt, tools, or knowledge bases of a conversation flow draft.",
+        "example": {
+          "args": {
+            "conversation_flow_id": "conversation_flow_351476858791",
+            "global_prompt": "You are a patient support agent for Acme Bikes. Keep answers brief."
+          },
+          "read": [
+            "version",
+            "last_modification_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/updatePhoneNumber": {
+      "hash": "7abbc124ad1e2af7d7c60005",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a phone number's settings and the agents that handle its calls and texts.",
+        "notes": "Weights in each agent list must add up to 1.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550100",
+            "outbound_agents": [
+              {
+                "agent_id": "agent_1ffdb9717444d0e77346838911",
+                "weight": 1
+              }
+            ]
+          },
+          "read": [
+            "phone_number",
+            "outbound_agents"
+          ]
+        }
+      }
+    },
+    "operations/updateRetellLlm": {
+      "hash": "d685c08afc8457be86fa295a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the prompt, tools, knowledge, or model of a Retell LLM draft.",
+        "notes": "Lists such as `general_tools` replace the stored list, so send every item you want to keep.",
+        "example": {
+          "args": {
+            "llm_id": "llm_234sdertfsdsfsdf",
+            "begin_message": "Hello, you've reached Acme Bikes support. What can I do for you?"
+          },
+          "read": [
+            "version",
+            "last_modification_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/createPhoneCall": {
+      "hash": "2e941dbe7ff7d306de8de3db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Places an outbound phone call handled by a voice agent.",
+        "notes": "The call uses the number's outbound agent unless you set `override_agent_id`.",
+        "example": {
+          "args": {
+            "from_number": "+14155550100",
+            "to_number": "+14155550142",
+            "retell_llm_dynamic_variables": {
+              "customer_name": "Elena",
+              "ticket_id": "SUP-4821"
+            },
+            "idempotency_key": "7b1e4d2a-93c6-4f08-a5d1-2c8e6f0b9a34"
+          },
+          "read": [
+            "call_id",
+            "call_status"
+          ]
+        }
+      }
+    },
+    "operations/createWebCall": {
+      "hash": "54f1d7e3b8ec154b2d960002",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a web call and returns the details a browser needs to join it.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "metadata": {
+              "page": "order-help"
+            }
+          },
+          "read": [
+            "call_id",
+            "access_token"
+          ]
+        }
+      }
+    },
+    "operations/deleteCall": {
+      "hash": "04229e8d30c1cc1327177360",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a finished call with its transcript and recording.",
+        "notes": "Stop an ongoing call with `stopCall` first.",
+        "example": {
+          "args": {
+            "call_id": "call_119c3f8e47135a29e65947eeb34cf12d"
+          }
+        }
+      }
+    },
+    "operations/getCall": {
+      "hash": "b7ef6a1f73d95c0563a21e32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a call's details, including its transcript, recording, and analysis.",
+        "example": {
+          "args": {
+            "call_id": "call_119c3f8e47135a29e65947eeb34cf12d"
+          },
+          "read": [
+            "call_status",
+            "call_analysis.call_summary"
+          ]
+        }
+      }
+    },
+    "operations/listenLiveCall": {
+      "hash": "60486738f360b1f38ea17e09",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues listen-only credentials for monitoring the audio of an ongoing call.",
+        "example": {
+          "args": {
+            "call_id": "call_119c3f8e47135a29e65947eeb34cf12d"
+          },
+          "read": [
+            "participant_id",
+            "expires_at"
+          ]
+        }
+      }
+    },
+    "operations/takeOverLiveCall": {
+      "hash": "172986ed2de78ab70920f48c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Hands an ongoing call from the AI agent to a person who is listening in.",
+        "notes": "Get `participant_id` from `listenLiveCall`.",
+        "example": {
+          "args": {
+            "call_id": "call_119c3f8e47135a29e65947eeb34cf12d",
+            "participant_id": "listener_a1b2c3d4e5f6g7h8i9j0"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/listCalls": {
+      "hash": "87dcab1558f877203097c63f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists calls that match the given filters.",
+        "example": {
+          "args": {
+            "filter_criteria": {
+              "direction": {
+                "type": "enum",
+                "op": "in",
+                "value": [
+                  "inbound"
+                ]
+              }
+            },
+            "limit": 25,
+            "sort_order": "descending"
+          },
+          "read": [
+            "items[0].call_id",
+            "pagination_key"
+          ]
+        }
+      }
+    },
+    "operations/listExportRequests": {
+      "hash": "e6d5452648843df109dcbee5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists data export requests and their download status.",
+        "example": {
+          "args": {
+            "limit": 10
+          },
+          "read": [
+            "items[0].status",
+            "items[0].url"
+          ]
+        }
+      }
+    },
+    "operations/registerPhoneCall": {
+      "hash": "dcc28e987c7d9747eb1a1ae7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers a call that your own telephony system will connect to Retell.",
+        "notes": "Use `createPhoneCall` for numbers bought or imported in Retell.",
+        "example": {
+          "args": {
+            "agent_id": "agent_1ffdb9717444d0e77346838911",
+            "from_number": "+14155550142",
+            "to_number": "+14155550188",
+            "direction": "inbound"
+          },
+          "read": [
+            "call_id",
+            "call_status"
+          ]
+        }
+      }
+    },
+    "operations/updateCallMetadata": {
+      "hash": "5118468c6a24047231dbf390",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the metadata or data storage setting stored with a call.",
+        "example": {
+          "args": {
+            "call_id": "call_119c3f8e47135a29e65947eeb34cf12d",
+            "metadata": {
+              "crm_record": "case-20931"
+            }
+          },
+          "read": [
+            "call_id",
+            "metadata"
+          ]
+        }
+      }
+    },
+    "operations/updateLiveCall": {
+      "hash": "a12a4020c846f167b8bc57ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Gives an ongoing call new context or overrides its variables and metadata.",
+        "example": {
+          "args": {
+            "call_id": "call_119c3f8e47135a29e65947eeb34cf12d",
+            "call_control": {
+              "additional_context": "The customer's replacement part has shipped and arrives Friday.",
+              "trigger_response": true
+            }
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/stopCall": {
+      "hash": "755e2acaab6deeb582d0c315",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends a call that is in progress.",
+        "example": {
+          "args": {
+            "call_id": "call_119c3f8e47135a29e65947eeb34cf12d"
+          }
+        }
+      }
+    },
+    "operations/createContact": {
+      "hash": "d2139f84e7388bce05e2a98b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a contact identified by phone number.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550142",
+            "first_name": "Elena",
+            "last_name": "Morales"
+          },
+          "read": [
+            "contact_id",
+            "phone_number"
+          ]
+        }
+      }
+    },
+    "operations/uploadContactImportFile": {
+      "hash": "6c80a0e9133904af85be4efb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a CSV of contacts for a later import.",
+        "example": {
+          "args": {
+            "file": "First Name,Phone\nElena,+14155550142\n"
+          },
+          "read": [
+            "upload_id",
+            "file_name"
+          ]
+        }
+      }
+    },
+    "operations/createContactImport": {
+      "hash": "08a162597a053cd873226ec8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports contacts from an uploaded CSV, updating existing contacts with the same phone number.",
+        "notes": "The import runs in the background and ignores unmapped columns.",
+        "example": {
+          "args": {
+            "upload_id": "upload_26f1cbdf5713",
+            "column_mapping": [
+              {
+                "field_name": "first_name",
+                "external_field_name": "First Name"
+              },
+              {
+                "field_name": "phone_number",
+                "external_field_name": "Phone"
+              }
+            ],
+            "default_country": "US"
+          },
+          "read": [
+            "status",
+            "start_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/getContact": {
+      "hash": "4a201e05fae120e4a0a79a5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one contact by ID.",
+        "example": {
+          "args": {
+            "contact_id": "contact_9a4f27c1e86b3d05"
+          },
+          "read": [
+            "first_name",
+            "do_not_call"
+          ]
+        }
+      }
+    },
+    "operations/getContactByPhone": {
+      "hash": "e988423b04f02a649f974a3a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds the contact with a given phone number.",
+        "example": {
+          "args": {
+            "phone_number": "+14155550142"
+          },
+          "read": [
+            "contact_id",
+            "first_name"
+          ]
+        }
+      }
+    },
+    "operations/updateContact": {
+      "hash": "96dd159d9ad008eb882d5300",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a contact's details, tags, or do-not-call preference.",
+        "example": {
+          "args": {
+            "contact_id": "contact_9a4f27c1e86b3d05",
+            "do_not_call": true
+          },
+          "read": [
+            "contact_id",
+            "do_not_call"
+          ]
+        }
+      }
+    },
+    "operations/deleteContact": {
+      "hash": "6454a0a08a7e57ed5ae638ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a contact.",
+        "notes": "Contacts linked to a CRM with active two-way sync cannot be deleted until you unlink that CRM.",
+        "example": {
+          "args": {
+            "contact_id": "contact_9a4f27c1e86b3d05"
+          }
+        }
+      }
+    },
+    "operations/listContacts": {
+      "hash": "40cc170c2d92c37764b5157d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists or searches the organization's contacts.",
+        "example": {
+          "args": {
+            "search_query": "Morales",
+            "limit": 20
+          },
+          "read": [
+            "total",
+            "items[0].contact_id"
+          ]
+        }
+      }
+    },
+    "operations/listContactConversations": {
+      "hash": "48b8b2159003f0f0d87447b8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a contact's calls and chats in one timeline, newest first.",
+        "example": {
+          "args": {
+            "contact_id": "contact_9a4f27c1e86b3d05",
+            "limit": 10
+          },
+          "read": [
+            "items[0].type",
+            "items[0].summary"
+          ]
+        }
+      }
+    },
+    "operations/createApp": {
+      "hash": "89fced4e31fac7a0a29ce451",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Connects an external system, such as a CRM or calendar, to Retell.",
+        "notes": "Take `provider` from `listAppTemplates`. Providers that require redirect-based OAuth must omit `auth_config`.",
+        "example": {
+          "args": {
+            "type": "crm",
+            "provider": "hubspot",
+            "name": "Support CRM",
+            "auth_config": {
+              "type": "api_key",
+              "api_key": "example-api-token"
+            }
+          },
+          "read": [
+            "app_id",
+            "connection_status"
+          ]
+        }
+      }
+    },
+    "operations/getApp": {
+      "hash": "ac24b5f685f694cc08e650a6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an integration connection and its status.",
+        "example": {
+          "args": {
+            "app_id": "app_4d7b20e9c1f65a83"
+          },
+          "read": [
+            "name",
+            "connection_status"
+          ]
+        }
+      }
+    },
+    "operations/updateApp": {
+      "hash": "5c10c61417954f011b6204da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name, credentials, or settings of an integration connection.",
+        "example": {
+          "args": {
+            "app_id": "app_4d7b20e9c1f65a83",
+            "name": "Customer success CRM"
+          },
+          "read": [
+            "app_id",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteApp": {
+      "hash": "396c3ca47dcf276ad80c9b54",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an integration connection.",
+        "notes": "Check `listAppUsages` first, because deletion fails while other resources reference the connection.",
+        "example": {
+          "args": {
+            "app_id": "app_4d7b20e9c1f65a83"
+          }
+        }
+      }
+    },
+    "operations/listApps": {
+      "hash": "4751f7d8f05a743a2c16e539",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the integration connections in the organization.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "items[0].app_id",
+            "items[0].provider"
+          ]
+        }
+      }
+    },
+    "operations/listAppUsages": {
+      "hash": "fca3941cc9c3e330599511cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the agents, knowledge bases, and alert rules that use an integration connection.",
+        "example": {
+          "args": {
+            "app_id": "app_4d7b20e9c1f65a83"
+          },
+          "read": [
+            "items[0].type",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/testAppAuth": {
+      "hash": "0433098a6432a892d49a2c66",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies that an integration connection's stored credentials work.",
+        "example": {
+          "args": {
+            "app_id": "app_4d7b20e9c1f65a83"
+          },
+          "read": [
+            "success"
+          ]
+        }
+      }
+    },
+    "operations/listAppTemplates": {
+      "hash": "6ed768ff70dfece8c8f52b01",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the integrations Retell supports and the tools each one offers.",
+        "example": {
+          "args": {
+            "limit": 20
+          },
+          "read": [
+            "items[0].provider",
+            "items[0].tools"
+          ]
+        }
+      }
+    },
+    "operations/getAppToolSchema": {
+      "hash": "a2961134cc646055f7723cde",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Builds the parameter setup for an integration tool one round at a time.",
+        "notes": "Use a tool `name` from `listAppTemplates`. Fill in each returned `input_schema`, append it to `parameters`, and repeat until `complete` is true.",
+        "example": {
+          "args": {
+            "app_id": "app_4d7b20e9c1f65a83",
+            "app_tool_template_name": "search_contact",
+            "parameters": []
+          },
+          "read": [
+            "complete",
+            "input_schema"
+          ]
+        }
+      }
+    },
+    "operations/getCrmConfig": {
+      "hash": "5db5416896529befc12511f9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the linked CRM, custom contact fields, and analysis write-back mappings.",
+        "example": {
+          "args": {},
+          "read": [
+            "app_id",
+            "custom_fields"
+          ]
+        }
+      }
+    },
+    "operations/updateCrmConfig": {
+      "hash": "2655dfc52bd8e2fe82b1d02a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the linked CRM, custom contact fields, or contact write-back settings.",
+        "notes": "Each field you send replaces its stored value in full.",
+        "example": {
+          "args": {
+            "contact_memory_update_prompt": "Remember the customer's open support issues and preferred contact hours."
+          },
+          "read": [
+            "contact_memory_update_prompt",
+            "org_id"
+          ]
+        }
+      }
+    },
+    "operations/runSyncJob": {
+      "hash": "5a6206bbbcd0bb4c594e0cd6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a contact sync with the linked CRM now.",
+        "example": {
+          "args": {},
+          "read": [
+            "status",
+            "start_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/getSyncJobStatus": {
+      "hash": "ba1f95d910fa8236ea8e5405",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress of the CRM contact sync.",
+        "example": {
+          "args": {},
+          "read": [
+            "status",
+            "succeeded"
+          ]
+        }
+      }
+    },
+    "operations/backfillContactAnalysisData": {
+      "hash": "a76de27f17ff6e035413f330",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Recomputes contact fields or memory from past calls and SMS chats.",
+        "notes": "Fields other than `contact_memory` need a configured analysis data mapping.",
+        "example": {
+          "args": {
+            "backfill_attributes": [
+              "contact_memory"
+            ]
+          },
+          "read": [
+            "status",
+            "start_timestamp"
+          ]
+        }
+      }
+    },
+    "operations/getBackfillContactJobStatus": {
+      "hash": "83651d6762d607b4891bd9f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the progress of the contact backfill job.",
+        "example": {
+          "args": {},
+          "read": [
+            "status",
+            "failed"
+          ]
+        }
+      }
+    },
+    "operations/getCrmSchema": {
+      "hash": "23003c5865a8f171e0eac9e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the contact fields available in the connected CRM.",
+        "example": {
+          "args": {
+            "app_id": "app_4d7b20e9c1f65a83"
+          },
+          "read": [
+            "provider",
+            "fields[0].name"
+          ]
+        }
+      }
+    }
+  }
+}

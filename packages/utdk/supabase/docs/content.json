@@ -1,0 +1,1761 @@
+{
+  "schemaVersion": 1,
+  "provider": "supabase",
+  "units": {
+    "overview": {
+      "hash": "81751b2deb927a1ce955809e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Supabase Management API administers the organizations and projects in your Supabase account, including their databases, branches, backups, auth settings, and Edge Functions.",
+        "audience": "Platform engineers and SaaS builders who provision Supabase projects or automate database and deployment workflows.",
+        "capabilities": [
+          "Create, pause, restore, and delete projects",
+          "Run SQL and apply database migrations",
+          "Create preview branches for a database",
+          "Inspect backups and restore a database",
+          "Configure Auth, signing keys, SSO, and the Data API",
+          "Deploy Edge Functions and manage their secrets"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "fd1f5eb3f7a973d43c1a6aa3",
+      "refs": "5c41a2d9b2bc526fbd23b822",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Generate a personal access token on the **Access Tokens** page of your Supabase account and connect it as this provider's credential.",
+        "call": {
+          "operation": "getProfile",
+          "args": {},
+          "description": "Fetches the Supabase user behind the token.",
+          "read": [
+            "username",
+            "primary_email"
+          ]
+        },
+        "result": "This prints the username and primary email address of the account that owns the token."
+      }
+    },
+    "authentication": {
+      "hash": "a7dad328dec4a3e0e586a6ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Management API accepts a personal access token or an OAuth 2.0 access token as a bearer token. Project API keys such as the anon key do not work here.",
+        "setup": [
+          "Sign in to the Supabase dashboard and open **Account > Access Tokens**.",
+          "Generate a new token, name it, and choose an expiration.",
+          "Copy the token and store it as this provider's credential.",
+          "For integrations used by other Supabase customers, register an OAuth app in your organization settings."
+        ],
+        "scopes": [
+          {
+            "name": "projects:read",
+            "description": "Read project details with an OAuth app."
+          },
+          {
+            "name": "projects:write",
+            "description": "Create and modify projects with an OAuth app."
+          },
+          {
+            "name": "database:read",
+            "description": "Read database information with an OAuth app."
+          },
+          {
+            "name": "edge_functions:write",
+            "description": "Deploy and change Edge Functions with an OAuth app."
+          }
+        ],
+        "docsUrl": "https://supabase.com/docs/reference/api/introduction"
+      }
+    },
+    "guides": {
+      "hash": "366b010510dac0ec283f9d16",
+      "refs": "1e5abfe31d555b2b1a359bdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "check-project-health",
+            "title": "Check a project's health",
+            "summary": "Find a project and confirm that its core services are up.",
+            "steps": [
+              {
+                "title": "Find a project",
+                "body": "List the projects your token can access.",
+                "call": {
+                  "operation": "listAllProjects",
+                  "as": "projects",
+                  "args": {}
+                },
+                "show": [
+                  "projects[0].name"
+                ]
+              },
+              {
+                "title": "Check services",
+                "body": "Ask for the health of the auth, database, and storage services.",
+                "call": {
+                  "operation": "getServicesHealth",
+                  "as": "health",
+                  "args": {
+                    "services": [
+                      "auth",
+                      "db",
+                      "storage"
+                    ]
+                  },
+                  "bind": {
+                    "ref": "projects[0].ref"
+                  }
+                },
+                "show": [
+                  "health[0].name",
+                  "health[0].healthy"
+                ]
+              },
+              {
+                "title": "Confirm writes are allowed",
+                "body": "Supabase switches a database to read-only mode when disk usage is high.",
+                "call": {
+                  "operation": "getReadonlyModeStatus",
+                  "as": "mode",
+                  "args": {},
+                  "bind": {
+                    "ref": "projects[0].ref"
+                  }
+                },
+                "show": [
+                  "mode.enabled"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "safe-migration",
+            "title": "Apply a migration with a restore point",
+            "summary": "Mark the current database state, apply a schema change, and regenerate client types.",
+            "inputs": {
+              "projectRef": "qwhzkdmtnbvlasprceyi"
+            },
+            "steps": [
+              {
+                "title": "Confirm the project",
+                "body": "Load the project to make sure it is the one you intend to change.",
+                "call": {
+                  "operation": "getProject",
+                  "as": "project",
+                  "args": {},
+                  "bind": {
+                    "ref": "projectRef"
+                  }
+                },
+                "show": [
+                  "project.name"
+                ]
+              },
+              {
+                "title": "Create a restore point",
+                "body": "Where restore points are available, this marks the state you can return to with `undo`.",
+                "call": {
+                  "operation": "createRestorePoint",
+                  "as": "point",
+                  "args": {
+                    "name": "before_add_orders"
+                  },
+                  "bind": {
+                    "ref": "project.ref"
+                  }
+                },
+                "show": [
+                  "point.status"
+                ]
+              },
+              {
+                "title": "Apply the migration",
+                "body": "Supabase records the migration in the history table.",
+                "call": {
+                  "operation": "applyAMigration",
+                  "as": "applied",
+                  "args": {
+                    "name": "create_orders",
+                    "query": "create table public.orders (id bigint generated always as identity primary key, total numeric not null);",
+                    "rollback": "drop table public.orders;"
+                  },
+                  "bind": {
+                    "ref": "project.ref"
+                  }
+                }
+              },
+              {
+                "title": "Regenerate types",
+                "body": "Refresh the TypeScript definitions used by supabase-js.",
+                "call": {
+                  "operation": "generateTypescriptTypes",
+                  "as": "defs",
+                  "args": {
+                    "included_schemas": "public"
+                  },
+                  "bind": {
+                    "ref": "project.ref"
+                  }
+                },
+                "show": [
+                  "defs.types"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "preview-branch",
+            "title": "Work in a database branch",
+            "summary": "Create a branch for a feature and inspect its connection settings.",
+            "inputs": {
+              "projectRef": "qwhzkdmtnbvlasprceyi"
+            },
+            "steps": [
+              {
+                "title": "Create the branch",
+                "body": "Give the branch a name that matches the feature.",
+                "call": {
+                  "operation": "createABranch",
+                  "as": "branch",
+                  "args": {
+                    "branch_name": "feature-checkout"
+                  },
+                  "bind": {
+                    "ref": "projectRef"
+                  }
+                },
+                "show": [
+                  "branch.project_ref"
+                ]
+              },
+              {
+                "title": "Read its configuration",
+                "body": "Use the branch's own project ref for database work inside the branch.",
+                "call": {
+                  "operation": "getABranchConfig",
+                  "as": "config",
+                  "args": {},
+                  "bind": {
+                    "branch_id_or_ref": "branch.project_ref"
+                  }
+                },
+                "show": [
+                  "config.status",
+                  "config.postgres_version"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "166e5f235e5d238d4a23f9f7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Most Management API lists return every item at once. `listAllSnippets` pages with `limit` and a `cursor`.",
+        "errors": "Errors include an HTTP status and a `message`. A 401 means an invalid or expired token, and a 403 means the token or role lacks permission.",
+        "rateLimits": "Supabase allows 120 requests per minute per user or OAuth app, counted per project or organization. Responses include `X-RateLimit-Remaining` and `X-RateLimit-Reset`. Wait before retrying after a 429.",
+        "webhooks": "The Management API has no general webhook system. `createABranch` accepts a `notify_url` for branch status, and other changes can be followed by polling `getProject`."
+      }
+    },
+    "groups": {
+      "hash": "26ee46854ce6dec986515271",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "organizations",
+            "title": "Organizations",
+            "summary": "Manage organizations and view your profile.",
+            "operations": [
+              "listAllOrganizations",
+              "createAnOrganization",
+              "listOrganizationMembers",
+              "getAnOrganization",
+              "getProfile"
+            ]
+          },
+          {
+            "id": "database",
+            "title": "Database",
+            "summary": "Run queries, inspect metadata, and manage read-only mode.",
+            "operations": [
+              "generateTypescriptTypes",
+              "getReadonlyModeStatus",
+              "disableReadonlyModeTemporarily",
+              "runAQuery",
+              "readOnlyQuery",
+              "getDatabaseMetadata"
+            ]
+          },
+          {
+            "id": "migrations",
+            "title": "Migrations",
+            "summary": "Apply and track database migrations.",
+            "operations": [
+              "listMigrationHistory",
+              "applyAMigration",
+              "upsertAMigration",
+              "rollbackMigrations",
+              "getAMigration",
+              "patchAMigration"
+            ]
+          },
+          {
+            "id": "branches",
+            "title": "Branches",
+            "summary": "Create and manage database branches.",
+            "operations": [
+              "getABranchConfig",
+              "updateABranchConfig",
+              "deleteABranch",
+              "listAllBranches",
+              "createABranch",
+              "disablePreviewBranching",
+              "getABranch"
+            ]
+          },
+          {
+            "id": "backups",
+            "title": "Backups",
+            "summary": "Manage backups and restore points.",
+            "operations": [
+              "listAllBackups",
+              "restorePitrBackup",
+              "getRestorePoint",
+              "createRestorePoint",
+              "restorePhysicalBackup",
+              "getBackupSchedule",
+              "updateBackupSchedule",
+              "undo"
+            ]
+          },
+          {
+            "id": "auth-configuration",
+            "title": "Auth configuration",
+            "summary": "Configure Auth, SSO, third-party auth, and signing keys.",
+            "operations": [
+              "getLegacySigningKey",
+              "createLegacySigningKey",
+              "getProjectSigningKeys",
+              "createProjectSigningKey",
+              "getProjectSigningKey",
+              "updateProjectSigningKey",
+              "removeProjectSigningKey",
+              "getAuthServiceConfig",
+              "updateAuthServiceConfig",
+              "listProjectTpaIntegrations",
+              "createProjectTpaIntegration",
+              "getProjectTpaIntegration",
+              "deleteProjectTpaIntegration",
+              "listAllSsoProvider",
+              "createASsoProvider",
+              "getASsoProvider",
+              "updateASsoProvider",
+              "deleteASsoProvider"
+            ]
+          },
+          {
+            "id": "data-api",
+            "title": "Data API",
+            "summary": "Configure the PostgREST Data API.",
+            "operations": [
+              "getPostgrestServiceConfig",
+              "updatePostgrestServiceConfig"
+            ]
+          },
+          {
+            "id": "edge-functions",
+            "title": "Edge Functions",
+            "summary": "Deploy functions and manage their secrets.",
+            "operations": [
+              "listAllSecrets",
+              "bulkCreateSecrets",
+              "bulkDeleteSecrets",
+              "listAllFunctions",
+              "bulkUpdateFunctions",
+              "deleteAllFunctions",
+              "deployAFunction",
+              "getAFunction",
+              "updateAFunction",
+              "deleteAFunction",
+              "getAFunctionBody"
+            ]
+          },
+          {
+            "id": "storage-and-snippets",
+            "title": "Storage and snippets",
+            "summary": "Browse storage buckets and saved SQL snippets.",
+            "operations": [
+              "listAllSnippets",
+              "getASnippet",
+              "listAllBuckets"
+            ]
+          },
+          {
+            "id": "projects",
+            "title": "Projects",
+            "summary": "Create and operate Supabase projects.",
+            "operations": [
+              "listAllProjects",
+              "createAProject",
+              "getAvailableRegions",
+              "getProject",
+              "updateAProject",
+              "deleteAProject",
+              "getServicesHealth",
+              "pauseAProject",
+              "restartAProject",
+              "listAvailableRestoreVersions",
+              "restoreAProject",
+              "cancelAProjectRestoration"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/getABranchConfig": {
+      "hash": "0ffb2b0559c303596a192cda",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the connection settings and status of a database branch.",
+        "example": {
+          "args": {
+            "branch_id_or_ref": "hxqplmzwvkdncjrtaeub"
+          },
+          "read": [
+            "status",
+            "postgres_version"
+          ]
+        }
+      }
+    },
+    "operations/updateABranchConfig": {
+      "hash": "3ab96d44ee66d40e6f7867e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates the name and settings of a database branch.",
+        "example": {
+          "args": {
+            "branch_id_or_ref": "hxqplmzwvkdncjrtaeub",
+            "persistent": true
+          },
+          "read": [
+            "name",
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/deleteABranch": {
+      "hash": "ade0a3087a567d11a6b25181",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a database branch.",
+        "notes": "Pass `force` as `false` for a one-hour grace period where soft deletion is enabled.",
+        "example": {
+          "args": {
+            "branch_id_or_ref": "hxqplmzwvkdncjrtaeub"
+          },
+          "read": [
+            "message"
+          ]
+        }
+      }
+    },
+    "operations/listAllProjects": {
+      "hash": "98d38351e63e2ceb9fdd9325",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists every project the token can access.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].ref",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAProject": {
+      "hash": "b4b7a95829efeb3f880a54c7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Provisions a new project in an organization.",
+        "notes": "Provisioning continues after the call returns.",
+        "example": {
+          "args": {
+            "name": "storefront-staging",
+            "organization_slug": "tzkqwmhxplnbvdreajcu",
+            "db_pass": "example-db-password-not-real",
+            "region_selection": {
+              "type": "specific",
+              "code": "us-east-1"
+            }
+          },
+          "read": [
+            "ref",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getAvailableRegions": {
+      "hash": "3d72240f0f82b1dde8ab4abc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the regions available for a new project in an organization.",
+        "notes": "This endpoint is experimental.",
+        "example": {
+          "args": {
+            "organization_slug": "tzkqwmhxplnbvdreajcu",
+            "continent": "EU"
+          },
+          "read": [
+            "recommendations.specific"
+          ]
+        }
+      }
+    },
+    "operations/listAllOrganizations": {
+      "hash": "8c2ea211c17279da6639373e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the organizations you belong to.",
+        "example": {
+          "args": {},
+          "read": [
+            "[0].slug",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/createAnOrganization": {
+      "hash": "0bcb25efce80cc3992632db6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a new Supabase organization.",
+        "example": {
+          "args": {
+            "name": "Acme Platform"
+          },
+          "read": [
+            "slug"
+          ]
+        }
+      }
+    },
+    "operations/listAllSnippets": {
+      "hash": "a3ff2052517c3ee29541da32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists your saved SQL snippets.",
+        "example": {
+          "args": {
+            "limit": "20",
+            "sort_by": "inserted_at",
+            "sort_order": "desc"
+          },
+          "read": [
+            "data[0].name",
+            "cursor"
+          ]
+        }
+      }
+    },
+    "operations/getASnippet": {
+      "hash": "215745025461ce90d0fde457",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one saved SQL snippet.",
+        "example": {
+          "args": {
+            "id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93"
+          },
+          "read": [
+            "name",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/getProfile": {
+      "hash": "79e1018918dfcbd0535d8e17",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the profile of the signed-in user.",
+        "example": {
+          "args": {},
+          "read": [
+            "username",
+            "primary_email"
+          ]
+        }
+      }
+    },
+    "operations/listAllBranches": {
+      "hash": "81858827d47593e0a20bc16e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the database branches of a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "[0].name",
+            "[0].project_ref"
+          ]
+        }
+      }
+    },
+    "operations/createABranch": {
+      "hash": "117113b3f416403e68e16230",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a database branch from a project.",
+        "notes": "Branches can incur compute charges.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "branch_name": "feature-checkout",
+            "git_branch": "feat/checkout"
+          },
+          "read": [
+            "project_ref",
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/disablePreviewBranching": {
+      "hash": "2992ced8e9f80356b3067d0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns off preview branching for a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/getABranch": {
+      "hash": "0f4ea5224d88bc306e7bc03c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds a project's database branch by name.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "name": "feature-checkout"
+          },
+          "read": [
+            "id",
+            "project_ref"
+          ]
+        }
+      }
+    },
+    "operations/getPostgrestServiceConfig": {
+      "hash": "f28f9ea3c866060f0d516d9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Data API configuration for a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "db_schema",
+            "max_rows"
+          ]
+        }
+      }
+    },
+    "operations/updatePostgrestServiceConfig": {
+      "hash": "3aa7d1367e4a068745c0721d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes exposed schemas and limits for the Data API.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "db_schema": "public,graphql_public",
+            "max_rows": 500
+          },
+          "read": [
+            "db_schema",
+            "max_rows"
+          ]
+        }
+      }
+    },
+    "operations/getProject": {
+      "hash": "27906e43c52ecbab3157ea79",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details and status for one project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "name",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateAProject": {
+      "hash": "dfc1090f62c17517a0f7c63b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Renames a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "name": "storefront-production"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/deleteAProject": {
+      "hash": "9ff3d58e6d0dd91c18df7a71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Permanently deletes a project and its data.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "ref"
+          ]
+        }
+      }
+    },
+    "operations/listAllSecrets": {
+      "hash": "70cf8ec39fcad72a9cd24cd4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the secrets available to a project's Edge Functions.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "[0].name",
+            "[0].updated_at"
+          ]
+        }
+      }
+    },
+    "operations/bulkCreateSecrets": {
+      "hash": "1637b12dcccb9126056f3688",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or replaces Edge Function secrets.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "body": [
+              {
+                "name": "APP_BASE_URL",
+                "value": "https://app.example.com"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "operations/bulkDeleteSecrets": {
+      "hash": "0490309e4f62f097e6094c5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes Edge Function secrets by name.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "body": [
+              "APP_BASE_URL"
+            ]
+          }
+        }
+      }
+    },
+    "operations/generateTypescriptTypes": {
+      "hash": "268725670ae1281e4542e8ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates TypeScript types for a project's schema.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "included_schemas": "public"
+          },
+          "read": [
+            "types"
+          ]
+        }
+      }
+    },
+    "operations/getReadonlyModeStatus": {
+      "hash": "20fbfc4cf1b0d77346ae082d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports whether the database is in read-only mode.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "enabled",
+            "override_active_until"
+          ]
+        }
+      }
+    },
+    "operations/disableReadonlyModeTemporarily": {
+      "hash": "fe508319a6649cfb72b0230e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lifts read-only mode on the database for 15 minutes.",
+        "notes": "Use the window to free disk space.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/getServicesHealth": {
+      "hash": "dcb0481aa51f2fe4a854e121",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks the health of selected project services.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "services": [
+              "auth",
+              "db",
+              "rest"
+            ]
+          },
+          "read": [
+            "[0].name",
+            "[0].healthy"
+          ]
+        }
+      }
+    },
+    "operations/getLegacySigningKey": {
+      "hash": "94b0f9d656351d9d68ae151a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the signing key imported from the legacy JWT secret.",
+        "notes": "This endpoint is being retired and may return 404.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createLegacySigningKey": {
+      "hash": "901ca9410f1665faef092f81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports the existing legacy JWT secret as the active signing key.",
+        "notes": "This endpoint is being retired and may return 404.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getProjectSigningKeys": {
+      "hash": "c2cabc2e926359dc2e85fdd0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the JWT signing keys for a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "keys[0].id",
+            "keys[0].status"
+          ]
+        }
+      }
+    },
+    "operations/createProjectSigningKey": {
+      "hash": "7693afc23e9ccebd64d9f05f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a JWT signing key, in standby by default.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "algorithm": "ES256"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/getProjectSigningKey": {
+      "hash": "d5228f4f6b677583d3b1285e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one JWT signing key.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93"
+          },
+          "read": [
+            "algorithm",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/updateProjectSigningKey": {
+      "hash": "2ae04cd423c73b2915418d67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes a signing key's status, for example to rotate it into use.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93",
+            "status": "in_use"
+          },
+          "read": [
+            "status",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/removeProjectSigningKey": {
+      "hash": "5866d834a3f9896518e5e672",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a revoked JWT signing key.",
+        "notes": "The key must have been revoked for some time first.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/getAuthServiceConfig": {
+      "hash": "91108c03f9a18453b2420e2f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the Auth service configuration for a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "site_url",
+            "disable_signup"
+          ]
+        }
+      }
+    },
+    "operations/updateAuthServiceConfig": {
+      "hash": "76f662911456fdc31e1e5139",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates Auth settings such as the site URL, signups, and providers.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "site_url": "https://app.example.com",
+            "jwt_exp": 3600
+          },
+          "read": [
+            "site_url"
+          ]
+        }
+      }
+    },
+    "operations/listProjectTpaIntegrations": {
+      "hash": "d774aefcd60e61c0e4202c2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists third-party auth providers the project trusts.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "[0].id",
+            "[0].type"
+          ]
+        }
+      }
+    },
+    "operations/createProjectTpaIntegration": {
+      "hash": "fc02d9359a260fd2a621a98f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a third-party auth provider by issuer or JWKS.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "oidc_issuer_url": "https://auth.example.com"
+          },
+          "read": [
+            "id",
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/getProjectTpaIntegration": {
+      "hash": "de5840594f8e61ae2b187f97",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one third-party auth integration.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "tpa_id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93"
+          },
+          "read": [
+            "type",
+            "oidc_issuer_url"
+          ]
+        }
+      }
+    },
+    "operations/deleteProjectTpaIntegration": {
+      "hash": "83eb51f123ba45775792e7b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a third-party auth integration.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "tpa_id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/pauseAProject": {
+      "hash": "6e851c4039ba6f12c8875056",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pauses a running project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/restartAProject": {
+      "hash": "f334e8af18b38399e5574dd3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restarts a project's services.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/listAvailableRestoreVersions": {
+      "hash": "914971a5a34d1b06446327c4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the versions a paused project can be restored to.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "available_versions"
+          ]
+        }
+      }
+    },
+    "operations/restoreAProject": {
+      "hash": "de3b849d568c1948b8c2dcc5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores a paused project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/cancelAProjectRestoration": {
+      "hash": "c15b746a157528892c4f6a18",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels an in-progress project restoration.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/listMigrationHistory": {
+      "hash": "b494d5f42c3825b35de6475f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the migrations applied to the database.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "[0].version",
+            "[0].name"
+          ]
+        }
+      }
+    },
+    "operations/applyAMigration": {
+      "hash": "2106c37833c7a60b05905d9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a migration and records it in the migration history.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "name": "index_orders_created_at",
+            "query": "create index orders_created_at_idx on public.orders (created_at);"
+          }
+        }
+      }
+    },
+    "operations/upsertAMigration": {
+      "hash": "a494e57922f2490ad6f7dc30",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a migration in the history without running it.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "name": "index_orders_created_at",
+            "query": "create index orders_created_at_idx on public.orders (created_at);"
+          }
+        }
+      }
+    },
+    "operations/rollbackMigrations": {
+      "hash": "d2ff6774c10e1e129f9fb963",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rolls back every migration at or after a given version and removes it from history.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "gte": "20261214153000"
+          }
+        }
+      }
+    },
+    "operations/getAMigration": {
+      "hash": "a0ca02d871bb0a415003ee6a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one entry from the migration history.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "version": "20261214153000"
+          },
+          "read": [
+            "name",
+            "statements"
+          ]
+        }
+      }
+    },
+    "operations/patchAMigration": {
+      "hash": "b409cec998937c073098e0af",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Edits the name or rollback SQL of a recorded migration.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "version": "20261214153000",
+            "rollback": "drop index public.orders_created_at_idx;"
+          }
+        }
+      }
+    },
+    "operations/runAQuery": {
+      "hash": "11a4ecb1656e7c571ec6694d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs SQL against the project's database.",
+        "notes": "This endpoint is experimental.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "query": "select count(*) from public.orders where status = $1",
+            "parameters": [
+              "paid"
+            ],
+            "read_only": true
+          }
+        }
+      }
+    },
+    "operations/readOnlyQuery": {
+      "hash": "ce7324311d2f0ee2c7a28e5f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Runs a read-only SQL query against the database.",
+        "notes": "Qualify every table with its schema.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "query": "select id, total from public.orders limit 10"
+          }
+        }
+      }
+    },
+    "operations/getDatabaseMetadata": {
+      "hash": "1c549a373c20a322ff7b8a87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata about the project's database.",
+        "notes": "This endpoint is experimental.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "databases"
+          ]
+        }
+      }
+    },
+    "operations/listAllFunctions": {
+      "hash": "b94c3f16485877d1260926fb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Edge Functions in a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "[0].slug",
+            "[0].version"
+          ]
+        }
+      }
+    },
+    "operations/bulkUpdateFunctions": {
+      "hash": "f8da18867f0b9f8120e08297",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates or replaces several Edge Functions at once.",
+        "notes": "Increment `version` yourself.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "body": [
+              {
+                "id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93",
+                "slug": "send-welcome-email",
+                "name": "send-welcome-email",
+                "status": "ACTIVE",
+                "version": 4
+              }
+            ]
+          },
+          "read": [
+            "functions"
+          ]
+        }
+      }
+    },
+    "operations/deleteAllFunctions": {
+      "hash": "c7c532169517aee8d741d87d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes every Edge Function in a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/deployAFunction": {
+      "hash": "3f5b0a03305d4d4e2f6d120e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bundles and deploys an Edge Function, creating it if needed.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "slug": "send-welcome-email",
+            "file": [
+              "Deno.serve(() => new Response('ok'))"
+            ],
+            "metadata": {
+              "entrypoint_path": "index.ts",
+              "name": "send-welcome-email"
+            }
+          },
+          "read": [
+            "slug",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/getAFunction": {
+      "hash": "6757d951c914066ac06630e0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns metadata for one Edge Function.",
+        "example": {
+          "args": {
+            "function_slug": "send-welcome-email",
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "status",
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/updateAFunction": {
+      "hash": "acd9d72653e2b0bd86f440bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an existing Edge Function.",
+        "example": {
+          "args": {
+            "function_slug": "send-welcome-email",
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "verify_jwt": true,
+            "name": "Welcome email"
+          },
+          "read": [
+            "version",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/deleteAFunction": {
+      "hash": "077c5e45cae81e0451a809d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes one Edge Function.",
+        "example": {
+          "args": {
+            "function_slug": "send-welcome-email",
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/getAFunctionBody": {
+      "hash": "7777801348ba2510c61a0b80",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves the deployed body of an Edge Function.",
+        "example": {
+          "args": {
+            "function_slug": "send-welcome-email",
+            "ref": "qwhzkdmtnbvlasprceyi"
+          }
+        }
+      }
+    },
+    "operations/listAllBuckets": {
+      "hash": "593c4060de5330a0e7962aae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the storage buckets in a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "[0].name",
+            "[0].public"
+          ]
+        }
+      }
+    },
+    "operations/listAllSsoProvider": {
+      "hash": "fd0fd7486f77fef9cb8c5708",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the SSO providers configured for a project.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "items[0].id"
+          ]
+        }
+      }
+    },
+    "operations/createASsoProvider": {
+      "hash": "91833c27d0074a3b79c43400",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a SAML SSO provider.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "type": "saml",
+            "metadata_url": "https://idp.example.com/saml/metadata",
+            "domains": [
+              "example.com"
+            ]
+          },
+          "read": [
+            "id",
+            "saml.entity_id"
+          ]
+        }
+      }
+    },
+    "operations/getASsoProvider": {
+      "hash": "2bceac42195682711269f2de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one SSO provider.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "provider_id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93"
+          },
+          "read": [
+            "saml.entity_id",
+            "domains"
+          ]
+        }
+      }
+    },
+    "operations/updateASsoProvider": {
+      "hash": "36efbdf0b317e9c3e006b42d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a SAML SSO provider's metadata or domains.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "provider_id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93",
+            "domains": [
+              "example.com",
+              "corp.example.com"
+            ]
+          },
+          "read": [
+            "domains",
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/deleteASsoProvider": {
+      "hash": "b7cd28cbfc78d2d3312f33c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an SSO provider.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "provider_id": "3f8a1c52-7d4e-4b9a-a6c1-0e2f5d8b7a93"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/listAllBackups": {
+      "hash": "1d789cf3ca761ae02426175e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists available database backups and recovery settings.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "pitr_enabled",
+            "backups"
+          ]
+        }
+      }
+    },
+    "operations/restorePitrBackup": {
+      "hash": "22d247c070f175287dfddd5e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores the database to a point in time.",
+        "notes": "Requires point-in-time recovery. Data written after that time is lost.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "recovery_time_target_unix": 1798500000
+          }
+        }
+      }
+    },
+    "operations/getRestorePoint": {
+      "hash": "3922df59e76f28a85e5b63db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status of a named restore point.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "name": "before_add_orders"
+          },
+          "read": [
+            "status",
+            "completed_on"
+          ]
+        }
+      }
+    },
+    "operations/createRestorePoint": {
+      "hash": "3b09e4187e4f0fc4c699c194",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts creating a named restore point.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "name": "before_add_orders"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/restorePhysicalBackup": {
+      "hash": "2838f5bef7ac2edf279b2d7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Restores the database from a physical backup.",
+        "notes": "Restoring replaces the current database.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "id": 918273
+          }
+        }
+      }
+    },
+    "operations/getBackupSchedule": {
+      "hash": "fe045e8800e74124fe119d7d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the time of day the daily backup runs.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi"
+          },
+          "read": [
+            "schedule_for"
+          ]
+        }
+      }
+    },
+    "operations/updateBackupSchedule": {
+      "hash": "19168f4eab3d4c4ee5198b14",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the daily backup time.",
+        "notes": "The time is UTC and can change up to three times per day.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "schedule_for": "03:30:00"
+          },
+          "read": [
+            "schedule_for"
+          ]
+        }
+      }
+    },
+    "operations/undo": {
+      "hash": "1c4b3e5f8155a16f1bb3de32",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts rolling the database back to a named restore point.",
+        "example": {
+          "args": {
+            "ref": "qwhzkdmtnbvlasprceyi",
+            "name": "before_add_orders"
+          }
+        }
+      }
+    },
+    "operations/listOrganizationMembers": {
+      "hash": "22e42cc79e168eb3b030d884",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the members of an organization and their roles.",
+        "example": {
+          "args": {
+            "slug": "tzkqwmhxplnbvdreajcu"
+          },
+          "read": [
+            "[0].email",
+            "[0].role_name"
+          ]
+        }
+      }
+    },
+    "operations/getAnOrganization": {
+      "hash": "6b2ab277d064876bb99e8d13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about an organization, including its plan.",
+        "example": {
+          "args": {
+            "slug": "tzkqwmhxplnbvdreajcu"
+          },
+          "read": [
+            "name",
+            "plan"
+          ]
+        }
+      }
+    }
+  }
+}
