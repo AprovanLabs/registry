@@ -1,7 +1,10 @@
 import { DynamicToolsAccessError } from "./types.js";
 
 export interface ToolsAccessScan {
+  /** First members read from `tools`. */
   namespaces: string[];
+  /** Each distinct static member chain read from `tools`, such as `["aws", "dynamodb", "getItem"]`. */
+  paths: string[][];
 }
 
 /** Strip string literals and comments; preserve newlines for line mapping. */
@@ -93,6 +96,7 @@ function isToolsBinding(code: string, start: number, end: number): boolean {
 export function scanToolsAccess(source: string): ToolsAccessScan {
   const code = stripStringsAndComments(source);
   const namespaces = new Set<string>();
+  const paths = new Map<string, string[]>();
 
   const shadowStack: boolean[] = [false];
   let i = 0;
@@ -133,7 +137,13 @@ export function scanToolsAccess(source: string): ToolsAccessScan {
           j++;
           while (j < code.length && /\s/.test(code[j]!)) j++;
           const member = readIdent(code, j);
-          if (member) namespaces.add(member.word);
+          if (member) {
+            namespaces.add(member.word);
+            const chain = [member.word];
+            const rest = /^(?:\s*\.\s*[A-Za-z_$][\w$]*)*/.exec(code.slice(member.end))![0];
+            chain.push(...(rest.match(/[A-Za-z_$][\w$]*/g) ?? []));
+            paths.set(chain.join("."), chain);
+          }
         } else if (code[j] === "[") {
           throw new DynamicToolsAccessError();
         }
@@ -146,7 +156,7 @@ export function scanToolsAccess(source: string): ToolsAccessScan {
     i = ident.end;
   }
 
-  return { namespaces: [...namespaces].sort() };
+  return { namespaces: [...namespaces].sort(), paths: [...paths.values()] };
 }
 
 export { DynamicToolsAccessError } from "./types.js";

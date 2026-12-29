@@ -2,6 +2,7 @@
 
 ## 0.3.0
 
+- `createToolsGlobal` and `parseScriptDependencies` accept nested paths such as `tools.aws.dynamodb`.
 - Added `createRegistryClient`, the reference client for registry-server, with
   calls, streams, discovery, and descriptor-driven pagination.
 - `createGatewayTransport` is replaced by `createRegistryTransport`.

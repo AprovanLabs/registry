@@ -9,7 +9,7 @@ import {
   type DocPage,
 } from "@utdk/docs";
 import { contractContext, loadAdapterDocs, loadContractIndex, type ContractIndex } from "@utdk/docs/node";
-import { deriveGlobalAlias } from "@utdk/protocol";
+import { deriveToolsPath } from "@utdk/protocol";
 import type { CatalogOperationOutput, CatalogSchemaType } from "@/lib/catalog";
 import type { WebhookIntelResult } from "@utdk/common/webhooks";
 import type { ProviderManifest } from "@utdk/protocol";
@@ -765,7 +765,7 @@ async function loadDocs(
       adapterOperations = adapter.manifest.tools.length;
     }
   }
-  const alias = deriveGlobalAlias(manifest?.namespace ?? fallback.id);
+  const alias = deriveToolsPath(manifest?.namespace ?? fallback.id);
   const providerRoute = context.adapter?.provider ?? manifest?.namespace ?? fallback.id;
   const api: ApiInfo = {
     name: display.name,

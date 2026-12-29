@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { ProtocolValidationError } from "@utdk/protocol";
+import { buildProviderAliasMap, ProtocolValidationError } from "@utdk/protocol";
 import { describe, expect, it, vi } from "vitest";
 import { parseScriptDependencies, rewriteDefaultExport } from "../src/imports.js";
 import { scanToolsAccess } from "../src/tools-scan.js";
@@ -346,6 +346,28 @@ describe("createToolsGlobal", () => {
     expect(transport.calls).toEqual([
       { provider: "google/drive", operation: "files.list", args: {}, options: undefined },
     ]);
+  });
+
+  it("binds and scans nested paths", async () => {
+    const transport = recordingTransport();
+    const aliases = buildProviderAliasMap(["aws/dynamodb", "aws/compute/ec2", "github", "github/vcs"]);
+    const tools = createToolsGlobal(aliases, transport) as any;
+    await tools.aws.dynamodb.getItem({});
+    await tools.aws.compute.ec2.run({});
+    await tools.awsDynamodb.getItem({});
+    await tools.github.vcs.get({});
+    expect(transport.calls.map((call: any) => `${call.provider} ${call.operation}`)).toEqual([
+      "aws/dynamodb getItem",
+      "aws/compute/ec2 run",
+      "aws/dynamodb getItem",
+      "github vcs.get",
+    ]);
+    expect(() => tools.aws.nope).toThrow('"aws.nope"');
+
+    const deps = (source: string) => parseScriptDependencies(source, aliases).dependencies.map((d) => d.provider);
+    expect(deps("await tools.aws\n  .compute.ec2.run({})")).toEqual(["aws/compute/ec2"]);
+    expect(deps("const aws = tools.aws;")).toHaveLength(2);
+    expect(() => deps("tools.aws.nope.get()")).toThrow(AliasResolutionError);
   });
 
   it("errors on unknown aliases instead of returning undefined", () => {

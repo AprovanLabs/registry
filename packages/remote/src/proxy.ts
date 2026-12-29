@@ -20,7 +20,7 @@ import type {
   TransportCallOptions,
 } from "./types.js";
 import { AliasResolutionError } from "./types.js";
-import type { CallOptions, ProviderAliasMap } from "@utdk/protocol";
+import { nestedToolsPaths, type CallOptions, type ProviderAliasMap } from "@utdk/protocol";
 
 /** @deprecated Prefer an explicit `.default` path; kept for callers that still name it. */
 export const ROOT_OPERATION = "default";
@@ -145,34 +145,60 @@ export function createRuntimeGlobals(
   return globals;
 }
 
+/** Members are namespace proxies, or groups such as `tools.aws` holding more of them. */
 export type ToolsGlobal = Record<string, NamespaceProxy>;
 
-/**
- * Build the full `tools` global from an alias map. Each alias binds to a
- * namespace proxy rooted at its canonical provider name; unknown aliases
- * throw rather than returning `undefined`.
- */
-export function createToolsGlobal(
-  aliases: ProviderAliasMap,
-  transport: Transport,
-): ToolsGlobal {
-  const tools: Record<string, NamespaceProxy> = {};
-  for (const [alias, provider] of aliases) {
-    tools[alias] = createNamespaceProxy(provider, transport);
-  }
-
-  return new Proxy(tools, {
+function strictMembers<T extends object>(members: T, prefix: string): T {
+  return new Proxy(members, {
     get(target, property, receiver) {
       if (typeof property === "symbol") {
         return Reflect.get(target, property, receiver);
       }
       const key = String(property);
       if (Object.prototype.hasOwnProperty.call(target, key)) {
-        return target[key];
+        return (target as Record<string, unknown>)[key];
       }
       // Let the global be awaited or serialized without resolving an alias.
       if (key === "then" || key === "toJSON") return undefined;
-      throw new AliasResolutionError(key);
+      throw new AliasResolutionError(prefix + key);
     },
   });
+}
+
+/**
+ * Build the full `tools` global from an alias map. Each alias binds to a
+ * namespace proxy rooted at its canonical provider name, and `aws/dynamodb`
+ * is also bound at `tools.aws.dynamodb`. Unknown members throw rather than
+ * returning `undefined`.
+ */
+export function createToolsGlobal(
+  aliases: ProviderAliasMap,
+  transport: Transport,
+): ToolsGlobal {
+  const tools: ToolsGlobal = {};
+  const roots = new Map<string, NamespaceProxy>();
+  for (const [alias, provider] of aliases) {
+    tools[alias] = createNamespaceProxy(provider, transport);
+    roots.set(provider, tools[alias]!);
+  }
+  const groups = new Map<string, ToolsGlobal>([["", tools]]);
+  for (const [path, provider] of nestedToolsPaths(aliases)) {
+    const segments = path.split(".");
+    let parent = "";
+    segments.forEach((segment, i) => {
+      const key = parent ? `${parent}.${segment}` : segment;
+      const members = groups.get(parent)!;
+      if (i === segments.length - 1) {
+        members[segment] = roots.get(provider)!;
+        return;
+      }
+      if (!groups.has(key)) {
+        const group: ToolsGlobal = {};
+        groups.set(key, group);
+        members[segment] = strictMembers(group, `${key}.`) as NamespaceProxy;
+      }
+      parent = key;
+    });
+  }
+  return strictMembers(tools, "");
 }

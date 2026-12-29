@@ -7,7 +7,7 @@
  * `parseScriptDependencies` / `rewriteDefaultExport` from `@utdk/remote`.
  */
 
-import { deriveGlobalAlias } from "@utdk/protocol";
+import { buildProviderAliasMap, deriveGlobalAlias, nestedToolsPaths } from "@utdk/protocol";
 import {
   parseScriptDependencies,
   rewriteDefaultExport,
@@ -21,8 +21,20 @@ export interface CompiledScript {
   dependencies: RuntimeDependency[];
 }
 
+/** Resolves `tools.aws.dynamodb` to `aws/dynamodb`. Other names pass through. */
+function resolveNested(source: string, dependencies: RuntimeDependency[], providers: Iterable<string>): RuntimeDependency[] {
+  const aliases = buildProviderAliasMap([...providers]);
+  const groups = new Set([...nestedToolsPaths(aliases).keys()].map((path) => path.split(".")[0]!));
+  return dependencies.flatMap((dep) => {
+    if (!groups.has(dep.identifier)) return [dep];
+    const only = new Map([...aliases, ...dependencies.filter((d) => !groups.has(d.identifier)).map((d) => [d.identifier, d.provider] as const)]);
+    const prefix = `tools.${dep.identifier}.`;
+    return parseScriptDependencies(source, only).dependencies.filter((d) => d.specifier.startsWith(prefix));
+  });
+}
+
 /** Dependencies from static tools.* access — cheap enough to run on every keystroke. */
-export function detectDependencies(source: string): {
+export function detectDependencies(source: string, providers: Iterable<string> = []): {
   dependencies: RuntimeDependency[];
 } {
   const javascript = transform(source, {
@@ -30,17 +42,17 @@ export function detectDependencies(source: string): {
     disableESTransforms: true,
   }).code;
   const parsed = parseScriptDependencies(javascript);
-  return { dependencies: parsed.dependencies };
+  return { dependencies: resolveNested(javascript, parsed.dependencies, providers) };
 }
 
-export function compileScript(source: string): CompiledScript {
+export function compileScript(source: string, providers: Iterable<string> = []): CompiledScript {
   const javascript = transform(source, {
     transforms: ["typescript"],
     disableESTransforms: true,
   }).code;
 
   const { dependencies, body } = parseScriptDependencies(javascript);
-  return { dependencies, body: rewriteDefaultExport(body) };
+  return { dependencies: resolveNested(javascript, dependencies, providers), body: rewriteDefaultExport(body) };
 }
 
 /**
