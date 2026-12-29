@@ -16592,7 +16592,7 @@
           },
           "read": [
             "data.id",
-            "data.attributes.session_count"
+            "data.attributes.track"
           ]
         }
       }
