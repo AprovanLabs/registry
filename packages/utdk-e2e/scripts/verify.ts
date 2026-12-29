@@ -1,8 +1,8 @@
 /**
  * Runs provider verification and records the results.
  *
- *   verify.ts conformance            offline checks and contract conformance
- *   verify.ts reachability           unauthenticated reads against each host
+ *   verify.ts conformance [provider...]   offline checks and contract conformance
+ *   verify.ts reachability [provider...]  unauthenticated reads against each host
  *   verify.ts live [provider...]     read-only live checks
  *   verify.ts all                    every stage
  *
@@ -55,11 +55,17 @@ const { loadCatalog, REPORT_PATH } = await import("../src/catalog.js");
 const { failuresOf, mergeReport, readReport, writeReport } = await import("../src/report.js");
 
 const catalog = await loadCatalog();
+const unknown = only.filter((id) => !catalog.some((p) => p.id === id));
+if (unknown.length) throw new Error(`Unknown providers: ${unknown.join(", ")}`);
+const selected = only.length ? catalog.filter((p) => only.includes(p.id)) : catalog;
+const previous = readReport(out ?? REPORT_PATH) ?? readReport(REPORT_PATH);
+// A partial run can only be merged into a report that covers the other providers.
+const covered = catalog.filter((p) => selected.includes(p) || !previous?.providers[p.id]);
 const run: Run = { at: new Date().toISOString() };
 
 if (stages.includes("conformance")) {
   const { runConformance } = await import("../src/conformance.js");
-  run.conformance = await runConformance(catalog);
+  run.conformance = await runConformance(covered);
   if (!offline) {
     const { runContracts } = await import("../src/contracts.js");
     run.contracts = await runContracts();
@@ -67,7 +73,7 @@ if (stages.includes("conformance")) {
 }
 if (stages.includes("reachability")) {
   const { runReachability } = await import("../src/reachability.js");
-  run.reachability = await runReachability(catalog);
+  run.reachability = await runReachability(selected);
   for (const [id, result] of [...run.reachability].sort(([a], [b]) => a.localeCompare(b))) {
     const probes = result.probes.map((p) => `${p.operation} ${p.httpStatus ?? p.error}`).join(", ");
     console.log(
@@ -78,8 +84,6 @@ if (stages.includes("reachability")) {
 if (stages.includes("live")) {
   const { runLiveProvider } = await import("../src/live.js");
   const { planFor } = await import("../src/matrix.js");
-  const unknown = only.filter((id) => !catalog.some((p) => p.id === id));
-  if (unknown.length) throw new Error(`Unknown providers: ${unknown.join(", ")}`);
   run.live = new Map();
   for (const provider of catalog) {
     if (only.length && !only.includes(provider.id)) continue;
@@ -97,7 +101,6 @@ if (stages.includes("live")) {
   }
 }
 
-const previous = readReport(out ?? REPORT_PATH) ?? readReport(REPORT_PATH);
 if (!run.conformance && (!previous || catalog.some((p) => !previous.providers[p.id]))) {
   const { runConformance } = await import("../src/conformance.js");
   run.conformance = await runConformance(catalog);

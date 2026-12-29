@@ -1,0 +1,23 @@
+{
+  "provider": "circleci",
+  "generatedAt": "2026-12-29T00:18:07.885Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://circleci.com/api/v2/openapi.json",
+    "hash": "sha256:ea1cd7114d2769754f3cd4ff108f3dabb7302b08853ae7d57ee9c487c46bc776",
+    "fetchedAt": "2026-12-29T00:18:07.885Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

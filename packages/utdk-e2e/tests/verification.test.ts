@@ -64,13 +64,15 @@ describe("verification plans", () => {
             : plan;
         const gateway = await Gateway.start();
         try {
-          const credential = await resolveCredential(source, env, provider.manifest.auth);
-          const options = plan.options?.(env);
-          await gateway.connect(
-            plan.id,
-            credential,
-            options && Object.keys(options).length ? options : undefined
-          );
+          if (source.credential.kind !== "none") {
+            const credential = await resolveCredential(source, env, provider.manifest.auth);
+            const options = plan.options?.(env);
+            await gateway.connect(
+              plan.id,
+              credential,
+              options && Object.keys(options).length ? options : undefined
+            );
+          }
           transport.sent.length = 0;
           const results = await runChecks(provider, plan.checks, env, (op, args) =>
             gateway.call(plan.id, op, args)
@@ -179,6 +181,26 @@ describe("conformance", () => {
 
 describe("verification.json", () => {
   const report = readReport(REPORT_PATH);
+
+  it("records a reachable host for every generated provider", () => {
+    const hint = "run pnpm --filter @utdk/e2e test:reachability <provider> --write";
+    const missing = catalog
+      .filter(
+        (p) =>
+          p.kind === "generated" && report!.providers[p.id]?.reachability.status !== "reachable"
+      )
+      .map((p) => p.id);
+    expect(missing, hint).toEqual([]);
+  });
+
+  it("gives keyless APIs live checks that need no credential", () => {
+    for (const provider of catalog) {
+      if (provider.kind !== "generated" || provider.manifest.auth?.kind !== "none") continue;
+      const plan = planFor(provider.id);
+      expect(plan?.credential.kind, provider.id).toBe("none");
+      expect(plan?.checks?.length ?? 0, provider.id).toBeGreaterThanOrEqual(5);
+    }
+  });
 
   it("records a status for every provider and operation", () => {
     expect(report?.version).toBe(1);

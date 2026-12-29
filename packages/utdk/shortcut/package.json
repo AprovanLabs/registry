@@ -1,0 +1,43 @@
+{
+  "name": "@utdk/shortcut",
+  "version": "3.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Shortcut API. Shortcut API",
+  "homepage": "https://www.shortcut.com",
+  "keywords": [
+    "shortcut",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "shortcut",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:22:12.064Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "api_token",
+          "type": "apiKey",
+          "name": "Shortcut-Token",
+          "in": "header"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Shortcut API",
+      "url": "https://developer.shortcut.com/api/rest/v3/shortcut.openapi.json",
+      "version": "3.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "shortcut.com",
+      "originSpecUrl": "https://developer.shortcut.com/api/rest/v3/shortcut.openapi.json"
+    },
+    "branding": {
+      "site": "https://www.shortcut.com"
+    }
+  }
+}

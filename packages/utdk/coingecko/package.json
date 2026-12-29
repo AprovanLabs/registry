@@ -1,0 +1,51 @@
+{
+  "name": "@utdk/coingecko",
+  "version": "3.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for CoinGecko Demo API. Generated UTDK provider types and OpenAPI-backed client for https://docs.coingecko.com/openapi-specs/demo-api.json.",
+  "homepage": "https://www.coingecko.com",
+  "keywords": [
+    "coingecko",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "coingecko",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:18:32.638Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "headerAuth",
+          "type": "apiKey",
+          "description": "Learn how to [set up your API key](https://docs.coingecko.com/docs/setting-up-your-api-key)",
+          "name": "x-cg-demo-api-key",
+          "in": "header"
+        },
+        {
+          "id": "queryAuth",
+          "type": "apiKey",
+          "description": "Learn how to [set up your API key](https://docs.coingecko.com/docs/setting-up-your-api-key)",
+          "name": "x_cg_demo_api_key",
+          "in": "query"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "CoinGecko Demo API",
+      "url": "https://docs.coingecko.com/openapi-specs/demo-api.json",
+      "version": "3.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "coingecko.com",
+      "originSpecUrl": "https://docs.coingecko.com/openapi-specs/demo-api.json"
+    },
+    "branding": {
+      "site": "https://www.coingecko.com"
+    }
+  }
+}

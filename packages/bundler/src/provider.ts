@@ -45,6 +45,10 @@ export type RegistryProvider = {
    * `@aprovan/registry-server/profiles/versioning`.
    */
   versionedBaseUrl?: string;
+  /** True when the API answers without any credential. */
+  keyless?: boolean;
+  /** How a freshly fetched vendor spec is prepared before it is compiled. */
+  ingest?: RegistryProviderIngest;
   /** Ingest source for provenance tracking. Defaults to "manual". */
   ingestSource?: string;
   metadata?: RegistryProviderMetadata;
@@ -52,7 +56,41 @@ export type RegistryProvider = {
   branding?: RegistryProviderBranding;
 };
 
+/**
+ * Preparation applied to a freshly fetched spec. Its presence also drops
+ * deprecated operations and strips examples, vendor extensions, and unused
+ * components from the shipped copy.
+ */
+export type RegistryProviderIngest = {
+  /** Further spec URLs whose paths are merged into the document at `url`. */
+  merge?: string[];
+  /** Replaces the document's `info.title`. */
+  title?: string;
+  /** Property holding the spec inside a JSON object embedded in an HTML page. */
+  embedded?: string;
+  /**
+   * Regular expressions tested against `METHOD /path`. When set, only
+   * operations matching one of them are kept.
+   */
+  include?: string[];
+  /** Regular expressions for operations to leave out, tested the same way. */
+  exclude?: string[];
+  /** Path prefix → an equivalent prefix the API also serves. */
+  pathAliases?: Record<string, string>;
+  /**
+   * Replaces operation IDs. `grouped` derives `group/action` names such as
+   * `customers/listInvoices` from the method and path. `summary` derives
+   * names from operation summaries.
+   */
+  operationIds?: "grouped" | "summary";
+  /** Path segments `grouped` naming passes over. */
+  ignoreSegments?: string[];
+  /** Regular expression removed from every operation ID. */
+  trimOperationIds?: string;
+};
+
 export type RegistryProviderMetadata = {
+  title?: string;
   description?: string;
   category?: string;
   last_updated?: string;

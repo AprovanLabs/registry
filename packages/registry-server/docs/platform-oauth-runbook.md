@@ -110,15 +110,12 @@ GitHub or Slack as the proving run).
   owners may need to approve the app for org members.
 - **Homepage URL:** `https://aprovan.com` (or product marketing URL).
 - **Authorization callback URL:** see redirect table below.
-- **Notes:** If GitHub ever requires a registered app for the primary
-  `github` provider entry, prefer the canonical `github` id over the many
-  versioned `github/*` spec entries — one platform app per logical provider.
+- **Notes:** Keep one platform app per logical provider.
 
 #### Proving run: GitHub (§5.1)
 
 GitHub is the first live platform app. The canonical `github` entry in
-`data/registry.json` carries `"platformApp": true`; the versioned `github/*`
-suite members stay BYO-only.
+`data/registry.json` carries `"platformApp": true`.
 
 **Hosted connect requires ops-loaded secrets — never commit values:**
 

@@ -1,0 +1,23 @@
+{
+  "provider": "pokeapi",
+  "generatedAt": "2026-12-29T00:21:25.585Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://raw.githubusercontent.com/PokeAPI/pokeapi/master/openapi.yml",
+    "hash": "sha256:de6ace38821bb9da7d1129a02ae04732c07f863ba3f1e1084db66c6cb2aecca8",
+    "fetchedAt": "2026-12-29T00:21:25.585Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

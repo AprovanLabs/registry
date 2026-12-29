@@ -1,0 +1,23 @@
+{
+  "provider": "weather-gov",
+  "generatedAt": "2026-12-29T00:40:39.842Z",
+  "generation": 3,
+  "source": {
+    "type": "openapi",
+    "url": "https://api.weather.gov/openapi.json",
+    "hash": "sha256:08b481f77afd507e276a6acf5db05f597fb6cdceb0a4594c63aa563a7365506f",
+    "fetchedAt": "2026-12-29T00:40:39.842Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

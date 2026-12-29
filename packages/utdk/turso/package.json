@@ -1,0 +1,43 @@
+{
+  "name": "@utdk/turso",
+  "version": "0.1.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Turso Platform API. API description here",
+  "homepage": "https://turso.tech",
+  "keywords": [
+    "turso",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "MIT",
+  "utdk": {
+    "provider": "turso",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:23:26.536Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Turso Platform API",
+      "url": "https://raw.githubusercontent.com/tursodatabase/turso-docs/main/api-reference/openapi.json",
+      "version": "0.1.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "turso.tech",
+      "originSpecUrl": "https://raw.githubusercontent.com/tursodatabase/turso-docs/main/api-reference/openapi.json"
+    },
+    "branding": {
+      "site": "https://turso.tech"
+    }
+  }
+}

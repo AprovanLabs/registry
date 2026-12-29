@@ -1,0 +1,23 @@
+{
+  "provider": "coingecko",
+  "generatedAt": "2026-12-29T00:18:41.084Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://docs.coingecko.com/openapi-specs/demo-api.json",
+    "hash": "sha256:a35061dc0a09c52712f6fd115a4a3a1b16f6b518ba6a6cd65ca5983ae98cf9c1",
+    "fetchedAt": "2026-12-29T00:18:41.084Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

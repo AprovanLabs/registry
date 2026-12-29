@@ -23,9 +23,63 @@ packages/utdk/
 packages/utdk/<provider>/
 ```
 
-Current example provider:
+## Catalog
 
-- `github`
+[`data/registry.json`](../../data/registry.json) is the curated allowlist. An
+API can be generated only after its entry, with a reviewed source URL, lands in
+a pull request. Prefer the vendor's current published spec.
+
+```sh
+pnpm catalog:generate [provider...] [--category <id>]
+pnpm catalog:refresh [provider...] [--category <id>] [--force]
+pnpm catalog:status
+```
+
+Without names, `generate` builds every entry not shipped yet and `refresh`
+refetches every shipped provider. A refresh leaves unchanged providers alone.
+Failures are reported per provider and exit nonzero.
+
+An entry needs `url`, `metadata.title`, `metadata.description`,
+`metadata.category`, `metadata.documentation_url`, `provenance`, and
+`branding.site`. Categories are `developer-tools`, `communication`,
+`productivity`, `payments`, `crm`, `ai`, `infrastructure`, and `public-data`.
+Set `"keyless": true` for APIs that need no credential.
+
+Specs may be JSON, YAML, or gzipped JSON. An optional `ingest` object drops
+deprecated operations, examples, vendor extensions, and unused components, and
+can narrow or reshape a large spec:
+
+```json
+{
+  "ingest": {
+    "merge": ["https://vendor.dev/specs/other.json"],
+    "title": "Vendor API",
+    "include": [" /v1/(orders|customers)(/|$)"],
+    "exclude": ["/internal/"],
+    "operationIds": "grouped"
+  }
+}
+```
+
+`include` and `exclude` are regular expressions tested against `METHOD /path`.
+`operationIds` (`grouped` or `summary`) and `trimOperationIds` replace unclear
+operation IDs. See `RegistryProviderIngest` in
+[`src/provider.ts`](src/provider.ts) for the remaining fields.
+
+### Quality gate
+
+A provider is rejected, and its previous files are kept, when:
+
+- the source is not an OpenAPI or Swagger document, or has no operations;
+- the base URL is missing, not HTTPS, unfilled, or a placeholder host;
+- no auth is found and the entry is not marked keyless, or the reverse;
+- compilation or type-checking fails;
+- any operation fails the `@utdk/e2e` conformance suite.
+
+Build the workspace before generating, because the gate runs conformance
+through `packages/utdk-e2e`. After adding a provider, add a live plan to
+`packages/utdk-e2e/src/matrix.ts`, refresh `data/verification.json`, and add
+its display entry and icon in `apps/registry`.
 
 ## Compiler
 
@@ -48,8 +102,8 @@ To recompile existing clients from the specs they already ship:
 pnpm -C packages/bundler generate regenerate all
 ```
 
-Generating a provider starts its docs update, and regenerating a provider
-updates its docs when that provider already has generated content.
+Generating or regenerating a provider updates its docs when that provider
+already has generated content. Start other providers with `pnpm docs:update`.
 
 ### `--overwrite-docs`
 

@@ -1,0 +1,23 @@
+{
+  "provider": "trello",
+  "generatedAt": "2026-12-29T00:23:26.522Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://dac-static.atlassian.com/cloud/trello/swagger.v3.json",
+    "hash": "sha256:e78db75c91ebfba3089661c76421a72c996797b695df6370c32fbaba17883af5",
+    "fetchedAt": "2026-12-29T00:23:26.522Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

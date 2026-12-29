@@ -1,0 +1,52 @@
+{
+  "name": "@utdk/brevo",
+  "version": "3.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Brevo API. Brevo provide a RESTFul API that can be used with any languages. With this API, you will be able to :\n  - Manage your campaigns and get the statistics\n  - Manage your contacts\n  - Send transactional Emails and SMS\n  - and much more...\n\nYou can download our wrappers at https://github.com/orgs/brevo\n**Possible responses**\n  | Code | Message |\n  | :-------------: | ------------- |\n  | 200  | OK. Successful Request  |\n  | 201  | OK. Successful Creation |\n  | 202  | OK. Request accepted |\n  | 204  | OK. Successful Update/Deletion  |\n  | 400  | Error. Bad Request  |\n  | 401  | Error. Authentication Needed  |\n  | 402  | Error. Not enough credit, plan upgrade needed  |\n  | 403  | Error. Permission denied  |\n  | 404  | Error. Object does not exist |\n  | 405  | Error. Method not allowed  |\n  | 406  | Error. Not Acceptable  |\n  | 422  | Error. Unprocessable Entity |",
+  "homepage": "https://www.brevo.com",
+  "keywords": [
+    "brevo",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "MIT",
+  "utdk": {
+    "provider": "brevo",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:17:35.432Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "api-key",
+          "type": "apiKey",
+          "description": "The API key should be passed in the request headers as `api-key` for authentication.",
+          "name": "api-key",
+          "in": "header"
+        },
+        {
+          "id": "partner-key",
+          "type": "apiKey",
+          "description": "The partner key should be passed in the request headers as `partner-key` along with `api-key` pair for successful authentication of partner (Optional).",
+          "name": "partner-key",
+          "in": "header"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Brevo API",
+      "url": "https://api.brevo.com/v3/swagger_definition_v3.yml",
+      "version": "3.0.0",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "brevo.com",
+      "originSpecUrl": "https://api.brevo.com/v3/swagger_definition_v3.yml"
+    },
+    "branding": {
+      "site": "https://www.brevo.com"
+    }
+  }
+}

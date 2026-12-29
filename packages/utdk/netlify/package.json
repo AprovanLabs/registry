@@ -1,0 +1,48 @@
+{
+  "name": "@utdk/netlify",
+  "version": "3.2.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Netlify's API documentation. Netlify is a hosting service for the programmable web. It understands your documents and provides an API to handle atomic deploys of websites, manage form submissions, inject JavaScript snippets, and much more. This is a REST-style API that uses JSON for serialization and OAuth 2 for authentication.\n\nThis document is an OpenAPI reference for the Netlify API that you can explore. For more detailed instructions for common uses, please visit the [online documentation](https://www.netlify.com/docs/api/). Visit our Community forum to join the conversation about [understanding and using Netlify's API](https://community.netlify.com/t/common-issue-understanding-and-using-netlifys-api/160).\n\nAdditionally, we have two API clients for your convenience:\n- [Go Client](https://github.com/netlify/open-api#go-client)\n- [JS Client](https://github.com/netlify/build/tree/main/packages/js-client)",
+  "homepage": "https://www.netlify.com",
+  "keywords": [
+    "netlify",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "netlify",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:20:59.196Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "netlifyAuth",
+          "type": "oauth2",
+          "flows": {
+            "implicit": {
+              "authorizationUrl": "https://app.netlify.com/authorize",
+              "scopes": {}
+            }
+          }
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Netlify's API documentation",
+      "url": "https://open-api.netlify.com/swagger.json",
+      "version": "3.2.0",
+      "termsOfService": "https://www.netlify.com/legal/terms-of-use/",
+      "icon": "netlify-logo.svg"
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "netlify.com",
+      "originSpecUrl": "https://open-api.netlify.com/swagger.json"
+    },
+    "branding": {
+      "site": "https://www.netlify.com"
+    }
+  }
+}

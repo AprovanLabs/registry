@@ -1,0 +1,42 @@
+{
+  "name": "@utdk/daily",
+  "version": "1.1.1-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Daily API. The Daily REST API offers the ability to manage the following: \n- Overall Domain Configuration\n- Individual Room creation and config management \n- Meeting token creation and validation\n- Recording and compositing management \n- Meeting analytics\n- Logs and metrics\n- Real-time presence\n\nPlease reach out to help@daily.co if we can help with anything",
+  "homepage": "https://www.daily.co",
+  "keywords": [
+    "daily",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "daily",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:18:49.519Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Daily API",
+      "url": "https://docs.daily.co/openapi.json",
+      "version": "1.1.1",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "daily.co",
+      "originSpecUrl": "https://docs.daily.co/openapi.json"
+    },
+    "branding": {
+      "site": "https://www.daily.co"
+    }
+  }
+}

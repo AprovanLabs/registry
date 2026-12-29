@@ -1,0 +1,23 @@
+{
+  "provider": "square",
+  "generatedAt": "2026-12-29T00:37:12.690Z",
+  "generation": 2,
+  "source": {
+    "type": "openapi",
+    "url": "https://raw.githubusercontent.com/square/connect-api-specification/master/api.json",
+    "hash": "sha256:867ac1df48f4907854bc19037abd10f053f6e68ddb1e176cb9615267e661c1a2",
+    "fetchedAt": "2026-12-29T00:37:12.690Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

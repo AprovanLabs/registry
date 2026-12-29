@@ -1,0 +1,36 @@
+{
+  "name": "@utdk/clinicaltrials",
+  "version": "2.0.5-20261229.2",
+  "type": "module",
+  "description": "Generated UTDK provider client for ClinicalTrials.gov REST API. This API is made available to provide users meta data, statistics, and the most recent version of the clinical trials available on ClinicalTrials.gov.",
+  "homepage": "https://clinicaltrials.gov",
+  "keywords": [
+    "clinicaltrials",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "clinicaltrials",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:28:25.864Z",
+    "auth": {
+      "schemes": [],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "ClinicalTrials.gov REST API",
+      "url": "https://clinicaltrials.gov/api/oas/v2",
+      "version": "2.0.5",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "clinicaltrials.gov",
+      "originSpecUrl": "https://clinicaltrials.gov/api/oas/v2"
+    },
+    "branding": {
+      "site": "https://clinicaltrials.gov"
+    }
+  }
+}

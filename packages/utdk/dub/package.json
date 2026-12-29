@@ -1,0 +1,43 @@
+{
+  "name": "@utdk/dub",
+  "version": "0.0.1-20261229.2",
+  "type": "module",
+  "description": "Generated UTDK provider client for Dub API. Dub is the modern link attribution platform for short links, conversion tracking, and affiliate programs.",
+  "homepage": "https://dub.co",
+  "keywords": [
+    "dub",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "dub",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:28:27.001Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "token",
+          "type": "http",
+          "description": "Default authentication mechanism",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Dub API",
+      "url": "https://dub.co/openapi.json",
+      "version": "0.0.1",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "dub.co",
+      "originSpecUrl": "https://dub.co/openapi.json"
+    },
+    "branding": {
+      "site": "https://dub.co"
+    }
+  }
+}

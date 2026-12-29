@@ -2,6 +2,8 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { compileProvider } from "./compile.js";
+import { allowlistProblems, assertGate, compiledProblems, documentProblems } from "./gate.js";
+import { serializeCompact } from "./ingest.js";
 import { loadProviderConfig, type ProviderConfig } from "./provider-config.js";
 import { normalizeOpenApiDocument } from "./spec.js";
 import { hasGeneratedDocs, updateDocs, type UpdateDocsReport } from "./docs/pipeline.js";
@@ -30,6 +32,7 @@ import {
   resolveProviderOutputDir,
   resolveProviderPackageRootDir,
   splitProviderName,
+  type RegistryProvider,
 } from "./provider.js";
 import {
   createProviderSchemaTypes,
@@ -114,16 +117,24 @@ async function readOptionalTextFile(filePath: string): Promise<string | undefine
 
 /**
  * Runs the `docs:update` pipeline for a provider whose client was just built.
- * Providers without generated docs render straight from their manifest, so
- * they are left alone unless `start` asks for their first generation.
+ * Providers without generated docs render straight from their manifest until
+ * `docs:update` is run for them.
  */
 export async function syncProviderDocs(
   provider: string,
   outputRoot: string = DEFAULT_OUTPUT_ROOT,
-  start = false
 ): Promise<UpdateDocsReport | undefined> {
-  if (!start && !hasGeneratedDocs(provider, outputRoot)) return undefined;
+  if (!hasGeneratedDocs(provider, outputRoot)) return undefined;
   return updateDocs({ provider, outputRoot });
+}
+
+/** Serializes a provider's shipped spec in the form its entry uses. */
+export function serializeOpenApi(provider: RegistryProvider, document: OpenAPIV3.Document): string {
+  return provider.ingest ? serializeCompact(document) : JSON.stringify(document, null, 2).concat("\n");
+}
+
+export function prepareOpenApi(provider: RegistryProvider, document: OpenAPIV3.Document): OpenAPIV3.Document {
+  return normalizeOpenApiDocument(applyProviderOpenApiOptions(document, provider));
 }
 
 export async function generateRegistryTypes(
@@ -131,7 +142,13 @@ export async function generateRegistryTypes(
 ): Promise<GenerateRegistryTypesResult> {
   const providers = await loadRegistryProviders();
   const provider = resolveProvider(providers, options.provider);
+  assertGate(provider.name, allowlistProblems(provider));
+  const target = resolveProviderOutputDir(provider.name, options.outputRoot ?? DEFAULT_OUTPUT_ROOT);
+  if (existsSync(path.join(target, "index.ts")) && !existsSync(path.join(target, "metadata.ts"))) {
+    assertGate(provider.name, ["a hand-written module already uses this name"]);
+  }
   const rawOpenApiDocument = options.openApiDocument ?? (await loadOpenApiDocument(provider));
+  assertGate(provider.name, documentProblems(rawOpenApiDocument));
   // One document, used for the compiler, the type maps, and the shipped `openapi.json`.
   const openApiDocument = normalizeOpenApiDocument(applyProviderOpenApiOptions(rawOpenApiDocument, provider));
   // A schema source and a GraphQL operation must both be present or neither —
@@ -151,7 +168,9 @@ export async function generateRegistryTypes(
   // index and the shipped schema never disagree about what a type looks like.
   const graphqlTypeIndex = graphqlSchemaSdl !== undefined ? buildGraphqlTypeIndex(provider.name, graphqlSchemaSdl) : undefined;
   const config = options.config ?? (await loadProviderConfig(provider.name));
-  const { tools, clientToolMap, transport, manifest } = compileProvider(openApiDocument, provider, config);
+  const compiled = compileProvider(openApiDocument, provider, config);
+  assertGate(provider.name, compiledProblems(provider, compiled));
+  const { tools, clientToolMap, transport, manifest } = compiled;
   // Built up front so the public type map shares the renderer's named component
   // types. Without it, response `$ref`s get inlined here — unbounded work on
   // specs whose components reference each other heavily.
@@ -202,7 +221,6 @@ export async function generateRegistryTypes(
       : [];
 
   const outputPaths = await Promise.all([
-    writeTextFile(path.join(outputRoot, "package.json"), renderRootPackageJson(providers, previousRootPackageJson)),
     writeTextFile(path.join(outputRoot, "tsconfig.json"), renderRootTsconfig()),
     writeTextFile(path.join(outputRoot, "index.ts"), renderRootPackageEntry()),
     writeTextFile(path.join(outputRoot, "client.ts"), renderRootClient()),
@@ -236,7 +254,7 @@ export async function generateRegistryTypes(
       renderProviderMetadata(provider, clientToolMap, providerClientImportPath),
     ),
     writeTextFile(path.join(providerDir, "manifest.json"), serializeManifest(manifest)),
-    writeTextFile(path.join(providerDir, "openapi.json"), JSON.stringify(openApiDocument, null, 2).concat("\n")),
+    writeTextFile(path.join(providerDir, "openapi.json"), serializeOpenApi(provider, openApiDocument)),
     ...(graphqlSchemaSdl !== undefined
       ? [writeTextFile(path.join(providerDir, "schema.graphql"), graphqlSchemaSdl)]
       : []),
@@ -251,6 +269,10 @@ export async function generateRegistryTypes(
       : []),
     ...namespaceOutputPaths,
   ]);
+  // Written last so the export map sees the provider that was just generated.
+  outputPaths.push(
+    await writeTextFile(path.join(outputRoot, "package.json"), renderRootPackageJson(providers, previousRootPackageJson, outputRoot)),
+  );
 
   return {
     provider: provider.name,
@@ -263,7 +285,7 @@ export async function generateRegistryTypes(
 }
 
 /** One tool per line keeps the manifest compact and diffs readable. */
-function serializeManifest(manifest: ReturnType<typeof compileProvider>["manifest"]): string {
+export function serializeManifest(manifest: ReturnType<typeof compileProvider>["manifest"]): string {
   const { tools, ...header } = manifest;
   const fields = Object.entries(header).map(([key, value]) => `${JSON.stringify(key)}:${JSON.stringify(value)}`);
   return `{${fields.join(",\n")},\n"tools":[\n${tools.map((tool) => JSON.stringify(tool)).join(",\n")}\n]}\n`;
@@ -311,62 +333,3 @@ export async function regenerateProvider(options: {
   return { provider: name, outputPaths, toolCount: tools.length, graphqlIndex: null, docs };
 }
 
-export type FullPipelineOptions = {
-  provider: string;
-  outputRoot?: string;
-};
-
-export type FullPipelineResult = {
-  scaffold: GenerateRegistryTypesResult;
-  research: RunResearchPhaseResult | { error: string };
-  docs: UpdateDocsReport | undefined | { error: string };
-  review: RunReviewPhaseResult | { error: string };
-  ship: RunShipPhaseResult | { error: string };
-};
-
-async function safeRun<T>(fn: () => Promise<T>): Promise<T | { error: string }> {
-  try {
-    return await fn();
-  } catch (error: unknown) {
-    return { error: error instanceof Error ? error.message : String(error) };
-  }
-}
-
-export async function runFullPipeline(options: FullPipelineOptions): Promise<FullPipelineResult> {
-  const scaffold = await generateRegistryTypes({
-    provider: options.provider,
-    outputRoot: options.outputRoot,
-  });
-
-  const [research, docs] = await Promise.all([
-    safeRun(() => runResearchPhase({ provider: options.provider, outputRoot: options.outputRoot })),
-    safeRun(() => syncProviderDocs(scaffold.provider, options.outputRoot, true)),
-  ]);
-
-  const review = await safeRun(() =>
-    runReviewPhase({ provider: options.provider, outputRoot: options.outputRoot }),
-  );
-
-  const reviewPassed = !("error" in review) && review.passed;
-  const scorecardResult = !("error" in review) ? review.scorecard : undefined;
-  const agentReadinessResult = !("error" in review) ? review.agentReadiness : undefined;
-
-  const ship = await safeRun(() =>
-    runShipPhase({
-      provider: options.provider,
-      outputRoot: options.outputRoot,
-      scorecardResult,
-      agentReadinessResult,
-    }),
-  );
-
-  if (!reviewPassed && !("error" in review)) {
-    process.stderr.write(
-      `Warning: review phase did not pass for ${options.provider}. ` +
-        `Scorecard domain: ${review.scorecard.domain.total}/100. ` +
-        `Blockers: ${review.agentReadiness.blockers.filter((b) => b.severity === "error").length} errors.\n`,
-    );
-  }
-
-  return { scaffold, research, docs, review, ship };
-}

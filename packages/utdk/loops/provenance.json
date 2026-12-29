@@ -1,0 +1,23 @@
+{
+  "provider": "loops",
+  "generatedAt": "2026-12-29T00:20:41.820Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://loops.so/docs/openapi.json",
+    "hash": "sha256:e794fc8d53bde6e0bf0c6645a79d0d4894d64212d8873b41383ac390735b2eb9",
+    "fetchedAt": "2026-12-29T00:20:41.820Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

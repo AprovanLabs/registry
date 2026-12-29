@@ -1,0 +1,23 @@
+{
+  "provider": "render",
+  "generatedAt": "2026-12-29T00:37:10.649Z",
+  "generation": 2,
+  "source": {
+    "type": "openapi",
+    "url": "https://api-docs.render.com/openapi/render-public-api-1.json",
+    "hash": "sha256:79f6b9ad28d2c365ea33c7e34b9b6f9327da58dd02e1ac250e789112a47a0d73",
+    "fetchedAt": "2026-12-29T00:37:10.649Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 50
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

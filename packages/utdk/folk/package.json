@@ -1,0 +1,43 @@
+{
+  "name": "@utdk/folk",
+  "version": "0.0.1-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Folk External API. Folk's public REST API lets you manage workspaces, groups, contacts, and real-time triggers.",
+  "homepage": "https://www.folk.app",
+  "keywords": [
+    "folk",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "utdk": {
+    "provider": "folk",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:19:32.195Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerApiKeyAuth",
+          "type": "http",
+          "description": "API key for authentication",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Folk External API",
+      "url": "https://developer.folk.app/schemas/2025-06-09.json",
+      "version": "2025-06-09",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "folk.app",
+      "originSpecUrl": "https://developer.folk.app/schemas/2025-06-09.json"
+    },
+    "branding": {
+      "site": "https://www.folk.app"
+    }
+  }
+}

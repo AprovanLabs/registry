@@ -1,0 +1,23 @@
+{
+  "provider": "modern-treasury",
+  "generatedAt": "2026-12-29T00:20:59.167Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://raw.githubusercontent.com/Modern-Treasury/modern-treasury-openapi/HEAD/openapi/mt_openapi_spec_v1.yaml",
+    "hash": "sha256:e5e57b8b235aad0da3a8e8de05f5078ed495c261838d8d6e7e708d53f3c32ad2",
+    "fetchedAt": "2026-12-29T00:20:59.167Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 65
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

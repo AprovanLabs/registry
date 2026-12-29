@@ -28,6 +28,8 @@ interface Override {
   operation?: string;
   args?: ToolArgs;
   hostParams?: Record<string, string>;
+  /** Another status this API uses to refuse unauthenticated callers. */
+  refusesWith?: number;
   knownBroken?: string;
   notApplicable?: string;
 }
@@ -43,7 +45,8 @@ export const REACHABILITY: Record<string, Override> = {
   telegram: { operation: "postGetme" },
   plaid: { operation: "institutionsGet", args: { count: 1, offset: 0, country_codes: ["US"] } },
   linear: { operation: "executeGraphQl", args: { query: "query { viewer { id } }" } },
-  notion: { operation: "retrieveAUser", args: { id: "00000000-0000-0000-0000-000000000000" } },
+  // Apollo answers a missing API key with 422.
+  apollo: { operation: "listAccountStages", refusesWith: 422 },
   petstore: { operation: "getUserByName", args: { username: "user1" } },
   openrouteservice: { operation: "geocodeSearch", args: { text: "Heidelberg" } },
   openai: { operation: "listModels" },
@@ -55,10 +58,6 @@ export const REACHABILITY: Record<string, Override> = {
   "google/gmail": { operation: "gmailUsersGetProfile", args: { userId: "me" } },
   "google/drive": { operation: "driveFilesList" },
   "github/vcs": { operation: "repos.get", args: { owner: "octocat", repo: "Hello-World" } },
-  "postman-explore": {
-    operation: "listCategories",
-    knownBroken: "Postman retired the internal API this spec describes.",
-  },
   "cloudflare/sandbox": { notApplicable: "Runs against a Worker each tenant deploys." },
   "fly/sprites": {
     notApplicable:
@@ -173,7 +172,10 @@ async function reachProvider(
     if (!result.httpStatus || result.httpStatus >= 500)
       result = await probe(gateway, provider.id, attempt.operation, attempt.args);
     probes.push(result);
-    if (result.httpStatus && ok(result.httpStatus)) {
+    if (
+      result.httpStatus &&
+      (ok(result.httpStatus) || result.httpStatus === override.refusesWith)
+    ) {
       return { status: "reachable", ...(result.host ? { host: result.host } : {}), probes };
     }
     if (override.knownBroken) break;

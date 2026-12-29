@@ -1,44 +1,131 @@
 {
   "name": "@utdk/zendesk",
-  "version": "2.0.0-20260812.1",
+  "version": "2.0.0-20261229.2",
   "type": "module",
-  "description": "Generated UTDK provider client for Zendesk Support API. The Zendesk Support API lets you access, create, update, and delete help desk tickets (called 'tickets'), users, organizations, and groups. Build integrations that automate support workflows, sync customer data, and extend the Zendesk platform.",
-  "homepage": "https://developer.zendesk.com",
+  "description": "Generated UTDK provider client for Support API. Zendesk Support API endpoints",
+  "homepage": "https://www.zendesk.com",
   "keywords": [
     "zendesk",
     "generated",
     "openapi",
     "utdk"
   ],
-  "license": "Apache 2.0",
   "utdk": {
     "provider": "zendesk",
-    "generation": 1,
-    "generatedAt": "2026-08-12T13:38:57.865Z",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:37:19.114Z",
     "auth": {
       "schemes": [
         {
-          "id": "BearerAuth",
+          "id": "basicAuth",
           "type": "http",
-          "description": "Zendesk API token in format 'email@example.com/token:{api_token}' encoded as Bearer token, or OAuth 2.0 access token",
+          "scheme": "basic"
+        },
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "description": "Bearer access token authentication.",
           "scheme": "bearer"
+        },
+        {
+          "id": "oauth2",
+          "type": "oauth2",
+          "description": "Zendesk OAuth 2.0 access tokens. When an operation lists multiple\nscopes, a token needs only one of the scopes to authorize the request.\nThis behavior differs from the OpenAPI specification, in which all\nscopes listed for a security scheme are required.\n",
+          "flows": {
+            "authorizationCode": {
+              "authorizationUrl": "/oauth/authorizations/new",
+              "tokenUrl": "/oauth/tokens",
+              "refreshUrl": "/oauth/tokens",
+              "scopes": {
+                "account_settings:read": "View account settings. Includes account configuration, ticket and user fields, and workspaces.",
+                "account_settings:write": "Create, edit, and delete account settings. Includes account configuration, ticket and user fields, and workspaces.",
+                "accounts:read": "Accounts read scope.",
+                "accounts:write": "Accounts write scope.",
+                "ai_agents:chat": "Ai agents chat scope.",
+                "ai_agents:list": "Ai agents list scope.",
+                "ai_agents:search": "Ai agents search scope.",
+                "any_channel:write": "Push messages from an external channel into Zendesk. Includes creating tickets, comments, and users from an integrated channel. Write only.",
+                "apps:read": "View installed apps and their settings. Includes a list of installed apps and each app's settings.",
+                "apps:write": "Install, configure, and remove apps. Includes installing and uninstalling apps, changing settings, and uploading custom app packages.",
+                "auditlogs:read": "View audit logs, which provide an account-wide record of who changed what and when.",
+                "automations:read": "View automations and their details.",
+                "automations:write": "Create, edit, and delete automations.",
+                "brands:read": "View brands and their agent assignments.",
+                "brands:write": "Create, edit, and delete brands and their agent assignments.",
+                "custom_objects:read": "View custom objects. Includes custom object definitions and record attachments.",
+                "custom_objects:write": "Create, edit, and delete custom objects. Includes definitions and record attachments.",
+                "deletion_schedules:read": "View deletion schedules. Includes data retention policies that automatically delete tickets, users, and other data.",
+                "deletion_schedules:write": "Delete deletion schedules. Includes deleting data retention policies.",
+                "dynamic_content:read": "View dynamic content items and language variants.",
+                "dynamic_content:write": "Create, edit, and delete dynamic content items and language variants.",
+                "groups:read": "View groups and their memberships.",
+                "groups:write": "Create, edit, and delete groups and their memberships.",
+                "hc:read": "View Help Center content. Includes articles, sections, categories, community posts and comments.",
+                "hc:write": "Create, edit, and delete Help Center content. Includes articles, sections, categories, community posts and comments.",
+                "impersonate": "Allows Zendesk Support admins to make requests on behalf of end users. See [Making API requests on behalf of end users](/documentation/ticketing/using-the-zendesk-api/making-api-requests-on-behalf-of-end-users/).",
+                "macros:read": "View macros, their categories, and attachments.",
+                "macros:write": "Create, edit, and delete macros and their attachments.",
+                "organizations:read": "View organizations and their details. Includes memberships, subscriptions, and merge history.",
+                "organizations:write": "Create, edit, and delete organizations and manage their memberships. Includes adding and removing users, managing subscriptions, and merging organizations.",
+                "qa:read": "QA read scope.",
+                "qa:write": "QA write scope.",
+                "read": "Read all data. Gives access to GET endpoints, including permission to sideload related resources.",
+                "requests:read": "View support requests and their comments.",
+                "requests:write": "Submit and edit support requests. Includes creating new requests and adding comments to existing ones.",
+                "satisfaction_ratings:read": "View satisfaction ratings, scores, and reasons.",
+                "satisfaction_ratings:write": "Submit satisfaction ratings. Includes rating a ticket as good or bad with an optional reason.",
+                "security:read": "View security and sign-in settings. Includes password policies, session timeouts, IP restrictions, and SSO configuration. Read only.",
+                "side_conversations:read": "Side conversations read scope.",
+                "side_conversations:write": "Side conversations write scope.",
+                "sla_policies:read": "View SLA and group SLA policies.",
+                "sla_policies:write": "Create, edit, delete, and reorder SLA and group SLA policies.",
+                "targets:read": "View targets and their delivery failures.",
+                "targets:write": "Create, edit, and delete targets.",
+                "themes:read": "View Guide themes and their files.",
+                "themes:write": "Create, edit, and delete Guide themes. Includes importing, updating, publishing, exporting, and deleting themes.",
+                "ticket_attachments:read": "View files attached to tickets.",
+                "ticket_attachments:write": "Upload, edit, and delete ticket attachments. Includes uploading files, updating and deleting attachments, and redacting them.",
+                "ticket_views:read": "View ticket views and the tickets they return.",
+                "ticket_views:write": "Create, edit, and delete ticket views.",
+                "tickets:read": "View tickets. Includes ticket contents, comments and conversation history, tags, forms and fields, audits, events, and metrics.",
+                "tickets:write": "Create, edit, and delete tickets. Includes adding comments, tags, merging tickets, marking spam, attachments, forms, and custom statuses.",
+                "triggers:read": "View triggers, trigger categories, and their revision history.",
+                "triggers:write": "Create, edit, delete, and reorder triggers and trigger categories.",
+                "users:read": "View users. Includes identities, active sessions, group, organization, and brand memberships, roles, and settings.",
+                "users:write": "Create, edit, and delete users and manage their access. Includes resetting passwords, ending sessions, adding identities, changing memberships, and managing custom roles.",
+                "web_widget:write": "Edit Web Widget settings and configuration. Write only.",
+                "webhooks:read": "View webhooks and their activity history.",
+                "webhooks:write": "Create, edit, test, and delete webhooks.",
+                "write": "Write all data. Gives access to POST, PUT, and DELETE endpoints.",
+                "zis:read": "View private integrations. Includes configurations, connections, and inbound webhooks.",
+                "zis:write": "Create, edit, and delete private integrations. Includes configurations, connections, and inbound webhooks."
+              }
+            }
+          }
+        },
+        {
+          "id": "sessionAuth",
+          "type": "apiKey",
+          "description": "Authenticated browser session. POST requests also require CSRF protection.",
+          "name": "_zendesk_shared_session",
+          "in": "cookie"
         }
       ],
       "operationOverrides": {}
     },
     "openapi": {
-      "title": "Zendesk Support API",
-      "url": "repo://data/openapi/zendesk.json",
+      "title": "Support API",
+      "url": "https://developer.zendesk.com/zendesk/oas.yaml",
       "version": "2.0.0",
-      "termsOfService": null,
-      "icon": "https://d1eipm3vz40hy0.cloudfront.net/images/logos/zendesk-logo.svg"
+      "termsOfService": null
     },
     "provenance": {
-      "source": "composio",
-      "originDomain": "developer.zendesk.com"
+      "source": "vendor",
+      "originDomain": "zendesk.com",
+      "originSpecUrl": "https://developer.zendesk.com/zendesk/oas.yaml"
     },
     "branding": {
-      "site": "https://developer.zendesk.com"
+      "site": "https://www.zendesk.com"
     }
   }
 }

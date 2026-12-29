@@ -74,7 +74,7 @@ Rules for every credential created:
 | Figma | `FIGMA_ACCESS_TOKEN`, `FIGMA_TEAM_ID` | https://www.figma.com/developers/api#access-tokens | PAT with read scopes, plus a team id |
 | HubSpot | `HUBSPOT_ACCESS_TOKEN` | https://developers.hubspot.com/docs/api/private-apps | Private-app token, `crm.objects.contacts.read` |
 | Linear | `LINEAR_API_KEY` | https://linear.app/settings/api | Personal API key |
-| Notion | `NOTION_API_KEY`, `NOTION_DATABASE_ID` | https://www.notion.so/my-integrations | Internal integration; share one DB with it, store its id |
+| Notion | `NOTION_API_KEY` | https://www.notion.so/my-integrations | Internal integration; share at least one page with it |
 | OpenRouteService | `ORS_API_KEY` | https://openrouteservice.org/dev/#/signup | Free, 2000 req/day |
 | Sentry | `SENTRY_AUTH_TOKEN` | https://sentry.io/settings/account/api/auth-tokens/ | `org:read` and `project:read`; `SENTRY_REGION` is optional |
 | Stripe | `STRIPE_SECRET_KEY` | https://dashboard.stripe.com/test/apikeys | **TEST key (`sk_test_…`) only, never live** |
@@ -114,7 +114,13 @@ Rules for every credential created:
 
 `packages/utdk-e2e/src/matrix.ts` records why these providers have no live
 checks: Databricks, Snowflake, Cloudflare Sandbox, Fly.io Sprites, S3, SQS,
-DynamoDB, Deepgram, Datadog telemetry, Petstore, and Postman Explore.
+DynamoDB, Deepgram, Datadog telemetry, and Petstore.
+
+### Other providers
+
+Every other provider with live checks is listed, with its variables and where
+to obtain them, in [`packages/utdk-e2e/.env.example`](../packages/utdk-e2e/.env.example).
+Providers marked `"keyless": true` in `data/registry.json` need no credential.
 
 ## 3. Verification after populating
 

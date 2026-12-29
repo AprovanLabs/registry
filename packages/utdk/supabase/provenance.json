@@ -1,0 +1,23 @@
+{
+  "provider": "supabase",
+  "generatedAt": "2026-12-29T00:22:39.801Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://api.supabase.com/api/v1-json",
+    "hash": "sha256:b9cffd2aac50e0c5fa8e1876fa6b04a030387f908d3973ee75ddc4f3e65b7503",
+    "fetchedAt": "2026-12-29T00:22:39.801Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@utdk/together",
+  "version": "2.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for Together APIs. The Together REST API. See https://docs.together.ai for more details.",
+  "homepage": "https://www.together.ai",
+  "keywords": [
+    "together",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "MIT",
+  "utdk": {
+    "provider": "together",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:23:07.773Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Together APIs",
+      "url": "https://docs.together.ai/openapi.yaml",
+      "version": "2.0.0",
+      "termsOfService": "https://www.together.ai/terms-of-service"
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "together.ai",
+      "originSpecUrl": "https://docs.together.ai/openapi.yaml"
+    },
+    "branding": {
+      "site": "https://www.together.ai"
+    }
+  }
+}

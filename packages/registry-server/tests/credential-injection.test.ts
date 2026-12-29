@@ -358,7 +358,7 @@ describe("catalog providers", () => {
 
   it("sends notion's default version header", async () => {
     const request = await callCatalog("notion", { type: "bearer_token", token: "n" });
-    expect(request.headers.get("notion-version")).toBe("2022-06-28");
+    expect(request.headers.get("notion-version")).toBe("2026-12-01");
     expect(request.headers.get("authorization")).toBe("Bearer n");
   });
 

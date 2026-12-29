@@ -1,0 +1,23 @@
+{
+  "provider": "polar",
+  "generatedAt": "2026-12-29T00:30:33.041Z",
+  "generation": 2,
+  "source": {
+    "type": "openapi",
+    "url": "https://api.polar.sh/openapi.json",
+    "hash": "sha256:ad8ecbbcc02e107ce38c57d28c6b7a8033d584ce723131b019540a3f1c281c06",
+    "fetchedAt": "2026-12-29T00:30:33.041Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

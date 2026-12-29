@@ -1,7 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
 import { parse as parseYaml } from "yaml";
+import { extractEmbedded, prepareDocument } from "./ingest.js";
 import { resolveRepoPath } from "./provider.js";
+import { loadProviderConfig } from "./provider-config.js";
 import { schemaToTypeScriptType, type SchemaRenderContext } from "./schema.js";
 import type { RegistryProvider } from "./provider.js";
 import { OPERATION_METHODS, type SpecOperation } from "./spec.js";
@@ -236,36 +239,53 @@ export function extractResponse(
 
 
 export async function loadOpenApiDocument(provider: RegistryProvider): Promise<OpenAPIV3.Document> {
+  if (!provider.ingest) return fetchDocument(provider, provider.url);
+  const urls = [provider.url, ...(provider.ingest.merge ?? [])];
+  return prepareDocument(
+    await Promise.all(urls.map((url) => fetchDocument(provider, url))),
+    provider.ingest,
+    (await loadProviderConfig(provider.name)).operations
+  );
+}
+
+async function fetchDocument(provider: RegistryProvider, url: string): Promise<OpenAPIV3.Document> {
   let rawDocument: string;
 
-  if (provider.url.startsWith("file://")) {
+  if (url.startsWith("file://")) {
     // Load from local file system (used for community-curated specs stored in the repo)
-    const filePath = fileURLToPath(provider.url);
+    const filePath = fileURLToPath(url);
     rawDocument = await readFile(filePath, "utf8");
-  } else if (provider.url.startsWith("repo://")) {
+  } else if (url.startsWith("repo://")) {
     // Load from a path relative to the repository root (e.g. "repo://data/openapi/linear.json")
-    const relPath = provider.url.slice("repo://".length);
+    const relPath = url.slice("repo://".length);
     const absPath = resolveRepoPath(...relPath.split("/"));
     rawDocument = await readFile(absPath, "utf8");
   } else {
-    const response = await fetch(provider.url, {
+    // Curated sources often negotiate on Accept, so they receive no preference.
+    const accept = provider.content_type ?? (provider.ingest ? undefined : "application/json");
+    const response = await fetch(url, {
       headers: {
-        Accept: provider.content_type ?? "application/json",
+        ...(accept ? { Accept: accept } : {}),
         "User-Agent": "UTDK/1.0.0",
       },
+      signal: AbortSignal.timeout(120_000),
     });
 
     if (!response.ok) {
       throw new Error(`Failed to fetch ${provider.name} OpenAPI schema: ${response.status} ${response.statusText}`);
     }
 
-    rawDocument = await response.text();
+    const bytes = Buffer.from(await response.arrayBuffer());
+    // Some vendors publish the spec as a gzipped file.
+    rawDocument = (bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes).toString("utf8");
   }
+
+  if (provider.ingest?.embedded) return extractEmbedded(rawDocument, provider.ingest.embedded);
 
   try {
     return JSON.parse(rawDocument) as OpenAPIV3.Document;
   } catch (jsonError: unknown) {
-    const parsedDocument = parseYaml(rawDocument);
+    const parsedDocument = parseYaml(rawDocument, { maxAliasCount: 10_000 });
 
     if (parsedDocument && typeof parsedDocument === "object") {
       return parsedDocument as OpenAPIV3.Document;

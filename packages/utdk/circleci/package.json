@@ -1,0 +1,64 @@
+{
+  "name": "@utdk/circleci",
+  "version": "2.0.0-20261229.1",
+  "type": "module",
+  "description": "Generated UTDK provider client for CircleCI API. This describes the resources that make up the CircleCI API v2.\n\n---\n\nNew to the CircleCI API? Start with the [V3 API](https://circleci.com/docs/api/v3/index.html) - it's where new capabilities are landing, with clearer conventions than v2. This document covers v2, which remains supported.",
+  "homepage": "https://circleci.com",
+  "keywords": [
+    "circleci",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "MIT",
+  "utdk": {
+    "provider": "circleci",
+    "generation": 1,
+    "generatedAt": "2026-12-29T00:17:59.735Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "api_key_header",
+          "type": "apiKey",
+          "description": "Project API tokens are not supported for API v2. Use a personal API token.",
+          "name": "Circle-Token",
+          "in": "header"
+        },
+        {
+          "id": "bearer_auth",
+          "type": "http",
+          "description": "(Recommended) Bearer token authentication as defined in RFC 6750. Project API tokens are not supported for API v2. Use a personal API token.",
+          "scheme": "bearer"
+        },
+        {
+          "id": "basic_auth",
+          "type": "http",
+          "description": "HTTP basic authentication. The username should be set as the circle-token value, and the password should be left blank. Note that project tokens are currently not supported on API v2.",
+          "scheme": "basic"
+        },
+        {
+          "id": "api_key_query",
+          "type": "apiKey",
+          "description": "DEPRECATED - we will remove this option in the future. Project API tokens are not supported for API v2. Use a personal API token.",
+          "name": "circle-token",
+          "in": "query"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "CircleCI API",
+      "url": "https://circleci.com/api/v2/openapi.json",
+      "version": "v2",
+      "termsOfService": null
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "circleci.com",
+      "originSpecUrl": "https://circleci.com/api/v2/openapi.json"
+    },
+    "branding": {
+      "site": "https://circleci.com"
+    }
+  }
+}

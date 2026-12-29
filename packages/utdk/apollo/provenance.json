@@ -1,0 +1,23 @@
+{
+  "provider": "apollo",
+  "generatedAt": "2026-12-29T00:17:12.119Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://docs.apollo.io/openapi/apollo-rest-api.json",
+    "hash": "sha256:fa0c8831f6f1aa942ed6849e263b5f30a5e097613534ff8d032d76e9f9bedf57",
+    "fetchedAt": "2026-12-29T00:17:12.119Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}

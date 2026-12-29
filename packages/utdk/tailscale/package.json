@@ -1,0 +1,43 @@
+{
+  "name": "@utdk/tailscale",
+  "version": "2.0.0-20261229.2",
+  "type": "module",
+  "description": "Generated UTDK provider client for Tailscale API. ### Overview\n\n**The API endpoints documented here are stable unless otherwise noted. However, the OpenAPI spec used to generate this documentation is unstable. It may change or break without notice.**\n\nThe Tailscale API is a (mostly) RESTful API. Typically, both POST bodies and responses are JSON-encoded.\n\n### Base URL\n\nThe base URL for the Tailscale API is https://api.tailscale.com/api/v2/.\n\nExamples in this document may abbreviate this to `/api/v2/`.\n\n### Authentication\n\nRequests to the Tailscale API are authenticated with an API access token (sometimes called an API key).\nAccess tokens can be supplied as the username portion of HTTP Basic authentication\n(leave the password blank) or as an OAuth Bearer token:\n\n```sh\n# passing token with basic auth\ncurl -u \"tskey-api-xxxxx:\" https://api.tailscale.com/api/v2/...\n\n# passing token as bearer token\ncurl -H \"Authorization: Bearer tskey-api-xxxxx\" https://api.tailscale.com/api/v2/...\n```\n\nAccess tokens for individual users can be created and managed from the [Keys](https://login.tailscale.com/admin/settings/keys) page of the admin console. These tokens will have the same permissions as the owning user, and can be set to expire in 1 to 90 days. Access tokens are identifiable by the prefix tskey-api-.\n\nAlternatively, a trust credential (OAuth client or federated identity) can be used to create short-lived access tokens with scoped permission. Trust credentials don't expire, and can therefore be used to provide ongoing access to the API, creating access tokens as needed. Trust credentials and the access tokens they create are not tied to an individual Tailscale user. OAuth client secrets are identifiable by the prefix tskey-client-. Learn more about [trust credentials][docs-trust-credentials].\n\n[docs-trust-credentials]: https://tailscale.com/docs/reference/trust-credentials\n\n### Errors\n\nThe Tailscale API returns status codes consistent with standard HTTP conventions. In addition to the status code, errors may include additional information in the response body:\n\n```json\n{\n  \"message\": \"additional error information\"\n}\n```\n\n### Pagination\n\nThe Tailscale API does not currently support pagination. All results are returned at once.",
+  "homepage": "https://tailscale.com",
+  "keywords": [
+    "tailscale",
+    "generated",
+    "openapi",
+    "utdk"
+  ],
+  "license": "BSD 3-Clause",
+  "utdk": {
+    "provider": "tailscale",
+    "generation": 2,
+    "generatedAt": "2026-12-29T00:30:34.112Z",
+    "auth": {
+      "schemes": [
+        {
+          "id": "bearerAuth",
+          "type": "http",
+          "scheme": "bearer"
+        }
+      ],
+      "operationOverrides": {}
+    },
+    "openapi": {
+      "title": "Tailscale API",
+      "url": "https://api.tailscale.com/api/v2?outputOpenapiSchema=true",
+      "version": "v2",
+      "termsOfService": "https://tailscale.com/terms"
+    },
+    "provenance": {
+      "source": "vendor",
+      "originDomain": "tailscale.com",
+      "originSpecUrl": "https://api.tailscale.com/api/v2?outputOpenapiSchema=true"
+    },
+    "branding": {
+      "site": "https://tailscale.com"
+    }
+  }
+}

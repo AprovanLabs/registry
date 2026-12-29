@@ -184,8 +184,9 @@ export async function runLiveProvider(
   if (problems.length) return { status: "failed", reason: problems.join("; "), checks: [] };
 
   const missing = missingVars(plan, env);
-  const keyless = missing.length > 0;
-  if (keyless && !plan.keyless?.length)
+  const anonymous = plan.credential.kind === "none";
+  const keyless = anonymous || missing.length > 0;
+  if (keyless && !anonymous && !plan.keyless?.length)
     return { status: "skipped", reason: `missing ${missing.join(", ")}`, checks: [] };
 
   let credential: TestCredential | undefined;
@@ -211,7 +212,7 @@ export async function runLiveProvider(
     }
     const checks = await runChecks(
       provider,
-      keyless ? plan.keyless! : plan.checks,
+      missing.length ? plan.keyless! : plan.checks,
       keyless ? {} : env,
       (op, args) => gateway.call(provider.id, op, args, 30_000)
     );

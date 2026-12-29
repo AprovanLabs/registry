@@ -1,0 +1,23 @@
+{
+  "provider": "bitbucket",
+  "generatedAt": "2026-12-29T00:17:35.404Z",
+  "generation": 1,
+  "source": {
+    "type": "openapi",
+    "url": "https://dac-static.atlassian.com/cloud/bitbucket/swagger.v3.json",
+    "hash": "sha256:482629ecbef8949af0d017b2cdd84f182fa4184d62b7f34ebb3e83c8fff152e7",
+    "fetchedAt": "2026-12-29T00:17:35.404Z"
+  },
+  "graphqlSchema": null,
+  "graphqlIndex": null,
+  "ingestSource": "manual",
+  "pipeline": {
+    "research": null,
+    "scorecard": {
+      "infrastructure": "pass",
+      "domain": 80
+    },
+    "agentReadiness": "fail"
+  },
+  "bundlerVersion": "0.2.0"
+}
