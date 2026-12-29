@@ -45,7 +45,7 @@ const DISPLAY: Record<string, Display> = {
     "Provision droplets, databases, Kubernetes, and storage on DigitalOcean.",
   ],
   discord: ["communication", "Discord", "Manage Discord servers, channels, messages, and bots."],
-  dynamodb: ["infrastructure", "DynamoDB", "Store and retrieve JSON values in Amazon DynamoDB."],
+  "aws/dynamodb": ["infrastructure", "DynamoDB", "Read, write, and query items in Amazon DynamoDB tables."],
   elevenlabs: ["ai", "ElevenLabs", "Generate speech, clone voices, and dub audio with ElevenLabs."],
   figma: [
     "productivity",

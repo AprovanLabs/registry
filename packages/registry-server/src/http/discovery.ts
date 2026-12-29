@@ -258,7 +258,7 @@ export class DiscoveryService {
 
   /**
    * Credentialed providers that are namespaces. A key named only by a compat
-   * entry, such as `dynamodb`, just backs its interface.
+   * entry that is not itself registered just backs its interface.
    */
   private providerNamespaces(credentials: ReadonlyArray<{ provider: string }>): string[] {
     const compatOnly = new Set(this.deps.catalog.interfaces.flatMap((def) => def.compat.map((entry) => entry.provider)));

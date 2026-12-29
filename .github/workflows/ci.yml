@@ -37,18 +37,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build
-        run: pnpm build
-
-      - name: Typecheck
-        run: pnpm exec turbo run typecheck --filter='!@utdk/clients'
-
-      - name: Test
-        run: pnpm test
-
-      # Contract conformance already runs in registry-server's tests.
-      - name: Verify every operation offline
-        run: pnpm --filter @utdk/e2e verify --no-contracts --out "$RUNNER_TEMP/verification.json"
+      - name: Check
+        run: bash scripts/ci-check.sh
+        env:
+          SKIP_CI_INSTALL: "1"
+          CHECK_OUT: ${{ runner.temp }}
 
       - name: Keep the verification report
         if: always()
@@ -57,18 +50,3 @@ jobs:
           name: verification
           path: ${{ runner.temp }}/verification.json
           if-no-files-found: ignore
-
-      # build:types type-checks the client catalogue and emits its declarations.
-      - name: Build @utdk/clients declarations
-        run: pnpm --filter @utdk/clients build:types
-
-      - name: Check published package contents
-        run: >-
-          node scripts/check-package.mjs
-          packages/protocol
-          packages/utdk
-          packages/utdk/common
-          packages/contracts/*
-          packages/mcp-core
-          packages/remote
-          packages/registry-server

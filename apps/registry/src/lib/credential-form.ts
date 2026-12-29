@@ -221,6 +221,7 @@ export function fieldLabel(plan: CredentialPlan, field: AuthField): string {
 
 export function fieldHint(field: AuthField, method: string | undefined): string {
   if (method === "basic") return "Sent with HTTP basic authentication.";
+  if (field.in === "signature") return `Used to sign requests in the ${field.name} header.`;
   if (field.in === "query") return `Sent as the ${field.name} query parameter.`;
   if (field.in === "path") return "Sent in the request path.";
   const prefix = field.prefix?.trim();

@@ -1,6 +1,8 @@
 /** Build-time sources for verification status, connections, and try-it feeds. */
+import path from "node:path";
 import { callRank, cleanText, requiredKeys, titleize } from "@utdk/docs";
-import { deriveGlobalAlias } from "@utdk/protocol";
+import { loadBindingOptions } from "@utdk/docs/node";
+import { buildProviderAliasMap, deriveGlobalAlias, nestedToolsPaths } from "@utdk/protocol";
 import { getApiEntries } from "@/lib/apis";
 import { brandIcon } from "@/lib/brand-icons";
 import type { ProviderAuthInfo } from "@/lib/catalog";
@@ -8,7 +10,7 @@ import { getContracts } from "@/lib/contracts";
 import type { Connection, ConnectionIndex, ToolFeed, TryTool } from "@/lib/flows";
 import { PUBLIC_EXAMPLES } from "@/lib/credential-free";
 import { loadProviderOperations } from "@/lib/openapi";
-import type { RegistryEntry } from "@/lib/registry";
+import { workspaceRoot, type RegistryEntry } from "@/lib/registry";
 
 import { operationVerification } from "@/lib/verification-report";
 
@@ -49,12 +51,10 @@ async function buildIndex(): Promise<ConnectionIndex> {
     )
   );
   const connections = new Map<string, Connection>();
-  const bindingOptions = new Map<string, string[]>();
   for (const entry of entries) {
     if (entry.kind !== "provider" || !entry.tools) continue;
     const { manifest, adapter, hostDefaults } = entry.tools;
     const id = entry.providerPath;
-    if (adapter) bindingOptions.set(id, adapter.bindingOptions);
     connections.set(id, {
       id,
       page: id,
@@ -95,7 +95,17 @@ async function buildIndex(): Promise<ConnectionIndex> {
       });
     }
   }
-  return {
+  const clientsDist = path.join(workspaceRoot, "packages", "utdk", "dist");
+  const bindingOptions = new Map<string, string[]>();
+  await Promise.all(
+    contracts
+      .flatMap((contract) => contract.compat)
+      .filter((compat) => compat.available && !compat.host)
+      .map(async ({ module }) =>
+        bindingOptions.set(module, await loadBindingOptions(clientsDist, module))
+      )
+  );
+  const index: ConnectionIndex = {
     connections: [...connections.values()].sort((a, b) => a.name.localeCompare(b.name, "en")),
     interfaces: contracts.map((contract) => ({
       id: contract.id,
@@ -108,10 +118,15 @@ async function buildIndex(): Promise<ConnectionIndex> {
           label: compat.label || compat.provider,
           credentialless: Boolean(compat.credentialless),
           host: Boolean(compat.host),
-          options: bindingOptions.get(compat.provider) ?? [],
+          options: bindingOptions.get(compat.module) ?? [],
         })),
     })),
   };
+  const all = [...index.connections, ...index.interfaces];
+  const nested = nestedToolsPaths(buildProviderAliasMap(all.map((n) => n.id)));
+  const pathOf = new Map([...nested].map(([tools, id]) => [id, tools]));
+  for (const n of all) n.alias = pathOf.get(n.id) ?? n.alias;
+  return index;
 }
 
 export async function getToolFeed(id: string): Promise<ToolFeed | undefined> {

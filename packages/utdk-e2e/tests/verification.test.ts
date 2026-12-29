@@ -1,3 +1,4 @@
+import { buildProviderAliasMap, nestedToolsPaths } from "@utdk/protocol";
 import { describe, expect, it } from "vitest";
 import {
   loadCatalog,
@@ -171,6 +172,16 @@ describe("conformance", () => {
     };
     const result = (await runConformance([broken])).get("petstore")!;
     expect(Object.keys(result.failures).length).toBeGreaterThan(0);
+  });
+
+  it("gives every standalone nested provider its nested tools path", () => {
+    const ids = catalog.filter((p) => p.kind !== "suite").map((p) => p.id);
+    // Adapter modules inside another provider are called through their contract.
+    const standalone = ids.filter(
+      (id) => !ids.some((other) => id.startsWith(`${other}/`) && byId.get(id)!.kind === "adapter")
+    );
+    const bound = new Set(nestedToolsPaths(buildProviderAliasMap(standalone)).values());
+    expect(standalone.filter((id) => id.includes("/") && !bound.has(id))).toEqual([]);
   });
 
   it("rejects placeholder hosts", () => {

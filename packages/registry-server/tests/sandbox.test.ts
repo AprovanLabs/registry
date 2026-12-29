@@ -75,6 +75,20 @@ describe("wasm script sandbox", () => {
     expect(await runScriptInSandbox(options)).toBe("synthetic.new");
   });
 
+  it("binds nested namespaces beside their flat aliases", async () => {
+    const { options } = harness({
+      namespaces: ["aws/dynamodb", "github", "github/vcs"],
+      source: `
+        const nested = await tools.aws.dynamodb.client("work").getItem({});
+        const flat = await tools.awsDynamodb.getItem({});
+        const parent = await tools.github.vcs.get({});
+        const child = await tools.githubVcs.get({});
+        return [nested, flat, parent, child].map((r) => r.echoed.namespace);
+      `,
+    });
+    expect(await runScriptInSandbox(options)).toEqual(["aws/dynamodb", "aws/dynamodb", "github", "github/vcs"]);
+  });
+
   it("propagates tool errors as catchable guest exceptions", async () => {
     const { options } = harness({
       dispatch: async () => {

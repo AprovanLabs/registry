@@ -30,7 +30,7 @@ export function ProfilesSection({
   reload,
   ...shared
 }: Shared & { profiles: ProfileRecord[]; reload: () => Promise<void> }) {
-  const { api, credentials, admin } = shared;
+  const { api, index, credentials, admin } = shared;
   const [editing, setEditing] = React.useState<string | null>(null);
   const [sharing, setSharing] = React.useState<string | null>(null);
   const action = useAction();
@@ -123,7 +123,7 @@ export function ProfilesSection({
                       </p>
                       {profile.name !== "default" && profile.targetKind !== "path" ? (
                         <code className="mt-1 block text-xs wrap-anywhere text-syntax-fn">
-                          {`tools.${deriveGlobalAlias(profile.targetId)}.client(${JSON.stringify(profile.name)})`}
+                          {`tools.${[...index.connections, ...index.interfaces].find((n) => n.id === profile.targetId)?.alias ?? deriveGlobalAlias(profile.targetId)}.client(${JSON.stringify(profile.name)})`}
                         </code>
                       ) : null}
                     </div>

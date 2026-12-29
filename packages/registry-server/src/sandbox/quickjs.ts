@@ -46,7 +46,7 @@
  */
 
 import asyncifyVariant from "@jitl/quickjs-wasmfile-debug-asyncify";
-import { deriveGlobalAlias, type CallOptions, type ToolError, type ToolErrorResponse } from "@utdk/protocol";
+import { buildProviderAliasMap, deriveGlobalAlias, nestedToolsPaths, type CallOptions, type ToolError, type ToolErrorResponse } from "@utdk/protocol";
 import {
   newQuickJSAsyncWASMModuleFromVariant,
   type QuickJSAsyncContext,
@@ -269,6 +269,15 @@ const PRELUDE = String.raw`
     tools[ns] = proxy;
     const alias = boot.aliases[ns];
     if (alias && alias !== ns && !(alias in tools)) tools[alias] = proxy;
+  }
+  for (const [path, ns] of boot.paths) {
+    const parts = path.split(".");
+    let group = tools;
+    for (const part of parts.slice(0, -1)) {
+      if (!Object.prototype.hasOwnProperty.call(group, part)) group[part] = {};
+      group = group[part];
+    }
+    group[parts[parts.length - 1]] = tools[ns];
   }
   globalThis.tools = tools;
 
@@ -559,6 +568,7 @@ export async function runScriptInSandbox(options: SandboxRunOptions): Promise<un
       input: options.input ?? null,
       namespaces: options.namespaces,
       aliases: Object.fromEntries(options.namespaces.map((ns) => [ns, deriveGlobalAlias(ns)])),
+      paths: [...nestedToolsPaths(buildProviderAliasMap(options.namespaces))],
       agent: options.agent ?? null,
     });
     const bootHandle = ctx.newString(bootJson);

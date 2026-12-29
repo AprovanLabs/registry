@@ -7,52 +7,78 @@
  * `parseScriptDependencies` / `rewriteDefaultExport` from `@utdk/remote`.
  */
 
-import { buildProviderAliasMap } from "@utdk/protocol";
+import { buildProviderAliasMap, nestedToolsPaths, type ProviderAliasMap } from "@utdk/protocol";
 import {
   parseScriptDependencies,
   rewriteDefaultExport,
   type RuntimeDependency,
 } from "@utdk/remote";
 import { transform } from "sucrase";
+import { namespacesNeedingCredentials } from "@/lib/credential-free";
 import type { ConnectionIndex } from "@/lib/flows";
 
 export interface CompiledScript {
   /** Executable JS body: types stripped, imports removed, default export bound. */
   body: string;
+  /** One entry per namespace. */
   dependencies: RuntimeDependency[];
+  /** Nested `tools` paths of those namespaces, such as `["aws.dynamodb", "aws/dynamodb"]`. */
+  paths: Array<[string, string]>;
 }
+
+/** Flat `tools.<alias>` → canonical namespace for everything the playground knows. */
+export function aliasMap(index: ConnectionIndex, extra: Iterable<string> = []): ProviderAliasMap {
+  return buildProviderAliasMap([...HOST_LABELS.keys(), ...index.interfaces.map((i) => i.id), ...index.connections.map((c) => c.id), ...extra]);
+}
+
+/** Resolves flat aliases and nested paths. Unknown top-level names pass through. */
+function resolveAll(source: string, scanned: RuntimeDependency[], known: ProviderAliasMap) {
+  const aliases = new Map(known);
+  const nested = nestedToolsPaths(known);
+  const groups = new Set([...nested.keys()].map((path) => path.split(".")[0]!));
+  for (const { identifier } of scanned) {
+    if (!groups.has(identifier) && !aliases.has(identifier)) aliases.set(identifier, identifier);
+  }
+  // A script may use both spellings of one namespace.
+  const found = new Map<string, RuntimeDependency>();
+  for (const d of parseScriptDependencies(source, aliases).dependencies) {
+    if (!found.has(d.provider)) found.set(d.provider, d);
+  }
+  const paths = [...nested].filter(([, id]) => found.has(id));
+  return { dependencies: [...found.values()], paths };
+}
+
+const stripTypes = (source: string) =>
+  transform(source, { transforms: ["typescript"], disableESTransforms: true }).code;
 
 /** Dependencies from static tools.* access — cheap enough to run on every keystroke. */
-/** Resolves `tools.<alias>` to the canonical namespace; unknown aliases pass through. */
-export function aliasResolver(index: ConnectionIndex, extra: Iterable<string> = []) {
-  const ids = [...HOST_LABELS.keys(), ...index.interfaces.map((i) => i.id), ...index.connections.map((c) => c.id), ...extra];
-  const aliases = buildProviderAliasMap(ids);
-  return (alias: string) => aliases.get(alias) ?? alias;
+export function detectDependencies(source: string, aliases: ProviderAliasMap): Omit<CompiledScript, "body"> {
+  const javascript = stripTypes(source);
+  return resolveAll(javascript, parseScriptDependencies(javascript).dependencies, aliases);
 }
 
-type Resolve = (alias: string) => string;
-const resolveAll = (dependencies: RuntimeDependency[], resolve: Resolve) =>
-  dependencies.map((d) => ({ ...d, provider: resolve(d.identifier) }));
-
-export function detectDependencies(source: string, resolve: Resolve = (a) => a): {
-  dependencies: RuntimeDependency[];
-} {
-  const javascript = transform(source, {
-    transforms: ["typescript"],
-    disableESTransforms: true,
-  }).code;
-  const parsed = parseScriptDependencies(javascript);
-  return { dependencies: resolveAll(parsed.dependencies, resolve) };
-}
-
-export function compileScript(source: string, resolve: Resolve = (a) => a): CompiledScript {
-  const javascript = transform(source, {
-    transforms: ["typescript"],
-    disableESTransforms: true,
-  }).code;
-
+export function compileScript(source: string, aliases: ProviderAliasMap): CompiledScript {
+  const javascript = stripTypes(source);
   const { dependencies, body } = parseScriptDependencies(javascript);
-  return { dependencies: resolveAll(dependencies, resolve), body: rewriteDefaultExport(body) };
+  return { ...resolveAll(javascript, dependencies, aliases), body: rewriteDefaultExport(body) };
+}
+
+/** Namespaces in a script that need a credential, each with the path the script wrote. */
+export function credentialNeeds(
+  source: string,
+  { dependencies, paths }: Omit<CompiledScript, "body">,
+  isCredentialFree: (provider: string, operation: string) => boolean,
+): Map<string, string> {
+  const written = new Map(dependencies.map((d) => [d.identifier, d]));
+  const nested = new Map(paths);
+  const canonical = (name: string) => nested.get(name) ?? written.get(name)?.provider ?? name;
+  const needed = namespacesNeedingCredentials(
+    source,
+    (name, operation) => isCredentialFree(canonical(name), operation),
+    dependencies.map((d) => d.specifier.slice("tools.".length)),
+    [...nested.keys()],
+  );
+  return new Map(needed.map((name) => [canonical(name), name]));
 }
 
 const ERROR_SCRIPT = `export default async function inspect() {

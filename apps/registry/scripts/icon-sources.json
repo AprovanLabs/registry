@@ -1,7 +1,8 @@
 {
   "cloudflare": "logo:cloudflare-icon",
   "cloudflare/sandbox": "logo:cloudflare-icon",
-  "dynamodb": "logo:aws-dynamodb",
+  "aws": "logo:aws",
+  "aws/dynamodb": "logo:aws-dynamodb",
   "fly": "simple:flydotio",
   "fly/sprites": "simple:flydotio",
   "front": "site:https://front.com",

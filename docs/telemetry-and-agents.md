@@ -1,5 +1,9 @@
 # Telemetry & agent configuration
 
+> **Archived.** This note describes the workspace platform as of July 2026.
+> It is kept for history and does not describe Registry today. See the
+> [README](../README.md) for current documentation.
+
 Why widgets and workflows are debuggable, how agents see failures, and how
 agents are granted capabilities. Companion to `vcs-and-sessions.md`.
 

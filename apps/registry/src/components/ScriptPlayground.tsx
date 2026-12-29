@@ -29,7 +29,7 @@ import { ErrorPanel } from "@/components/ErrorPanel";
 import { SignInAction } from "@/components/SignInAction";
 import { Button } from "@/components/ui/button";
 import { createAccountApi } from "@/lib/account";
-import { namespacesNeedingCredentials, routeKey } from "@/lib/credential-free";
+import { routeKey } from "@/lib/credential-free";
 import {
   createRoutingTransport,
   fetchCredentialFreeRoutes,
@@ -39,7 +39,8 @@ import { errorHeadline, toToolError } from "@/lib/errors";
 import { fetchConnections, fetchToolFeed, type ConnectionIndex } from "@/lib/flows";
 import { takeHandoff } from "@/lib/handoff";
 import {
-  aliasResolver,
+  aliasMap,
+  credentialNeeds,
   EDITOR_GLOBALS,
   HOST_LABELS,
   compileScript,
@@ -174,17 +175,15 @@ export function ScriptPlayground() {
     };
   }, [client]);
 
-  const resolve = React.useMemo(
-    () => aliasResolver(index, serverNamespaces),
-    [index, serverNamespaces]
-  );
-  const { dependencies } = React.useMemo(() => {
+  const aliases = React.useMemo(() => aliasMap(index, serverNamespaces), [index, serverNamespaces]);
+  const detected = React.useMemo(() => {
     try {
-      return detectDependencies(source, resolve);
+      return detectDependencies(source, aliases);
     } catch {
-      return { dependencies: [] };
+      return { dependencies: [], paths: [] };
     }
-  }, [source, resolve]);
+  }, [source, aliases]);
+  const { dependencies } = detected;
 
   function sessionProblem(aliases: string[]): string | null {
     if (!aliases.length || client) return null;
@@ -199,7 +198,7 @@ export function ScriptPlayground() {
 
   const start = async () => {
     const [activeRoutes, loaded] = await Promise.all([routesPromise, indexPromise]);
-    const canonical = aliasResolver(loaded, serverNamespaces);
+    const canonical = aliasMap(loaded, serverNamespaces);
     setFailures([]);
     setRun(INITIAL_RUN);
     let compiled;
@@ -214,11 +213,11 @@ export function ScriptPlayground() {
       setBlocked({ error: toolError("invalid_argument", `Inputs: ${parsed.error}`) });
       return;
     }
-    const needed = namespacesNeedingCredentials(
-      compiled.body,
-      (alias, operation) => activeRoutes.has(routeKey(canonical(alias), operation)),
-      compiled.dependencies.map((d) => d.identifier)
-    );
+    const needed = [
+      ...credentialNeeds(compiled.body, compiled, (id, op) =>
+        activeRoutes.has(routeKey(id, op))
+      ).values(),
+    ];
     const problem = sessionProblem(needed);
     if (problem) {
       setBlocked({
@@ -295,6 +294,7 @@ export function ScriptPlayground() {
     const sandbox = runScriptInSandbox({
       body: compiled.body,
       dependencies: compiled.dependencies,
+      paths: compiled.paths,
       transport,
       inputs,
       onEvent,
@@ -306,13 +306,7 @@ export function ScriptPlayground() {
     });
   };
 
-  const credentialed = new Set(
-    namespacesNeedingCredentials(
-      source,
-      (a, op) => routes.has(routeKey(resolve(a), op)),
-      dependencies.map((d) => d.identifier)
-    )
-  );
+  const credentialed = credentialNeeds(source, detected, (id, op) => routes.has(routeKey(id, op)));
 
   return (
     <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
@@ -360,7 +354,7 @@ export function ScriptPlayground() {
                 : iface
                   ? withBasePath(`/interfaces/${iface.id}/`)
                   : null;
-              const open = !credentialed.has(d.identifier) || connection?.auth?.kind === "none";
+              const open = !credentialed.has(d.provider) || connection?.auth?.kind === "none";
               return (
                 <li
                   className="flex min-w-0 flex-wrap items-center gap-2 text-sm"

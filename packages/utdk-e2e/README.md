@@ -6,8 +6,8 @@ through an in-memory registry-server and its `Dispatcher`.
 
 | Stage | What it proves | Runs |
 | --- | --- | --- |
-| Conformance | Each descriptor is valid, a synthesized request builds, the path is complete, the host is real, parameters and body encoding match the spec, and the operation dispatches through the gateway and MCP | PR CI |
-| Contracts | Each available contract implementation passes its conformance suite | PR CI and nightly |
+| Conformance | Each descriptor is valid, a synthesized request builds, the path is complete, the host is real, parameters and body encoding match the spec, and the operation dispatches through the gateway and MCP | `pnpm check` |
+| Contracts | Each available contract implementation passes its conformance suite | `pnpm check` (through registry-server tests) and nightly |
 | Reachability | An unauthenticated read reaches each provider's real host and gets 2xx, 400, 401, 403, or 429 | Nightly |
 | Live | Read-only operations succeed and their responses match the output schema | Nightly |
 

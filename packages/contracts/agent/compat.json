@@ -3,7 +3,7 @@
   "interface": {
     "id": "agent",
     "label": "Agent runtime",
-    "description": "The agent loop itself: run/get/cancel against whichever runtime executes an agent's turns. Each backend is a handwritten UTDK provider module built on @utdk/agent. The default is the gateway's own in-process runner, which needs no credential; OpenAI's Responses API is bound like any other implementation. Profiles, instruction layers, grants, mounts and entrypoints live in the `agents` core service — see docs/agent-interface.md.",
+    "description": "The agent loop itself: run/get/cancel against whichever runtime executes an agent's turns. Each backend is a handwritten UTDK provider module built on @utdk/agent. An embedding host can supply its own runner, which needs no credential; OpenAI's Responses API is bound like any other implementation.",
     "timeoutMs": 900000,
     "defaultsFor": [
       "run"

@@ -19,7 +19,7 @@ import { errorHeadline, legacyToolError, toToolError } from "@/lib/errors";
 import { getConnectionIndex, getToolFeed } from "@/lib/flow-data";
 import type { Connection, TryTool } from "@/lib/flows";
 import { gatewayClientOptions } from "@/lib/gateway-session";
-import { aliasResolver, compileScript, EXAMPLES } from "@/lib/playground";
+import { aliasMap, compileScript, credentialNeeds, EXAMPLES } from "@/lib/playground";
 import { callCode, fromDraft, parseArgs, schemaFields, toDraft } from "@/lib/schema-form";
 import { runTool } from "@/lib/try-it";
 import { summarizeVerification } from "@/lib/verification";
@@ -409,13 +409,43 @@ describe("gateway modes", () => {
 
 describe("playground", () => {
   it("resolves aliases to canonical namespaces", async () => {
-    const resolve = aliasResolver(await getConnectionIndex());
+    const index = await getConnectionIndex();
+    const aliases = aliasMap(index);
     expect(
-      compileScript("await tools.googleDrive.list({});", resolve).dependencies[0]
+      compileScript("await tools.googleDrive.list({});", aliases).dependencies[0]
     ).toMatchObject({ identifier: "googleDrive", provider: "google/drive" });
-    expect(resolve("syntheticNew")).toBe("synthetic.new");
-    expect(resolve("llm")).toBe("llm");
-    for (const e of EXAMPLES) expect(compileScript(e.script, resolve).dependencies).toHaveLength(1);
+    expect(aliases.get("syntheticNew")).toBe("synthetic.new");
+    expect(aliases.get("llm")).toBe("llm");
+    expect(compileScript("await tools.unknown.call({});", aliases).dependencies[0]?.provider).toBe(
+      "unknown"
+    );
+    for (const e of EXAMPLES) expect(compileScript(e.script, aliases).dependencies).toHaveLength(1);
+  });
+
+  it("accepts nested tools paths alongside flat aliases", async () => {
+    const index = await getConnectionIndex();
+    const aliases = aliasMap(index);
+    const { alias } = index.connections.find((c) => c.id === "aws/dynamodb")!;
+    expect(alias).toBe("aws.dynamodb");
+    const code = callCode(alias, "listTables", {});
+    expect(code).toBe("await tools.aws.dynamodb.listTables({});");
+    const both = compileScript(`${code} await tools.awsDynamodb.listTables({});`, aliases);
+    expect(both.dependencies.map((d) => d.provider)).toEqual(["aws/dynamodb"]);
+    expect(both.paths).toEqual([["aws.dynamodb", "aws/dynamodb"]]);
+    const compiled = compileScript(code, aliases);
+    expect([...credentialNeeds(code, compiled, () => false)]).toEqual([
+      ["aws/dynamodb", "aws.dynamodb"],
+    ]);
+    const isFree = (id: string, op: string) => `${id}:${op}` === "aws/dynamodb:listTables";
+    expect(credentialNeeds(code, compiled, isFree).size).toBe(0);
+    expect(() => compileScript("await tools.aws.nope.x({});", aliases)).toThrow();
+    const keyvalue = index.interfaces.find((i) => i.id === "keyvalue")!;
+    expect(keyvalue.providers.find((p) => p.id === "aws/dynamodb")?.options).toContain("tableName");
+    for (const c of index.connections.filter((c) => c.alias.includes("."))) {
+      expect(
+        compileScript(callCode(c.alias, "op", {}, "work"), aliases).dependencies[0]?.provider
+      ).toBe(c.id);
+    }
   });
 
   it("keeps public examples on the public allowlist", () => {

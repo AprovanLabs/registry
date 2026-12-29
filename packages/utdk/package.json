@@ -67,6 +67,21 @@
       "import": "./dist/asana/index.js",
       "default": "./dist/asana/index.js"
     },
+    "./aws": {
+      "types": "./dist/aws/index.d.ts",
+      "import": "./dist/aws/index.js",
+      "default": "./dist/aws/index.js"
+    },
+    "./aws/dynamodb": {
+      "types": "./dist/aws/dynamodb/index.d.ts",
+      "import": "./dist/aws/dynamodb/index.js",
+      "default": "./dist/aws/dynamodb/index.js"
+    },
+    "./aws/dynamodb/keyvalue": {
+      "types": "./dist/aws/dynamodb/keyvalue/index.d.ts",
+      "import": "./dist/aws/dynamodb/keyvalue/index.js",
+      "default": "./dist/aws/dynamodb/keyvalue/index.js"
+    },
     "./assemblyai": {
       "types": "./dist/assemblyai/index.d.ts",
       "import": "./dist/assemblyai/index.js",
@@ -181,11 +196,6 @@
       "types": "./dist/dub/index.d.ts",
       "import": "./dist/dub/index.js",
       "default": "./dist/dub/index.js"
-    },
-    "./dynamodb-kv": {
-      "types": "./dist/dynamodb-kv/index.d.ts",
-      "import": "./dist/dynamodb-kv/index.js",
-      "default": "./dist/dynamodb-kv/index.js"
     },
     "./elevenlabs": {
       "types": "./dist/elevenlabs/index.d.ts",

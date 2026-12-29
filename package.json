@@ -18,7 +18,9 @@
     "format": "prettier --write .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "deploy:web": "./scripts/deploy-web.sh",
+    "check": "bash scripts/ci-check.sh",
+    "publish:web": "bash scripts/publish.sh web",
+    "publish:npm": "bash scripts/publish.sh npm",
     "clean": "turbo run clean && rm -rf node_modules packages/*/node_modules packages/*/dist"
   },
   "devDependencies": {

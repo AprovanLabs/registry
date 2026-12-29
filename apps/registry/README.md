@@ -80,6 +80,6 @@ server at `http://localhost:4000` unless `PUBLIC_GATEWAY_URL` is set.
 its packages, the provider or contract catalog, or `data/verification.json` change.
 
 Run `pnpm test` for the catalog and browsing checks. Build static output with `pnpm build`, or deploy
-the hosted site with `pnpm deploy:web` from the repo root.
+the hosted site with `pnpm publish:web --yes` from the repo root.
 
 _Based on [utcp.io/registry](https://www.utcp.io/registry)_

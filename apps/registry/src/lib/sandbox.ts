@@ -72,6 +72,7 @@ function buildSandboxDocument(
   body: string,
   dependencies: RuntimeDependency[],
   inputs: Record<string, unknown>,
+  paths: Array<[string, string]>,
 ): string {
   const bootstrap = `
 (function () {
@@ -142,8 +143,18 @@ function buildSandboxDocument(
   }
 
   var tools = {};
+  var nodes = {};
   ${inlineJson(dependencies.map((d) => [d.identifier, d.provider]))}.forEach(function (pair) {
-    tools[pair[0]] = createNamespaceNode(pair[1], "");
+    tools[pair[0]] = nodes[pair[1]] = createNamespaceNode(pair[1], "");
+  });
+  ${inlineJson(paths)}.forEach(function (pair) {
+    var parts = pair[0].split(".");
+    var group = tools;
+    parts.slice(0, -1).forEach(function (part) {
+      if (!Object.prototype.hasOwnProperty.call(group, part)) group[part] = {};
+      group = group[part];
+    });
+    group[parts[parts.length - 1]] = nodes[pair[1]];
   });
 
   var LEVELS = ["log", "info", "warn", "error", "debug"];
@@ -207,6 +218,8 @@ export interface RunScriptOptions {
   onEvent?: RuntimeEventListener;
   /** Wall-clock limit for the whole run (default 120_000). */
   timeoutMs?: number;
+  /** Nested `tools` paths for dependencies, such as `["aws.dynamodb", "aws/dynamodb"]`. */
+  paths?: Array<[string, string]>;
   /** Element to attach the (invisible) iframe to; defaults to document.body. */
   container?: HTMLElement;
 }
@@ -223,6 +236,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
   const {
     body,
     dependencies,
+    paths = [],
     transport,
     inputs = {},
     onEvent,
@@ -233,7 +247,7 @@ export function runScriptInSandbox(options: RunScriptOptions): SandboxRun {
   const iframe = document.createElement("iframe");
   iframe.setAttribute("sandbox", "allow-scripts");
   iframe.style.display = "none";
-  iframe.srcdoc = buildSandboxDocument(body, dependencies, inputs);
+  iframe.srcdoc = buildSandboxDocument(body, dependencies, inputs, paths);
 
   const startedAt = Date.now();
   const calls = new AbortController();

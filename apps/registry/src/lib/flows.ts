@@ -10,6 +10,7 @@ export type Connection = {
   id: string;
   /** API page path, when the connection has one. */
   page: string | null;
+  /** Path under `tools`, such as `aws.dynamodb`. */
   alias: string;
   name: string;
   summary: string;

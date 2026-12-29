@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-29T00:40:44.144Z",
+  "generatedAt": "2026-12-29T04:14:27.209Z",
   "summary": {
-    "providers": 110,
-    "operations": 14620,
-    "conformant": 14620,
-    "reachable": 97,
+    "providers": 111,
+    "operations": 14678,
+    "conformant": 14678,
+    "reachable": 98,
     "unreachable": 0,
     "liveProviders": 9,
     "liveOperations": 55,
@@ -806,6 +806,117 @@
         "updateWebhook": "conformant",
         "deleteWebhook": "conformant",
         "identify": "conformant"
+      }
+    },
+    "aws": {
+      "kind": "suite",
+      "status": "suite",
+      "conformance": {
+        "status": "passed",
+        "operations": 0,
+        "failed": 0
+      },
+      "reachability": {
+        "status": "not-applicable",
+        "reason": "Covered by its member providers.",
+        "probes": [],
+        "checkedAt": "2026-12-29T04:14:27.209Z"
+      },
+      "live": {
+        "status": "skipped",
+        "reason": "Covered by its member providers.",
+        "checks": []
+      },
+      "operations": {}
+    },
+    "aws/dynamodb": {
+      "kind": "generated",
+      "status": "reachable",
+      "conformance": {
+        "status": "passed",
+        "operations": 62,
+        "failed": 0
+      },
+      "reachability": {
+        "status": "reachable",
+        "host": "dynamodb.us-east-1.amazonaws.com",
+        "probes": [
+          {
+            "operation": "listTables",
+            "host": "dynamodb.us-east-1.amazonaws.com",
+            "httpStatus": 400
+          }
+        ],
+        "checkedAt": "2026-12-29T04:14:27.209Z"
+      },
+      "live": {
+        "status": "skipped",
+        "reason": "Needs AWS credentials scoped to a test account.",
+        "checks": []
+      },
+      "operations": {
+        "batchExecuteStatement": "conformant",
+        "batchGetItem": "conformant",
+        "batchWriteItem": "conformant",
+        "cancelBulkOperation": "conformant",
+        "createBackup": "conformant",
+        "createGlobalTable": "conformant",
+        "createTable": "conformant",
+        "deleteBackup": "conformant",
+        "deleteItem": "conformant",
+        "deleteResourcePolicy": "conformant",
+        "deleteTable": "conformant",
+        "describeBackup": "conformant",
+        "describeBulkOperation": "conformant",
+        "describeContinuousBackups": "conformant",
+        "describeContributorInsights": "conformant",
+        "describeEndpoints": "conformant",
+        "describeExport": "conformant",
+        "describeGlobalTable": "conformant",
+        "describeGlobalTableSettings": "conformant",
+        "describeImport": "conformant",
+        "describeKinesisStreamingDestination": "conformant",
+        "describeLimits": "conformant",
+        "describeTable": "conformant",
+        "describeTableReplicaAutoScaling": "conformant",
+        "describeTimeToLive": "conformant",
+        "disableKinesisStreamingDestination": "conformant",
+        "enableKinesisStreamingDestination": "conformant",
+        "executeStatement": "conformant",
+        "executeTransaction": "conformant",
+        "exportTableToPointInTime": "conformant",
+        "getItem": "conformant",
+        "getResourcePolicy": "conformant",
+        "importTable": "conformant",
+        "listBackups": "conformant",
+        "listBulkOperations": "conformant",
+        "listContributorInsights": "conformant",
+        "listExports": "conformant",
+        "listGlobalTables": "conformant",
+        "listImports": "conformant",
+        "listTables": "conformant",
+        "listTagsOfResource": "conformant",
+        "putItem": "conformant",
+        "putResourcePolicy": "conformant",
+        "query": "conformant",
+        "restoreTableFromBackup": "conformant",
+        "restoreTableToPointInTime": "conformant",
+        "scan": "conformant",
+        "searchVectors": "conformant",
+        "startBulkPutItems": "conformant",
+        "tagResource": "conformant",
+        "transactGetItems": "conformant",
+        "transactWriteItems": "conformant",
+        "untagResource": "conformant",
+        "updateContinuousBackups": "conformant",
+        "updateContributorInsights": "conformant",
+        "updateGlobalTable": "conformant",
+        "updateGlobalTableSettings": "conformant",
+        "updateItem": "conformant",
+        "updateKinesisStreamingDestination": "conformant",
+        "updateTable": "conformant",
+        "updateTableReplicaAutoScaling": "conformant",
+        "updateTimeToLive": "conformant"
       }
     },
     "bitbucket": {
@@ -4365,33 +4476,6 @@
         "rejectBountySubmission": "conformant",
         "listMessages": "conformant",
         "createMessage": "conformant"
-      }
-    },
-    "dynamodb-kv": {
-      "kind": "adapter",
-      "status": "conformant",
-      "conformance": {
-        "status": "passed",
-        "operations": 4,
-        "failed": 0
-      },
-      "reachability": {
-        "status": "not-applicable",
-        "reason": "The adapter signs every request and needs a tenant table.",
-        "probes": [],
-        "checkedAt": "2026-12-28T23:17:14.401Z"
-      },
-      "live": {
-        "status": "skipped",
-        "reason": "Reads bill per request and need a provisioned table.",
-        "checks": [],
-        "checkedAt": "2026-12-28T23:17:14.401Z"
-      },
-      "operations": {
-        "get": "conformant",
-        "set": "conformant",
-        "delete": "conformant",
-        "list": "conformant"
       }
     },
     "elevenlabs": {
@@ -18113,7 +18197,7 @@
     }
   },
   "contracts": {
-    "checkedAt": "2026-12-28T23:17:14.401Z",
+    "checkedAt": "2026-12-29T04:14:23.283Z",
     "results": {
       "llm": {
         "operations": [
@@ -18276,7 +18360,7 @@
           "aprovan": {
             "status": "host"
           },
-          "dynamodb": {
+          "aws/dynamodb": {
             "status": "passed",
             "cases": 5
           }
