@@ -1,0 +1,6529 @@
+{
+  "schemaVersion": 1,
+  "provider": "plaid",
+  "units": {
+    "overview": {
+      "hash": "784f122977584fea74c6bdce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "The Plaid API connects applications to users' financial institutions. After a user links an account through Plaid Link, you can read balances, transactions, identity, investments, and liabilities, move money, and assess risk.",
+        "audience": "Fintech engineers, lenders, and payments teams building on bank-connected data.",
+        "capabilities": [
+          "Connect bank accounts through Plaid Link",
+          "Sync transactions and fetch real-time balances",
+          "Retrieve account and routing numbers for payments",
+          "Send ACH transfers and score return risk",
+          "Generate asset, income, and consumer credit reports",
+          "Verify identities and screen against watchlists",
+          "Read investment holdings and loan liabilities"
+        ]
+      }
+    },
+    "quickstart": {
+      "hash": "a2e0a7cb0becf6c292c6688b",
+      "refs": "f2438c104bbc6dab2b7da4da",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "connect": "Copy your client ID and Production secret from **Developers > Keys** in the Plaid Dashboard and connect them as this provider's credential.",
+        "call": {
+          "operation": "institutionsSearch",
+          "args": {
+            "query": "Chase",
+            "country_codes": [
+              "US"
+            ],
+            "products": [
+              "transactions"
+            ]
+          },
+          "description": "Searches for institutions that support transactions.",
+          "read": [
+            "institutions[0].name",
+            "institutions[0].institution_id"
+          ]
+        },
+        "result": "This prints the name and institution ID of the first match. It works without a linked account."
+      }
+    },
+    "authentication": {
+      "hash": "96e43d7cac6ff192ad25ea13",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Plaid authenticates each request with your client ID and secret. Data for a linked account also requires that Item's `access_token`. This client targets the Production environment.",
+        "setup": [
+          "Sign in to the Plaid Dashboard and request Production access for the products you need.",
+          "Open **Developers > Keys**.",
+          "Copy the `client_id` and the Production `secret`.",
+          "Store both values as this provider's credential."
+        ],
+        "scopes": [],
+        "docsUrl": "https://plaid.com/docs/api/#api-access"
+      }
+    },
+    "guides": {
+      "hash": "44b80a81780654d8821ac2a1",
+      "refs": "693b4477316f3163d9613efd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "guides": [
+          {
+            "id": "link-and-read-accounts",
+            "title": "Connect an account and read balances",
+            "summary": "Create a Link token, exchange the public token from Link, and fetch balances.",
+            "steps": [
+              {
+                "title": "Create a Link token",
+                "body": "Pass `link_token` to Plaid Link in your frontend.",
+                "call": {
+                  "operation": "linkTokenCreate",
+                  "as": "link",
+                  "args": {
+                    "client_name": "Acme Budget",
+                    "language": "en",
+                    "country_codes": [
+                      "US"
+                    ],
+                    "user": {
+                      "client_user_id": "user-48213"
+                    },
+                    "products": [
+                      "transactions"
+                    ]
+                  }
+                }
+              },
+              {
+                "title": "Recover the public token",
+                "body": "Link normally returns the public token to your frontend. This example reads it from the completed Link session.",
+                "call": {
+                  "operation": "linkTokenGet",
+                  "as": "session",
+                  "args": {},
+                  "bind": {
+                    "link_token": "link.link_token"
+                  }
+                }
+              },
+              {
+                "title": "Exchange for an access token",
+                "body": "Store the access token securely on your server. Public tokens expire after 30 minutes.",
+                "call": {
+                  "operation": "itemPublicTokenExchange",
+                  "as": "item",
+                  "args": {},
+                  "bind": {
+                    "public_token": "session.link_sessions[0].results.item_add_results[0].public_token"
+                  }
+                },
+                "show": [
+                  "item.item_id"
+                ]
+              },
+              {
+                "title": "Fetch balances",
+                "body": "Balances are retrieved from the institution in real time.",
+                "call": {
+                  "operation": "accountsBalanceGet",
+                  "as": "balances",
+                  "args": {},
+                  "bind": {
+                    "access_token": "item.access_token"
+                  }
+                },
+                "show": [
+                  "balances.accounts[0].name",
+                  "balances.accounts[0].balances.available"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "sync-transactions",
+            "title": "Sync transactions incrementally",
+            "summary": "Pull transaction changes for an Item and continue until you are caught up.",
+            "inputs": {
+              "accessToken": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            },
+            "steps": [
+              {
+                "title": "Pull the first page",
+                "body": "Omit `cursor` on the first sync; afterward reuse the cursor you saved.",
+                "call": {
+                  "operation": "transactionsSync",
+                  "as": "first",
+                  "args": {
+                    "count": 100
+                  },
+                  "bind": {
+                    "access_token": "accessToken"
+                  }
+                },
+                "show": [
+                  "first.added.length"
+                ]
+              },
+              {
+                "title": "Pull the next page",
+                "body": "Keep going while `has_more` is true, applying `added`, `modified`, and `removed` each time.",
+                "call": {
+                  "operation": "transactionsSync",
+                  "as": "second",
+                  "args": {
+                    "count": 100
+                  },
+                  "bind": {
+                    "access_token": "accessToken",
+                    "cursor": "first.next_cursor"
+                  }
+                },
+                "show": [
+                  "second.has_more",
+                  "second.next_cursor"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "ach-transfer",
+            "title": "Collect an ACH payment",
+            "summary": "Choose an account, request authorization, and create the transfer.",
+            "inputs": {
+              "accessToken": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            },
+            "steps": [
+              {
+                "title": "Pick an account",
+                "body": "List the accounts on the linked Item.",
+                "call": {
+                  "operation": "accountsGet",
+                  "as": "accts",
+                  "args": {},
+                  "bind": {
+                    "access_token": "accessToken"
+                  }
+                }
+              },
+              {
+                "title": "Authorize the debit",
+                "body": "Amounts are decimal strings. Continue only when the decision is `approved`.",
+                "call": {
+                  "operation": "transferAuthorizationCreate",
+                  "as": "auth",
+                  "args": {
+                    "type": "debit",
+                    "network": "ach",
+                    "amount": "25.00",
+                    "ach_class": "web",
+                    "user": {
+                      "legal_name": "Maya Chen"
+                    }
+                  },
+                  "bind": {
+                    "access_token": "accessToken",
+                    "account_id": "accts.accounts[0].account_id"
+                  }
+                },
+                "show": [
+                  "auth.authorization.decision"
+                ]
+              },
+              {
+                "title": "Create the transfer",
+                "body": "Each authorization can be used once.",
+                "call": {
+                  "operation": "transferCreate",
+                  "as": "xfer",
+                  "args": {
+                    "description": "Payment"
+                  },
+                  "bind": {
+                    "access_token": "accessToken",
+                    "account_id": "accts.accounts[0].account_id",
+                    "authorization_id": "auth.authorization.id"
+                  }
+                },
+                "show": [
+                  "xfer.transfer.id",
+                  "xfer.transfer.status"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "concepts": {
+      "hash": "7f306320fd32aff3a6f47ace",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "pagination": "Sync endpoints such as `transactionsSync` return a cursor and `has_more`. Older list endpoints use `count` and `offset`, often inside `options`.",
+        "errors": "Errors carry `error_type`, `error_code`, `error_message`, and `request_id`. `ITEM_LOGIN_REQUIRED` means the user must repair the connection in Link update mode, and `PRODUCT_NOT_READY` means data is still being prepared.",
+        "rateLimits": "Plaid applies per-minute limits for each endpoint, by client and often by Item. Over the limit it returns 429 with `RATE_LIMIT_EXCEEDED`. Prefer webhooks and incremental sync over frequent polling.",
+        "webhooks": "Set a `webhook` URL when creating a Link token or change it per Item later. Verify the `Plaid-Verification` JWT with the key from `webhookVerificationKeyGet`."
+      }
+    },
+    "groups": {
+      "hash": "319e0b2c97de24da3fac5397",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "groups": [
+          {
+            "id": "sandbox",
+            "title": "Sandbox",
+            "summary": "Simulate behavior in the Sandbox environment.",
+            "operations": [
+              "sandboxTransactionsCreate",
+              "sandboxProcessorTokenCreate",
+              "sandboxPublicTokenCreate",
+              "sandboxItemFireWebhook",
+              "sandboxItemResetLogin",
+              "sandboxItemApplicationSeed",
+              "sandboxItemSetVerificationStatus",
+              "sandboxUserResetLogin",
+              "sandboxBankTransferSimulate",
+              "sandboxTransferSweepSimulate",
+              "sandboxTransferSimulate",
+              "sandboxTransferRefundSimulate",
+              "sandboxTransferLedgerSimulateAvailable",
+              "sandboxTransferLedgerDepositSimulate",
+              "sandboxTransferLedgerWithdrawSimulate",
+              "sandboxTransferRepaymentSimulate",
+              "sandboxTransferFireWebhook",
+              "sandboxTransferTestClockCreate",
+              "sandboxTransferTestClockAdvance",
+              "sandboxTransferTestClockGet",
+              "sandboxTransferTestClockList",
+              "sandboxPaymentProfileResetLogin",
+              "sandboxPaymentSimulate",
+              "sandboxBankTransferFireWebhook",
+              "sandboxIncomeFireWebhook",
+              "sandboxBankIncomeFireWebhook",
+              "sandboxCraCashflowUpdatesUpdate",
+              "sandboxOauthSelectAccounts"
+            ]
+          },
+          {
+            "id": "link",
+            "title": "Link",
+            "summary": "Start and inspect Plaid Link sessions.",
+            "operations": [
+              "linkTokenCreate",
+              "linkTokenGet",
+              "linkOauthCorrelationIdExchange",
+              "sessionTokenCreate",
+              "linkDeliveryCreate",
+              "linkDeliveryGet"
+            ]
+          },
+          {
+            "id": "items-and-accounts",
+            "title": "Items and accounts",
+            "summary": "Manage linked Items and read account data.",
+            "operations": [
+              "itemActivityList",
+              "itemApplicationList",
+              "itemApplicationUnlink",
+              "itemApplicationScopesUpdate",
+              "itemGet",
+              "itemRemove",
+              "itemProductsTerminate",
+              "itemHandleFraudReport",
+              "itemWebhookUpdate",
+              "itemAccessTokenInvalidate",
+              "itemPublicTokenExchange",
+              "itemCreatePublicToken",
+              "itemImport",
+              "accountsGet",
+              "accountsBalanceGet",
+              "authGet",
+              "authVerify",
+              "processorAuthGet",
+              "processorInvestmentsAuthGet",
+              "investmentsAuthGet",
+              "consentEventsGet",
+              "paymentInitiationConsentCreate",
+              "paymentInitiationConsentGet",
+              "paymentInitiationConsentRevoke",
+              "paymentInitiationConsentPaymentExecute",
+              "applicationGet",
+              "webhookVerificationKeyGet"
+            ]
+          },
+          {
+            "id": "institutions",
+            "title": "Institutions",
+            "summary": "Find financial institutions and check for issues.",
+            "operations": [
+              "institutionsGet",
+              "institutionsSearch",
+              "institutionsGetById",
+              "issuesSearch",
+              "issuesGet",
+              "issuesSubscribe"
+            ]
+          },
+          {
+            "id": "users-and-network",
+            "title": "Users and network",
+            "summary": "Manage Plaid users and network or Layer data.",
+            "operations": [
+              "profileNetworkStatusGet"
+            ]
+          },
+          {
+            "id": "transactions",
+            "title": "Transactions",
+            "summary": "Sync, enrich, and analyze transactions.",
+            "operations": [
+              "transactionsGet",
+              "transactionsRefresh",
+              "cashflowReportTransactionsGet",
+              "transactionsRecurringGet",
+              "transactionsSync",
+              "transactionsEnrich",
+              "userTransactionsRefresh",
+              "processorInvestmentsTransactionsGet",
+              "processorTransactionsGet",
+              "processorTransactionsSync",
+              "processorTransactionsRefresh",
+              "processorTransactionsRecurringGet",
+              "investmentsTransactionsGet",
+              "transactionsEnhance",
+              "transactionsRulesCreate",
+              "transactionsRulesList",
+              "transactionsRulesRemove",
+              "transactionsUserInsightsGet",
+              "categoriesGet",
+              "cashflowReportRefresh",
+              "cashflowReportGet",
+              "cashflowReportInsightsGet"
+            ]
+          },
+          {
+            "id": "processor-partners",
+            "title": "Processor partners",
+            "summary": "Share access with payment processors and use processor tokens.",
+            "operations": [
+              "processorAccountGet",
+              "processorInvestmentsHoldingsGet",
+              "processorSignalEvaluate",
+              "processorSignalDecisionReport",
+              "processorSignalReturnReport",
+              "processorSignalPrepare",
+              "processorBankTransferCreate",
+              "processorLiabilitiesGet",
+              "processorIdentityGet",
+              "processorIdentityMatch",
+              "processorBalanceGet",
+              "processorTokenCreate",
+              "processorTokenPermissionsSet",
+              "processorTokenPermissionsGet",
+              "processorTokenWebhookUpdate",
+              "processorStripeBankAccountTokenCreate",
+              "processorApexProcessorTokenCreate"
+            ]
+          },
+          {
+            "id": "investments-and-liabilities",
+            "title": "Investments and liabilities",
+            "summary": "Read holdings, investment activity, debts, and statements.",
+            "operations": [
+              "investmentsHoldingsGet",
+              "investmentsRefresh",
+              "liabilitiesGet",
+              "statementsList",
+              "statementsDownload",
+              "statementsRefresh"
+            ]
+          },
+          {
+            "id": "identity",
+            "title": "Identity",
+            "summary": "Read and verify identity and business information.",
+            "operations": [
+              "identityGet",
+              "identityDocumentsUploadsGet",
+              "identityMatch",
+              "identityRefresh",
+              "identityVerificationCreate",
+              "identityVerificationGet",
+              "identityVerificationList",
+              "identityVerificationRetry",
+              "identityVerificationAutofillCreate",
+              "userIdentityRemove",
+              "businessVerificationGet",
+              "businessVerificationCreate",
+              "dashboardUserGet",
+              "dashboardUserList"
+            ]
+          },
+          {
+            "id": "watchlist-screening",
+            "title": "Watchlist screening",
+            "summary": "Screen people and entities with Monitor.",
+            "operations": [
+              "watchlistScreeningEntityCreate",
+              "watchlistScreeningEntityGet",
+              "watchlistScreeningEntityHistoryList",
+              "watchlistScreeningEntityHitList",
+              "watchlistScreeningEntityList",
+              "watchlistScreeningEntityProgramGet",
+              "watchlistScreeningEntityProgramList",
+              "watchlistScreeningEntityReviewCreate",
+              "watchlistScreeningEntityReviewList",
+              "watchlistScreeningEntityUpdate",
+              "watchlistScreeningIndividualCreate",
+              "watchlistScreeningIndividualGet",
+              "watchlistScreeningIndividualHistoryList",
+              "watchlistScreeningIndividualHitList",
+              "watchlistScreeningIndividualList",
+              "watchlistScreeningIndividualProgramGet",
+              "watchlistScreeningIndividualProgramList",
+              "watchlistScreeningIndividualReviewCreate",
+              "watchlistScreeningIndividualReviewList",
+              "watchlistScreeningIndividualUpdate"
+            ]
+          },
+          {
+            "id": "fraud-and-risk",
+            "title": "Fraud and risk",
+            "summary": "Score fraud and payment risk.",
+            "operations": [
+              "beaconAccountRiskEvaluate",
+              "beaconUserCreate",
+              "beaconUserGet",
+              "beaconUserReview",
+              "beaconReportCreate",
+              "beaconReportList",
+              "beaconReportSyndicationList",
+              "beaconReportGet",
+              "beaconReportSyndicationGet",
+              "beaconUserUpdate",
+              "beaconDuplicateGet",
+              "beaconUserHistoryList",
+              "beaconUserAccountInsightsGet",
+              "protectUserInsightsGet",
+              "protectReportCreate",
+              "protectCompute",
+              "protectEventSend",
+              "protectEventGet",
+              "signalEvaluate",
+              "signalSchedule",
+              "signalDecisionReport",
+              "signalReturnReport",
+              "signalPrepare"
+            ]
+          },
+          {
+            "id": "asset-reports",
+            "title": "Asset reports",
+            "summary": "Generate and share asset reports.",
+            "operations": [
+              "assetReportCreate",
+              "assetReportGet",
+              "assetReportPdfGet",
+              "assetReportRefresh",
+              "assetReportFilter",
+              "assetReportRemove",
+              "assetReportAuditCopyCreate",
+              "assetReportAuditCopyGet",
+              "assetReportAuditCopyPdfGet",
+              "assetReportAuditCopyRemove",
+              "creditAssetReportFreddieMacGet"
+            ]
+          },
+          {
+            "id": "income-and-credit",
+            "title": "Income and credit",
+            "summary": "Verify income and employment and share credit reports.",
+            "operations": [
+              "creditAuditCopyTokenUpdate",
+              "creditSessionsGet",
+              "creditAuditCopyTokenCreate",
+              "creditReportAuditCopyRemove",
+              "creditFreddieMacReportsGet",
+              "creditBankEmploymentGet",
+              "creditBankIncomeGet",
+              "creditBankIncomePdfGet",
+              "creditBankIncomeRefresh",
+              "creditBankIncomeWebhookUpdate",
+              "creditPayrollIncomeParsingConfigUpdate",
+              "creditBankStatementsUploadsGet",
+              "creditPayrollIncomeGet",
+              "creditPayrollIncomeRiskSignalsGet",
+              "creditPayrollIncomePrecheck",
+              "creditEmploymentGet",
+              "creditPayrollIncomeRefresh",
+              "creditRelayCreate",
+              "creditRelayGet",
+              "creditRelayPdfGet",
+              "creditRelayRefresh",
+              "creditRelayRemove",
+              "incomeVerificationCreate",
+              "incomeVerificationPaystubsGet",
+              "incomeVerificationDocumentsDownload",
+              "incomeVerificationTaxformsGet",
+              "incomeVerificationPrecheck",
+              "employersSearch",
+              "employmentVerificationGet",
+              "betaEwaReportV1Get"
+            ]
+          },
+          {
+            "id": "plaid-check",
+            "title": "Plaid Check",
+            "summary": "Produce consumer reports from Plaid's credit reporting agency.",
+            "operations": [
+              "craMonitoringInsightsSubscribe",
+              "craMonitoringInsightsUnsubscribe",
+              "craMonitoringInsightsGet",
+              "craPartnerInsightsGet",
+              "craCheckReportIncomeInsightsGet",
+              "craCheckReportBaseReportGet",
+              "craCheckReportPdfGet",
+              "craCheckReportCreate",
+              "craCheckReportPartnerInsightsGet",
+              "craCheckReportCashflowInsightsGet",
+              "craCheckReportLendScoreGet",
+              "craCheckReportNetworkInsightsGet",
+              "craCheckReportVerificationGet",
+              "craCheckReportVerificationPdfGet",
+              "craLoansApplicationsRegister",
+              "craLoansRegister",
+              "craLoansUpdate",
+              "craLoansUnregister",
+              "craCreditProfileReportGet",
+              "consumerReportPdfGet"
+            ]
+          },
+          {
+            "id": "transfers",
+            "title": "Transfers",
+            "summary": "Move money over US payment networks.",
+            "operations": [
+              "transferGet",
+              "transferRecurringGet",
+              "transferAuthorizationCreate",
+              "transferAuthorizationCancel",
+              "transferBalanceGet",
+              "transferCapabilitiesGet",
+              "transferConfigurationGet",
+              "transferLedgerGet",
+              "transferLedgerDistribute",
+              "transferLedgerDeposit",
+              "transferLedgerWithdraw",
+              "transferOriginatorFundingAccountUpdate",
+              "transferOriginatorFundingAccountCreate",
+              "transferMetricsGet",
+              "transferCreate",
+              "transferRecurringCreate",
+              "transferList",
+              "transferRecurringList",
+              "transferCancel",
+              "transferRecurringCancel",
+              "transferEventList",
+              "transferLedgerEventList",
+              "transferEventSync",
+              "transferSweepGet",
+              "transferSweepList",
+              "transferMigrateAccount",
+              "transferIntentCreate",
+              "transferIntentGet",
+              "transferRepaymentList",
+              "transferRepaymentReturnList",
+              "transferPlatformRequirementSubmit",
+              "transferOriginatorCreate",
+              "transferQuestionnaireCreate",
+              "transferDiligenceSubmit",
+              "transferDiligenceDocumentUpload",
+              "transferOriginatorGet",
+              "transferOriginatorList",
+              "transferRefundCreate",
+              "transferRefundGet",
+              "transferRefundCancel",
+              "transferPlatformOriginatorCreate",
+              "transferPlatformPersonCreate",
+              "paymentProfileCreate",
+              "paymentProfileGet",
+              "paymentProfileRemove"
+            ]
+          },
+          {
+            "id": "bank-transfers",
+            "title": "Bank transfers",
+            "summary": "Legacy bank transfer operations.",
+            "operations": [
+              "bankTransferGet",
+              "bankTransferCreate",
+              "bankTransferList",
+              "bankTransferCancel",
+              "bankTransferEventList",
+              "bankTransferEventSync",
+              "bankTransferSweepGet",
+              "bankTransferSweepList",
+              "bankTransferBalanceGet",
+              "bankTransferMigrateAccount"
+            ]
+          },
+          {
+            "id": "payment-initiation-and-wallets",
+            "title": "Payment initiation and wallets",
+            "summary": "Initiate and manage payments in the UK and Europe.",
+            "operations": [
+              "paymentInitiationRecipientCreate",
+              "paymentInitiationPaymentReverse",
+              "paymentInitiationRecipientGet",
+              "paymentInitiationRecipientList",
+              "paymentInitiationPaymentCreate",
+              "createPaymentToken",
+              "paymentInitiationPaymentGet",
+              "paymentInitiationPaymentList",
+              "walletCreate",
+              "walletGet",
+              "walletList",
+              "walletTransactionExecute",
+              "walletTransactionGet",
+              "walletTransactionList"
+            ]
+          },
+          {
+            "id": "partners-and-access",
+            "title": "Partners and access",
+            "summary": "Manage partner customers, OAuth tokens, and FDX data.",
+            "operations": [
+              "oauthToken",
+              "oauthIntrospect",
+              "oauthRevoke",
+              "userAccountSessionGet",
+              "userAccountSessionEventSend",
+              "networkStatusGet",
+              "userFinancialDataRefresh",
+              "userCreate",
+              "userGet",
+              "userUpdate",
+              "userRemove",
+              "userProductsTerminate",
+              "userItemsGet",
+              "userItemsAssociate",
+              "userItemsRemove",
+              "userThirdPartyTokenCreate",
+              "userThirdPartyTokenRemove",
+              "partnerCustomerCreate",
+              "partnerCustomerGet",
+              "partnerCustomerEnable",
+              "partnerCustomerRemove",
+              "partnerCustomerOauthInstitutionsGet",
+              "betaPartnerCustomerV1Create",
+              "betaPartnerCustomerV1Get",
+              "betaPartnerCustomerV1Update",
+              "betaPartnerCustomerV1Enable",
+              "fdxNotifications",
+              "getRecipients",
+              "getRecipient",
+              "networkInsightsReportGet"
+            ]
+          }
+        ]
+      }
+    },
+    "operations/assetReportCreate": {
+      "hash": "d723668f9711f13fb7044a7c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts generating an asset report for one or more Items.",
+        "notes": "Wait for the `PRODUCT_READY` webhook before fetching the report.",
+        "example": {
+          "args": {
+            "access_tokens": [
+              "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            ],
+            "days_requested": 60
+          },
+          "read": [
+            "asset_report_id",
+            "asset_report_token"
+          ]
+        }
+      }
+    },
+    "operations/assetReportGet": {
+      "hash": "557bb5b3e8cb5119ab29731e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a generated asset report.",
+        "example": {
+          "args": {
+            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/assetReportPdfGet": {
+      "hash": "0bc83c50630714a1f642a1e7",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads an asset report as a PDF.",
+        "example": {
+          "args": {
+            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a"
+          }
+        }
+      }
+    },
+    "operations/assetReportRefresh": {
+      "hash": "4f6caa685caf0a1b4d51cee1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a fresh copy of an asset report with current data.",
+        "example": {
+          "args": {
+            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a",
+            "days_requested": 90
+          },
+          "read": [
+            "asset_report_id",
+            "asset_report_token"
+          ]
+        }
+      }
+    },
+    "operations/assetReportFilter": {
+      "hash": "c5af185597f887ece371aa47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a copy of an asset report without selected accounts.",
+        "example": {
+          "args": {
+            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a",
+            "account_ids_to_exclude": [
+              "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr"
+            ]
+          },
+          "read": [
+            "asset_report_id",
+            "asset_report_token"
+          ]
+        }
+      }
+    },
+    "operations/assetReportRemove": {
+      "hash": "2142cf84f494bdb11187cd0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Invalidates an asset report.",
+        "example": {
+          "args": {
+            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a"
+          },
+          "read": [
+            "removed"
+          ]
+        }
+      }
+    },
+    "operations/assetReportAuditCopyCreate": {
+      "hash": "cf78fa98d696f608bd90744f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shares an asset report with an auditor such as Fannie Mae.",
+        "example": {
+          "args": {
+            "asset_report_token": "assets-production-6f12f5bb-22dd-4855-b918-f47ec439198a",
+            "auditor_id": "fannie_mae"
+          },
+          "read": [
+            "audit_copy_token"
+          ]
+        }
+      }
+    },
+    "operations/assetReportAuditCopyGet": {
+      "hash": "230461e69a56269ecd245282",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an audit copy of an asset report.",
+        "example": {
+          "args": {
+            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/assetReportAuditCopyPdfGet": {
+      "hash": "d5cf67c6d455237fd8456b0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads an audit copy as a PDF.",
+        "example": {
+          "args": {
+            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+          }
+        }
+      }
+    },
+    "operations/assetReportAuditCopyRemove": {
+      "hash": "136f0aa764ac915b9c99af1b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an audit copy.",
+        "example": {
+          "args": {
+            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+          },
+          "read": [
+            "removed"
+          ]
+        }
+      }
+    },
+    "operations/craMonitoringInsightsSubscribe": {
+      "hash": "504b58a1484785933dc6fc58",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes a user to Plaid Check cash flow monitoring.",
+        "example": {
+          "args": {
+            "webhook": "https://example.com/plaid/webhooks",
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "subscription_id"
+          ]
+        }
+      }
+    },
+    "operations/craMonitoringInsightsUnsubscribe": {
+      "hash": "c8bd5a5e838d27ebe0c7da9d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Ends a cash flow monitoring subscription.",
+        "example": {
+          "args": {
+            "subscription_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/craMonitoringInsightsGet": {
+      "hash": "37a93525f8d278e9a79f03f5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns cash flow changes found by monitoring.",
+        "example": {
+          "args": {
+            "consumer_report_permissible_purpose": "ACCOUNT_REVIEW_CREDIT",
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/creditAuditCopyTokenUpdate": {
+      "hash": "bd55ded317fe071898a39678",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces the reports attached to an audit copy.",
+        "example": {
+          "args": {
+            "report_tokens": [
+              "report-production-sandcrab"
+            ],
+            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+          },
+          "read": [
+            "updated"
+          ]
+        }
+      }
+    },
+    "operations/craPartnerInsightsGet": {
+      "hash": "382802259bc02a8b4890f11c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns partner cash flow insights for a user.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportIncomeInsightsGet": {
+      "hash": "dcd73e78147b2525cc037726",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns income insights from a Plaid Check report.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportBaseReportGet": {
+      "hash": "89603d7e9872346953c3eb1a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the base Plaid Check consumer report.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportPdfGet": {
+      "hash": "13754c60990e7c65ba40e288",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a Plaid Check report as a PDF.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          }
+        }
+      }
+    },
+    "operations/craCheckReportCreate": {
+      "hash": "8f8bf43a611f32112a85c8a2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Generates a new Plaid Check report for a user.",
+        "example": {
+          "args": {
+            "consumer_report_permissible_purpose": "EXTENSION_OF_CREDIT",
+            "webhook": "https://example.com/plaid/webhooks",
+            "user_id": "usr_9nSp2KuZ2x4e8t",
+            "days_requested": 180
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportPartnerInsightsGet": {
+      "hash": "e8333918c3769f715672317c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns partner insights from a Plaid Check report.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportCashflowInsightsGet": {
+      "hash": "ddba9b0d4a5bef159d2f0c49",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns cash flow attributes for underwriting.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportLendScoreGet": {
+      "hash": "847ac16084c356fbfce7d225",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a LendScore from a Plaid Check report.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportNetworkInsightsGet": {
+      "hash": "19e4f8fea49bb3c94d7d82cf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns network insights from a Plaid Check report.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportVerificationGet": {
+      "hash": "75884b930c52a20f833ee050",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns GSE verification reports for assets or employment.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t",
+            "reports_requested": [
+              "VOA"
+            ]
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/craCheckReportVerificationPdfGet": {
+      "hash": "20897a10c5502050b6a235c5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a GSE verification report as a PDF.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t",
+            "report_requested": "voa"
+          }
+        }
+      }
+    },
+    "operations/craLoansApplicationsRegister": {
+      "hash": "aea11d242f08c02400cfe347",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers loan applications and their decisions.",
+        "example": {
+          "args": {
+            "applications": [
+              {
+                "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+                "application_id": "app-5521",
+                "type": "PERSONAL",
+                "decision": "APPROVED"
+              }
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/craLoansRegister": {
+      "hash": "467f73066d0462574c29d813",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Registers opened loans for servicing insights.",
+        "example": {
+          "args": {
+            "loans": [
+              {
+                "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+                "loan_id": "loan-5521",
+                "type": "PERSONAL",
+                "payment_schedule": "MONTHLY",
+                "opened_date": "2026-12-01",
+                "opened_with_status": {
+                  "status": "CURRENT",
+                  "date": "2026-12-01"
+                }
+              }
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/craLoansUpdate": {
+      "hash": "7fba21ee680626c58164e8b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records status or payment updates for registered loans.",
+        "example": {
+          "args": {
+            "loans": [
+              {
+                "loan_id": "loan-5521",
+                "status_history": [
+                  {
+                    "status": "DELINQUENT",
+                    "date": "2027-01-15"
+                  }
+                ]
+              }
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/craLoansUnregister": {
+      "hash": "76f83132a3956a241e54d140",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Closes registered loans.",
+        "example": {
+          "args": {
+            "loans": [
+              {
+                "loan_id": "loan-5521",
+                "closed_with_status": {
+                  "status": "PAID_OFF",
+                  "date": "2027-11-01"
+                }
+              }
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/craCreditProfileReportGet": {
+      "hash": "668a02ba33b0065058808dd8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a credit profile report for prequalification.",
+        "example": {
+          "args": {
+            "consumer_report_permissible_purpose": "EXTENSION_OF_CREDIT",
+            "user_id": "usr_9nSp2KuZ2x4e8t",
+            "client_report_id": "prequal-881",
+            "report_type": "QUALIFY",
+            "inquiry_type": "SOFT_INQUIRY",
+            "version": "v1"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/consumerReportPdfGet": {
+      "hash": "f5e4ccbb9d776c3afcd0ce9f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a legacy consumer report PDF.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          }
+        }
+      }
+    },
+    "operations/oauthToken": {
+      "hash": "5da62ea9f6a07fae9049858f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Issues an OAuth access token for Plaid APIs.",
+        "example": {
+          "args": {
+            "grant_type": "client_credentials"
+          },
+          "read": [
+            "expires_in"
+          ]
+        }
+      }
+    },
+    "operations/oauthIntrospect": {
+      "hash": "b75924d71e718ccea86d2763",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether an OAuth token is active.",
+        "example": {
+          "args": {
+            "token": "example-oauth-token-not-real"
+          },
+          "read": [
+            "active",
+            "scope"
+          ]
+        }
+      }
+    },
+    "operations/oauthRevoke": {
+      "hash": "c20fe1bda1597c8f178557d0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes an OAuth token.",
+        "example": {
+          "args": {
+            "token": "example-oauth-token-not-real"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/statementsList": {
+      "hash": "94f821f04af27a761f9dfd63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists bank statements available for an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "accounts"
+          ]
+        }
+      }
+    },
+    "operations/statementsDownload": {
+      "hash": "c67d380e62d4b51d06deb8dd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads one bank statement as a PDF.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "statement_id": "8H7Zb6xqrqS3mD1yQ3jzrFK1RhQ2jK6"
+          }
+        }
+      }
+    },
+    "operations/statementsRefresh": {
+      "hash": "af59babf0814829169c6ecc3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Extracts statements for an additional date range.",
+        "example": {
+          "args": {
+            "end_date": "2026-11-30",
+            "start_date": "2026-11-01",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/consentEventsGet": {
+      "hash": "5da251cfb7caa154e0ab426f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists consent events recorded for an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "consent_events"
+          ]
+        }
+      }
+    },
+    "operations/itemActivityList": {
+      "hash": "956b848fd83ae890f07cf751",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists data access activity on an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "activities",
+            "last_data_access_times"
+          ]
+        }
+      }
+    },
+    "operations/itemApplicationList": {
+      "hash": "e756eaaae4009e25baaa1694",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists applications connected to an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "applications"
+          ]
+        }
+      }
+    },
+    "operations/itemApplicationUnlink": {
+      "hash": "52e4c03d1b080c8f574b6488",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Disconnects an application from an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "application_id": "0e38e1de-91b4-4910-9d46-009b625e13eb"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/itemApplicationScopesUpdate": {
+      "hash": "fcd52333cd4daed9f8e65611",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes which products and accounts an application can access.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "application_id": "0e38e1de-91b4-4910-9d46-009b625e13eb",
+            "scopes": {
+              "new_accounts": false
+            },
+            "context": "PORTAL"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/applicationGet": {
+      "hash": "4b9e46cc1a890bbeb82f0a3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details about a connected application.",
+        "example": {
+          "args": {
+            "application_id": "0e38e1de-91b4-4910-9d46-009b625e13eb",
+            "client_id": "example-client-id",
+            "secret": "example-secret-not-real"
+          },
+          "read": [
+            "application"
+          ]
+        }
+      }
+    },
+    "operations/itemGet": {
+      "hash": "af2645510f36b2985b0bb53c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an Item and the freshness of its data.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "item.item_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/userAccountSessionGet": {
+      "hash": "cccf73e5168b22ae0d738887",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns identity and account data from a Layer session.",
+        "example": {
+          "args": {
+            "public_token": "public-production-b0e2c4ee-a763-4df5-bfe9-46a46bce993d"
+          },
+          "read": [
+            "identity",
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/userAccountSessionEventSend": {
+      "hash": "c297f15ada5149bd2f4e01e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records an analytics event for a Layer session.",
+        "example": {
+          "args": {
+            "link_session_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3",
+            "event": {
+              "name": "SIGNUP_COMPLETED",
+              "timestamp": "2026-12-20T15:04:00Z"
+            }
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/profileNetworkStatusGet": {
+      "hash": "e8ba7c20c1bec749ed065223",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks whether a phone number is known in the Plaid network.",
+        "example": {
+          "args": {
+            "user": {
+              "phone_number": "+14155550123"
+            }
+          },
+          "read": [
+            "network_status"
+          ]
+        }
+      }
+    },
+    "operations/networkStatusGet": {
+      "hash": "895e9ab385007cd32c4ff364",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks Plaid network eligibility, including Layer.",
+        "example": {
+          "args": {
+            "user": {
+              "phone_number": "+14155550123"
+            }
+          },
+          "read": [
+            "network_status",
+            "layer"
+          ]
+        }
+      }
+    },
+    "operations/authGet": {
+      "hash": "1ebd9f378292403794bd2d2e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns account and routing numbers for an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "numbers"
+          ]
+        }
+      }
+    },
+    "operations/authVerify": {
+      "hash": "6d6ed6cf74a39ad31e5a7a4a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Verifies ACH account details entered by hand.",
+        "example": {
+          "args": {
+            "numbers": {
+              "ach": {
+                "account": "1111222233330000",
+                "routing": "011401533"
+              }
+            }
+          },
+          "read": [
+            "verification_status"
+          ]
+        }
+      }
+    },
+    "operations/transactionsGet": {
+      "hash": "c52958424ab59abf66620d02",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns transactions in a date range with offset paging.",
+        "notes": "`transactionsSync` is the recommended way to keep transactions current.",
+        "example": {
+          "args": {
+            "end_date": "2026-11-30",
+            "start_date": "2026-11-01",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "transactions[0].amount",
+            "total_transactions"
+          ]
+        }
+      }
+    },
+    "operations/transactionsRefresh": {
+      "hash": "c7ab3e783ea548dee6c6e299",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests an on-demand transaction update.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransactionsCreate": {
+      "hash": "7c0151cbaa7a44e7d15e4673",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds custom transactions to a Sandbox Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "transactions": [
+              {
+                "date_transacted": "2026-12-20",
+                "date_posted": "2026-12-21",
+                "amount": 18.75,
+                "description": "Blue Bottle Coffee"
+              }
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/cashflowReportRefresh": {
+      "hash": "4b2fada5103eb4565cbc2a76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes cash flow report data for an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "days_requested": 90
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/cashflowReportGet": {
+      "hash": "2496044b26ce17934911b220",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a cash flow report with transactions.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "days_requested": 90
+          },
+          "read": [
+            "transactions",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/cashflowReportTransactionsGet": {
+      "hash": "317c149c339d5661106491ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Pages through transactions in a cash flow report.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "count": 100
+          },
+          "read": [
+            "transactions",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/cashflowReportInsightsGet": {
+      "hash": "b2e7ea3a027a4ad3b86d3eaf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns cash flow insights for each account.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "account_insights"
+          ]
+        }
+      }
+    },
+    "operations/transactionsRecurringGet": {
+      "hash": "c333f0d6e42d3ade81278a05",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns recurring income and expense streams.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "inflow_streams",
+            "outflow_streams"
+          ]
+        }
+      }
+    },
+    "operations/transactionsSync": {
+      "hash": "a75bdf6847399881c4b0d418",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns transaction changes since a cursor.",
+        "notes": "Persist `next_cursor` only after `has_more` is false.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "count": 100
+          },
+          "read": [
+            "added",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/transactionsEnrich": {
+      "hash": "7ed372a243426e791b04a569",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enriches raw transactions with merchants and categories.",
+        "example": {
+          "args": {
+            "account_type": "depository",
+            "transactions": [
+              {
+                "id": "t-101",
+                "description": "PURCHASE WM SUPERCENTER #1700",
+                "amount": 72.1,
+                "direction": "OUTFLOW",
+                "iso_currency_code": "USD"
+              }
+            ]
+          },
+          "read": [
+            "enriched_transactions"
+          ]
+        }
+      }
+    },
+    "operations/userTransactionsRefresh": {
+      "hash": "e9d236a05b331f4224af1027",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes transactions for all of a user's Items.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "results"
+          ]
+        }
+      }
+    },
+    "operations/userFinancialDataRefresh": {
+      "hash": "094c8843b0e3d42ba32356a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes financial data across a user's Items.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "results"
+          ]
+        }
+      }
+    },
+    "operations/institutionsGet": {
+      "hash": "680005edb6a31eb5bf409226",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists supported institutions.",
+        "example": {
+          "args": {
+            "country_codes": [
+              "US"
+            ],
+            "count": 50,
+            "offset": 0
+          },
+          "read": [
+            "institutions[0].name",
+            "total"
+          ]
+        }
+      }
+    },
+    "operations/institutionsSearch": {
+      "hash": "edd52b537024839096c09e8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches institutions by name.",
+        "example": {
+          "args": {
+            "country_codes": [
+              "US"
+            ],
+            "query": "Wells Fargo",
+            "products": [
+              "auth"
+            ]
+          },
+          "read": [
+            "institutions[0].institution_id"
+          ]
+        }
+      }
+    },
+    "operations/institutionsGetById": {
+      "hash": "cb96765b943756c79b092b1e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one institution by ID.",
+        "example": {
+          "args": {
+            "country_codes": [
+              "US"
+            ],
+            "institution_id": "ins_109508",
+            "options": {
+              "include_status": true
+            }
+          },
+          "read": [
+            "institution"
+          ]
+        }
+      }
+    },
+    "operations/itemRemove": {
+      "hash": "29972691b04e5e01fccc2939",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an Item and invalidates its access token.",
+        "notes": "Removing Items stops subscription billing for them.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/itemProductsTerminate": {
+      "hash": "ef3130bfa5e4b1ab15d9f487",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Terminates products on an Item and invalidates access.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "reason_code": "OTHER",
+            "reason_note": "Customer closed account"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/itemHandleFraudReport": {
+      "hash": "d7d364b793cf52b8affad4de",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports suspected or confirmed fraud on an Item.",
+        "example": {
+          "args": {
+            "report_source": "INTERNAL_REVIEW",
+            "report_type": "USER_ACCOUNT_TAKEOVER",
+            "report_confidence": "SUSPECTED",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "report_id"
+          ]
+        }
+      }
+    },
+    "operations/accountsGet": {
+      "hash": "fc98711d3e330f0f7c50b2d6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the accounts on an Item with cached balances.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "accounts[0].name",
+            "accounts[0].mask"
+          ]
+        }
+      }
+    },
+    "operations/categoriesGet": {
+      "hash": "0592105022c61b558cb87b58",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists legacy transaction categories.",
+        "example": {
+          "args": {
+            "body": {}
+          },
+          "read": [
+            "categories"
+          ]
+        }
+      }
+    },
+    "operations/sandboxProcessorTokenCreate": {
+      "hash": "256b871fc4d6fa400da2c3bb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a test processor token in Sandbox.",
+        "example": {
+          "args": {
+            "institution_id": "ins_109508"
+          },
+          "read": [
+            "processor_token"
+          ]
+        }
+      }
+    },
+    "operations/sandboxPublicTokenCreate": {
+      "hash": "665c5bdcf24c9a03c575fa2b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Sandbox public token without opening Link.",
+        "example": {
+          "args": {
+            "institution_id": "ins_109508",
+            "initial_products": [
+              "transactions"
+            ]
+          },
+          "read": [
+            "public_token"
+          ]
+        }
+      }
+    },
+    "operations/sandboxItemFireWebhook": {
+      "hash": "e908580ccec8a4a5081ec39e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fires a test webhook for a Sandbox Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "webhook_code": "DEFAULT_UPDATE"
+          },
+          "read": [
+            "webhook_fired"
+          ]
+        }
+      }
+    },
+    "operations/accountsBalanceGet": {
+      "hash": "50a8a3a9d155db54b3729dd0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns real-time balances for an Item's accounts.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "accounts[0].balances.available"
+          ]
+        }
+      }
+    },
+    "operations/identityGet": {
+      "hash": "712a468891fc67dce9f7fd50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns account holder names and contact details from the bank.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "accounts[0].owners"
+          ]
+        }
+      }
+    },
+    "operations/identityDocumentsUploadsGet": {
+      "hash": "5f9cedf0f0b682807dc5484a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns identity data from uploaded documents.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "accounts[0].account_id"
+          ]
+        }
+      }
+    },
+    "operations/identityMatch": {
+      "hash": "a580490931194d2386f32a52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Scores how well supplied identity data matches the bank's records.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "user": {
+              "legal_name": "Maya Chen",
+              "email_address": "maya@example.com"
+            }
+          },
+          "read": [
+            "accounts[0].legal_name"
+          ]
+        }
+      }
+    },
+    "operations/identityRefresh": {
+      "hash": "46d2122ee50425338f2a19b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes identity data for an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/dashboardUserGet": {
+      "hash": "e8ad24b0f9367d4eccc9c97d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Dashboard user.",
+        "example": {
+          "args": {
+            "dashboard_user_id": "54350110f9cf4f6cb699585234619b65"
+          },
+          "read": [
+            "email_address"
+          ]
+        }
+      }
+    },
+    "operations/dashboardUserList": {
+      "hash": "bca47ee1188698198273205c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists Dashboard users.",
+        "example": {
+          "args": {},
+          "read": [
+            "dashboard_users"
+          ]
+        }
+      }
+    },
+    "operations/identityVerificationCreate": {
+      "hash": "ea3f03d27f3369969b38ce63",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts an identity verification.",
+        "example": {
+          "args": {
+            "template_id": "idvtmp_4FrXJvfQU3zGUR",
+            "is_shareable": true,
+            "gave_consent": false,
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "id",
+            "shareable_url"
+          ]
+        }
+      }
+    },
+    "operations/identityVerificationGet": {
+      "hash": "645baf4bdface095285fa0b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status and results of an identity verification.",
+        "example": {
+          "args": {
+            "identity_verification_id": "idv_52xR9LKo77r1Np"
+          },
+          "read": [
+            "status",
+            "steps"
+          ]
+        }
+      }
+    },
+    "operations/identityVerificationList": {
+      "hash": "272850502a33b75a2bb49638",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists identity verifications for a template.",
+        "example": {
+          "args": {
+            "template_id": "idvtmp_4FrXJvfQU3zGUR",
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "identity_verifications"
+          ]
+        }
+      }
+    },
+    "operations/identityVerificationRetry": {
+      "hash": "998cdb8a87e4dae97c3365db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lets a user retry identity verification.",
+        "example": {
+          "args": {
+            "template_id": "idvtmp_4FrXJvfQU3zGUR",
+            "client_user_id": "user-48213",
+            "strategy": "reset"
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityCreate": {
+      "hash": "8a270137d09d53ee85305813",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Screens a business against watchlists.",
+        "example": {
+          "args": {
+            "search_terms": {
+              "entity_watchlist_program_id": "entprg_2eRPsZUjruiC9G",
+              "legal_name": "Example Shipping Inc"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityGet": {
+      "hash": "72b57d649abf315e2412331c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an entity screening.",
+        "example": {
+          "args": {
+            "entity_watchlist_screening_id": "entscr_5iR1FnGyrfoB7c"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityHistoryList": {
+      "hash": "580bbdca387a3d01483a113b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past versions of an entity screening.",
+        "example": {
+          "args": {
+            "entity_watchlist_screening_id": "entscr_5iR1FnGyrfoB7c"
+          },
+          "read": [
+            "entity_watchlist_screenings"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityHitList": {
+      "hash": "a5516348c18082f24d0a33ae",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists watchlist hits for an entity screening.",
+        "example": {
+          "args": {
+            "entity_watchlist_screening_id": "entscr_5iR1FnGyrfoB7c"
+          },
+          "read": [
+            "entity_watchlist_screening_hits"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityList": {
+      "hash": "410264537d615e4eebe5048a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists entity screenings in a program.",
+        "example": {
+          "args": {
+            "entity_watchlist_program_id": "entprg_2eRPsZUjruiC9G",
+            "status": "pending_review"
+          },
+          "read": [
+            "entity_watchlist_screenings"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityProgramGet": {
+      "hash": "c91d9a3e7fbed2134c6e2391",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an entity screening program.",
+        "example": {
+          "args": {
+            "entity_watchlist_program_id": "entprg_2eRPsZUjruiC9G"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityProgramList": {
+      "hash": "c5eecf0b5d32d512086a9337",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists entity screening programs.",
+        "example": {
+          "args": {},
+          "read": [
+            "entity_watchlist_programs"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityReviewCreate": {
+      "hash": "bf58ea040529629cd17c0f46",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a review that confirms or dismisses entity hits.",
+        "example": {
+          "args": {
+            "entity_watchlist_screening_id": "entscr_5iR1FnGyrfoB7c",
+            "confirmed_hits": [],
+            "dismissed_hits": [
+              "enthit_52xR9LKo77r1Np"
+            ]
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityReviewList": {
+      "hash": "6aaebc030ff388472234a4e3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists reviews of an entity screening.",
+        "example": {
+          "args": {
+            "entity_watchlist_screening_id": "entscr_5iR1FnGyrfoB7c"
+          },
+          "read": [
+            "entity_watchlist_screening_reviews"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningEntityUpdate": {
+      "hash": "32596bbb7a68797a79ab8391",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates or reassigns an entity screening.",
+        "example": {
+          "args": {
+            "entity_watchlist_screening_id": "entscr_5iR1FnGyrfoB7c",
+            "assignee": "54350110f9cf4f6cb699585234619b65"
+          },
+          "read": [
+            "assignee"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualCreate": {
+      "hash": "fc839097bd20d4e77472d8b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Screens a person against watchlists.",
+        "example": {
+          "args": {
+            "search_terms": {
+              "watchlist_program_id": "prg_2eRPsZUjruiC9z",
+              "legal_name": "Maya Chen",
+              "date_of_birth": "1990-05-29"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualGet": {
+      "hash": "dabcad1449b70ef87296640a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an individual screening.",
+        "example": {
+          "args": {
+            "watchlist_screening_id": "scr_52xR9LKo77r1Np"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualHistoryList": {
+      "hash": "d9d4145c9e35357fb4105ee3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past versions of an individual screening.",
+        "example": {
+          "args": {
+            "watchlist_screening_id": "scr_52xR9LKo77r1Np"
+          },
+          "read": [
+            "watchlist_screenings"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualHitList": {
+      "hash": "0430e01a27a802e18ce7ff91",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists watchlist hits for an individual screening.",
+        "example": {
+          "args": {
+            "watchlist_screening_id": "scr_52xR9LKo77r1Np"
+          },
+          "read": [
+            "watchlist_screening_hits"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualList": {
+      "hash": "6bff8802a5b523f73f9fbb48",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists individual screenings in a program.",
+        "example": {
+          "args": {
+            "watchlist_program_id": "prg_2eRPsZUjruiC9z",
+            "status": "pending_review"
+          },
+          "read": [
+            "watchlist_screenings"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualProgramGet": {
+      "hash": "8738115f4b91f4a42130931c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an individual screening program.",
+        "example": {
+          "args": {
+            "watchlist_program_id": "prg_2eRPsZUjruiC9z"
+          },
+          "read": [
+            "name"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualProgramList": {
+      "hash": "4670ae6f7f79a43515e7f75c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists individual screening programs.",
+        "example": {
+          "args": {},
+          "read": [
+            "watchlist_programs"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualReviewCreate": {
+      "hash": "1ecc557f5b3aa70e3e3bb721",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a review of hits on an individual screening.",
+        "example": {
+          "args": {
+            "watchlist_screening_id": "scr_52xR9LKo77r1Np",
+            "confirmed_hits": [],
+            "dismissed_hits": [
+              "scrhit_52xR9LKo77r1Np"
+            ],
+            "comment": "Different date of birth"
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualReviewList": {
+      "hash": "b0388a21ee0c1b975bbc1279",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists reviews of an individual screening.",
+        "example": {
+          "args": {
+            "watchlist_screening_id": "scr_52xR9LKo77r1Np"
+          },
+          "read": [
+            "watchlist_screening_reviews"
+          ]
+        }
+      }
+    },
+    "operations/watchlistScreeningIndividualUpdate": {
+      "hash": "e791ba016849b4d2d61ca7e5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an individual screening.",
+        "example": {
+          "args": {
+            "watchlist_screening_id": "scr_52xR9LKo77r1Np",
+            "search_terms": {
+              "date_of_birth": "1990-05-29"
+            }
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/beaconAccountRiskEvaluate": {
+      "hash": "a86ea0d5db07995cd51c06a9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Evaluates fraud risk for bank accounts.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "evaluation_reason": "ONBOARDING"
+          },
+          "read": [
+            "accounts"
+          ]
+        }
+      }
+    },
+    "operations/beaconUserCreate": {
+      "hash": "3caa3107f6721b4b37e7966f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enrolls a user in a Beacon fraud consortium.",
+        "example": {
+          "args": {
+            "client_user_id": "user-48213",
+            "program_id": "becprg_11111111111111",
+            "user": {
+              "name": {
+                "given_name": "Maya",
+                "family_name": "Chen"
+              }
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/beaconUserGet": {
+      "hash": "71fcff41f786fcc9f2c37f53",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Beacon user.",
+        "example": {
+          "args": {
+            "beacon_user_id": "becusr_42cF1MNo42r9Xj"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/beaconUserReview": {
+      "hash": "69decc3f0bde65d6f4a15731",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Records a review decision on a Beacon user.",
+        "example": {
+          "args": {
+            "beacon_user_id": "becusr_42cF1MNo42r9Xj",
+            "status": "cleared"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/beaconReportCreate": {
+      "hash": "358d98428016878a9a0ea272",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports fraud committed by a Beacon user.",
+        "example": {
+          "args": {
+            "beacon_user_id": "becusr_42cF1MNo42r9Xj",
+            "type": "first_party",
+            "fraud_date": "2026-12-10",
+            "fraud_amount": {
+              "iso_currency_code": "USD",
+              "value": 500
+            }
+          },
+          "read": [
+            "id"
+          ]
+        }
+      }
+    },
+    "operations/beaconReportList": {
+      "hash": "61f9a7236187f04a3532a019",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists fraud reports for a Beacon user.",
+        "example": {
+          "args": {
+            "beacon_user_id": "becusr_42cF1MNo42r9Xj"
+          },
+          "read": [
+            "beacon_reports"
+          ]
+        }
+      }
+    },
+    "operations/beaconReportSyndicationList": {
+      "hash": "7d3964a954baf594184457f3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists syndicated consortium reports matching a user.",
+        "example": {
+          "args": {
+            "beacon_user_id": "becusr_42cF1MNo42r9Xj"
+          },
+          "read": [
+            "beacon_report_syndications"
+          ]
+        }
+      }
+    },
+    "operations/beaconReportGet": {
+      "hash": "1b513ca61332074997d0faac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one Beacon fraud report.",
+        "example": {
+          "args": {
+            "beacon_report_id": "becrpt_11111111111111"
+          },
+          "read": [
+            "type"
+          ]
+        }
+      }
+    },
+    "operations/beaconReportSyndicationGet": {
+      "hash": "64a83c863f7b292314ff3f40",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one syndicated fraud report.",
+        "example": {
+          "args": {
+            "beacon_report_syndication_id": "becrsy_11111111111111"
+          },
+          "read": [
+            "analysis"
+          ]
+        }
+      }
+    },
+    "operations/beaconUserUpdate": {
+      "hash": "6b1f4b51e4aeec0d660b76c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a Beacon user's details.",
+        "example": {
+          "args": {
+            "beacon_user_id": "becusr_42cF1MNo42r9Xj",
+            "user": {
+              "email_address": "maya@example.com"
+            }
+          },
+          "read": [
+            "version"
+          ]
+        }
+      }
+    },
+    "operations/beaconDuplicateGet": {
+      "hash": "657e73627726fd968588568d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a pair of duplicate Beacon users.",
+        "example": {
+          "args": {
+            "beacon_duplicate_id": "becdup_11111111111111"
+          },
+          "read": [
+            "analysis"
+          ]
+        }
+      }
+    },
+    "operations/identityVerificationAutofillCreate": {
+      "hash": "27d8ee727cb51e7b0037255d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Prefills user details for an identity verification.",
+        "example": {
+          "args": {
+            "identity_verification_id": "idv_52xR9LKo77r1Np"
+          },
+          "read": [
+            "status",
+            "user"
+          ]
+        }
+      }
+    },
+    "operations/beaconUserHistoryList": {
+      "hash": "bcced7d9c7843f06150c66d8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists past versions of a Beacon user.",
+        "example": {
+          "args": {
+            "beacon_user_id": "becusr_42cF1MNo42r9Xj"
+          },
+          "read": [
+            "beacon_users"
+          ]
+        }
+      }
+    },
+    "operations/beaconUserAccountInsightsGet": {
+      "hash": "c9265bbdab51b2ce2ccc7ec0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns bank account insights for a Beacon user.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "beacon_user_id": "becusr_42cF1MNo42r9Xj"
+          },
+          "read": [
+            "bank_account_insights"
+          ]
+        }
+      }
+    },
+    "operations/protectUserInsightsGet": {
+      "hash": "f217a3d3a175854eb3346ba0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns Protect risk insights for a user.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "latest_scored_event",
+            "reports"
+          ]
+        }
+      }
+    },
+    "operations/protectReportCreate": {
+      "hash": "248c1bb037a5dd6b78786b9a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports a fraud incident to Plaid Protect.",
+        "example": {
+          "args": {
+            "report_source": "INTERNAL_REVIEW",
+            "report_type": "USER_ACCOUNT_TAKEOVER",
+            "report_confidence": "SUSPECTED",
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "report_id"
+          ]
+        }
+      }
+    },
+    "operations/protectCompute": {
+      "hash": "2970c73d1484919a309e5cfa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Computes a Trust Index fraud score.",
+        "example": {
+          "args": {
+            "model": "ti-link-session-2.0",
+            "user": {
+              "user_id": "usr_9nSp2KuZ2x4e8t"
+            },
+            "model_inputs": {
+              "link": {
+                "link_session_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3"
+              }
+            }
+          },
+          "read": [
+            "score"
+          ]
+        }
+      }
+    },
+    "operations/protectEventSend": {
+      "hash": "3e5ba06c801b55ac21ce50a8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends a legacy Protect event.",
+        "example": {
+          "args": {
+            "event": {
+              "timestamp": "2026-12-20T15:04:00Z",
+              "protect_session_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3"
+            }
+          },
+          "read": [
+            "trust_index"
+          ]
+        }
+      }
+    },
+    "operations/protectEventGet": {
+      "hash": "65fce20eac112e07ad70568d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a legacy Protect event.",
+        "example": {
+          "args": {
+            "event_id": "ptevt_4aBcD9fG2LmN"
+          },
+          "read": [
+            "trust_index"
+          ]
+        }
+      }
+    },
+    "operations/businessVerificationGet": {
+      "hash": "9b41f7c02a1efa0a4b380f00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a business verification result.",
+        "example": {
+          "args": {
+            "business_verification_id": "bzv_52xR9LKo77r1Np"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/businessVerificationCreate": {
+      "hash": "2bd695785f446dc79aa1f432",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts verifying a business.",
+        "example": {
+          "args": {
+            "client_user_id": "user-48213",
+            "business": {
+              "name": "Northwind Traders LLC",
+              "website": "https://northwind.example.com"
+            }
+          },
+          "read": [
+            "id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/processorAuthGet": {
+      "hash": "68d063f6e2d9bfcd006d1e0b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns routing numbers through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "numbers"
+          ]
+        }
+      }
+    },
+    "operations/processorAccountGet": {
+      "hash": "d9bda12fa1b6f89c61f8121c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns account details through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "account.account_id"
+          ]
+        }
+      }
+    },
+    "operations/processorInvestmentsHoldingsGet": {
+      "hash": "b246308909054608c061607e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns investment holdings through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "holdings",
+            "securities"
+          ]
+        }
+      }
+    },
+    "operations/processorInvestmentsAuthGet": {
+      "hash": "0adbdc9b3c4b4771ae76ff62",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns brokerage transfer details through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "numbers",
+            "owners"
+          ]
+        }
+      }
+    },
+    "operations/processorInvestmentsTransactionsGet": {
+      "hash": "b646b7c98b8865b6d9c0aa73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns investment transactions through a processor token.",
+        "example": {
+          "args": {
+            "end_date": "2026-11-30",
+            "start_date": "2026-11-01",
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "investment_transactions"
+          ]
+        }
+      }
+    },
+    "operations/processorTransactionsGet": {
+      "hash": "922718f32987adbb33466ab5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns transactions through a processor token.",
+        "example": {
+          "args": {
+            "end_date": "2026-11-30",
+            "start_date": "2026-11-01",
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "transactions",
+            "total_transactions"
+          ]
+        }
+      }
+    },
+    "operations/processorTransactionsSync": {
+      "hash": "c0e31ebb50b72255166c2f52",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Syncs transaction changes through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5",
+            "count": 100
+          },
+          "read": [
+            "added",
+            "next_cursor"
+          ]
+        }
+      }
+    },
+    "operations/processorTransactionsRefresh": {
+      "hash": "5e13f98ab0c718664b3ac3e4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes transactions behind a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/processorTransactionsRecurringGet": {
+      "hash": "78b3061af0006df8a47d1fa0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns recurring streams through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "inflow_streams",
+            "outflow_streams"
+          ]
+        }
+      }
+    },
+    "operations/processorSignalEvaluate": {
+      "hash": "16c9aa346b4b32fdb9e31104",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Scores ACH return risk through a processor token.",
+        "example": {
+          "args": {
+            "amount": 120,
+            "client_transaction_id": "txn-90421",
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "scores"
+          ]
+        }
+      }
+    },
+    "operations/processorSignalDecisionReport": {
+      "hash": "ecc6c3e9e26f3bd4279a17d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports a payment decision made with a processor token.",
+        "example": {
+          "args": {
+            "initiated": true,
+            "client_transaction_id": "txn-90421",
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/processorSignalReturnReport": {
+      "hash": "b3cf15760ca5c563ce461b03",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports an ACH return for a processor transaction.",
+        "example": {
+          "args": {
+            "return_code": "R01",
+            "client_transaction_id": "txn-90421",
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/processorSignalPrepare": {
+      "hash": "c27062610dae268d6859ed8c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opts a processor token into Signal data collection.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/processorBankTransferCreate": {
+      "hash": "6ea2ea84cf9bca795402fd26",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy bank transfer with a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5",
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "type": "credit",
+            "network": "ach",
+            "amount": "12.34",
+            "iso_currency_code": "USD",
+            "ach_class": "ppd",
+            "user": {
+              "legal_name": "Maya Chen"
+            },
+            "description": "Test payout"
+          },
+          "read": [
+            "bank_transfer"
+          ]
+        }
+      }
+    },
+    "operations/processorLiabilitiesGet": {
+      "hash": "f650a34f709c732ccbff9ccf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns liabilities through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "liabilities"
+          ]
+        }
+      }
+    },
+    "operations/processorIdentityGet": {
+      "hash": "e22db224b9362231c1850a73",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns account owner identity through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "account.owners"
+          ]
+        }
+      }
+    },
+    "operations/processorIdentityMatch": {
+      "hash": "008b6e9b821f160461854f75",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Matches identity through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5",
+            "user": {
+              "legal_name": "Maya Chen"
+            }
+          },
+          "read": [
+            "account.legal_name"
+          ]
+        }
+      }
+    },
+    "operations/processorBalanceGet": {
+      "hash": "2951e97d16d6bb00ee9e08e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a real-time balance through a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "account.balances.available"
+          ]
+        }
+      }
+    },
+    "operations/itemWebhookUpdate": {
+      "hash": "3621b500ba68ca4f5b598dc1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Changes the webhook URL for an Item.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "webhook": "https://example.com/plaid/webhooks"
+          },
+          "read": [
+            "item.webhook"
+          ]
+        }
+      }
+    },
+    "operations/itemAccessTokenInvalidate": {
+      "hash": "6fd6176f4a010855e1975000",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Rotates an Item's access token.",
+        "notes": "The previous token stops working immediately.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "new_access_token"
+          ]
+        }
+      }
+    },
+    "operations/webhookVerificationKeyGet": {
+      "hash": "c7bae018b8d4a7352e65cc20",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the public key for verifying a webhook signature.",
+        "example": {
+          "args": {
+            "key_id": "6c5516e1-92dc-479e-a8ff-5a51992e0001"
+          },
+          "read": [
+            "key"
+          ]
+        }
+      }
+    },
+    "operations/liabilitiesGet": {
+      "hash": "f828a56036bffffcf645b837",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns credit card, mortgage, and student loan details.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "liabilities"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationRecipientCreate": {
+      "hash": "76ac8ec25361057724e91b21",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a payee for UK or European payments.",
+        "example": {
+          "args": {
+            "name": "Northwind Ltd",
+            "bacs": {
+              "account": "26207729",
+              "sort_code": "560029"
+            }
+          },
+          "read": [
+            "recipient_id"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationPaymentReverse": {
+      "hash": "3fb8f5e8a5c0438172644fdf",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refunds a payment initiated through Plaid.",
+        "example": {
+          "args": {
+            "reference": "INV20481",
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "payment_id": "payment-id-production-35c9c453-811e-4778-9a98-38d8536ad92e"
+          },
+          "read": [
+            "refund_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationRecipientGet": {
+      "hash": "26db6c34f877ca9cd1b96531",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a payment recipient.",
+        "example": {
+          "args": {
+            "recipient_id": "recipient-id-production-9e677ed2-e349-4856-98fa-f9f24353409c"
+          },
+          "read": [
+            "name",
+            "bacs"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationRecipientList": {
+      "hash": "c352fbead2c82017b098fce1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists payment recipients.",
+        "example": {
+          "args": {
+            "count": 20
+          },
+          "read": [
+            "recipients"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationPaymentCreate": {
+      "hash": "de6c3a8b214999470fe7a403",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a one-off payment to authorize in Link.",
+        "example": {
+          "args": {
+            "reference": "INV20481",
+            "recipient_id": "recipient-id-production-9e677ed2-e349-4856-98fa-f9f24353409c",
+            "amount": {
+              "currency": "GBP",
+              "value": 25
+            }
+          },
+          "read": [
+            "payment_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/createPaymentToken": {
+      "hash": "a5012a6a5c9651971df343c9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy payment token for Link.",
+        "example": {
+          "args": {
+            "payment_id": "payment-id-production-35c9c453-811e-4778-9a98-38d8536ad92e"
+          },
+          "read": [
+            "payment_token"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationConsentCreate": {
+      "hash": "b4353792f780fb2a98ef4e71",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a consent for variable recurring payments.",
+        "example": {
+          "args": {
+            "reference": "INV20481",
+            "recipient_id": "recipient-id-production-9e677ed2-e349-4856-98fa-f9f24353409c",
+            "constraints": {
+              "max_payment_amount": {
+                "currency": "GBP",
+                "value": 25
+              },
+              "periodic_amounts": [
+                {
+                  "amount": {
+                    "currency": "GBP",
+                    "value": 100
+                  },
+                  "interval": "MONTH",
+                  "alignment": "CALENDAR"
+                }
+              ]
+            }
+          },
+          "read": [
+            "consent_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationConsentGet": {
+      "hash": "a0512705cde03dba67ef90ed",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a payment consent.",
+        "example": {
+          "args": {
+            "consent_id": "payment-consent-production-9e677ed2-e349-4856-98fa-f9f24353409c"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationConsentRevoke": {
+      "hash": "d02153399af490ae20feb58c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a payment consent.",
+        "example": {
+          "args": {
+            "consent_id": "payment-consent-production-9e677ed2-e349-4856-98fa-f9f24353409c"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationConsentPaymentExecute": {
+      "hash": "86b8fc99733e9c545fcfd776",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Executes a payment under an existing consent.",
+        "example": {
+          "args": {
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "consent_id": "payment-consent-production-9e677ed2-e349-4856-98fa-f9f24353409c",
+            "amount": {
+              "currency": "GBP",
+              "value": 25
+            }
+          },
+          "read": [
+            "payment_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/sandboxItemResetLogin": {
+      "hash": "5b54fc74552145d64e0dd936",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Forces a Sandbox Item into the login-required state.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "reset_login"
+          ]
+        }
+      }
+    },
+    "operations/sandboxItemApplicationSeed": {
+      "hash": "243fe0f097af843d66d8f636",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Seeds an application connection on a Sandbox Item.",
+        "example": {
+          "args": {
+            "application_id": "0e38e1de-91b4-4910-9d46-009b625e13eb",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "item_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxItemSetVerificationStatus": {
+      "hash": "34bca96f6a24fdd396739e59",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates the outcome of micro-deposit verification.",
+        "example": {
+          "args": {
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "verification_status": "automatically_verified"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxUserResetLogin": {
+      "hash": "8fa865fcc70f0b71a04e53d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Forces a Sandbox user's Items into the login-required state.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/itemPublicTokenExchange": {
+      "hash": "0d48012efce5a2cb2b70c39a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Exchanges a Link public token for a permanent access token.",
+        "example": {
+          "args": {
+            "public_token": "public-production-b0e2c4ee-a763-4df5-bfe9-46a46bce993d"
+          },
+          "read": [
+            "access_token",
+            "item_id"
+          ]
+        }
+      }
+    },
+    "operations/itemCreatePublicToken": {
+      "hash": "4a431619e00f9c04d907b6e8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy public token for Link update mode.",
+        "notes": "Use `linkTokenCreate` with an `access_token`.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "public_token"
+          ]
+        }
+      }
+    },
+    "operations/userCreate": {
+      "hash": "3c57b94efcf900d7cb9e8f33",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Plaid user that can hold several Items.",
+        "example": {
+          "args": {
+            "client_user_id": "user-48213",
+            "identity": {
+              "name": {
+                "given_name": "Maya",
+                "family_name": "Chen"
+              },
+              "date_of_birth": "1990-05-29"
+            }
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/userGet": {
+      "hash": "1bbe0761a0e2bbd920e24bd9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Plaid user.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "client_user_id",
+            "identity"
+          ]
+        }
+      }
+    },
+    "operations/userIdentityRemove": {
+      "hash": "1962822d12b7d830e653a2d9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes identity data stored for a user.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/userUpdate": {
+      "hash": "e14cbdd946ae505a42bf22e2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates a user's identity data.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t",
+            "identity": {
+              "name": {
+                "given_name": "Maya",
+                "family_name": "Chen"
+              }
+            }
+          },
+          "read": [
+            "user_id"
+          ]
+        }
+      }
+    },
+    "operations/userRemove": {
+      "hash": "0f1a9e0c6fb33cc6df15a049",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Deletes a user and their associated Items.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/userProductsTerminate": {
+      "hash": "d302adae1d7253c01b9b6f81",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Stops selected products for a user.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t",
+            "products": [
+              "cra_base_report"
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/userItemsGet": {
+      "hash": "f8714537b16ac6e8a3c47d83",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the Items associated with a user.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/userItemsAssociate": {
+      "hash": "454d3856e0ba9033fe244472",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Associates existing Items with a user.",
+        "example": {
+          "args": {
+            "item_ids": [
+              "M5eVJqLnv3tbzdngLDp9FL5OlDNxlNhlE55op"
+            ],
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/userItemsRemove": {
+      "hash": "17f28e6c3b87811fbec1ee7e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes Items from a user.",
+        "example": {
+          "args": {
+            "item_ids": [
+              "M5eVJqLnv3tbzdngLDp9FL5OlDNxlNhlE55op"
+            ],
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/userThirdPartyTokenCreate": {
+      "hash": "0acc8928a928698c5a2b99aa",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Grants another Plaid client temporary access to a user's reports.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+            "third_party_client_id": "61e3cb03dd38ce0012cdee3f"
+          },
+          "read": [
+            "third_party_user_token"
+          ]
+        }
+      }
+    },
+    "operations/userThirdPartyTokenRemove": {
+      "hash": "39a2cf89759e0b68bf064011",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a third-party user token.",
+        "example": {
+          "args": {
+            "third_party_user_token": "third-party-user-production-b3ac6f3a"
+          },
+          "read": [
+            "removed"
+          ]
+        }
+      }
+    },
+    "operations/creditSessionsGet": {
+      "hash": "69a4156ca12d417db79a75d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a user's credit-related Link sessions.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          },
+          "read": [
+            "sessions"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationPaymentGet": {
+      "hash": "851f64e4f1fb31c3272e9514",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status of a UK or European payment.",
+        "example": {
+          "args": {
+            "payment_id": "payment-id-production-35c9c453-811e-4778-9a98-38d8536ad92e"
+          },
+          "read": [
+            "status",
+            "amount"
+          ]
+        }
+      }
+    },
+    "operations/paymentInitiationPaymentList": {
+      "hash": "ce10552a502e89f86e64f6fc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists initiated payments.",
+        "example": {
+          "args": {
+            "count": 50
+          },
+          "read": [
+            "payments"
+          ]
+        }
+      }
+    },
+    "operations/investmentsHoldingsGet": {
+      "hash": "a6a50c1138762313ffe10b88",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns investment holdings and their securities.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "holdings",
+            "securities"
+          ]
+        }
+      }
+    },
+    "operations/investmentsTransactionsGet": {
+      "hash": "b5c02c1bf3c3451e0e5eb909",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns investment transactions in a date range.",
+        "example": {
+          "args": {
+            "end_date": "2026-11-30",
+            "start_date": "2026-11-01",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "investment_transactions",
+            "total_investment_transactions"
+          ]
+        }
+      }
+    },
+    "operations/investmentsRefresh": {
+      "hash": "3d46589d2e3b83870b27f3c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Requests fresh investment data.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/investmentsAuthGet": {
+      "hash": "b64219d9b09120939c9e809f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the data needed to transfer brokerage assets.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "numbers",
+            "owners"
+          ]
+        }
+      }
+    },
+    "operations/processorTokenCreate": {
+      "hash": "d1b1fa62aeda286edc3b0f76",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a token that gives a payment processor access to an account.",
+        "example": {
+          "args": {
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "processor": "dwolla"
+          },
+          "read": [
+            "processor_token"
+          ]
+        }
+      }
+    },
+    "operations/processorTokenPermissionsSet": {
+      "hash": "637f1aa3d7fe3551c2ecf1d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets which products a processor token can use.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5",
+            "products": [
+              "auth",
+              "identity"
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/processorTokenPermissionsGet": {
+      "hash": "e85b2ce84dc41e834cc6dfc4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the products allowed for a processor token.",
+        "example": {
+          "args": {
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "products"
+          ]
+        }
+      }
+    },
+    "operations/processorTokenWebhookUpdate": {
+      "hash": "8265c0ad7a6c0899eab905eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets the webhook URL for a processor token.",
+        "example": {
+          "args": {
+            "webhook": "https://example.com/plaid/webhooks",
+            "processor_token": "processor-production-0d64a2ba-885d-420f-a9b5-071cfc7c4af5"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/processorStripeBankAccountTokenCreate": {
+      "hash": "0f8cedb0a151b4e3fbc83b55",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a one-time Stripe bank account token.",
+        "example": {
+          "args": {
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "stripe_bank_account_token"
+          ]
+        }
+      }
+    },
+    "operations/processorApexProcessorTokenCreate": {
+      "hash": "679ac861cc29c5f14396b55e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a processor token for Apex.",
+        "example": {
+          "args": {
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "processor_token"
+          ]
+        }
+      }
+    },
+    "operations/itemImport": {
+      "hash": "59928561f63274df1a5ff06d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports an Item from existing institution credentials.",
+        "example": {
+          "args": {
+            "products": [
+              "auth",
+              "transactions"
+            ],
+            "user_auth": {
+              "user_id": "user_good",
+              "auth_token": "example-auth-token-not-real"
+            }
+          },
+          "read": [
+            "access_token"
+          ]
+        }
+      }
+    },
+    "operations/linkTokenCreate": {
+      "hash": "c8a69e2c1f5502925dbda84e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates the token used to open Plaid Link.",
+        "notes": "To repair an Item, pass its `access_token` and omit `products`.",
+        "example": {
+          "args": {
+            "country_codes": [
+              "US"
+            ],
+            "client_name": "Acme Budget",
+            "language": "en",
+            "user": {
+              "client_user_id": "user-48213"
+            },
+            "products": [
+              "transactions"
+            ],
+            "webhook": "https://example.com/plaid/webhooks"
+          },
+          "read": [
+            "link_token",
+            "expiration"
+          ]
+        }
+      }
+    },
+    "operations/linkTokenGet": {
+      "hash": "8f1acc2c2ca4b6bdde8eb6d3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details and sessions for a Link token.",
+        "example": {
+          "args": {
+            "link_token": "link-production-435beced-94e8-4df3-a181-1d4911aaf1a9"
+          },
+          "read": [
+            "link_sessions"
+          ]
+        }
+      }
+    },
+    "operations/linkOauthCorrelationIdExchange": {
+      "hash": "960b7a93390a7aa89040d61c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Resolves an OAuth correlation ID to its Link token.",
+        "example": {
+          "args": {
+            "link_correlation_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3"
+          },
+          "read": [
+            "link_token"
+          ]
+        }
+      }
+    },
+    "operations/sessionTokenCreate": {
+      "hash": "15d1427736c14351dca3e584",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Link token from a session template.",
+        "example": {
+          "args": {
+            "template_id": "template_4frxjvfqu3zg"
+          },
+          "read": [
+            "link"
+          ]
+        }
+      }
+    },
+    "operations/transferGet": {
+      "hash": "32d45651721ef0a16dde7f4b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one transfer.",
+        "example": {
+          "args": {
+            "transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "transfer.status"
+          ]
+        }
+      }
+    },
+    "operations/transferRecurringGet": {
+      "hash": "d1365928aac6e0dd1253bc35",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a recurring transfer schedule.",
+        "example": {
+          "args": {
+            "recurring_transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "recurring_transfer"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferGet": {
+      "hash": "7eb703efb34f4403ab58a684",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a legacy bank transfer.",
+        "example": {
+          "args": {
+            "bank_transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "bank_transfer.status"
+          ]
+        }
+      }
+    },
+    "operations/transferAuthorizationCreate": {
+      "hash": "a70d546ad41c6e5122f3c7ee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Asks Plaid whether a proposed transfer can proceed.",
+        "example": {
+          "args": {
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "amount": "25.00",
+            "type": "debit",
+            "network": "ach",
+            "ach_class": "ppd",
+            "user": {
+              "legal_name": "Maya Chen"
+            }
+          },
+          "read": [
+            "authorization.id",
+            "authorization.decision"
+          ]
+        }
+      }
+    },
+    "operations/transferAuthorizationCancel": {
+      "hash": "a6e3ee2169f82c434eebd444",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels an unused transfer authorization.",
+        "example": {
+          "args": {
+            "authorization_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferBalanceGet": {
+      "hash": "bb07261e10b86c1d931866ca",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the legacy transfer balance.",
+        "example": {
+          "args": {},
+          "read": [
+            "balance"
+          ]
+        }
+      }
+    },
+    "operations/transferCapabilitiesGet": {
+      "hash": "5074fe05dfadd6e1c976a7b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Checks which instant payment networks an account supports.",
+        "example": {
+          "args": {
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "institution_supported_networks"
+          ]
+        }
+      }
+    },
+    "operations/transferConfigurationGet": {
+      "hash": "d377f4e6d0e175a6c2b9e559",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns your transfer limits.",
+        "example": {
+          "args": {},
+          "read": [
+            "max_single_transfer_amount"
+          ]
+        }
+      }
+    },
+    "operations/transferLedgerGet": {
+      "hash": "17bde9b4f4b8d477305c090b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a Plaid Ledger and its balance.",
+        "example": {
+          "args": {},
+          "read": [
+            "balance"
+          ]
+        }
+      }
+    },
+    "operations/transferLedgerDistribute": {
+      "hash": "c1d9f5597e7a77a08f673bce",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves funds between two ledgers.",
+        "example": {
+          "args": {
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "amount": "25.00",
+            "from_ledger_id": "563db5f8-3192-4d62-a7af-40f6d8d51227",
+            "to_ledger_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferLedgerDeposit": {
+      "hash": "60b55450b703edb7a72d948a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Funds a ledger from your bank account.",
+        "example": {
+          "args": {
+            "network": "ach",
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "amount": "25.00"
+          },
+          "read": [
+            "sweep"
+          ]
+        }
+      }
+    },
+    "operations/transferLedgerWithdraw": {
+      "hash": "c50290232d4a3ab6b04951db",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Withdraws funds from a ledger to your bank account.",
+        "example": {
+          "args": {
+            "network": "ach",
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "amount": "25.00"
+          },
+          "read": [
+            "sweep"
+          ]
+        }
+      }
+    },
+    "operations/transferOriginatorFundingAccountUpdate": {
+      "hash": "71500c5095acd377f89bd18b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Replaces an originator's funding account.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f",
+            "funding_account": {
+              "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+              "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr"
+            }
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferOriginatorFundingAccountCreate": {
+      "hash": "e69dd5bb7cb41db5958041cc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a funding account for an originator.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f",
+            "funding_account": {
+              "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+              "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr"
+            }
+          },
+          "read": [
+            "funding_account_id"
+          ]
+        }
+      }
+    },
+    "operations/transferMetricsGet": {
+      "hash": "79184e85c9048009ff2eace2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns transfer volume and return rates.",
+        "example": {
+          "args": {},
+          "read": [
+            "daily_debit_transfer_volume"
+          ]
+        }
+      }
+    },
+    "operations/transferCreate": {
+      "hash": "e3b9009d450b0e6334bc92ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a transfer from an approved authorization.",
+        "example": {
+          "args": {
+            "description": "Payment",
+            "authorization_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9",
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "transfer.id",
+            "transfer.status"
+          ]
+        }
+      }
+    },
+    "operations/transferRecurringCreate": {
+      "hash": "47b4e54b5c329f3b2552c6f2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sets up a recurring transfer.",
+        "example": {
+          "args": {
+            "description": "Payment",
+            "amount": "25.00",
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "type": "debit",
+            "network": "ach",
+            "ach_class": "ppd",
+            "user": {
+              "legal_name": "Maya Chen"
+            },
+            "schedule": {
+              "interval_unit": "month",
+              "interval_count": 1,
+              "interval_execution_day": 1,
+              "start_date": "2027-01-01"
+            }
+          },
+          "read": [
+            "decision",
+            "recurring_transfer"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferCreate": {
+      "hash": "b822ca5d22c3204865f3acd1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy bank transfer.",
+        "example": {
+          "args": {
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "type": "credit",
+            "network": "ach",
+            "amount": "12.34",
+            "iso_currency_code": "USD",
+            "ach_class": "ppd",
+            "user": {
+              "legal_name": "Maya Chen"
+            },
+            "description": "Test payout"
+          },
+          "read": [
+            "bank_transfer.id"
+          ]
+        }
+      }
+    },
+    "operations/transferList": {
+      "hash": "217cbece8d92a3f08acd6f3d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists transfers in a time window.",
+        "example": {
+          "args": {
+            "start_date": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "transfers"
+          ]
+        }
+      }
+    },
+    "operations/transferRecurringList": {
+      "hash": "96edf32df9afa1aff48f4292",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists recurring transfers.",
+        "example": {
+          "args": {},
+          "read": [
+            "recurring_transfers"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferList": {
+      "hash": "83534286ebf648c5a61fe35c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists legacy bank transfers.",
+        "example": {
+          "args": {},
+          "read": [
+            "bank_transfers"
+          ]
+        }
+      }
+    },
+    "operations/transferCancel": {
+      "hash": "92d3cff39c6777dcadeaaa12",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a pending transfer.",
+        "example": {
+          "args": {
+            "transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferRecurringCancel": {
+      "hash": "e9d2b86af30544096b83b7ec",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a recurring transfer schedule.",
+        "example": {
+          "args": {
+            "recurring_transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferCancel": {
+      "hash": "8da0ee3763b91ff92ac63023",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a legacy bank transfer.",
+        "example": {
+          "args": {
+            "bank_transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferEventList": {
+      "hash": "79a2ae47fec465e1aca66a5d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists transfer events.",
+        "example": {
+          "args": {
+            "start_date": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "transfer_events"
+          ]
+        }
+      }
+    },
+    "operations/transferLedgerEventList": {
+      "hash": "062bf97b7363acca065c09c8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists ledger events.",
+        "example": {
+          "args": {
+            "start_date": "2026-12-01T00:00:00Z"
+          },
+          "read": [
+            "ledger_events"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferEventList": {
+      "hash": "644bc5fda2f1f77ff797085c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists legacy bank transfer events.",
+        "example": {
+          "args": {},
+          "read": [
+            "bank_transfer_events"
+          ]
+        }
+      }
+    },
+    "operations/transferEventSync": {
+      "hash": "265ef35baf23c4a243eba217",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams transfer events after a given event ID.",
+        "example": {
+          "args": {
+            "after_id": 0,
+            "count": 25
+          },
+          "read": [
+            "transfer_events",
+            "has_more"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferEventSync": {
+      "hash": "0f31e5a928ee59762c62af50",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Streams legacy bank transfer events.",
+        "example": {
+          "args": {
+            "after_id": 0
+          },
+          "read": [
+            "bank_transfer_events"
+          ]
+        }
+      }
+    },
+    "operations/transferSweepGet": {
+      "hash": "e45789652277c2b7a605cf42",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a settlement sweep.",
+        "example": {
+          "args": {
+            "sweep_id": "d5394a4d-0b04-4a02-9f4a-7ca5c0f52f9d"
+          },
+          "read": [
+            "sweep"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferSweepGet": {
+      "hash": "30c9516ade986342c0496ad1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a legacy bank transfer sweep.",
+        "example": {
+          "args": {
+            "sweep_id": "d5394a4d-0b04-4a02-9f4a-7ca5c0f52f9d"
+          },
+          "read": [
+            "sweep"
+          ]
+        }
+      }
+    },
+    "operations/transferSweepList": {
+      "hash": "ccdaa4d80481fd81e6e36af2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists settlement sweeps.",
+        "example": {
+          "args": {},
+          "read": [
+            "sweeps"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferSweepList": {
+      "hash": "03a6a66a3740ea1c11827e8d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists legacy bank transfer sweeps.",
+        "example": {
+          "args": {},
+          "read": [
+            "sweeps"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferBalanceGet": {
+      "hash": "30badbf3478f226b4f83dec1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the balance available for legacy credits.",
+        "example": {
+          "args": {},
+          "read": [
+            "balance"
+          ]
+        }
+      }
+    },
+    "operations/bankTransferMigrateAccount": {
+      "hash": "1f2ab634db7ba80c98c0239f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports manually collected account details for legacy transfers.",
+        "example": {
+          "args": {
+            "account_number": "100000000",
+            "routing_number": "121122676",
+            "account_type": "checking"
+          },
+          "read": [
+            "account_id"
+          ]
+        }
+      }
+    },
+    "operations/transferMigrateAccount": {
+      "hash": "5c64fc58bf2d8be5234c7cf2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Imports manually collected account details as a new Item.",
+        "example": {
+          "args": {
+            "account_number": "100000000",
+            "routing_number": "121122676",
+            "account_type": "checking"
+          },
+          "read": [
+            "account_id"
+          ]
+        }
+      }
+    },
+    "operations/transferIntentCreate": {
+      "hash": "478405c01600649674db44d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a transfer intent the user completes in Link.",
+        "example": {
+          "args": {
+            "user": {
+              "legal_name": "Maya Chen"
+            },
+            "description": "Payment",
+            "amount": "25.00",
+            "mode": "PAYMENT"
+          },
+          "read": [
+            "transfer_intent.id"
+          ]
+        }
+      }
+    },
+    "operations/transferIntentGet": {
+      "hash": "516cb086b152835c3fc5250e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a transfer intent.",
+        "example": {
+          "args": {
+            "transfer_intent_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "transfer_intent.status"
+          ]
+        }
+      }
+    },
+    "operations/transferRepaymentList": {
+      "hash": "4e1934ec321d19a2513ffca5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists repayments owed for returned transfers.",
+        "example": {
+          "args": {},
+          "read": [
+            "repayments"
+          ]
+        }
+      }
+    },
+    "operations/transferRepaymentReturnList": {
+      "hash": "1bf8aa75eb5c15040dcd99d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists the returns included in a repayment.",
+        "example": {
+          "args": {
+            "repayment_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3"
+          },
+          "read": [
+            "repayment_returns"
+          ]
+        }
+      }
+    },
+    "operations/transferPlatformRequirementSubmit": {
+      "hash": "6f5d5944c794e6e534905c39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Submits outstanding onboarding requirements for an originator.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f",
+            "requirement_submissions": [
+              {
+                "requirement_type": "BUSINESS_NAME",
+                "value": "Northwind Traders"
+              }
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferOriginatorCreate": {
+      "hash": "a6776392c623340562a439b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an originator client for reseller use.",
+        "example": {
+          "args": {
+            "company_name": "Northwind Traders"
+          },
+          "read": [
+            "originator_client_id"
+          ]
+        }
+      }
+    },
+    "operations/transferQuestionnaireCreate": {
+      "hash": "6d6fbb911e6b1aa98d57740d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a hosted onboarding questionnaire link.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f",
+            "redirect_uri": "https://example.com/onboarded"
+          },
+          "read": [
+            "onboarding_url"
+          ]
+        }
+      }
+    },
+    "operations/transferDiligenceSubmit": {
+      "hash": "2769efe487a5444619eccbc6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Submits due diligence for an originator.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f",
+            "originator_diligence": {
+              "dba": "Northwind",
+              "tax_id": "123456789",
+              "address": {
+                "city": "Seattle",
+                "street": "100 Main St",
+                "region": "WA",
+                "postal_code": "98101",
+                "country_code": "US"
+              },
+              "website": "northwind.example.com",
+              "naics_code": "513210",
+              "funding_account": {
+                "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+                "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr"
+              }
+            }
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferDiligenceDocumentUpload": {
+      "hash": "2ee2479df4b727ddc6d221b1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Uploads a due diligence document.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f",
+            "file": "articles-of-incorporation.pdf",
+            "purpose": "DUE_DILIGENCE"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferOriginatorGet": {
+      "hash": "340c500e6b8f027249338aad",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an originator's status.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f"
+          },
+          "read": [
+            "originator"
+          ]
+        }
+      }
+    },
+    "operations/transferOriginatorList": {
+      "hash": "4e00f8d86af08f7bf09ab6f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists originators.",
+        "example": {
+          "args": {
+            "count": 20
+          },
+          "read": [
+            "originators"
+          ]
+        }
+      }
+    },
+    "operations/transferRefundCreate": {
+      "hash": "e54370cce32e28459d3325b6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refunds all or part of a debit transfer.",
+        "example": {
+          "args": {
+            "amount": "25.00",
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "refund.id"
+          ]
+        }
+      }
+    },
+    "operations/transferRefundGet": {
+      "hash": "428f4095fee02d6a644f0918",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a refund.",
+        "example": {
+          "args": {
+            "refund_id": "416ff2de-3f63-11eb-adc1-0242ac120002"
+          },
+          "read": [
+            "refund.status"
+          ]
+        }
+      }
+    },
+    "operations/transferRefundCancel": {
+      "hash": "c9bf6fe5a7d9d0c7c90ce176",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Cancels a pending refund.",
+        "example": {
+          "args": {
+            "refund_id": "416ff2de-3f63-11eb-adc1-0242ac120002"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferPlatformOriginatorCreate": {
+      "hash": "b80be2c942a6e7474357b957",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Onboards an originator to a transfer platform.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f",
+            "tos_acceptance_metadata": {
+              "agreement_accepted": true,
+              "originator_ip_address": "203.0.113.10",
+              "agreement_accepted_at": "2026-12-20T15:00:00Z"
+            },
+            "originator_reviewed_at": "2026-12-20T14:00:00Z"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transferPlatformPersonCreate": {
+      "hash": "4e8c3fd97d88ef88d7300db3",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Adds a person associated with a platform originator.",
+        "example": {
+          "args": {
+            "originator_client_id": "61e3cb03dd38ce0012cdee3f",
+            "name": {
+              "given_name": "Maya",
+              "family_name": "Chen"
+            },
+            "email_address": "maya@example.com"
+          },
+          "read": [
+            "person_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxBankTransferSimulate": {
+      "hash": "ba2b31b33a49d2fddc345831",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates a legacy bank transfer event.",
+        "example": {
+          "args": {
+            "event_type": "posted",
+            "bank_transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferSweepSimulate": {
+      "hash": "b5f702065a981c46dcda35c6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates sweep creation in Sandbox.",
+        "example": {
+          "args": {},
+          "read": [
+            "sweep"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferSimulate": {
+      "hash": "3b54584399b0810718ee4e68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Advances a Sandbox transfer to an event such as `settled`.",
+        "example": {
+          "args": {
+            "transfer_id": "460cbe92-2dcc-8eae-5ad6-b37d0ec90fd9",
+            "event_type": "settled"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferRefundSimulate": {
+      "hash": "4697ee80449e26e14b15e74b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates a refund event in Sandbox.",
+        "example": {
+          "args": {
+            "refund_id": "416ff2de-3f63-11eb-adc1-0242ac120002",
+            "event_type": "refund.posted"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferLedgerSimulateAvailable": {
+      "hash": "ec754047d1ae0a217fbdb425",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Makes pending Sandbox ledger funds available.",
+        "example": {
+          "args": {},
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferLedgerDepositSimulate": {
+      "hash": "b47301c63a03db6e85aab3e1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates a ledger deposit event.",
+        "example": {
+          "args": {
+            "sweep_id": "d5394a4d-0b04-4a02-9f4a-7ca5c0f52f9d",
+            "event_type": "sweep.settled"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferLedgerWithdrawSimulate": {
+      "hash": "38af0116e3a3b10b236857be",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates a ledger withdrawal event.",
+        "example": {
+          "args": {
+            "sweep_id": "d5394a4d-0b04-4a02-9f4a-7ca5c0f52f9d",
+            "event_type": "sweep.settled"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferRepaymentSimulate": {
+      "hash": "87d3eef884163780c514f893",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates a repayment in Sandbox.",
+        "example": {
+          "args": {},
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferFireWebhook": {
+      "hash": "58615d523bb52415583a6114",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fires a test transfer webhook.",
+        "example": {
+          "args": {
+            "webhook": "https://example.com/plaid/webhooks"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferTestClockCreate": {
+      "hash": "c4f94d460c45482f919de70b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a test clock for recurring transfers.",
+        "example": {
+          "args": {
+            "virtual_time": "2027-01-01T00:00:00Z"
+          },
+          "read": [
+            "test_clock"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferTestClockAdvance": {
+      "hash": "4ae0495e1b9cb10f91f4011f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Moves a test clock forward.",
+        "example": {
+          "args": {
+            "test_clock_id": "b33a6eda-5e97-4d64-90a8-a8270bcd0f3b",
+            "new_virtual_time": "2027-02-01T00:00:00Z"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferTestClockGet": {
+      "hash": "f1263eafabfd789b4583df41",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a test clock.",
+        "example": {
+          "args": {
+            "test_clock_id": "b33a6eda-5e97-4d64-90a8-a8270bcd0f3b"
+          },
+          "read": [
+            "test_clock"
+          ]
+        }
+      }
+    },
+    "operations/sandboxTransferTestClockList": {
+      "hash": "5e1ff62173434d110724d768",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists test clocks.",
+        "example": {
+          "args": {},
+          "read": [
+            "test_clocks"
+          ]
+        }
+      }
+    },
+    "operations/sandboxPaymentProfileResetLogin": {
+      "hash": "47560e8ce60b78911fcdcb0c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates an expired login on a payment profile.",
+        "example": {
+          "args": {
+            "payment_profile_token": "profile-production-80e49b8e-b0eb-4412-9267-c411763b4249"
+          },
+          "read": [
+            "reset_login"
+          ]
+        }
+      }
+    },
+    "operations/sandboxPaymentSimulate": {
+      "hash": "11c406c2813aa809df80d4d2",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates a payment status change in Sandbox.",
+        "example": {
+          "args": {
+            "webhook": "https://example.com/plaid/webhooks",
+            "payment_id": "payment-id-production-35c9c453-811e-4778-9a98-38d8536ad92e",
+            "status": "PAYMENT_STATUS_INITIATED"
+          },
+          "read": [
+            "new_status"
+          ]
+        }
+      }
+    },
+    "operations/employersSearch": {
+      "hash": "b041308ba06a3616aaf3c93c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Searches employers supported for income verification.",
+        "example": {
+          "args": {
+            "query": "Plaid",
+            "products": [
+              "employment"
+            ]
+          },
+          "read": [
+            "employers"
+          ]
+        }
+      }
+    },
+    "operations/incomeVerificationCreate": {
+      "hash": "15e4fd9f5a7df20ded1f9f54",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Starts a legacy income verification.",
+        "example": {
+          "args": {
+            "webhook": "https://example.com/plaid/webhooks"
+          },
+          "read": [
+            "income_verification_id"
+          ]
+        }
+      }
+    },
+    "operations/incomeVerificationPaystubsGet": {
+      "hash": "2e294e4620b442098e481db9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns paystubs from a legacy verification.",
+        "example": {
+          "args": {
+            "income_verification_id": "fca97defc5984bda"
+          },
+          "read": [
+            "paystubs"
+          ]
+        }
+      }
+    },
+    "operations/incomeVerificationDocumentsDownload": {
+      "hash": "9bc596dbcbf11298a1a73e9c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads documents from a legacy verification.",
+        "example": {
+          "args": {
+            "income_verification_id": "fca97defc5984bda"
+          }
+        }
+      }
+    },
+    "operations/incomeVerificationTaxformsGet": {
+      "hash": "384141061527854e75614d69",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns tax forms from a legacy verification.",
+        "example": {
+          "args": {
+            "income_verification_id": "fca97defc5984bda"
+          },
+          "read": [
+            "taxforms"
+          ]
+        }
+      }
+    },
+    "operations/incomeVerificationPrecheck": {
+      "hash": "6f0d55b8295dc61a453f7882",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Estimates legacy income verification coverage.",
+        "example": {
+          "args": {
+            "user": {
+              "first_name": "Maya",
+              "last_name": "Chen"
+            }
+          },
+          "read": [
+            "confidence"
+          ]
+        }
+      }
+    },
+    "operations/employmentVerificationGet": {
+      "hash": "6e4a789cdcb2c3b4bb36bf21",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns legacy employment verification results.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "employments"
+          ]
+        }
+      }
+    },
+    "operations/creditAuditCopyTokenCreate": {
+      "hash": "6f5ea482ce4bad3655483428",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Bundles credit reports into one audit copy.",
+        "example": {
+          "args": {
+            "report_tokens": [
+              "report-production-sandcrab"
+            ]
+          },
+          "read": [
+            "audit_copy_token"
+          ]
+        }
+      }
+    },
+    "operations/creditReportAuditCopyRemove": {
+      "hash": "fafe71cef6d93916e0d94c28",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a credit audit copy.",
+        "example": {
+          "args": {
+            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+          },
+          "read": [
+            "removed"
+          ]
+        }
+      }
+    },
+    "operations/creditAssetReportFreddieMacGet": {
+      "hash": "416c78d779640fdb02deeca1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an asset report in Freddie Mac format.",
+        "example": {
+          "args": {
+            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+          },
+          "read": [
+            "DEAL"
+          ]
+        }
+      }
+    },
+    "operations/creditFreddieMacReportsGet": {
+      "hash": "dcf74ab794b554e59e08b4b5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns asset and employment verification in Freddie Mac format.",
+        "example": {
+          "args": {
+            "audit_copy_token": "a-production-3tauj7cog3bladqnjddho6ecjc"
+          },
+          "read": [
+            "DEAL"
+          ]
+        }
+      }
+    },
+    "operations/creditBankEmploymentGet": {
+      "hash": "672069dfb7b168b29909675c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns employment inferred from bank data.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          },
+          "read": [
+            "bank_employment_reports"
+          ]
+        }
+      }
+    },
+    "operations/creditBankIncomeGet": {
+      "hash": "a2d0795b58154c69b4b199eb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns income detected in a user's bank transactions.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "bank_income"
+          ]
+        }
+      }
+    },
+    "operations/creditBankIncomePdfGet": {
+      "hash": "c9e3d36dfcbd5b75f8b9e83a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a bank income report as a PDF.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          }
+        }
+      }
+    },
+    "operations/creditBankIncomeRefresh": {
+      "hash": "d2c7f26281c3e6fde5dbe87e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes a bank income report.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/creditBankIncomeWebhookUpdate": {
+      "hash": "a1bc99295ac59137a22b4688",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Turns bank income refresh webhooks on or off.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+            "enable_webhooks": true
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/creditPayrollIncomeParsingConfigUpdate": {
+      "hash": "31de2cf5c8df3bc85aca4b38",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Chooses how uploaded payroll documents are parsed.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1",
+            "parsing_config": [
+              "ocr",
+              "risk_signals"
+            ]
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/creditBankStatementsUploadsGet": {
+      "hash": "6973bf594e4b4608e8a0b0a5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns parsed data from uploaded bank statements.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/creditPayrollIncomeGet": {
+      "hash": "c7a5294dd5ad0836388f931d",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns payroll income from providers or documents.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/creditPayrollIncomeRiskSignalsGet": {
+      "hash": "0d2c00e3220e77c0c019e264",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns fraud risk signals for payroll documents.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/creditPayrollIncomePrecheck": {
+      "hash": "0415568c7e6f4ce41a0160b9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Estimates payroll verification coverage for a user.",
+        "example": {
+          "args": {
+            "user_id": "usr_9nSp2KuZ2x4e8t"
+          },
+          "read": [
+            "confidence"
+          ]
+        }
+      }
+    },
+    "operations/creditEmploymentGet": {
+      "hash": "2af3655dcc121941f936d5ef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns employment verification results.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          },
+          "read": [
+            "items"
+          ]
+        }
+      }
+    },
+    "operations/creditPayrollIncomeRefresh": {
+      "hash": "2613b5a4e269e2fb364035df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes digital payroll income data.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          },
+          "read": [
+            "verification_refresh_status"
+          ]
+        }
+      }
+    },
+    "operations/creditRelayCreate": {
+      "hash": "1ed512014edca6b234d023b4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Shares credit reports with another Plaid client.",
+        "example": {
+          "args": {
+            "report_tokens": [
+              "report-production-sandcrab"
+            ],
+            "secondary_client_id": "61e3cb03dd38ce0012cdee3f"
+          },
+          "read": [
+            "relay_token"
+          ]
+        }
+      }
+    },
+    "operations/creditRelayGet": {
+      "hash": "78cbd9d006b63f98a03e0973",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Retrieves a shared report with a relay token.",
+        "example": {
+          "args": {
+            "report_type": "asset",
+            "relay_token": "relay-production-208409e7-5f00-422a-a6ae-6fbaef8e39a4"
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    },
+    "operations/creditRelayPdfGet": {
+      "hash": "de60d46935ee612480e39535",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Downloads a shared report as a PDF.",
+        "example": {
+          "args": {
+            "report_type": "asset",
+            "relay_token": "relay-production-208409e7-5f00-422a-a6ae-6fbaef8e39a4"
+          }
+        }
+      }
+    },
+    "operations/creditRelayRefresh": {
+      "hash": "b3f1e4399b2e5dd47ff389a4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Refreshes a shared report.",
+        "example": {
+          "args": {
+            "report_type": "asset",
+            "relay_token": "relay-production-208409e7-5f00-422a-a6ae-6fbaef8e39a4"
+          },
+          "read": [
+            "asset_report_id"
+          ]
+        }
+      }
+    },
+    "operations/creditRelayRemove": {
+      "hash": "5772984f45f0c5e529e76729",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Revokes a relay token.",
+        "example": {
+          "args": {
+            "relay_token": "relay-production-208409e7-5f00-422a-a6ae-6fbaef8e39a4"
+          },
+          "read": [
+            "removed"
+          ]
+        }
+      }
+    },
+    "operations/sandboxBankTransferFireWebhook": {
+      "hash": "a8d8da5a9975a2ff4a13b64e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fires a test legacy bank transfer webhook.",
+        "example": {
+          "args": {
+            "webhook": "https://example.com/plaid/webhooks"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxIncomeFireWebhook": {
+      "hash": "18834361dd8af2d82a43c230",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fires a test income verification webhook.",
+        "example": {
+          "args": {
+            "webhook": "https://example.com/plaid/webhooks",
+            "item_id": "M5eVJqLnv3tbzdngLDp9FL5OlDNxlNhlE55op",
+            "webhook_code": "INCOME_VERIFICATION"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxBankIncomeFireWebhook": {
+      "hash": "be22a95285f1b4f41f2eed8f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Fires a test bank income webhook.",
+        "example": {
+          "args": {
+            "webhook_code": "BANK_INCOME_REFRESH_COMPLETE",
+            "webhook_fields": {
+              "user_id": "Wz666MBjYWTp2PDzzggYhM6oWWmBb"
+            }
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxCraCashflowUpdatesUpdate": {
+      "hash": "2f6faab6ed44cafc7f97c4e9",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Simulates cash flow updates for monitoring in Sandbox.",
+        "example": {
+          "args": {
+            "user_token": "user-production-e5c7ad71-1bd8-4637-9863-48e617337dc1"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/sandboxOauthSelectAccounts": {
+      "hash": "9a473b914d93d25fec15c5c0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Selects accounts in the Sandbox OAuth institution flow.",
+        "example": {
+          "args": {
+            "oauth_state_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3",
+            "accounts": [
+              "0"
+            ]
+          }
+        }
+      }
+    },
+    "operations/signalEvaluate": {
+      "hash": "f64de73eb05632ed934d5f68",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Scores the risk that an ACH debit will be returned.",
+        "example": {
+          "args": {
+            "amount": 120,
+            "client_transaction_id": "txn-90421",
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6",
+            "user_present": true
+          },
+          "read": [
+            "scores"
+          ]
+        }
+      }
+    },
+    "operations/signalSchedule": {
+      "hash": "dbcbb464515176a77c0dc68f",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Recommends the best date to initiate an ACH debit.",
+        "example": {
+          "args": {
+            "amount": 120,
+            "client_transaction_id": "txn-90421",
+            "account_id": "3gE5gnRzNyfXpBK5wEEKcymJ5albGVUqg77gr",
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "optimal_date"
+          ]
+        }
+      }
+    },
+    "operations/signalDecisionReport": {
+      "hash": "debd0ca4cdb13e29f1edfcc0",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Tells Plaid whether you initiated an evaluated transaction.",
+        "example": {
+          "args": {
+            "initiated": true,
+            "client_transaction_id": "txn-90421",
+            "decision_outcome": "APPROVE"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/signalReturnReport": {
+      "hash": "e5ba19a626ebf51bf7b7deef",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Reports the ACH return code of a failed transaction.",
+        "example": {
+          "args": {
+            "return_code": "R01",
+            "client_transaction_id": "txn-90421"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/signalPrepare": {
+      "hash": "f08b50941a87ad313fa68581",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Opts an existing Item into Signal data collection.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/walletCreate": {
+      "hash": "9da3890c5a9ebb893f9f20ac",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a Plaid virtual account in GBP or EUR.",
+        "example": {
+          "args": {
+            "iso_currency_code": "GBP"
+          },
+          "read": [
+            "wallet_id",
+            "numbers"
+          ]
+        }
+      }
+    },
+    "operations/walletGet": {
+      "hash": "ccfdde0750ae328a83049442",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a wallet's balance and account numbers.",
+        "example": {
+          "args": {
+            "wallet_id": "wallet-id-production-9e677ed2-e349-4856-98fa-f9f24353409c"
+          },
+          "read": [
+            "balance"
+          ]
+        }
+      }
+    },
+    "operations/walletList": {
+      "hash": "73aa512349602bbfe4c0ce47",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists wallets.",
+        "example": {
+          "args": {
+            "iso_currency_code": "GBP"
+          },
+          "read": [
+            "wallets"
+          ]
+        }
+      }
+    },
+    "operations/walletTransactionExecute": {
+      "hash": "80f47c674e789451999cc1df",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends funds out of a wallet.",
+        "example": {
+          "args": {
+            "wallet_id": "wallet-id-production-9e677ed2-e349-4856-98fa-f9f24353409c",
+            "idempotency_key": "6a3f1c2e-9b7d-4e5f-8a1b-2c3d4e5f6a7b",
+            "reference": "PAYOUT881",
+            "amount": {
+              "iso_currency_code": "GBP",
+              "value": 40
+            },
+            "counterparty": {
+              "name": "Oliver Reed",
+              "numbers": {
+                "bacs": {
+                  "account": "26207729",
+                  "sort_code": "560029"
+                }
+              }
+            }
+          },
+          "read": [
+            "transaction_id",
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/walletTransactionGet": {
+      "hash": "51f6a1cf1eae398e2b1ef9f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one wallet transaction.",
+        "example": {
+          "args": {
+            "transaction_id": "wallet-transaction-id-production-9e677ed2"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/walletTransactionList": {
+      "hash": "560932d91c793aa78bfc1bb5",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists transactions in a wallet.",
+        "example": {
+          "args": {
+            "wallet_id": "wallet-id-production-9e677ed2-e349-4856-98fa-f9f24353409c",
+            "count": 50
+          },
+          "read": [
+            "transactions"
+          ]
+        }
+      }
+    },
+    "operations/transactionsEnhance": {
+      "hash": "7a285e198e6fbbe557e2b7bd",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enriches transactions through the legacy beta endpoint.",
+        "example": {
+          "args": {
+            "account_type": "depository",
+            "transactions": [
+              {
+                "id": "t-101",
+                "description": "PURCHASE WM SUPERCENTER",
+                "amount": 72.1,
+                "iso_currency_code": "USD"
+              }
+            ]
+          },
+          "read": [
+            "enhanced_transactions"
+          ]
+        }
+      }
+    },
+    "operations/transactionsRulesCreate": {
+      "hash": "394cf005e5a9fb32e6c89631",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a custom categorization rule for a user.",
+        "example": {
+          "args": {
+            "client_user_id": "user-48213",
+            "pfc_primary_category": "FOOD_AND_DRINK",
+            "pfc_detailed_category": "FOOD_AND_DRINK_COFFEE",
+            "rule_details": {
+              "field": "MERCHANT_NAME",
+              "type": "EXACT_MATCH",
+              "query": "Blue Bottle"
+            }
+          },
+          "read": [
+            "rule"
+          ]
+        }
+      }
+    },
+    "operations/transactionsRulesList": {
+      "hash": "e5c58675988907fdba03877c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists a user's categorization rules.",
+        "example": {
+          "args": {
+            "client_user_id": "user-48213"
+          },
+          "read": [
+            "rules"
+          ]
+        }
+      }
+    },
+    "operations/transactionsRulesRemove": {
+      "hash": "85a86eeaca91280063c1b5cb",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a categorization rule.",
+        "example": {
+          "args": {
+            "client_user_id": "user-48213",
+            "rule_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/transactionsUserInsightsGet": {
+      "hash": "ad236641bcf5cb5038386d87",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns spending insights from a user's enriched transactions.",
+        "example": {
+          "args": {
+            "client_user_id": "user-48213"
+          },
+          "read": [
+            "category_insights"
+          ]
+        }
+      }
+    },
+    "operations/betaEwaReportV1Get": {
+      "hash": "bab68c2a3e9b0621190cec39",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an earned wage access risk report.",
+        "example": {
+          "args": {
+            "access_token": "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+          },
+          "read": [
+            "ewa_scores"
+          ]
+        }
+      }
+    },
+    "operations/issuesSearch": {
+      "hash": "05920d03cc7cb76b659699bc",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Finds known Plaid issues affecting an Item or Link session.",
+        "example": {
+          "args": {
+            "item_id": "M5eVJqLnv3tbzdngLDp9FL5OlDNxlNhlE55op"
+          },
+          "read": [
+            "issues"
+          ]
+        }
+      }
+    },
+    "operations/issuesGet": {
+      "hash": "b913ba095410b05244d6ddee",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns details of a known issue.",
+        "example": {
+          "args": {
+            "issue_id": "issue-production-7d2k9"
+          },
+          "read": [
+            "issue"
+          ]
+        }
+      }
+    },
+    "operations/issuesSubscribe": {
+      "hash": "e75f6ed065e4176ab497013c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Subscribes a webhook to updates on an issue.",
+        "example": {
+          "args": {
+            "webhook": "https://example.com/plaid/webhooks",
+            "issue_id": "issue-production-7d2k9"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/paymentProfileCreate": {
+      "hash": "59b5172d77bbcd86a9bf9f36",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a legacy payment profile.",
+        "example": {
+          "args": {},
+          "read": [
+            "payment_profile_token"
+          ]
+        }
+      }
+    },
+    "operations/paymentProfileGet": {
+      "hash": "3f56a32accb1de89367bd04a",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns a legacy payment profile.",
+        "example": {
+          "args": {
+            "payment_profile_token": "profile-production-80e49b8e-b0eb-4412-9267-c411763b4249"
+          },
+          "read": [
+            "updated_at"
+          ]
+        }
+      }
+    },
+    "operations/paymentProfileRemove": {
+      "hash": "a6444d9e6654fdd8fbefd2f6",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes a legacy payment profile.",
+        "example": {
+          "args": {
+            "payment_profile_token": "profile-production-80e49b8e-b0eb-4412-9267-c411763b4249"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/partnerCustomerCreate": {
+      "hash": "7bfec88da11079efcfc04d67",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an end customer as a Plaid reseller partner.",
+        "example": {
+          "args": {
+            "company_name": "Northwind",
+            "website": "https://northwind.example.com",
+            "application_name": "Northwind Pay",
+            "address": {
+              "city": "Seattle",
+              "street": "100 Main St",
+              "region": "WA",
+              "postal_code": "98101",
+              "country_code": "US"
+            },
+            "legal_entity_name": "Northwind Inc",
+            "is_diligence_attested": true,
+            "is_bank_addendum_completed": true
+          },
+          "read": [
+            "end_customer.client_id"
+          ]
+        }
+      }
+    },
+    "operations/partnerCustomerGet": {
+      "hash": "74b300979d214f7497ae59d1",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an end customer.",
+        "example": {
+          "args": {
+            "end_customer_client_id": "7f57eb3d2a9j65c20c10a"
+          },
+          "read": [
+            "end_customer.status"
+          ]
+        }
+      }
+    },
+    "operations/partnerCustomerEnable": {
+      "hash": "32177e619a69843f6ec4a793",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enables Production access for an end customer.",
+        "example": {
+          "args": {
+            "end_customer_client_id": "7f57eb3d2a9j65c20c10a"
+          },
+          "read": [
+            "production_secret"
+          ]
+        }
+      }
+    },
+    "operations/partnerCustomerRemove": {
+      "hash": "b60f549bf13b67c6059014f8",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Removes an end customer.",
+        "example": {
+          "args": {
+            "end_customer_client_id": "7f57eb3d2a9j65c20c10a"
+          },
+          "read": [
+            "request_id"
+          ]
+        }
+      }
+    },
+    "operations/partnerCustomerOauthInstitutionsGet": {
+      "hash": "06150c5408b14642a945c639",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists an end customer's OAuth institution registrations.",
+        "example": {
+          "args": {
+            "end_customer_client_id": "7f57eb3d2a9j65c20c10a"
+          },
+          "read": [
+            "institutions"
+          ]
+        }
+      }
+    },
+    "operations/betaPartnerCustomerV1Create": {
+      "hash": "843bb8959aaf746341d6f18e",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates an end customer through the beta partner flow.",
+        "example": {
+          "args": {
+            "company_name": "Northwind",
+            "website": "https://northwind.example.com",
+            "application_name": "Northwind Pay",
+            "address": {
+              "city": "Seattle",
+              "street": "100 Main St",
+              "region": "WA",
+              "postal_code": "98101",
+              "country_code": "US"
+            },
+            "customer_support_info": {
+              "email": "support@northwind.example.com"
+            }
+          },
+          "read": [
+            "end_customer"
+          ]
+        }
+      }
+    },
+    "operations/betaPartnerCustomerV1Get": {
+      "hash": "ed34976453c95fd70a67f927",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns an end customer in the beta partner flow.",
+        "example": {
+          "args": {
+            "end_customer_client_id": "7f57eb3d2a9j65c20c10a"
+          },
+          "read": [
+            "end_customer"
+          ]
+        }
+      }
+    },
+    "operations/betaPartnerCustomerV1Update": {
+      "hash": "6bb6cfd42c5b173885791f00",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Updates an end customer in the beta partner flow.",
+        "example": {
+          "args": {
+            "end_customer_client_id": "7f57eb3d2a9j65c20c10a",
+            "legal_entity_name": "Northwind Inc"
+          },
+          "read": [
+            "end_customer"
+          ]
+        }
+      }
+    },
+    "operations/betaPartnerCustomerV1Enable": {
+      "hash": "257c7e082bb291f0e8e77a7b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Enables products for an end customer in the beta flow.",
+        "example": {
+          "args": {
+            "end_customer_client_id": "7f57eb3d2a9j65c20c10a"
+          },
+          "read": [
+            "status",
+            "product_statuses"
+          ]
+        }
+      }
+    },
+    "operations/linkDeliveryCreate": {
+      "hash": "b997f1ed49e6791571a5815b",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Creates a hosted Link delivery session.",
+        "example": {
+          "args": {
+            "link_token": "link-production-435beced-94e8-4df3-a181-1d4911aaf1a9"
+          },
+          "read": [
+            "link_delivery_url"
+          ]
+        }
+      }
+    },
+    "operations/linkDeliveryGet": {
+      "hash": "f12ec84621e4116288d71a65",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns the status of a Link delivery session.",
+        "example": {
+          "args": {
+            "link_delivery_session_id": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3"
+          },
+          "read": [
+            "status"
+          ]
+        }
+      }
+    },
+    "operations/fdxNotifications": {
+      "hash": "486785d2f3324ce35650acf4",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Sends an FDX notification from a data provider to Plaid.",
+        "example": {
+          "args": {
+            "notificationId": "4600eb1c-e3f9-424d-bfb9-96428f8a54d3",
+            "type": "CONSENT_REVOKED",
+            "category": "CONSENT",
+            "sentOn": "2026-12-20T15:00:00Z",
+            "notificationPayload": {
+              "id": "consent-881",
+              "idType": "CONSENT"
+            }
+          }
+        }
+      }
+    },
+    "operations/getRecipients": {
+      "hash": "acc3d6a82ee0d2888c64656c",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Lists FDX data recipients connected through Plaid.",
+        "example": {
+          "args": {},
+          "read": [
+            "recipients"
+          ]
+        }
+      }
+    },
+    "operations/getRecipient": {
+      "hash": "70eea90acd36c8020f811f95",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns one FDX data recipient.",
+        "example": {
+          "args": {
+            "recipientId": "rec-48213"
+          },
+          "read": [
+            "client_name"
+          ]
+        }
+      }
+    },
+    "operations/networkInsightsReportGet": {
+      "hash": "580e7c3162e443232ed66380",
+      "model": "grok-4.8-eap",
+      "promptVersion": "2.68be95a5d8",
+      "content": {
+        "summary": "Returns network insights for a set of Items.",
+        "example": {
+          "args": {
+            "access_tokens": [
+              "access-production-de3ce8ef-33f8-452c-a685-8671031fc0f6"
+            ]
+          },
+          "read": [
+            "report"
+          ]
+        }
+      }
+    }
+  }
+}
