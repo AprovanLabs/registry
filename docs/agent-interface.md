@@ -1,5 +1,9 @@
 # The agent interface — who runs the loop
 
+> **Archived.** This note describes the workspace platform as of July 2026.
+> It is kept for history and does not describe Registry today. See the
+> [README](../README.md) for current documentation.
+
 _2026-07-30. Companion to [interfaces.md](./interfaces.md) (interfaces vs
 services, instances, resolution), [telemetry-and-agents.md](./telemetry-and-agents.md)
 (profiles and capability grants), and [sandboxes.md](./sandboxes.md), whose

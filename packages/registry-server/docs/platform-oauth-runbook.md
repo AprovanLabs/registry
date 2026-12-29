@@ -1,21 +1,17 @@
 # Platform OAuth apps — operator runbook
 
-_Operational guide for onboarding hosted platform OAuth applications
-(platform-oauth-apps §5). Code paths live in §1–§3; this document covers
-provider console work, redirect URIs, scopes, secret rotation, and rollout._
+Operational guide for onboarding hosted platform OAuth applications: provider
+console work, redirect URIs, scopes, secret rotation, and rollout. The code
+paths are listed under [References](#references).
 
 ## Before you ship anything
 
-**§4.1 is resolved — the shipped quota defaults below are live.** A platform
-app's rate limit and budget are no longer inherited or left to arithmetic
-alone; the numbers are deliberate, documented, and enforced automatically the
-moment a provider gets a platform secret. §5.1 (first end-to-end proving run)
-and §5.3 (remaining providers) are unblocked — see the full reasoning in
-`decisions.md` (see [References](#references)).
+The quota defaults below are enforced automatically as soon as a provider has
+a platform secret.
 
-### Shipped quota defaults (§4)
+### Shipped quota defaults
 
-When a resolved credential's `origin` is `"platform"` (§1), the call contends
+When a resolved credential's `clientOrigin` is `"platform"`, the call contends
 for a per-provider pool (`dispatch/limits.ts`, pool id `<provider>:platform`)
 instead of the plain per-tenant bucket:
 
@@ -33,7 +29,7 @@ optional config — and every deployment (standalone or embedded) gets them for
 free; `optionsFromEnv` only overrides them when the corresponding env var is
 present.
 
-**BYO (`origin: "tenant"`) never inherits any of this.** A tenant that
+**BYO (`clientOrigin: "tenant"`) never inherits any of this.** A tenant that
 connects its own OAuth app keeps today's plain per-tenant behavior (profile
 `limits` / `REGISTRY_DEFAULT_RPS` / `REGISTRY_DEFAULT_BURST`, no default
 unless configured) — the whole point of bringing your own app is owning your
@@ -46,11 +42,11 @@ profile edit, no admin action.
 actually resolved a secret (`wirePlatformOAuthAtStartup`'s return value) at
 startup, using the published-ceiling default/env above. A provider flagged in
 the shipped metadata with no secret loaded never gets a pool — those calls
-fall through to BYO or the actionable 400, same as before §4.
+fall through to BYO or the actionable 400.
 
 **Do not lower these numbers without a new decision** — raising a limit is
 safe at any time; tightening one tenants have already built against needs a
-migration note (see decisions.md "Consequences").
+migration note.
 
 ## How platform apps work (recap)
 
@@ -58,9 +54,9 @@ migration note (see decisions.md "Consequences").
 | --- | --- | --- |
 | Public flag | `"platformApp": true` on a provider entry | `data/registry.json`, mirrored in `src/config/provider-metadata.ts` |
 | Secret | Client ID + secret | Hosted env only — never in the repo |
-| Env vars | `PLATFORM_OAUTH_<PROVIDER>_CLIENT_ID` / `_SECRET` | ECS task env / SSM (KMS-wrapped) |
+| Env vars | `PLATFORM_OAUTH_<PROVIDER>_CLIENT_ID` / `_SECRET` | Server environment or secret store (KMS-wrapped when KMS is used) |
 | Resolution | Tenant override → platform app → BYO 400 | `resolveOAuthClient()` |
-| Rate limit pool | Shared ceiling when `origin: "platform"` | `dispatch/limits.ts` |
+| Rate limit pool | Shared ceiling when `clientOrigin: "platform"` | `dispatch/limits.ts` |
 
 Provider ids with slashes map to env suffixes with underscores:
 `google/drive` → `PLATFORM_OAUTH_GOOGLE_DRIVE_CLIENT_ID`.
@@ -70,10 +66,10 @@ Self-hosters see the public flag but no secret: boot logs once
 
 ## Onboarding checklist (per provider)
 
-Use this for every new platform app after §4.1 is decided.
+Use this for every new platform app.
 
 1. **Confirm provider terms** allow a multi-tenant OAuth app (or document
-   BYO-only if not — see tech-plan D1 revisit).
+   BYO-only if not).
 2. **Register the OAuth app** in the provider developer console (details
    below per provider).
 3. **Register redirect URIs** for every surface users connect from (see
@@ -88,9 +84,9 @@ Use this for every new platform app after §4.1 is decided.
 7. **Deploy / restart** a registry-server build that carries the flag so `wirePlatformOAuthAtStartup`
    loads the new env vars. Confirm startup log
    `platform_oauth_secret_loaded` for the provider.
-8. **Smoke-test** OAuth connect on hosted (registry catalog and workspace
-   chat if both are in scope), then a BYO override for the same provider.
-9. **Nothing else to configure** — the §4 quota defaults (5 rps / burst 10 /
+8. **Smoke-test** OAuth connect on every hosted surface that connects the
+   provider, then a BYO override for the same provider.
+9. **Nothing else to configure** — the shipped quota defaults (5 rps / burst 10 /
    10 000 24h budget / 50 rps published pool) apply automatically the moment
    `wirePlatformOAuthAtStartup` loads this provider's secret. Only set
    `REGISTRY_PLATFORM_*` env if this deployment genuinely needs different
@@ -98,8 +94,7 @@ Use this for every new platform app after §4.1 is decided.
 
 ## App review by provider
 
-Review queues vary; onboard in whatever order moves first (§5.1 targets
-GitHub or Slack as the proving run).
+Review queues vary; onboard in whatever order moves first.
 
 ### GitHub
 
@@ -112,7 +107,7 @@ GitHub or Slack as the proving run).
 - **Authorization callback URL:** see redirect table below.
 - **Notes:** Keep one platform app per logical provider.
 
-#### Proving run: GitHub (§5.1)
+#### Proving run: GitHub
 
 GitHub is the first live platform app. The canonical `github` entry in
 `data/registry.json` carries `"platformApp": true`.
@@ -124,7 +119,7 @@ GitHub is the first live platform app. The canonical `github` entry in
 | `PLATFORM_OAUTH_GITHUB_CLIENT_ID` | OAuth App client ID |
 | `PLATFORM_OAUTH_GITHUB_CLIENT_SECRET` | OAuth App client secret (KMS-wrap in prod) |
 
-#### Incremental: Slack (§5.3)
+#### Incremental: Slack
 
 Second flag flip after GitHub. Same pattern: `"platformApp": true` on canonical
 `slack`, then load `PLATFORM_OAUTH_SLACK_CLIENT_ID` / `_SECRET` on hosted before
@@ -133,11 +128,11 @@ shipped today.
 
 
 After deploy, confirm startup log `platform_oauth_secret_loaded` for
-`github` and smoke-test OAuth connect on hosted catalog and/or chat. Without
+`github` and smoke-test OAuth connect on the hosted surfaces. Without
 these env vars, self-hosters and pre-deploy environments see
 `platform_oauth_secret_missing` once at boot and tenants fall through to BYO.
 
-§4 quota defaults (5 rps / burst 10 / 10 000 24h budget / 50 rps pool)
+The shipped quota defaults (5 rps / burst 10 / 10 000 24h budget / 50 rps pool)
 apply automatically once the secret loads — no extra config.
 
 ### Slack
@@ -164,7 +159,7 @@ For providers not listed here:
 
 ## Redirect URI conventions
 
-OAuth callbacks are **catalog-owned** (registry-standalone-credentials D7).
+OAuth callbacks belong to the browser app.
 The browser initiates authorize with:
 
 ```
@@ -182,13 +177,15 @@ the provider requires them and documents the pattern).
 | Registry catalog (`@aprovan/registry-web`) | `/registry/account/oauth-callback` | `https://aprovan.com/registry/account/oauth-callback` |
 | Workspace chat (`@aprovan/patchwork-web`) | `/chat/account/oauth-callback` | `https://aprovan.com/chat/account/oauth-callback` |
 | Local dev (registry) | `/account/oauth-callback` | `http://localhost:4321/account/oauth-callback` |
-| Local dev (chat) | `/chat/account/oauth-callback` | `http://localhost:5173/chat/account/oauth-callback` |
+| Local dev (chat) | `/workspace/account/oauth-callback` | `http://localhost:5173/workspace/account/oauth-callback` |
+
+The workspace chat now uses `/workspace/account/oauth-callback` in
+production as well. Its `/chat/` callback is the older path.
 
 **Rules:**
 
 - Always register **production** URLs before flipping `platformApp: true`.
-- Add **both** catalog and chat URLs if either surface can connect that
-  provider.
+- Add the URL of every surface that can connect that provider.
 - Localhost URIs are for developer testing only; do not rely on them in prod.
 - The `redirectUri` stored on the credential payload must match the URI used
   in the authorize step — mismatches fail at token exchange.
@@ -245,9 +242,9 @@ tenant credential payloads.
 Platform secrets live in the `platform-oauth:` in-memory prefix (D4), separate
 from tenant credentials. Rotation is an env + restart operation only.
 
-## Rollout: one provider at a time (§5.3)
+## Rollout: one provider at a time
 
-After the first proving run (§5.1), each additional provider is:
+After the first provider, each additional provider is:
 
 1. Register app + redirect URIs + scopes (this runbook).
 2. Load secrets into hosted env.
@@ -255,10 +252,9 @@ After the first proving run (§5.1), each additional provider is:
    `src/config/provider-metadata.ts`.
 4. Build and deploy.
 
-Merge registry.json provider edits **one provider per commit** when possible
-(WAVE-PLAN conflict matrix) so rebases stay reviewable.
+Merge registry.json provider edits **one provider per commit** when possible so rebases stay reviewable.
 
-## Deferred: Google (§5.4)
+## Deferred: Google
 
 **Decision:** Do **not** onboard Google as a platform app until there is a
 concrete product reason to endure Google's OAuth verification process.
@@ -270,10 +266,9 @@ Rationale:
   apps face app homepage, privacy policy, and security review requirements
   measured in weeks, not days.
 - Registry already exposes multiple Google API specs (`google-cloud-run`,
-  potential `google/drive`, etc.) with BYO OAuth today — no user-blocking
+  `google/drive`, etc.) with BYO OAuth today — no user-blocking
   gap for early adopters who bring their own client.
-- Pool rate limits and §4.1 quota defaults should be proven on GitHub or
-  Slack first; Google adds verification latency on top of quota design work.
+- Google verification adds weeks of lead time.
 
 **When to revisit:** A shipped feature requires Google APIs for users who
 will not BYO, *and* the scope set is known stable enough to submit for
@@ -285,15 +280,12 @@ Env naming is reserved for when that day comes:
 
 ## References
 
-- `openspec/changes/platform-oauth-apps/{prd,tech-plan,tasks,decisions}.md` (aprovan repo)
 - `packages/registry-server/src/config/platform-oauth.ts` — startup wiring
   (shipped metadata → env secrets → rate-limit pools)
 - `packages/registry-server/src/config/env.ts` — `REGISTRY_PLATFORM_*` overrides
 - `packages/registry-server/src/credentials/platform-secrets.ts` — env + store
 - `packages/registry-server/src/credentials/oauth.ts` — resolution + redaction
-- `packages/registry-server/src/dispatch/limits.ts` — pool dimension + §4
+- `packages/registry-server/src/dispatch/limits.ts` — pool dimension +
   quota defaults (`PLATFORM_DEFAULT_RPS` / `_BURST` / `_BUDGET`, `PLATFORM_POOL_RPS`)
 - `packages/registry-server/src/dispatch/index.ts` — reads resolved credential
   `clientOrigin` fresh on every call to decide platform vs BYO
-- Stream 2 report: env convention table in `briefs/02-report.md`
-- Stream 4 report: `briefs/04-report.md`

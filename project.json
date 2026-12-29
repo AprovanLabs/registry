@@ -1,0 +1,15 @@
+{
+  "id": "registry",
+  "title": "Registry",
+  "summary": "Third-party tools: their operations, documentation, evidence, and credentialed calls.",
+  "services": {
+    "server": {
+      "command": "pnpm -C packages/registry-server start",
+      "port": 4000
+    },
+    "web": {
+      "command": "pnpm -C apps/registry dev",
+      "port": 4321
+    }
+  }
+}

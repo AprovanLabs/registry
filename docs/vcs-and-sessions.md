@@ -1,5 +1,9 @@
 # VCS and Chat Sessions — the domain
 
+> **Archived.** This note describes the workspace platform as of July 2026.
+> It is kept for history and does not describe Registry today. See the
+> [README](../README.md) for current documentation.
+
 _2026-07-25. Extends the workspace FS model in [platform.md](./platform.md). Shipped
 2026-07-25 (gateway `src/vcs/*`, chat client SessionBar); the "v1 deltas"
 notes below record where the implementation is narrower than the design._

@@ -54,6 +54,6 @@ The site runs on `http://localhost:4321`. In dev it calls a registry server at
 | `PUBLIC_COGNITO_AUTHORITY`, `PUBLIC_COGNITO_CLIENT_ID` | Cognito settings for hosted mode |
 
 Run `pnpm test` for the catalog and browsing checks. Build static output with `pnpm build`, or deploy
-the hosted site with `pnpm deploy:web` from the repo root.
+the hosted site with `pnpm publish:web --yes` from the repo root.
 
 _Based on [utcp.io/registry](https://www.utcp.io/registry)_

@@ -35,8 +35,7 @@ There are **two distinct credential surfaces**. Do not conflate them:
   ```
 
 - **Partial population is a valid state.** A provider with blank
-  variables is SKIPPED, never failed (the nightly reports 0 READY and
-  takes no issue action). Populate incrementally; self-serve providers
+  variables is SKIPPED, never failed. Populate incrementally; self-serve providers
   first (§2 priority order).
 - The workflow's read role is already configured:
   `vars.AWS_DEPLOY_ROLE_ARN` =
@@ -131,16 +130,14 @@ pnpm --filter @utdk/e2e env:scaffold --from-ssm
 pnpm --filter @utdk/e2e run doctor       # expect ≥1 READY row
 ```
 
-Then the one-time nightly-workflow verification (openspec
-`utdk-e2e-bench` task 2.5): manually dispatch
-`gh workflow run utdk-e2e-nightly.yml --ref main`, confirm doctor output
-in the log, then deliberately break one credential (edit the SSM value)
-and re-run to confirm the issue open → comment → close lifecycle labeled
-`utdk-e2e-nightly` behaves as specced. Restore the credential after.
+To confirm the nightly workflow picks them up, start it with
+`gh workflow run utdk-e2e-nightly.yml --ref main` and read the readiness
+report in the run. Failures open or update an issue labeled
+`utdk-e2e-nightly`, and the next green run closes it.
 
 ## 4. KMS spot-check (one-time, before the first nightly run)
 
-openspec `utdk-e2e-bench` task 3.3: under a role that has only
+Under a role that has only
 `ssm:GetParameter` (no explicit `kms:Decrypt` grant), run
 
 ```bash
@@ -157,18 +154,17 @@ the nightly can read anything.
 
 Covered end-to-end by [`platform-oauth-runbook.md`](../packages/registry-server/docs/platform-oauth-runbook.md) (app review
 requirements, redirect-URI conventions, scope selection, secret rotation
-without invalidating tenant grants). Status from openspec
-`platform-oauth-apps`:
+without invalidating tenant grants).
 
-- GitHub is the proven first platform app (task 5.1 done).
+- GitHub is the proven first platform app. Slack is flagged as well.
 - **Remaining providers are one `platformApp: true` flip in
   `data/registry.json` and the server's `src/config/provider-metadata.ts`,
-  plus one secret each** (task 5.3) — create the
+  plus one secret each** — create the
   OAuth app on the provider side per the runbook, store the secret where
   the runbook's `PLATFORM_OAUTH_*` wiring reads it, flip the flag, run
   `pnpm --filter @aprovan/registry-server test -- credentials`.
-- Google is explicitly deferred (task 5.4) — do not start its
+- Google is explicitly deferred — do not start its
   verification process without a concrete product reason.
 
-Sensible next flips, in order of user value vs. review friction: Slack,
+Sensible next flips, in order of user value vs. review friction:
 Linear, Notion, Discord. One at a time, verifying each before the next.
