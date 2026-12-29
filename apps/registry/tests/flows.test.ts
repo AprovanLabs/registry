@@ -448,11 +448,14 @@ describe("playground", () => {
     }
   });
 
-  it("keeps public examples on the public allowlist", () => {
+  it("opens try-it on a public example", async () => {
     for (const [id, e] of Object.entries(PUBLIC_EXAMPLES)) {
       expect(CREDENTIAL_FREE_ALLOWLIST.find((p) => p.provider === id)?.operations).toContain(
         e.operation
       );
+      const feed = (await getToolFeed(id))!;
+      expect(feed.defaultOperation).toBe(e.operation);
+      expect(feed.tools.find((tool) => tool.operation === e.operation)?.example).toEqual(e.args);
     }
   });
 });

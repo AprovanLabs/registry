@@ -140,7 +140,8 @@ export async function getToolFeed(id: string): Promise<ToolFeed | undefined> {
   );
   const verified = operationVerification(id);
   const curatedFirst = entry.api.example;
-  const first = entry.docsGenerated ? curatedFirst : (PUBLIC_EXAMPLES[id] ?? curatedFirst);
+  // A public read with real arguments comes first, so visitors without an account can run it.
+  const first = PUBLIC_EXAMPLES[id] ?? curatedFirst;
 
   const tools = manifest.tools.map((tool): TryTool => {
     const { namespace: _namespace, outputSchema: _output, ...descriptor } = tool;
@@ -151,7 +152,12 @@ export async function getToolFeed(id: string): Promise<ToolFeed | undefined> {
     const { description: _raw, ...rest } = descriptor;
     const route = http.get(tool.operation);
     const verification = verified[tool.operation];
-    const example = first?.operation === tool.operation ? first.args : curated?.args;
+    const example =
+      first?.operation === tool.operation
+        ? first.args
+        : curatedFirst?.operation === tool.operation
+          ? curatedFirst.args
+          : curated?.args;
     return {
       ...rest,
       summary,

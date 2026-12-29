@@ -307,7 +307,8 @@ export function namespacesNeedingCredentials(
 
 /**
  * A friendly public example per provider, so a visitor without an account can
- * run something useful from try-it.
+ * run something useful from try-it. It opens ahead of documented examples,
+ * whose arguments may be made up.
  */
 export const PUBLIC_EXAMPLES: Record<string, { operation: string; args: Record<string, unknown> }> = {
   github: { operation: "repos.get", args: { owner: "octocat", repo: "Hello-World" } },
