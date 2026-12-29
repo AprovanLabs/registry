@@ -108,10 +108,14 @@ export const CREDENTIAL_FREE_ALLOWLIST: CredentialFreeProviderPolicy[] = [
       "orgs.listForUser",
       "gists.listForUser",
       "licenses.get",
+      "licenses.getAllCommonlyUsed",
+      "gitignore.getAllTemplates",
+      "repos.listBranches",
       "search.repos",
       "search.users",
       "rateLimit.get",
       "meta.get",
+      "meta.root",
     ],
   },
 ];
@@ -285,3 +289,11 @@ export function namespacesNeedingCredentials(
 
   return [...needed].sort();
 }
+
+/**
+ * A friendly public example per provider, so a visitor without an account can
+ * run something useful from try-it.
+ */
+export const PUBLIC_EXAMPLES: Record<string, { operation: string; args: Record<string, unknown> }> = {
+  github: { operation: "repos.get", args: { owner: "octocat", repo: "Hello-World" } },
+};

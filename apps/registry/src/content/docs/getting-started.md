@@ -14,7 +14,7 @@ export default async function report({ username }) {
 
 1. Find the API you want in the [API catalog](/apis/).
 2. Open its **Authentication** page to see which credential it needs.
-3. Choose **Connect** and save the credential. You can manage saved credentials on the [Credentials page](/account/credentials/).
+3. Choose **Connect** and save the credential. You can manage saved credentials and profiles on the [Account page](/account/).
 
 ## Make a call
 

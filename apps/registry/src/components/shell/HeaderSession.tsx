@@ -14,7 +14,7 @@ import { resolveSessionMode } from "@/lib/session";
 import { useHostedSession } from "@/lib/session/hosted";
 import { useStandaloneSession } from "@/lib/session/standalone";
 import type { CatalogSession, CatalogSessionState } from "@/lib/session/types";
-import { withBasePath } from "@/lib/site";
+import { accountHref } from "@/lib/site";
 
 function HostedHeaderSession() {
   return <HeaderSessionView session={useHostedSession()} />;
@@ -36,16 +36,8 @@ function HeaderSessionView({ session }: { session: CatalogSession }) {
   const { state, signIn, selectScope, signOut, retry } = session;
   const [switching, setSwitching] = React.useState(false);
 
-  const credentialsHref = withBasePath("/account/credentials");
-  const permissionsHref = withBasePath("/admin/permissions");
-
-  const links = React.useMemo(() => {
-    const entries = [{ label: "Credentials", href: credentialsHref }];
-    if (state.status === "ready" && state.identity.role === "admin") {
-      entries.push({ label: "Permissions", href: permissionsHref });
-    }
-    return entries;
-  }, [credentialsHref, permissionsHref, state]);
+  const account = accountHref();
+  const links = React.useMemo(() => [{ label: "Account", href: account }], [account]);
 
   const status: SessionAreaStatus = mapStatus(state);
   const user: SessionUser | null = mapUser(state);
@@ -79,7 +71,7 @@ function HeaderSessionView({ session }: { session: CatalogSession }) {
       return;
     }
     if (state.status === "signin" && state.method.kind === "token") {
-      window.location.assign(credentialsHref);
+      window.location.assign(account);
       return;
     }
     void signIn();

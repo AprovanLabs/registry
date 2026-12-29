@@ -1,5 +1,7 @@
 import { SearchIcon } from "lucide-react";
 import * as React from "react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { VerificationBadge } from "@/components/VerificationBadge";
 import {
   filterApis,
   prepareIndex,
@@ -10,20 +12,28 @@ import {
   type PreparedIndex,
 } from "@/lib/browse";
 import { AUTH_LABELS, CATEGORIES, type CategoryId } from "@/lib/categories";
-import { monogram } from "@/lib/monogram";
 import { apiHref, docHref, operationAnchor, withBasePath } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { isVerificationStatus, VERIFICATION } from "@/lib/verification";
 
-const DEFAULTS: BrowseFilters = { query: "", category: "all", auth: "all", guides: false };
+const DEFAULTS: BrowseFilters = {
+  query: "",
+  category: "all",
+  auth: "all",
+  status: "all",
+  guides: false,
+};
 
 function readUrl(): BrowseFilters {
   const params = new URLSearchParams(window.location.search);
   const category = params.get("category");
   const auth = params.get("auth");
+  const status = params.get("status");
   return {
     query: params.get("q") ?? "",
     category: CATEGORIES.some((c) => c.id === category) ? (category as CategoryId) : "all",
     auth: auth && auth in AUTH_LABELS ? auth : "all",
+    status: isVerificationStatus(status) ? status : "all",
     guides: params.get("guides") === "1",
   };
 }
@@ -33,45 +43,17 @@ function writeUrl(filters: BrowseFilters) {
   if (filters.query.trim()) params.set("q", filters.query.trim());
   if (filters.category !== "all") params.set("category", filters.category);
   if (filters.auth !== "all") params.set("auth", filters.auth);
+  if (filters.status !== "all") params.set("status", filters.status);
   if (filters.guides) params.set("guides", "1");
   const search = params.toString();
   window.history.replaceState(null, "", `${window.location.pathname}${search ? `?${search}` : ""}`);
-}
-
-function styleObject(css: string): React.CSSProperties {
-  const [background, borderColor, color] = css.split(";").map((part) => part.split(":")[1]!.trim());
-  return { background, borderColor, color };
-}
-
-function Logo({ api }: { api: ApiCardData }) {
-  if (api.icon) {
-    return (
-      <span aria-hidden="true" className="brand-icon">
-        <img
-          alt=""
-          className="size-[66%] object-contain"
-          decoding="async"
-          height="24"
-          loading="lazy"
-          src={api.icon}
-          width="24"
-        />
-      </span>
-    );
-  }
-  const logo = monogram(api.name, api.id);
-  return (
-    <span aria-hidden="true" className="monogram" style={styleObject(logo.style)}>
-      {logo.initials}
-    </span>
-  );
 }
 
 function Card({ api }: { api: ApiCardData }) {
   return (
     <a className="card-link" href={apiHref(api.id)}>
       <span className="flex items-center gap-3">
-        <Logo api={api} />
+        <BrandLogo icon={api.icon} id={api.id} name={api.name} />
         <span className="min-w-0">
           <span className="block truncate font-medium">{api.name}</span>
           <span className="block text-xs text-muted-foreground">
@@ -82,6 +64,7 @@ function Card({ api }: { api: ApiCardData }) {
       </span>
       <span className="line-clamp-2 text-sm leading-6 text-muted-foreground">{api.summary}</span>
       <span className="mt-auto flex flex-wrap gap-1.5 pt-1">
+        <VerificationBadge status={api.status} />
         {api.auth ? <span className="site-pill">{AUTH_LABELS[api.auth] ?? api.auth}</span> : null}
         {api.guides ? <span className="site-pill">{api.guides} guides</span> : null}
         {api.interfaces.map((id) => (
@@ -164,9 +147,16 @@ export function ApiBrowser({ apis }: { apis: ApiCardData[] }) {
   const authKinds = Object.keys(AUTH_LABELS).filter((kind) =>
     apis.some((api) => api.auth === kind)
   );
+  const statuses = Object.keys(VERIFICATION).filter((s): s is keyof typeof VERIFICATION =>
+    apis.some((api) => api.status === s)
+  );
   const grouped = !query && filters.category === "all";
   const filtering =
-    filters.category !== "all" || filters.auth !== "all" || filters.guides || Boolean(query);
+    filters.category !== "all" ||
+    filters.auth !== "all" ||
+    filters.status !== "all" ||
+    filters.guides ||
+    Boolean(query);
 
   const chip = (active: boolean) =>
     cn(
@@ -179,7 +169,7 @@ export function ApiBrowser({ apis }: { apis: ApiCardData[] }) {
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="flex flex-col gap-3 lg:flex-row">
           <div className="relative min-w-0 flex-1" role="search">
             <label className="sr-only" htmlFor="search">
               Search APIs and operations
@@ -208,12 +198,12 @@ export function ApiBrowser({ apis }: { apis: ApiCardData[] }) {
               </kbd>
             )}
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3 sm:flex-nowrap">
             <label className="sr-only" htmlFor="auth-filter">
               Authentication
             </label>
             <select
-              className="h-11 min-w-0 flex-1 rounded-lg border border-foreground/15 bg-background px-3 text-sm sm:flex-none"
+              className="h-11 min-w-0 flex-1 basis-36 rounded-lg border border-foreground/15 bg-background px-3 text-sm sm:flex-none sm:basis-auto"
               id="auth-filter"
               onChange={(event) => update({ auth: event.target.value })}
               value={filters.auth}
@@ -222,6 +212,22 @@ export function ApiBrowser({ apis }: { apis: ApiCardData[] }) {
               {authKinds.map((kind) => (
                 <option key={kind} value={kind}>
                   {AUTH_LABELS[kind]}
+                </option>
+              ))}
+            </select>
+            <label className="sr-only" htmlFor="status-filter">
+              Verification status
+            </label>
+            <select
+              className="h-11 min-w-0 flex-1 basis-36 rounded-lg border border-foreground/15 bg-background px-3 text-sm sm:flex-none sm:basis-auto"
+              id="status-filter"
+              onChange={(event) => update({ status: event.target.value })}
+              value={filters.status}
+            >
+              <option value="all">Any status</option>
+              {statuses.map((status) => (
+                <option key={status} value={status}>
+                  {VERIFICATION[status].label}
                 </option>
               ))}
             </select>

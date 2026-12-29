@@ -251,3 +251,30 @@ describe("discovery and streams", () => {
     expect(seen[0]!.body.stream).toBe(true);
   });
 });
+
+describe("RegistryClient.request", () => {
+  it("sends method, body, auth, and tenant and surfaces structured errors", async () => {
+    const seen: Array<{ method?: string; headers: Headers; body: unknown }> = [];
+    const replies = [
+      Response.json({ profile: { id: "p1" } }),
+      new Response(null, { status: 204 }),
+      Response.json({ error: { code: "conflict", message: "taken", status: 409 } }, { status: 409 }),
+    ];
+    const fetchImpl = (async (_input: string, init: RequestInit) => {
+      seen.push({ method: init.method, headers: new Headers(init.headers), body: init.body });
+      return replies.shift()!;
+    }) as unknown as typeof fetch;
+    const client = createRegistryClient({ baseUrl: "http://r", token: "t", tenant: "acme", fetchImpl });
+    expect(await client.request("/profiles/p1", { method: "PATCH", body: { name: "work" } })).toEqual({
+      profile: { id: "p1" },
+    });
+    expect(seen[0]!.method).toBe("PATCH");
+    expect(seen[0]!.body).toBe('{"name":"work"}');
+    expect(seen[0]!.headers.get("authorization")).toBe("Bearer t");
+    expect(seen[0]!.headers.get("x-registry-tenant")).toBe("acme");
+    expect(await client.request("/profiles/p1", { method: "DELETE" })).toBeUndefined();
+    expect(seen[1]!.method).toBe("DELETE");
+    await expect(client.request("/credentials", { body: {} })).rejects.toMatchObject({ code: "conflict" });
+    await expect(client.request("https://elsewhere.test")).rejects.toMatchObject({ code: "invalid_argument" });
+  });
+});

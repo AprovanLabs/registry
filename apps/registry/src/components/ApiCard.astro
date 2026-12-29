@@ -1,5 +1,6 @@
 ---
 import Logo from "@/components/Logo.astro";
+import { VerificationBadge } from "@/components/VerificationBadge";
 import type { ApiCardData } from "@/lib/browse";
 import { apiHref } from "@/lib/site";
 
@@ -18,4 +19,5 @@ const { api } = Astro.props;
     </span>
   </span>
   <span class="line-clamp-2 text-sm leading-6 text-muted-foreground">{api.summary}</span>
+  <span class="mt-auto flex pt-1"><VerificationBadge status={api.status} /></span>
 </a>

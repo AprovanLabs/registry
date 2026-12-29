@@ -18,7 +18,7 @@
  * spans and real latency for direct calls too.
  */
 
-import { toolError } from "@utdk/protocol";
+import { toolError, upstreamToolError } from "@utdk/protocol";
 import { TransportError, type Transport, type TransportCallOptions } from "@utdk/remote";
 import {
   routeKey,
@@ -105,12 +105,12 @@ function isRateLimited(response: Response): boolean {
   return remaining === null || remaining === "0";
 }
 
-async function readErrorDetail(response: Response): Promise<string> {
+async function readError(response: Response): Promise<{ detail: string; body: unknown }> {
   try {
     const body = (await response.json()) as { message?: string; error?: string };
-    return body.message ?? body.error ?? "";
+    return { detail: body.message ?? body.error ?? "", body };
   } catch {
-    return "";
+    return { detail: "", body: undefined };
   }
 }
 
@@ -137,6 +137,7 @@ export function createDirectTransport(routes: CredentialFreeRoutes): Transport {
           signal: options?.signal ?? null,
         });
       } catch (error) {
+        if (options?.signal?.aborted) throw TransportError.fromToolError(toolError("cancelled", "The call was cancelled."));
         throw new TransportError(
           `${provider}.${operation} could not reach ${route.baseUrl} (${
             error instanceof Error ? error.message : String(error)
@@ -156,18 +157,21 @@ export function createDirectTransport(routes: CredentialFreeRoutes): Transport {
               route.rateLimitHint ??
               "This provider limits anonymous requests per IP address."
             }${resetHint}`,
-            { status: response.status },
+            { status: response.status, upstream: { status: response.status } },
           ),
         );
       }
 
       if (!response.ok) {
-        const detail = await readErrorDetail(response);
-        throw new TransportError(
-          detail
-            ? `${provider}.${operation} failed (${response.status}): ${detail}`
-            : `${provider}.${operation} failed (${response.status}).`,
-          response.status,
+        const { detail, body } = await readError(response);
+        throw TransportError.fromToolError(
+          upstreamToolError(
+            response.status,
+            detail
+              ? `${provider}.${operation} failed (${response.status}): ${detail}`
+              : `${provider}.${operation} failed (${response.status}).`,
+            body
+          )
         );
       }
 
@@ -202,7 +206,7 @@ export function createRoutingTransport(options: RoutingTransportOptions): Transp
 
   return {
     async call(provider, operation, args, callOptions?: TransportCallOptions) {
-      if (options.routes.has(routeKey(provider, operation))) {
+      if (!callOptions?.profile && options.routes.has(routeKey(provider, operation))) {
         return direct.call(provider, operation, args, callOptions);
       }
       const blocked = options.credentialGuard?.(provider, operation);

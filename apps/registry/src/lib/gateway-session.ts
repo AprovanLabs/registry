@@ -1,23 +1,25 @@
 /**
- * Gateway session storage + clients for catalog playground / try-it surfaces.
- *
- * Account pages use `lib/session/*` engines; this module keeps the shared
- * sessionStorage keys and playground clients. Mode selects transport headers.
+ * Session storage and the one `@utdk/remote` client factory every flow on the
+ * site uses. The session mode picks the header names and error translation.
  */
 
-import { GatewayClient } from "@aprovan/registry-main";
 import {
   clearStoredSession,
-  createGatewayClient,
   DEFAULT_AUTH_HEADER,
   loadStoredSession,
   saveStoredSession,
-  type GatewayClient as UiGatewayClient,
   type SessionStoreKeys,
 } from "@aprovan/ui/gateway";
-import { isToolErrorResponse, TENANT_HEADER } from "@utdk/protocol";
-import { createRegistryClient, type RegistryClient } from "@utdk/remote";
+import { TENANT_HEADER } from "@utdk/protocol";
+import {
+  createRegistryClient,
+  type ManifestPolicy,
+  type RegistryClient,
+  type RegistryClientOptions,
+} from "@utdk/remote";
+import { legacyGatewayFetch } from "@/lib/errors";
 import { resolveSessionMode } from "@/lib/session";
+import type { SessionMode } from "@/lib/session/types";
 import { gatewayBaseUrl } from "@/lib/site";
 
 export const SESSION_KEYS: SessionStoreKeys = {
@@ -40,97 +42,45 @@ export function clearSession(): void {
   clearStoredSession(SESSION_KEYS);
 }
 
-function resolveToken(): string | undefined {
-  const stored = loadSession();
-  if (!stored?.token || stored.token === LOCAL_AUTH_SENTINEL) return undefined;
-  return stored.token;
-}
-
-function resolveWorkspaceId(workspaceId?: string): string | undefined {
-  return workspaceId ?? loadSession()?.workspaceId;
-}
-
-function modeClientOptions(workspaceId?: string) {
-  const mode = resolveSessionMode();
-  if (mode === "hosted") {
-    return {
-      baseUrl: gatewayBaseUrl(),
-      getToken: async () => resolveToken(),
-      getWorkspaceId: () => resolveWorkspaceId(workspaceId),
-      authHeader: "X-Aprovan-Authorization" as const,
-    };
-  }
-  return {
-    baseUrl: gatewayBaseUrl(),
-    getToken: async () => resolveToken(),
-    getWorkspaceId: () => resolveWorkspaceId(workspaceId),
-    scopeHeader: TENANT_HEADER,
-  };
-}
-
-/** Gateway client for catalog playground / try-it surfaces. */
-export function createPlaygroundGatewayClient(): GatewayClient {
-  return new ProtocolGatewayClient(modeClientOptions());
-}
-
-/** UI gateway client for session/workspace endpoints (hosted CloudFront headers). */
-export function createSessionGatewayClient(): UiGatewayClient {
-  return createGatewayClient({
-    baseUrl: gatewayBaseUrl(),
-    getToken: async () => resolveToken() ?? null,
-  });
-}
-
-/** Registry-main client for ad-hoc use outside the session gate. */
-export function createWidgetGatewayClient(
-  workspaceId?: string,
-): GatewayClient {
-  return new ProtocolGatewayClient(modeClientOptions(workspaceId));
-}
-
 // The hosted gateway's workspace header shares its prefix with the auth header.
 const HOSTED_SCOPE_HEADER = DEFAULT_AUTH_HEADER.replace(/Authorization$/u, "Workspace");
 
-/** Reference UTDK client for the playground, configured for the session mode. */
-export function createPlaygroundRegistryClient(): RegistryClient {
-  const { baseUrl, getToken, getWorkspaceId, ...headers } = modeClientOptions() as GatewayClientOptions;
-  return createRegistryClient({
-    baseUrl,
-    token: getToken,
-    tenant: getWorkspaceId,
-    policy: { retry: { attempts: 1 } },
-    ...(headers.authHeader ? { authHeader: headers.authHeader } : {}),
-    tenantHeader: headers.scopeHeader ?? HOSTED_SCOPE_HEADER,
-  });
+type Supplied = string | (() => string | undefined | Promise<string | undefined>);
+
+/** Client settings for one session mode. */
+export function gatewayClientOptions(
+  mode: SessionMode,
+  settings: {
+    baseUrl: string;
+    token?: Supplied;
+    tenant?: Supplied;
+    policy?: ManifestPolicy;
+    fetchImpl?: typeof fetch;
+  }
+): RegistryClientOptions {
+  const { fetchImpl, ...rest } = settings;
+  const base: RegistryClientOptions = {
+    ...rest,
+    policy: settings.policy ?? { retry: { attempts: 1 } },
+  };
+  if (mode === "hosted") {
+    return {
+      ...base,
+      authHeader: DEFAULT_AUTH_HEADER,
+      tenantHeader: HOSTED_SCOPE_HEADER,
+      fetchImpl: legacyGatewayFetch(fetchImpl),
+    };
+  }
+  return { ...base, tenantHeader: TENANT_HEADER, ...(fetchImpl ? { fetchImpl } : {}) };
 }
 
-type GatewayClientOptions = ConstructorParameters<typeof GatewayClient>[0];
-
-/** A GatewayClient that reports structured protocol errors. */
-export class ProtocolGatewayClient extends GatewayClient {
-  private readonly settings: GatewayClientOptions;
-
-  constructor(options: GatewayClientOptions) {
-    super(options);
-    this.settings = options;
-  }
-
-  override async request<T>(path: string, authenticated = true, init: RequestInit = {}): Promise<T> {
-    const headers = new Headers(init.headers);
-    headers.set("Content-Type", "application/json");
-    if (authenticated) {
-      const token = await this.settings.getToken?.();
-      if (token) headers.set(this.settings.authHeader ?? "Authorization", `Bearer ${token}`);
-      const scope = this.settings.getWorkspaceId?.();
-      if (scope) headers.set(this.settings.scopeHeader ?? HOSTED_SCOPE_HEADER, scope);
-    }
-    const response = await fetch(`${this.settings.baseUrl.replace(/\/$/, "")}${path}`, { ...init, headers });
-    const body: unknown = await response.json().catch(() => undefined);
-    if (!response.ok) {
-      const legacy = (body as { error?: unknown } | undefined)?.error;
-      const detail = isToolErrorResponse(body) ? body.error.message : typeof legacy === "string" ? legacy : "";
-      throw new Error(`Gateway request failed (${response.status})${detail ? `: ${detail}` : ""}`);
-    }
-    return body as T;
-  }
+/** A registry client for an explicit token and tenant. */
+export function createSessionClient(token?: Supplied, tenant?: Supplied): RegistryClient {
+  return createRegistryClient(
+    gatewayClientOptions(resolveSessionMode(), {
+      baseUrl: gatewayBaseUrl(),
+      ...(token ? { token } : {}),
+      ...(tenant ? { tenant } : {}),
+    })
+  );
 }

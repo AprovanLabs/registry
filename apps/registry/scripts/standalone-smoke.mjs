@@ -4,7 +4,7 @@
  * 1. Boot @aprovan/registry-server (auth none) on an ephemeral port
  * 2. Credential add / list / revoke round-trip against the server
  * 3. Build the catalog with PUBLIC_SESSION_MODE=standalone
- * 4. Assert /account/credentials HTML hosts the live CredentialsHost island
+ * 4. Assert /account HTML hosts the live AccountPage island
  *    (no MovedNotice / "moved to the Aprovan product app")
  *
  * Usage:
@@ -16,7 +16,8 @@ import { spawn, execSync } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createRegistryServer } from "@aprovan/registry-server";
+// The server is loaded from the workspace build so web builds don't depend on it.
+const { createRegistryServer } = await import("../../../packages/registry-server/dist/index.js");
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const appRoot = join(__dirname, "..");
@@ -128,7 +129,7 @@ async function main() {
       },
     );
 
-    const credentialsHtml = join(appRoot, "dist/account/credentials/index.html");
+    const credentialsHtml = join(appRoot, "dist/account/index.html");
     if (!existsSync(credentialsHtml)) {
       throw new Error(`missing build output: ${credentialsHtml}`);
     }
@@ -136,15 +137,15 @@ async function main() {
     if (/moved to the Aprovan product app/i.test(html)) {
       throw new Error("credentials page still contains moved-notice copy");
     }
-    if (!/CredentialsHost|account\/CredentialsHost/i.test(html)) {
+    if (!/AccountPage|account\/AccountPage/i.test(html)) {
       if (!/astro-island|component-url/i.test(html)) {
-        throw new Error("credentials page has no client island for CredentialsHost");
+        throw new Error("credentials page has no client island for AccountPage");
       }
       console.warn(
-        "[smoke] CredentialsHost name not found in HTML (may be hashed); island present OK",
+        "[smoke] AccountPage name not found in HTML (may be hashed); island present OK",
       );
     } else {
-      console.log("[smoke] credentials page hosts CredentialsHost island");
+      console.log("[smoke] credentials page hosts AccountPage island");
     }
 
     const srcRoot = join(appRoot, "src");

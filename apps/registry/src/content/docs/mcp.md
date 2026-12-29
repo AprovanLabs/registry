@@ -39,7 +39,7 @@ Use the `tool_name` that `search_tools` returns. On a registry server it combine
 
 The hosted endpoint supports OAuth discovery. Clients that support MCP OAuth open a sign-in page automatically. Other clients send a token in the `Authorization` header.
 
-Calls go through the same permission checks as every other registry call. Administrators manage access on the [Permissions page](/admin/permissions/).
+Calls go through the same permission checks as every other registry call. Administrators manage access on the [Account page](/account/?tab=access).
 
 ## Troubleshooting
 

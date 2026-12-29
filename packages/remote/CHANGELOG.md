@@ -4,6 +4,8 @@
 
 - Added `createRegistryClient`, the reference client for registry-server, with
   calls, streams, discovery, and descriptor-driven pagination.
+- `registry.request(path, { method, body })` calls management routes, such as
+  `/credentials`, with the same authentication and structured errors.
 - `createGatewayTransport` is replaced by `createRegistryTransport`.
   `getToken` is now `token` and `getWorkspaceId` is now `tenant`, sent as
   `X-Registry-Tenant`. Hosts that use other header names set `authHeader` and

@@ -2,11 +2,10 @@
  * Unified session gate over CatalogSession (hosted or standalone).
  *
  * Owns non-ready UI (loading, sign-in, scope picker, unreachable/retry) and
- * renders children with a ready GatewayClient. Hosts stay mode-agnostic.
+ * renders children with a ready session.
  */
 
-import type { GatewayClient } from "@aprovan/registry-main";
-import { Loader2Icon, LogInIcon, LogOutIcon } from "lucide-react";
+import { Loader2Icon, LogInIcon } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,32 +16,17 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { resolveSessionMode } from "@/lib/session";
-import { useHostedSession } from "@/lib/session/hosted";
-import { useStandaloneSession } from "@/lib/session/standalone";
+import { useCatalogSession, type ReadySession } from "@/lib/session/use-session";
 import type { CatalogSession, SigninMethod } from "@/lib/session/types";
 import { gatewayBaseUrl } from "@/lib/site";
 
 type SessionGateProps = {
   caption: string;
-  children: (client: GatewayClient) => React.ReactNode;
+  children: (session: ReadySession, signOut: () => void) => React.ReactNode;
 };
 
-/** Split components avoid conditional hook calls (mode is build-time). */
-function HostedSessionGate(props: SessionGateProps) {
-  return <SessionGateView {...props} session={useHostedSession()} />;
-}
-
-function StandaloneSessionGate(props: SessionGateProps) {
-  return <SessionGateView {...props} session={useStandaloneSession()} />;
-}
-
 export function SessionGate(props: SessionGateProps) {
-  return resolveSessionMode() === "hosted" ? (
-    <HostedSessionGate {...props} />
-  ) : (
-    <StandaloneSessionGate {...props} />
-  );
+  return <SessionGateView {...props} session={useCatalogSession()} />;
 }
 
 function SessionGateView({
@@ -75,7 +59,7 @@ function SessionGateView({
 
   if (state.status === "loading") {
     return (
-      <div className="flex min-h-[40vh] items-center justify-center">
+      <div aria-label="Loading" className="flex min-h-[40vh] items-center justify-center" role="status">
         <Loader2Icon className="size-8 animate-spin text-muted-foreground" />
       </div>
     );
@@ -146,31 +130,7 @@ function SessionGateView({
     );
   }
 
-  if (state.status === "ready") {
-    return (
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-          <p>
-            Signed in as{" "}
-            <span className="font-medium text-foreground">
-              {state.identity.principal}
-            </span>
-            <span className="mx-1.5">·</span>
-            <span className="font-mono text-xs">{state.identity.role}</span>
-            <span className="mx-1.5">·</span>
-            <span className="font-mono text-xs">
-              {state.scope.kind}:{state.scope.id}
-            </span>
-          </p>
-          <Button onClick={() => signOut()} size="sm" type="button" variant="ghost">
-            <LogOutIcon />
-            Sign out
-          </Button>
-        </div>
-        {children(state.client)}
-      </div>
-    );
-  }
+  if (state.status === "ready") return <>{children(state, signOut)}</>;
 
   return null;
 }
@@ -207,7 +167,7 @@ function SignInCard({
 
   const description =
     method.kind === "cognito"
-      ? `Sign in via Cognito to ${caption}.`
+      ? `Sign in to ${caption}.`
       : method.kind === "oidc-pkce"
         ? `Sign in with your identity provider to ${caption}, or paste a bearer token.`
         : `Paste an API key or bearer token to ${caption}.`;
@@ -224,7 +184,7 @@ function SignInCard({
         {showPkce ? (
           <Button disabled={busy} onClick={onPkce} type="button">
             <LogInIcon />
-            {method.kind === "cognito" ? "Sign in with Cognito" : "Sign in with OIDC"}
+            {method.kind === "cognito" ? "Sign in" : "Sign in with OIDC"}
           </Button>
         ) : null}
 
@@ -234,6 +194,7 @@ function SignInCard({
               <p className="text-xs text-muted-foreground">Or paste a bearer token</p>
             ) : null}
             <Input
+              aria-label="API key or bearer token"
               autoComplete="off"
               disabled={busy}
               onChange={(e) => onTokenChange(e.target.value)}

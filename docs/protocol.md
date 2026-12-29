@@ -398,13 +398,15 @@ for await (const chunk of registry.stream("openai", "createChatCompletion", { me
   `meta.pagination` for `linkHeader` operations.
 - `allTools`, `searchTools`, `namespaces`, and `tools()` cover discovery.
   `withTenant` returns a client for another tenant.
+- `request(path, { method, body })` sends management requests, such as
+  `GET /profiles` or `POST /credentials`, with the same headers and errors.
 
 #### Calling a host gateway
 
 A workspace gateway that embeds registry-server accepts the same call body and returns the same
 success envelope under `/api/gateway`. Point the client at that URL and name
 the headers the host reads. For the product gateway these are the `authHeader`
-and `scopeHeader` values used in `apps/registry/src/lib/gateway-session.ts`.
+and `tenantHeader` values used in `apps/registry/src/lib/gateway-session.ts`.
 
 ```ts
 const gateway = createRegistryClient({

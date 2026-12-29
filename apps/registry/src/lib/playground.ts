@@ -7,13 +7,14 @@
  * `parseScriptDependencies` / `rewriteDefaultExport` from `@utdk/remote`.
  */
 
-import { deriveGlobalAlias } from "@utdk/protocol";
+import { buildProviderAliasMap } from "@utdk/protocol";
 import {
   parseScriptDependencies,
   rewriteDefaultExport,
   type RuntimeDependency,
 } from "@utdk/remote";
 import { transform } from "sucrase";
+import type { ConnectionIndex } from "@/lib/flows";
 
 export interface CompiledScript {
   /** Executable JS body: types stripped, imports removed, default export bound. */
@@ -22,7 +23,18 @@ export interface CompiledScript {
 }
 
 /** Dependencies from static tools.* access — cheap enough to run on every keystroke. */
-export function detectDependencies(source: string): {
+/** Resolves `tools.<alias>` to the canonical namespace; unknown aliases pass through. */
+export function aliasResolver(index: ConnectionIndex, extra: Iterable<string> = []) {
+  const ids = [...HOST_LABELS.keys(), ...index.interfaces.map((i) => i.id), ...index.connections.map((c) => c.id), ...extra];
+  const aliases = buildProviderAliasMap(ids);
+  return (alias: string) => aliases.get(alias) ?? alias;
+}
+
+type Resolve = (alias: string) => string;
+const resolveAll = (dependencies: RuntimeDependency[], resolve: Resolve) =>
+  dependencies.map((d) => ({ ...d, provider: resolve(d.identifier) }));
+
+export function detectDependencies(source: string, resolve: Resolve = (a) => a): {
   dependencies: RuntimeDependency[];
 } {
   const javascript = transform(source, {
@@ -30,18 +42,29 @@ export function detectDependencies(source: string): {
     disableESTransforms: true,
   }).code;
   const parsed = parseScriptDependencies(javascript);
-  return { dependencies: parsed.dependencies };
+  return { dependencies: resolveAll(parsed.dependencies, resolve) };
 }
 
-export function compileScript(source: string): CompiledScript {
+export function compileScript(source: string, resolve: Resolve = (a) => a): CompiledScript {
   const javascript = transform(source, {
     transforms: ["typescript"],
     disableESTransforms: true,
   }).code;
 
   const { dependencies, body } = parseScriptDependencies(javascript);
-  return { dependencies, body: rewriteDefaultExport(body) };
+  return { dependencies: resolveAll(dependencies, resolve), body: rewriteDefaultExport(body) };
 }
+
+const ERROR_SCRIPT = `export default async function inspect() {
+  try {
+    return await tools.github.repos.get({ owner: 'octocat', repo: 'this-repo-does-not-exist' });
+  } catch (error: any) {
+    // Failed calls carry the structured protocol error.
+    console.warn(\`\${error.code}: \${error.message}\`);
+    return { code: error.code, status: error.status, upstream: error.upstream?.status };
+  }
+}
+`;
 
 /**
  * Default editor contents — the north-star script, runnable as-is with no
@@ -71,185 +94,21 @@ export const SAMPLE_SCRIPT = `export default async function report({ username })
 }
 `;
 
-// ---------------------------------------------------------------------------
-// Built-in namespaces — core services, generic interfaces, and LLM chat
-// aliases. These aren't registry catalog packages (no OpenAPI spec, no
-// generated bundle) but they're first-class script namespaces: the sandbox
-// proxies them through the gateway like any provider. Declaring them here
-// gives the editor real types and the dependency panel a label instead of
-// "unregistered".
-// ---------------------------------------------------------------------------
-
-export interface BuiltinNamespace {
-  /** Provider id — also the import specifier ("vfs", "synthetic.new"). */
-  id: string;
-  /** The `tools.` binding, from `deriveGlobalAlias` (synthetic.new → syntheticNew). */
-  identifier: string;
-  label: string;
-  description: string;
-  /** Ambient module types mounted in the editor. */
-  types: string;
-}
-
-const CHAT_TYPES = `declare const client: {
-  /** OpenAI-compatible chat completion. */
-  createChatCompletion(args: {
-    model?: string;
-    messages: Array<{ role: "system" | "user" | "assistant" | "tool"; content: string }>;
-    temperature?: number;
-    max_tokens?: number;
-    [option: string]: unknown;
-  }): Promise<{ choices: Array<{ message: { role: string; content: string } }>; model?: string }>;
-  listModels(args?: Record<string, never>): Promise<{ data: Array<{ id: string }> }>;
-};
-export default client;
-`;
-
-const SQL_TYPES = `declare const client: {
-  /** Run SQL against the workspace's bound backend (postgres/snowflake/databricks). */
-  query(args: {
-    sql: string;
-    params?: unknown[] | Record<string, unknown>;
-    timeout_ms?: number;
-    [option: string]: unknown;
-  }): Promise<{ columns: Array<{ name: string; type: string }>; rows: unknown[][]; rowCount: number; truncated: boolean }>;
-};
-export default client;
-`;
-
-const anyNamespace = (doc: string) => `/** ${doc} */
-declare const client: { [operation: string]: (args?: Record<string, unknown>) => Promise<any> };
-export default client;
-`;
-
-const BUILTINS: Array<Omit<BuiltinNamespace, "identifier">> = [
-  {
-    id: "vfs",
-    label: "VFS",
-    description: "Workspace files",
-    types: `declare const client: {
-  read(args: { path: string }): Promise<{ path: string; content: string; mimeType?: string }>;
-  write(args: { path: string; content: string; mimeType?: string }): Promise<{ path: string }>;
-  list(args?: { prefix?: string }): Promise<{ entries: Array<{ path: string }> }>;
-  delete(args: { path: string; recursive?: boolean }): Promise<{ deleted: boolean }>;
-};
-export default client;
-`,
-  },
-  {
-    id: "keyvalue",
-    label: "Key value",
-    description: "Workspace-scoped KV store",
-    types: `declare const client: {
-  get(args: { key: string }): Promise<{ key: string; value: any }>;
-  set(args: { key: string; value: unknown }): Promise<{ key: string; ok: boolean }>;
-  delete(args: { key: string }): Promise<{ key: string; deleted: boolean }>;
-  list(args?: { prefix?: string }): Promise<{ keys: string[] }>;
-};
-export default client;
-`,
-  },
-  {
-    id: "events",
-    label: "Events",
-    description: "Emit + poll event channels",
-    types: `declare const client: {
-  emit(args: { channel: string; payload?: unknown }): Promise<{ id: string }>;
-  list(args: { channel: string; limit?: number }): Promise<{ events: Array<{ id: string; ts: string; payload: any }> }>;
-};
-export default client;
-`,
-  },
-  {
-    id: "llm",
-    label: "LLM",
-    description: "Generic chat interface — the workspace (or workflow) binding picks the provider",
-    types: CHAT_TYPES,
-  },
-  {
-    id: "sql",
-    label: "SQL",
-    description: "Generic SQL interface — the workspace binding picks the backend",
-    types: SQL_TYPES,
-  },
-  ...["openai", "anthropic", "gemini", "openrouter"].map((id) => ({
-    id,
-    label: id,
-    description: `${id} chat (OpenAI-compatible)`,
-    types: CHAT_TYPES,
-  })),
-  {
-    id: "synthetic.new",
-    label: "Synthetic.new",
-    description: "Synthetic.new chat (OpenAI-compatible)",
-    types: CHAT_TYPES,
-  },
-  {
-    id: "workflows",
-    label: "Workflows",
-    description: "Register + run workspace workflows",
-    types: anyNamespace("Workflow management (register/list/run/trace)"),
-  },
-  {
-    id: "sync",
-    label: "Sync",
-    description: "Source → transform → sink data pipelines",
-    types: anyNamespace("Data sync (register/run/list/delete)"),
-  },
-  {
-    id: "registry",
-    label: "Registry",
-    description: "Look up available SDKs and operations",
-    types: anyNamespace("Registry lookup (providers/search)"),
-  },
+export const EXAMPLES: Array<{ label: string; script: string; inputs: string }> = [
+  { label: "Public GitHub report", script: SAMPLE_SCRIPT, inputs: '{ "username": "octocat" }' },
+  { label: "Handle an error", script: ERROR_SCRIPT, inputs: "{}" },
 ];
 
-export const BUILTIN_NAMESPACES: BuiltinNamespace[] = BUILTINS.map((ns) => ({
-  ...ns,
-  identifier: deriveGlobalAlias(ns.id),
-}));
+// Core services some gateways expose. Interfaces and providers come from the catalog index.
+const HOST_NAMESPACES: Array<[id: string, label: string]> = [
+  ["workflows", "Workflows"],
+  ["sync", "Sync"],
+  ["registry", "Registry"],
+];
 
-export const BUILTIN_BY_ID = new Map(BUILTIN_NAMESPACES.map((ns) => [ns.id, ns]));
-export const BUILTIN_BY_IDENTIFIER = new Map(
-  BUILTIN_NAMESPACES.map((ns) => [ns.identifier, ns]),
-);
+export const HOST_LABELS = new Map(HOST_NAMESPACES);
 
-// ---------------------------------------------------------------------------
-// Auto-imports for raw workflow scripts. Workflows use bare namespace
-// globals (no imports); the playground compiles imports into sandbox
-// bindings, so a loaded script gets its import lines synthesized from usage.
-// ---------------------------------------------------------------------------
-
-/**
- * Prepend `import x from '<provider>'` for every known namespace the script
- * uses but neither imports nor declares. `catalogProviders` extends the
- * built-in set with registry packages (github, stripe, …).
- */
-export function synthesizeWorkflowImports(
-  source: string,
-  catalogProviders: Iterable<string> = [],
-): string {
-  const known = new Map<string, string>();
-  for (const ns of BUILTIN_NAMESPACES) known.set(ns.identifier, ns.id);
-  for (const provider of catalogProviders) {
-    if (/^[A-Za-z_$][\w$]*$/u.test(provider) && !known.has(provider)) {
-      known.set(provider, provider);
-    }
-  }
-
-  const imported = new Set(detectDependencies(source).dependencies.map((dep) => dep.identifier));
-  const lines: string[] = [];
-  for (const [identifier, specifier] of known) {
-    if (imported.has(identifier)) continue;
-    const used = new RegExp(`\\b${identifier}\\s*\\.`, "u").test(source);
-    if (!used) continue;
-    const declared = new RegExp(
-      `\\b(?:const|let|var|function|class)\\s+${identifier}\\b`,
-      "u",
-    ).test(source);
-    if (declared) continue;
-    lines.push(`import ${identifier} from '${specifier}';`);
-  }
-  if (lines.length === 0) return source;
-  return `${lines.join("\n")}\n\n${source}`;
-}
+/** Ambient declarations for the globals the sandbox injects. */
+export const EDITOR_GLOBALS: Record<string, string> = {
+  "/utdk-tools.d.ts": "declare var tools: any;\ndeclare var inputs: any;\ndeclare var input: any;\n",
+};

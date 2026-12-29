@@ -2,7 +2,7 @@ A credential is the secret a provider needs. A profile decides which credential 
 
 ## Save a credential
 
-The simplest way is the **Connect** button on an API page. On your own server you can also use HTTP:
+The simplest way is the **Connect** button on an API page. It opens the [Account page](/account/), where the form asks for exactly the values that API needs. On your own server you can also use HTTP:
 
 ```sh
 curl -X POST http://localhost:4000/credentials \
@@ -39,7 +39,7 @@ curl -X POST http://localhost:4000/credentials \
 
 ## Use more than one account
 
-The `default` profile answers every plain call. Create a named profile to use a second account:
+The `default` profile answers every plain call. Create a named profile to use a second account, either in the **Profiles** tab of your [account](/account/?tab=profiles) or over HTTP:
 
 ```sh
 curl -X POST http://localhost:4000/profiles \
