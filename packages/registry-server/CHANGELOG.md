@@ -1,5 +1,9 @@
 # @aprovan/registry-server
 
+## 0.9.1
+
+- Tool search matches plurals and synonyms and ranks everyday operations first.
+
 ## 0.9.0
 
 - Profile grants have an `access` level. `read` admits only `observation`

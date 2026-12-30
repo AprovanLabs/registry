@@ -145,7 +145,9 @@ response carries `nextCursor`, which the caller sends back as `cursor`. `limit`
 defaults to 100 and accepts at most 1000.
 
 Search returns the descriptors whose name, summary, and description together
-contain every word of `q`, most relevant first. With no `q` it lists tools as
+match every word of `q`, most relevant first. Plurals and common synonyms
+match, and short, everyday operations rank above specialized ones. When fewer
+than three tools match every word, tools matching most words follow. With no `q` it lists tools as
 `/tools` does.
 
 `property` keeps only tools that have a current claim promising that property.

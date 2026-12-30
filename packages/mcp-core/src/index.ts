@@ -7,5 +7,6 @@
  * callback in {@link handleCallTool}.
  */
 export * from "./search.js";
+export * from "./schema.js";
 export * from "./meta-tools.js";
 export * from "./graphql-index.js";
