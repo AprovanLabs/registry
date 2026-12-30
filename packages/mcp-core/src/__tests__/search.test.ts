@@ -70,8 +70,26 @@ describe("searchTools", () => {
     expect(names("channel")).toEqual(["slack.chat.postMessage"]);
   });
 
-  it("requires every word", () => {
-    expect(names("repos channel")).toEqual([]);
+  it("puts full matches first and falls back to partial ones", () => {
+    expect(names("list issues")).toEqual(["github.issues.list"]);
+    expect(names("issues today")).toEqual(["github.issues.list"]);
+    expect(names("delete nothing")).toEqual([]);
+  });
+
+  it("matches plurals and synonyms", () => {
+    expect(names("pull request")[0]).toBe("github.pulls.list");
+    expect(names("repositories")).toEqual(["github.repos.listForUser", "github.pulls.list"]);
+    expect(names("post messages")).toEqual(["slack.chat.postMessage"]);
+  });
+
+  it("ranks everyday operations above specialized ones", () => {
+    const tools = [
+      makeTool("github", "reactions.listForIssueComment", "List reactions for an issue comment."),
+      makeTool("github", "issues.reprioritizeSubIssue", "Reprioritize sub-issue.", { effect: "action" }),
+      makeTool("github", "issues.listForRepo", "List repository issues."),
+    ];
+    expect(searchTools(tools, "issue")[0]!.operation).toBe("issues.listForRepo");
+    expect(searchTools(tools, "github.issues.reprioritizeSubIssue")[0]!.operation).toBe("issues.reprioritizeSubIssue");
   });
 
   it("filters by namespace and limits results", () => {

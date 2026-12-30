@@ -61,9 +61,125 @@ export function buildTfIdf(
   };
 }
 
+const STOP = new Set(["a", "an", "the", "of", "to", "in", "on", "for", "by", "with", "and", "or", "from", "my", "all", "me", "i", "is", "that", "this", "some", "any"]);
+
+/** Folds simple English plurals so `issues` meets `issue`. */
+function stem(word: string): string {
+  if (word.length <= 3 || /\d$/u.test(word)) return word;
+  if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`;
+  if (/(ss|sh|ch|x|z|us)es$/u.test(word)) return word.slice(0, -2);
+  if (word.endsWith("s") && !/(ss|us|is)$/u.test(word)) return word.slice(0, -1);
+  return word;
+}
+
+/** Words people and APIs use for the same thing. */
+const SYNONYMS: string[][] = [
+  ["list", "browse", "enumerate"],
+  ["get", "retrieve", "fetch", "read", "show", "describe", "view"],
+  ["create", "add", "new", "insert", "make"],
+  ["update", "edit", "modify", "patch", "change"],
+  ["delete", "remove", "destroy"],
+  ["send", "post", "publish"],
+  ["search", "find", "query", "lookup"],
+  ["repo", "repository"],
+  ["org", "organization", "organisation"],
+  ["pull", "pr"],
+  ["email", "mail", "message"],
+  ["channel", "conversation", "room"],
+  ["current", "authenticated", "whoami"],
+  ["doc", "document"],
+  ["config", "configuration", "setting"],
+];
+const ALIKE = new Map<string, string[]>();
+for (const group of SYNONYMS) for (const word of group) ALIKE.set(word, group.filter((w) => w !== word));
+
+/** Verbs of everyday operations, strongest first. */
+const COMMON = new Map<string, number>([
+  ["list", 1.6], ["get", 1.3], ["search", 1.1], ["create", 1.0], ["send", 1.0], ["post", 0.8],
+  ["retrieve", 1.0], ["insert", 0.8], ["update", 0.6], ["query", 0.6], ["find", 0.6], ["fetch", 0.6],
+]);
+/** Words that mark administrative or rarely used operations. */
+const OBSCURE = new Set([
+  "admin", "enterprise", "helper", "test", "setting", "rule", "ruleset", "policy", "protection", "bypass",
+  "oauth", "webhook", "migration", "audit", "scim", "billing", "compliance", "legacy", "beta", "preview",
+  "reaction", "ekm", "attestation", "installation", "permission", "quota", "custom", "schema",
+]);
+
+const VERBS = new Set(["delete", "remove", "patch", "put", "add", "set", "merge", "cancel", "archive"]);
+
+const isVerb = (word: string): boolean => COMMON.has(word) || VERBS.has(word);
+
+interface Indexed {
+  name: Set<string>;
+  /** The operation's words without its namespace. */
+  words: string[];
+  summary: Set<string>;
+  text: string;
+  verb?: string;
+  obscure: string[];
+}
+
+const indexes = new WeakMap<ToolDescriptor, Indexed>();
+
+function indexOf(tool: ToolDescriptor): Indexed {
+  let entry = indexes.get(tool);
+  if (!entry) {
+    const words = tokenize(tool.operation).map(stem);
+    const summary = tokenize(tool.summary ?? "").map(stem);
+    const verb = words.find(isVerb) ?? summary[0];
+    entry = {
+      name: new Set([...tokenize(tool.namespace).map(stem), ...words]),
+      words,
+      summary: new Set(summary),
+      text: `${descriptorName(tool)} ${tool.summary} ${tool.description ?? ""}`.toLowerCase(),
+      ...(verb ? { verb } : {}),
+      obscure: [...new Set(words)].filter((w) => OBSCURE.has(w)),
+    };
+    indexes.set(tool, entry);
+  }
+  return entry;
+}
+
+interface Term {
+  raw: string;
+  word: string;
+  alike: string[];
+}
+
+function termsOf(query: string): Term[] {
+  const joined = query.replace(/\bpull[\s_-]*requests?\b/giu, "pull").replace(/\bprs\b/giu, "pr");
+  const raw = [...new Set(tokenize(joined))];
+  const kept = raw.filter((w) => !STOP.has(w));
+  return (kept.length ? kept : raw).map((w) => {
+    const word = stem(w);
+    return { raw: w, word, alike: ALIKE.get(word) ?? [] };
+  });
+}
+
+/** How well one query word matches, 0 for no match. */
+function match(entry: Indexed, term: Term): number {
+  let score = 0;
+  if (entry.name.has(term.word)) score += 3;
+  else if (term.alike.some((w) => entry.name.has(w))) score += 2.7;
+  if (entry.summary.has(term.word)) score += 2;
+  else if (term.alike.some((w) => entry.summary.has(w))) score += 1.8;
+  if (score > 0) return score;
+  // Prefixes and partial words, then mentions in the description.
+  if (term.raw.length >= 3) {
+    for (const w of entry.name) if (w.startsWith(term.word)) return 1.5;
+    for (const w of entry.summary) if (w.startsWith(term.word)) return 1;
+  }
+  return entry.text.includes(term.raw) ? 0.5 : 0;
+}
+
+/** Below this many full matches, tools matching most of the words follow. */
+const FEW = 3;
+
+
 /**
- * Tools containing every query word in their name, summary, or description,
- * ordered by TF-IDF relevance.
+ * Tools matching the query, most relevant first. Plurals and common synonyms
+ * match, and short, everyday operations rank above specialized ones. When few
+ * tools match every word, tools matching most words follow them.
  */
 export function searchTools(
   tools: readonly ToolDescriptor[],
@@ -71,20 +187,44 @@ export function searchTools(
   namespace?: string,
   limit = Number.POSITIVE_INFINITY
 ): ToolDescriptor[] {
-  const words = tokenize(query);
-  if (words.length === 0) return [];
-
+  const terms = termsOf(query);
+  if (terms.length === 0) return [];
   const source = namespace ? tools.filter((tool) => tool.namespace === namespace) : tools;
-  const matches = source.filter((tool) => {
-    const text = `${descriptorName(tool)} ${tool.summary} ${tool.description ?? ""}`.toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
-  if (matches.length === 0) return [];
+  const exact = query.trim().toLowerCase().replace(/^tools\./u, "");
+  const asked = new Set(terms.flatMap((t) => [t.word, ...t.alike]));
+  const asksVerb = terms.some((t) => isVerb(t.word));
 
-  const score = buildTfIdf(source);
-  return matches
-    .map((tool) => ({ tool, score: score(tool, words) }))
-    .sort((a, b) => b.score - a.score)
+  const scored: { tool: ToolDescriptor; hits: number; score: number }[] = [];
+  let full = 0;
+  for (const tool of source) {
+    const entry = indexOf(tool);
+    let hits = 0;
+    let named = false;
+    let score = 0;
+    for (const term of terms) {
+      const s = match(entry, term);
+      if (s > 0) hits++;
+      // A shared verb alone is too weak for a partial match.
+      if (s >= 1.8 && !isVerb(term.word)) named = true;
+      score += s;
+    }
+    if (hits === 0) continue;
+    if (hits === terms.length) full++;
+    else if (!named || hits * 2 < terms.length) continue;
+
+    // Each word of the name the query did not ask for narrows the operation.
+    const extra = entry.words.filter((w) => !asked.has(w) && !STOP.has(w) && w !== entry.verb).length;
+    score -= Math.min(extra, 6) * 0.6;
+    const common = entry.verb ? (COMMON.get(entry.verb) ?? 0) : 0;
+    score += asksVerb ? common * 0.3 : common;
+    for (const w of entry.obscure) if (!asked.has(w)) score -= 2.5;
+    if (tool.deprecated) score -= 3;
+    if (descriptorName(tool).toLowerCase() === exact || tool.operation.toLowerCase() === exact) score += 100;
+    scored.push({ tool, hits, score });
+  }
+  return scored
+    .filter((s) => s.hits === terms.length || full < FEW)
+    .sort((a, b) => b.hits - a.hits || b.score - a.score)
     .slice(0, limit)
     .map(({ tool }) => tool);
 }

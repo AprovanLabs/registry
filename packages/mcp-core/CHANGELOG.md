@@ -1,5 +1,11 @@
 # @utdk/mcp-core
 
+## 0.3.0
+
+- `searchTools` matches plurals and common synonyms, ranks everyday operations
+  first, and adds partial matches when few tools match every word.
+- `compactSchema` trims a large JSON Schema for a model's context.
+
 ## 0.2.1
 
 - `search_tools` accepts `property` and returns matching claims. `tool_info` includes Lean source with `include_lean`.

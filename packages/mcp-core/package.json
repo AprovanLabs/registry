@@ -1,6 +1,6 @@
 {
   "name": "@utdk/mcp-core",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
   "description": "Search and meta-tool handlers over UTDK tool descriptors for the registry MCP surface",
   "license": "MIT",
