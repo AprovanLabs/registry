@@ -166,8 +166,9 @@ The browser initiates authorize with:
 redirect_uri = ${window.location.origin}${oauthRedirectPath}
 ```
 
-`registry-server` does not host a callback route; the SPA completes the flow
-and POSTs the `oauth2_authcode` payload to `/credentials`.
+`registry-server` does not host a callback route. The host forwards the
+callback to `POST /oauth/finish` (see `docs/protocol.md`), or the SPA completes
+the flow and POSTs the `oauth2_authcode` payload to `/credentials`.
 
 Register **exact** callback URLs in the provider console (no wildcards unless
 the provider requires them and documents the pattern).

@@ -1,0 +1,10 @@
+{
+  "oauth": {
+    "defaultScopes": [
+      "https://www.googleapis.com/auth/youtube"
+    ],
+    "readScopes": [
+      "https://www.googleapis.com/auth/youtube.readonly"
+    ]
+  }
+}

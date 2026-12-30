@@ -1,0 +1,10 @@
+{
+  "oauth": {
+    "defaultScopes": [
+      "https://www.googleapis.com/auth/tasks"
+    ],
+    "readScopes": [
+      "https://www.googleapis.com/auth/tasks.readonly"
+    ]
+  }
+}

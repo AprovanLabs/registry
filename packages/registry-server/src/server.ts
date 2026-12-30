@@ -9,7 +9,10 @@ import { createAuthAdapter } from "./auth/adapters.js";
 import { wirePlatformOAuthAtStartup } from "./config/platform-oauth.js";
 import { loadProviderVersioning } from "./config/provider-versioning.js";
 import { createOAuthTokenCache } from "./credentials/oauth.js";
+import { hostClientResolver, OAuthConnectService } from "./credentials/connect.js";
 import { CredentialService } from "./credentials/service.js";
+import { McpSourceService } from "./mcp-sources/service.js";
+import { createOutbound } from "./net/outbound.js";
 import { finalizeCallContext } from "./dispatch/call-context.js";
 import { Dispatcher, type DispatchOptions } from "./dispatch/index.js";
 import { PLATFORM_POOL_RPS, RateLimiter, platformPoolId } from "./dispatch/limits.js";
@@ -113,7 +116,9 @@ export async function createRegistryServer(
   await adapter.init();
 
   const telemetry = new RegistryTelemetry(options.telemetry ?? {});
-  const credentials = new CredentialService(storage.credentials, storage.provisionCredential);
+  const outbound = createOutbound(options.outbound);
+  const oauthTransport = { fetch: outbound.fetch, hostClient: hostClientResolver(options.oauth?.clients ?? {}) };
+  const credentials = new CredentialService(storage.credentials, storage.provisionCredential, oauthTransport);
   const hostImplementations = new HostImplementations(options.catalog, options.hostImplementations);
   const profileService = new ProfileService(
     storage.profiles,
@@ -123,7 +128,27 @@ export async function createRegistryServer(
     options.runAvailabilityProbe,
     hostImplementations,
   );
+  const changed = (tenantId: string): void => dispatcher.discovery.invalidate(tenantId);
+  const mcpSources = new McpSourceService({
+    store: storage.mcpSources,
+    outbound,
+    credentials,
+    profiles: storage.profiles,
+    profileService,
+    authMode: adapter.mode,
+    ...(options.executor?.cacheSize ? { cacheSize: options.executor.cacheSize } : {}),
+    changed,
+  });
+  const oauth = new OAuthConnectService({
+    options: options.oauth ?? {},
+    outbound,
+    credentials,
+    mcpSources,
+    authMode: adapter.mode,
+    changed,
+  });
   const resolveDeps: ResolveDeps = {
+    mcpSources,
     catalog: options.catalog,
     profiles: storage.profiles,
     profileService,
@@ -158,9 +183,11 @@ export async function createRegistryServer(
     telemetry,
     audit: storage.audit,
     oauthCache: createOAuthTokenCache(),
+    oauthTransport,
     resourceGrants: storage.resourceGrants,
   });
   const discovery = dispatcher.discovery;
+  mcpSources.useLister((ctx, namespace) => dispatcher.listMcpTools(ctx, namespace));
   const mcpHandler = createMcpHandler({
     dispatcher,
     discovery,
@@ -186,6 +213,8 @@ export async function createRegistryServer(
     apiKeys: storage.apiKeys,
     audit: storage.audit,
     mcpHandler,
+    oauth,
+    mcpSources,
     ...(options.cors ? { cors: options.cors } : {}),
   });
 
@@ -234,6 +263,16 @@ export async function createRegistryServer(
     dispatcher,
     resolveDeps,
     discovery,
+    oauth,
+    mcpSources: {
+      list: (ctx) => mcpSources.list(ctx),
+      get: (ctx, name) => mcpSources.get(ctx, name),
+      descriptors: (tenantId, namespace) => mcpSources.descriptors(tenantId, namespace),
+      add: (ctx, input) => mcpSources.add(ctx, input),
+      refresh: (ctx, name) => mcpSources.refresh(ctx, name),
+      setReadOnly: (ctx, name, operations) => mcpSources.setReadOnly(ctx, name, operations),
+      remove: (ctx, name) => mcpSources.remove(ctx, name),
+    },
     async close() {
       await executor.closeSessions();
       await telemetry.shutdown();

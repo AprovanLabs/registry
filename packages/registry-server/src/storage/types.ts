@@ -8,6 +8,8 @@
  * credentials domain layer, never by a driver.
  */
 
+import type { JsonSchema } from "@utdk/protocol";
+
 // ---------------------------------------------------------------------------
 // Rows
 // ---------------------------------------------------------------------------
@@ -283,6 +285,52 @@ export interface AuditStore {
   query(tenantId: string, filter?: { since?: string; limit?: number }): Promise<AuditRow[]>;
 }
 
+/** One tool of a remote MCP server, as last listed. */
+export interface McpSourceTool {
+  /** The operation code calls. */
+  operation: string;
+  /** The server's own name for the tool. */
+  name: string;
+  summary: string;
+  description?: string;
+  inputSchema: JsonSchema;
+  outputSchema?: JsonSchema;
+  /** Arguments the server wants mirrored into `Mcp-Param-*` headers. */
+  headerParams?: Array<{ header: string; path: string[] }>;
+  /** Set by an admin. Only then is the tool an observation. */
+  readOnly: boolean;
+  /** The server's unverified `readOnlyHint`. */
+  suggestedReadOnly: boolean;
+}
+
+export interface McpSourceRow {
+  tenantId: string;
+  /** The part after `mcp/`. */
+  name: string;
+  url: string;
+  label?: string;
+  tools: McpSourceTool[];
+  /** Changes on every write. */
+  revision: string;
+  createdBy: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type McpSourceSummary = Omit<McpSourceRow, "tools">;
+
+export interface McpSourceStore {
+  /** Throws UniqueConstraintError when the name is taken. */
+  create(row: McpSourceRow): Promise<void>;
+  get(tenantId: string, name: string): Promise<McpSourceRow | undefined>;
+  /** The stored revision, without reading the tools. */
+  revision(tenantId: string, name: string): Promise<string | undefined>;
+  list(tenantId: string): Promise<McpSourceSummary[]>;
+  /** Replaces the row only while the stored revision is `expected`. */
+  update(row: McpSourceRow, expected: string): Promise<boolean>;
+  delete(tenantId: string, name: string): Promise<boolean>;
+}
+
 // ---------------------------------------------------------------------------
 // Credential provisioning (grant-enforcement tech-plan D3)
 // ---------------------------------------------------------------------------
@@ -321,6 +369,8 @@ export interface RegistryStorage {
   resourceGrants: ResourceGrantStore;
   apiKeys: ApiKeyStore;
   audit: AuditStore;
+  /** Remote MCP servers. Without it, none can be connected. */
+  mcpSources?: McpSourceStore;
   /**
    * Create a credential and, in the same transaction, provision its
    * `default` profile + grant to the connecting principal (grant-enforcement

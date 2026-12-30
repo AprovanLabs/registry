@@ -10,6 +10,8 @@
  *   POST /tools/:namespace/:operation    ToolCallRequest
  *   CRUD /profiles (+ grants)
  *   CRUD /credentials                    writes are admin only
+ *   /oauth/*                             server-side OAuth connect
+ *   /mcp-sources                         remote MCP servers, admin only
  *   CRUD /api-keys                       admin mint/revoke/list
  *   ALL  /mcp                            streamable-HTTP MCP (per tenant)
  *
@@ -46,6 +48,8 @@ import { registryCors, type CorsOptions } from "./cors.js";
 import type { CallContext, TelemetrySource } from "../config/types.js";
 import type { CredentialPayload, InjectableCredential } from "../credentials/types.js";
 import type { CredentialService } from "../credentials/service.js";
+import type { OAuthConnectService, OAuthFinishInput, OAuthStartInput } from "../credentials/connect.js";
+import type { McpSourceInput, McpSourceService } from "../mcp-sources/service.js";
 import type { Dispatcher, DispatchOptions } from "../dispatch/index.js";
 import type { DiscoveryService } from "./discovery.js";
 import type { ProfileService } from "../profiles/service.js";
@@ -72,6 +76,8 @@ export interface HttpDeps {
   /** Wired by the MCP module; ALL /mcp 404s when absent. */
   mcpHandler?: (ctx: CallContext, request: Request) => Promise<Response>;
   cors?: CorsOptions;
+  oauth?: OAuthConnectService;
+  mcpSources?: McpSourceService;
 }
 
 type Env = { Variables: { callCtx: CallContext } };
@@ -461,6 +467,41 @@ export function buildRouter(deps: HttpDeps): Hono {
     deps.discovery.invalidate(ctx.tenantId);
     return deleted ? c.json({ ok: true }) : failure(c, "not_found", "No such credential");
   });
+
+  // -------------------------------------------------------------------------
+  // OAuth connect and remote MCP servers. The services require an admin.
+  // -------------------------------------------------------------------------
+
+  const bodyOf = async <T>(c: Context<Env>): Promise<T> => {
+    const body: unknown = await c.req.json().catch(() => undefined);
+    if (typeof body !== "object" || body === null || Array.isArray(body)) {
+      throw new ServiceError("Expected a JSON object", 400);
+    }
+    return body as T;
+  };
+
+  const { oauth, mcpSources } = deps;
+  if (oauth) {
+    app.get("/oauth/providers", async (c) => c.json({ providers: await oauth.providers() }));
+    app.post("/oauth/start", async (c) => c.json(await oauth.start(c.get("callCtx"), await bodyOf<OAuthStartInput>(c))));
+    app.post("/oauth/finish", async (c) => c.json(await oauth.finish(c.get("callCtx"), await bodyOf<OAuthFinishInput>(c)), 201));
+  }
+  if (mcpSources) {
+    app.get("/mcp-sources", async (c) => c.json({ sources: await mcpSources.list(c.get("callCtx")) }));
+    app.post("/mcp-sources", async (c) => c.json(await mcpSources.add(c.get("callCtx"), await bodyOf<McpSourceInput>(c)), 201));
+    app.get("/mcp-sources/:name", async (c) => c.json({ source: await mcpSources.get(c.get("callCtx"), c.req.param("name")) }));
+    app.patch("/mcp-sources/:name", async (c) => {
+      const body = await bodyOf<{ readOnly: string[] }>(c);
+      return c.json({ source: await mcpSources.setReadOnly(c.get("callCtx"), c.req.param("name"), body.readOnly) });
+    });
+    app.post("/mcp-sources/:name/refresh", async (c) =>
+      c.json({ source: await mcpSources.refresh(c.get("callCtx"), c.req.param("name")) }),
+    );
+    app.delete("/mcp-sources/:name", async (c) => {
+      await mcpSources.remove(c.get("callCtx"), c.req.param("name"));
+      return c.json({ ok: true });
+    });
+  }
 
   // -------------------------------------------------------------------------
   // API keys (admin surface)

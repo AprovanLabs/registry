@@ -10,5 +10,8 @@
         "prefix": "Bearer "
       }
     ]
+  },
+  "oauth": {
+    "tokenAuth": "client_secret_basic"
   }
 }

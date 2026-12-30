@@ -5,7 +5,7 @@
 
 export type { CredentialType } from "@utdk/common/auth";
 import type { CredentialType } from "@utdk/common/auth";
-import type { HostParams } from "@utdk/protocol";
+import type { HostParams, OAuthTokenAuth } from "@utdk/protocol";
 
 /** IW-9 invariant 1 — identity follows the credential. */
 export type CredentialLevel = "workspace-token" | "workspace-oauth" | "user-oauth";
@@ -99,7 +99,12 @@ export interface FieldsPayload extends CredentialConnection {
   fields: Record<string, string>;
 }
 
-export type OAuthClientOrigin = "tenant" | "platform";
+/**
+ * `tenant`: the client is stored on the credential. `platform`: a shared
+ * platform app. `host`: an app configured in `oauth.clients`, whose secret is
+ * never stored.
+ */
+export type OAuthClientOrigin = "tenant" | "platform" | "host";
 
 export interface OAuth2ClientPayload extends CredentialConnection {
   type: "oauth2_client";
@@ -127,6 +132,14 @@ export interface OAuth2AuthCodePayload extends CredentialConnection {
   refreshToken?: string;
   /** Epoch ms when the access token expires. */
   expiresAt?: number;
+  /** How the token endpoint is called. Set by the connect flow. */
+  tokenAuth?: OAuthTokenAuth;
+  tokenFormat?: "json";
+  refreshUrl?: string;
+  /** The authorization server that issued an MCP client. */
+  issuer?: string;
+  /** RFC 8707 resource indicator sent with token requests. */
+  resource?: string;
 }
 
 export type CredentialPayload =

@@ -1,3 +1,11 @@
 {
-  "multiSegmentParams": ["resourceName"]
+  "multiSegmentParams": ["resourceName"],
+  "oauth": {
+    "defaultScopes": [
+      "https://www.googleapis.com/auth/contacts"
+    ],
+    "readScopes": [
+      "https://www.googleapis.com/auth/contacts.readonly"
+    ]
+  }
 }

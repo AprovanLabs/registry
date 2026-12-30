@@ -22,5 +22,24 @@
       "resultsKey": "nodes",
       "nextCursorKey": "pageInfo.endCursor"
     }
+  },
+  "oauth": {
+    "authorizationUrl": "https://linear.app/oauth/authorize",
+    "tokenUrl": "https://api.linear.app/oauth/token",
+    "scopes": [
+      "read",
+      "write",
+      "issues:create",
+      "comments:create",
+      "admin"
+    ],
+    "defaultScopes": [
+      "read",
+      "write"
+    ],
+    "readScopes": [
+      "read"
+    ],
+    "scopeSeparator": ","
   }
 }

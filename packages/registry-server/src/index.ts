@@ -174,6 +174,28 @@ export type {
   OAuthClientOrigin,
 } from "./credentials/types.js";
 
+export {
+  type OAuthConnectService,
+  type OAuthAppConfig,
+  type OAuthOptions,
+  type OAuthProviderInfo,
+  type OAuthStartInput,
+  type OAuthStarted,
+  type OAuthFinishInput,
+  type OAuthFinished,
+} from "./credentials/connect.js";
+
+// Remote MCP servers
+export {
+  type McpSources,
+  type AddedMcpSource,
+  type McpSource,
+  type McpSourceInfo,
+  type McpSourceInput,
+} from "./mcp-sources/service.js";
+export { isMcpNamespace } from "./mcp-sources/tools.js";
+export type { OutboundFetch, OutboundOptions, OutboundRequest } from "./net/outbound.js";
+
 // Executor
 export {
   ProviderExecutor,

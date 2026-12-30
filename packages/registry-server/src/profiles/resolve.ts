@@ -36,6 +36,8 @@ import {
   type CredentialService,
   type ResolvedCredential,
 } from "../credentials/service.js";
+import type { LoadedMcpSource, McpSourceService } from "../mcp-sources/service.js";
+import { isMcpNamespace } from "../mcp-sources/tools.js";
 import { ProfileService } from "./service.js";
 import { resolveProviderVersion, type GetProviderVersioning } from "./versioning.js";
 import type { CallContext } from "../config/types.js";
@@ -56,6 +58,8 @@ export interface ResolveDeps {
   hostImplementations?: HostImplementations;
   /** Host-registered runners for `availabilityProbe` compat entries. */
   runAvailabilityProbe?: AvailabilityProbeRunner;
+  /** Remote MCP servers, served as `mcp/<name>`. */
+  mcpSources?: McpSourceService;
 }
 
 export interface ResolvedTarget {
@@ -93,6 +97,8 @@ export interface ResolvedProfile {
   credentialless?: boolean;
   /** What the caller's grants allow on this profile. */
   access: GrantAccess;
+  /** The remote MCP server that executes, as it stood when resolved. */
+  mcpSource?: LoadedMcpSource;
 }
 
 const targetLabel = (target: ResolvedTarget): string => target.id;
@@ -205,6 +211,7 @@ function classify(deps: ResolveDeps, namespace: string): ResolvedTarget {
   const interfaceDef = findInterface(deps.catalog, namespace);
   const llmAlias = interfaceDef ? undefined : findLlmAlias(deps.catalog, namespace);
   if (interfaceDef) return { kind: "interface", id: namespace };
+  if (deps.mcpSources && isMcpNamespace(namespace)) return { kind: "provider", id: namespace };
   if (llmAlias || deps.isKnownProvider(namespace)) return { kind: "provider", id: namespace };
   throw new ServiceError(
     `Unknown tool namespace "${namespace}": not a registered native service, a cataloged ` +
@@ -269,6 +276,17 @@ export async function callerAccess(
     }
     return access && { access, profiles: profiles.sort() };
   };
+}
+
+/** Attaches a remote MCP server. Called after authorization, so a refusal reveals nothing. */
+async function withMcpSource(deps: ResolveDeps, ctx: CallContext, resolved: ResolvedProfile): Promise<ResolvedProfile> {
+  const namespace = resolved.target.id;
+  if (!deps.mcpSources || resolved.target.kind !== "provider" || !isMcpNamespace(namespace)) return resolved;
+  const mcpSource = await deps.mcpSources.load(ctx.tenantId, namespace);
+  if (!mcpSource) throw new ServiceError(`No MCP server is connected as "${namespace}".`, 404);
+  // The source's own address is the only one its credential goes to.
+  const { baseUrl: _baseUrl, hostParams: _hostParams, ...rest } = resolved;
+  return { ...rest, mcpSource, timeoutMs: 60_000 };
 }
 
 export async function resolveProfile(
@@ -383,7 +401,7 @@ export async function resolveProfile(
     );
     const baseUrl = versionResolution.baseUrl ?? fallbackBaseUrl;
 
-    return {
+    return withMcpSource(deps, ctx, {
       target,
       ...(compat ? { compat } : {}),
       provider: executingProvider,
@@ -405,7 +423,7 @@ export async function resolveProfile(
       defaultsFor: target.kind === "interface" ? interfaceDef!.defaultsFor : [],
       ...(compat?.credentialless ? { credentialless: true } : {}),
       access,
-    };
+    });
   }
 
   // Step 6 — a named miss is loud and lists what exists. No fallback, ever.
@@ -512,7 +530,7 @@ export async function resolveProfile(
   );
   const { options, baseUrl: fallbackBaseUrl } = splitOptions({}, aliasBase.baseUrl);
   const baseUrl = versionResolution.baseUrl ?? fallbackBaseUrl;
-  return {
+  return withMcpSource(deps, ctx, {
     target,
     provider: target.id,
     module: aliasBase.module,
@@ -523,5 +541,5 @@ export async function resolveProfile(
     options,
     defaultsFor: [],
     access: "all",
-  };
+  });
 }

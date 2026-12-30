@@ -1,0 +1,26 @@
+{
+  "oauth": {
+    "defaultScopes": [
+      "MERCHANT_PROFILE_READ",
+      "CUSTOMERS_READ",
+      "ITEMS_READ",
+      "ORDERS_READ",
+      "PAYMENTS_READ",
+      "CUSTOMERS_WRITE",
+      "ITEMS_WRITE",
+      "ORDERS_WRITE"
+    ],
+    "readScopes": [
+      "MERCHANT_PROFILE_READ",
+      "CUSTOMERS_READ",
+      "ITEMS_READ",
+      "ORDERS_READ",
+      "PAYMENTS_READ"
+    ],
+    "authorizationParams": {
+      "session": "false"
+    },
+    "tokenAuth": "client_secret_post",
+    "pkce": false
+  }
+}

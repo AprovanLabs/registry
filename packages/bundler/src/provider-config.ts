@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { resolveRepoPath, splitProviderName } from "./provider.js";
 import type { PaginationHint, ProviderAuth } from "@utdk/protocol";
+import type { OAuthConfig } from "./oauth.js";
 
 /**
  * Reviewed, per-provider corrections applied by the compiler.
@@ -17,6 +18,8 @@ export type ProviderConfig = {
   /** Headers sent on every request. */
   defaultHeaders?: Record<string, string>;
   auth?: Pick<ProviderAuth, "kind" | "fields">;
+  /** Corrections to the OAuth flow read from the spec, or `false` to leave it out. */
+  oauth?: OAuthConfig;
   /**
    * `operationId` (default) keeps the names derived from operation IDs.
    * `resource` groups operations by their path resource, e.g. `customers.list`.

@@ -4,6 +4,7 @@ export default {
   test: defineConfig("node", {
     include: ["tests/**/*.test.ts", "src/**/*.test.ts"],
     testTimeout: 120_000,
+    setupFiles: [new URL("./tests/setup.ts", import.meta.url).pathname],
     alias: {
       "@utdk/protocol/conformance": new URL("../protocol/src/conformance.ts", import.meta.url).pathname,
       "@utdk/protocol": new URL("../protocol/src/index.ts", import.meta.url).pathname,

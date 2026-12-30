@@ -106,7 +106,8 @@ export default defineProvider({
 
 `manifest()` returns a `ProviderManifest`, stored as a standalone JSON file so
 the runtime never needs to parse the source API specification. It holds
-`protocolVersion`, `namespace`, `title`, optional `baseUrl` and `auth`, and the
+`protocolVersion`, `namespace`, `title`, optional `baseUrl`, `auth`, and
+`oauth`, and the
 list of `tools`. Each tool's `namespace` matches the manifest's, and each
 `operation` is unique.
 
@@ -161,6 +162,7 @@ Discovery is scoped to a tenant and lists:
   descriptors of that implementation under the interface namespace;
 - each provider the tenant holds a credential for, using every tool in its
   `ProviderManifest` or its `tools` export;
+- each remote MCP server the tenant connected, as `mcp/<name>`;
 - LLM aliases. An alias that is also a catalogue provider (`openai`,
   `anthropic`, `gemini`) lists that provider's manifest and dispatches its own
   operations there. It also lists `createChatCompletion` when the manifest
@@ -290,6 +292,62 @@ For a host parameter, the credential's `hostParams` value wins, followed by
 the profile's `options.hostParams` value and then the provider default. Values are plain hostname or
 path segments. Credentials a caller names as arguments never replace the
 injected ones.
+
+### OAuth connect
+
+A manifest's optional `oauth` describes an authorization-code flow:
+`authorizationUrl`, `tokenUrl`, the declared `scopes`, and optionally
+`defaultScopes`, `readScopes`, and provider quirks. The server runs that flow
+when it has a redirect URI (`REGISTRY_OAUTH_REDIRECT_URI` or
+`oauth.redirectUri`). The host serves that URI.
+
+| Route | Body | Response |
+| --- | --- | --- |
+| `GET /oauth/providers` | | `{ providers }`, each with `configured`, `scopes`, `defaultScopes`, `readScopes`, and required `hostParams` |
+| `POST /oauth/start` | `{ provider }` or `{ mcp: { name, url } }` or `{ credentialId }` | `{ authorizationUrl, state, expiresAt, provider, scopes }` |
+| `POST /oauth/finish` | `{ state, code }` or `{ state, error }` | `{ provider, credential, profile?, source?, scopes, context? }` |
+
+`start` also takes `scopes`, `access` (`read` picks the read-only scopes and
+changes no grant), `label`, `level`, `hostParams`, `client`, `binding`, and
+`context`. `finish` takes the callback's `iss` and `errorDescription` and must
+repeat `binding`. A state works once, for the caller who started it, within
+ten minutes. Credentials default to `workspace-oauth`. `credentialId` replaces
+the tokens of an existing credential and keeps its profiles and grants.
+
+The Dispatcher renews an expired token, and renews once more when a provider
+answers 401. When only a new sign-in can help, the call fails with
+`not_connected`.
+
+### Remote MCP servers
+
+An admin connects a streamable HTTP MCP server (revisions 2025-03-26 through
+2026-07-28) as the provider `mcp/<name>`.
+
+| Route | Body | Response |
+| --- | --- | --- |
+| `GET /mcp-sources` | | `{ sources }` |
+| `POST /mcp-sources` | `{ name, url, label?, credential? }` | `{ source, credential?, profile }` |
+| `GET /mcp-sources/{name}` | | `{ source }` with its tools |
+| `PATCH /mcp-sources/{name}` | `{ readOnly: [operation] }` | `{ source }` |
+| `POST /mcp-sources/{name}/refresh` | | `{ source }` |
+| `DELETE /mcp-sources/{name}` | | `{ ok: true }` |
+
+`credential` is a `bearer_token` or an `api_key` with an optional
+`headerName`. Servers that use OAuth connect through `POST /oauth/start`.
+Connecting creates the `default` profile and grants it to the caller. Removing
+a source removes its profiles, grants, and credentials.
+
+Tool names become identifiers, so `get-issue` is called as `get_issue`. Every
+tool is an `action` until an admin lists it in `readOnly`.
+`suggestedReadOnly` reports the server's unverified hint. A refresh keeps the
+mark only on tools that did not change.
+
+A result is the tool's `structuredContent`, else its text, parsed when it is
+one JSON object or array, else `{ content }`. A tool error fails with
+`upstream_error`, as does a tool that asks for interactive input. Responses over 2 MiB fail for observations and return
+`{ truncated: true, note }` for actions. Calls time out after 60 seconds.
+
+OAuth and MCP requests reach public https addresses only.
 
 ## Results
 

@@ -1,0 +1,6 @@
+{
+  "oauth": {
+    "authorizationUrl": "https://app.netlify.com/authorize",
+    "tokenUrl": "https://api.netlify.com/oauth/token"
+  }
+}

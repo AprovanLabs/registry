@@ -1,0 +1,20 @@
+{
+  "oauth": {
+    "refreshUrl": "https://api.figma.com/v1/oauth/token",
+    "defaultScopes": [
+      "current_user:read",
+      "file_content:read",
+      "file_metadata:read",
+      "file_comments:read",
+      "file_comments:write"
+    ],
+    "readScopes": [
+      "current_user:read",
+      "file_content:read",
+      "file_metadata:read",
+      "file_comments:read"
+    ],
+    "scopeSeparator": ",",
+    "tokenAuth": "client_secret_basic"
+  }
+}

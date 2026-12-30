@@ -10,5 +10,24 @@
         "prefix": "Bearer "
       }
     ]
+  },
+  "oauth": {
+    "tokenUrl": "https://api.hubapi.com/oauth/2026-03/token",
+    "defaultScopes": [
+      "oauth",
+      "crm.objects.contacts.read",
+      "crm.objects.contacts.write",
+      "crm.objects.companies.read",
+      "crm.objects.companies.write",
+      "crm.objects.deals.read",
+      "crm.objects.deals.write"
+    ],
+    "readScopes": [
+      "oauth",
+      "crm.objects.contacts.read",
+      "crm.objects.companies.read",
+      "crm.objects.deals.read"
+    ],
+    "tokenAuth": "client_secret_post"
   }
 }

@@ -10,5 +10,23 @@
         "prefix": "Bearer "
       }
     ]
+  },
+  "oauth": {
+    "authorizationUrl": "https://app.todoist.com/oauth/authorize",
+    "tokenUrl": "https://api.todoist.com/oauth/access_token",
+    "scopes": [
+      "task:add",
+      "data:read",
+      "data:read_write",
+      "data:delete",
+      "project:delete"
+    ],
+    "defaultScopes": [
+      "data:read_write"
+    ],
+    "readScopes": [
+      "data:read"
+    ],
+    "scopeSeparator": ","
   }
 }

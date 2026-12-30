@@ -14,9 +14,9 @@
  * them to responses, the embed/MCP/sandbox surfaces re-throw or envelope.
  */
 
-import { assertCallOptions, isProviderDefinition, mergeCallOptions, statusForErrorCode, toolError, type CallOptions } from "@utdk/protocol";
+import { assertCallOptions, defineProvider, isProviderDefinition, mergeCallOptions, statusForErrorCode, toolError, type CallOptions } from "@utdk/protocol";
 import { findLlmAlias, type InterfaceCatalog } from "../catalog/types.js";
-import { resolveToInjectable, OAuthExchangeError, type OAuthTokenCache } from "../credentials/oauth.js";
+import { resolveToInjectable, OAuthExchangeError, type OAuthTokenCache, type OAuthTransport } from "../credentials/oauth.js";
 import { assertResourceAccess, resourceFromArgs } from "./call-context.js";
 import { toServiceError } from "./errors.js";
 import { platformPoolId, type RateLimiter } from "./limits.js";
@@ -26,7 +26,7 @@ import { assertAccess, resolveProfile, type ResolveDeps, type ResolvedProfile } 
 import { ServiceError, type NativeServiceRegistry, type ServiceContext } from "../kernel/index.js";
 import type { CallContext, DispatchResult } from "../config/types.js";
 import type { CredentialService } from "../credentials/service.js";
-import type { InjectableCredential } from "../credentials/types.js";
+import type { CredentialPayload, InjectableCredential } from "../credentials/types.js";
 import { isSessionAdapter, type ExecuteOptions, type ProviderExecutor } from "../executor/index.js";
 import { builtinContractDescriptors } from "../catalog/contracts.js";
 import type { AuditStore, ResourceGrantStore } from "../storage/types.js";
@@ -59,6 +59,7 @@ export interface DispatcherDeps {
   telemetry: RegistryTelemetry;
   audit: AuditStore;
   oauthCache: OAuthTokenCache;
+  oauthTransport?: OAuthTransport;
   /**
    * When present, every dispatch passes through `assertResourceAccess`
    * (iw9-c) — the same predicate family as grant-enforcement §4, not a
@@ -69,6 +70,13 @@ export interface DispatcherDeps {
 
 const isOAuth = (payload: { type: string }): boolean =>
   payload.type === "oauth2_client" || payload.type === "oauth2_authcode";
+
+/** Whether a refused token can be replaced. */
+const renewable = (payload: CredentialPayload | undefined): boolean =>
+  payload?.type === "oauth2_client" || (payload?.type === "oauth2_authcode" && Boolean(payload.refreshToken));
+
+/** Audit name for listing a remote MCP server's tools. No operation can have it. */
+const LIST_OPERATION = "tools/list";
 
 export class Dispatcher {
   private discoveryService: DiscoveryService | undefined;
@@ -120,6 +128,23 @@ export class Dispatcher {
     operation: string,
     args: Record<string, unknown>,
     opts: DispatchOptions = {},
+  ): Promise<DispatchResult> {
+    return this.run(ctx, namespace, operation, args, opts, false);
+  }
+
+  /** Lists a remote MCP server's current tools through the same checks as a call. */
+  async listMcpTools(ctx: CallContext, namespace: string): Promise<Record<string, unknown>[]> {
+    const result = await this.run(ctx, namespace, LIST_OPERATION, {}, {}, true);
+    return result.kind === "json" ? (result.data as Record<string, unknown>[]) : [];
+  }
+
+  private async run(
+    ctx: CallContext,
+    namespace: string,
+    operation: string,
+    args: Record<string, unknown>,
+    opts: DispatchOptions,
+    listing: boolean,
   ): Promise<DispatchResult> {
     const requestId = crypto.randomUUID();
     const start = Date.now();
@@ -224,6 +249,7 @@ export class Dispatcher {
       );
       profileId = resolved.profileId;
       profileName = resolved.profileName;
+      if (listing && !resolved.mcpSource) throw new ServiceError(`${namespace} is not an MCP server`, 400);
       if (resolved.access !== "all") {
         assertAccess(resolved, namespace, operation, await this.discovery.effectOf(resolved, operation));
         checkCancelled();
@@ -235,7 +261,11 @@ export class Dispatcher {
       // fill missing args. Explicit args always win.
       const effectiveOptions = mergeCallOptions(resolved.options, opts.options);
       const defaults = resolved.defaultsFor.includes(operation) ? effectiveOptions : opts.options;
-      let callArgs: Record<string, unknown> = { ...defaults, ...args, ...(opts.stream === true ? { stream: true } : {}) };
+      let callArgs: Record<string, unknown> = {
+        ...defaults,
+        ...args,
+        ...(opts.stream === true && !resolved.mcpSource ? { stream: true } : {}),
+      };
       const alias =
         resolved.target.kind === "provider"
           ? findLlmAlias(this.deps.catalog, resolved.target.id)
@@ -272,33 +302,33 @@ export class Dispatcher {
 
       // OAuth pre-resolution: the executor only ever receives injectables.
       let credentials: InjectableCredential | undefined;
+      const stored = resolved.credential;
+      const resolveOAuth = async (payload: CredentialPayload, force = false): Promise<InjectableCredential> => {
+        try {
+          return await resolveToInjectable(payload, {
+            provider: resolved.provider,
+            cacheKey: `${ctx.tenantId}:${resolved.provider}:${stored!.id}`,
+            cache: this.deps.oauthCache,
+            persist: (next) => this.deps.credentials.updatePayload(ctx.tenantId, stored!.id, next),
+            reload: () => this.deps.credentials.getPayload(ctx.tenantId, stored!.id),
+            ...(force ? { force } : {}),
+            ...(this.deps.oauthTransport ? { transport: this.deps.oauthTransport } : {}),
+          });
+        } catch (err) {
+          const known = err instanceof OAuthExchangeError;
+          throw new ServiceError(
+            known
+              ? `OAuth token resolution failed for ${resolved.provider}: ${err.message}`
+              : `OAuth token resolution failed for ${resolved.provider}`,
+            known && err.reauthorize ? 412 : 502,
+            known && err.reauthorize ? { code: "not_connected" } : {},
+          );
+        }
+      };
       if (opts.credential) {
         credentials = opts.credential;
-      } else if (resolved.credential) {
-        if (isOAuth(resolved.credential.payload)) {
-          try {
-            credentials = await resolveToInjectable(resolved.credential.payload, {
-              provider: resolved.provider,
-              cacheKey: `${ctx.tenantId}:${resolved.provider}:${resolved.credential.id}`,
-              cache: this.deps.oauthCache,
-              persist: (payload) =>
-                this.deps.credentials.updatePayload(
-                  ctx.tenantId,
-                  resolved.credential!.id,
-                  payload,
-                ),
-            });
-          } catch (err) {
-            throw new ServiceError(
-              err instanceof OAuthExchangeError
-                ? `OAuth token resolution failed for ${resolved.provider}: ${err.message}`
-                : `OAuth token resolution failed for ${resolved.provider}`,
-              502,
-            );
-          }
-        } else {
-          credentials = resolved.credential.payload as InjectableCredential;
-        }
+      } else if (stored) {
+        credentials = isOAuth(stored.payload) ? await resolveOAuth(stored.payload) : (stored.payload as InjectableCredential);
       }
 
       // Execute.
@@ -335,19 +365,55 @@ export class Dispatcher {
         }
       }
 
+      const source = resolved.mcpSource;
+      if (source) {
+        target = {
+          provider: resolved.provider,
+          loadedModule: listing
+            ? {
+                default: defineProvider({
+                  namespace,
+                  auth: { kind: "bearer", fields: [] },
+                  manifest: async () => ({ protocolVersion: 1, namespace, title: namespace, tools: [] }),
+                  createClient: async (options = {}) => ({
+                    call: (_op, _args, context) => source.list(options.headers ?? {}, context!.signal as AbortSignal),
+                  }),
+                }),
+              }
+            : source.module,
+        };
+      }
+
       const timeout = resolved.timeoutMs ?? (alias ? 120_000 : 30_000);
-      const result = await this.deps.executor.execute({
+      const execute = (credential: InjectableCredential | undefined) => this.deps.executor.execute({
         ...target,
         operation,
         args: callArgs,
         binding: resolved.options,
         ...(host?.module ? { session: isSessionAdapter(host.tools ?? (host.module["tools"] || builtinContractDescriptors(host.interface))) } : {}),
         sessionOwner: JSON.stringify([ctx.tenantId, ctx.principal, namespace, resolved.profileId ?? "", resolved.provider]),
-        ...(credentials ? { credentials } : {}),
+        ...(credential ? { credentials: credential } : {}),
         ...(resolved.hostParams ? { hostParams: resolved.hostParams } : {}),
         timeout,
         ...(opts.signal ? { signal: opts.signal } : {}),
       });
+      let result = await execute(credentials);
+      // A 401 means the provider did nothing, so one retry with a new token is safe.
+      if (!result.success && result.detail?.upstream?.status === 401 && !opts.credential && stored && renewable(stored.payload)) {
+        const renewed = await resolveOAuth(
+          stored.payload.type === "oauth2_authcode" && credentials?.type === "bearer_token"
+            ? { ...stored.payload, accessToken: credentials.token }
+            : stored.payload,
+          true,
+        ).catch((err: ServiceError) => {
+          if (err.error.code === "not_connected") throw err;
+          return undefined;
+        });
+        if (renewed) {
+          checkCancelled();
+          result = await execute(renewed);
+        }
+      }
 
       if (!result.success) {
         throw ServiceError.fromToolError(

@@ -38,6 +38,7 @@ import {
   type ResolveDeps,
   type ResolvedProfile,
 } from "../profiles/resolve.js";
+import { isMcpNamespace } from "../mcp-sources/tools.js";
 import type { CallContext } from "../config/types.js";
 import type { CredentialService } from "../credentials/service.js";
 import type { NativeServiceRegistry } from "../kernel/index.js";
@@ -221,6 +222,7 @@ export class DiscoveryService {
    */
   async effectOf(resolved: ResolvedProfile, operation: string): Promise<ToolEffect | undefined> {
     try {
+      if (resolved.mcpSource) return (await loadModuleEffects(resolved.mcpSource.module)).get(operation);
       const { id, kind } = resolved.target;
       const contract = kind === "interface" ? effectsOf(builtinContractDescriptors(id)) : undefined;
       const host = resolved.compat?.host
@@ -354,6 +356,10 @@ export class DiscoveryService {
     );
   }
 
+  private isSource(namespace: string): boolean {
+    return this.deps.resolveDeps.mcpSources !== undefined && isMcpNamespace(namespace);
+  }
+
   private async load(ctx: CallContext): Promise<ToolDescriptor[]> {
     const credentials = await this.deps.credentials.list(ctx.tenantId);
     const providers = this.providerNamespaces(credentials);
@@ -362,7 +368,13 @@ export class DiscoveryService {
       for (const tool of group) tools.push(tool);
     };
     for (const def of this.deps.catalog.interfaces) add(await this.interfaceDescriptors(ctx, def));
-    for (const provider of providers) add(await this.providerDescriptors(provider));
+    for (const provider of providers) {
+      if (!this.isSource(provider)) add(await this.providerDescriptors(provider));
+    }
+    const sources = this.deps.resolveDeps.mcpSources;
+    if (sources) {
+      for (const source of await sources.sources(ctx.tenantId)) add(await sources.descriptors(ctx.tenantId, source.namespace));
+    }
     return tools;
   }
 
@@ -428,7 +440,22 @@ export class DiscoveryService {
       });
     }
 
+    for (const source of (await this.deps.resolveDeps.mcpSources?.sources(ctx.tenantId)) ?? []) {
+      const allowed = await lookup?.(source.namespace);
+      if (lookup && !allowed) continue;
+      infos.push({
+        id: source.namespace,
+        ...namespaceAliasFields(source.namespace),
+        kind: "provider",
+        label: source.label ?? source.name,
+        description: `MCP server at ${new URL(source.url).host}`,
+        icon: "plug",
+        ...(await this.profileMetadata(ctx.tenantId, "provider", source.namespace, allowed)),
+      });
+    }
+
     for (const provider of providers) {
+      if (this.isSource(provider)) continue;
       const allowed = await lookup?.(provider);
       if (lookup && !allowed) continue;
       const alias = findLlmAlias(this.deps.catalog, provider);

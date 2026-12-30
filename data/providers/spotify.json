@@ -1,0 +1,19 @@
+{
+  "oauth": {
+    "defaultScopes": [
+      "user-read-private",
+      "user-library-read",
+      "playlist-read-private",
+      "user-read-playback-state",
+      "playlist-modify-private",
+      "user-library-modify"
+    ],
+    "readScopes": [
+      "user-read-private",
+      "user-library-read",
+      "playlist-read-private",
+      "user-read-playback-state"
+    ],
+    "tokenAuth": "client_secret_basic"
+  }
+}

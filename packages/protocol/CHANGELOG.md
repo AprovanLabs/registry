@@ -1,5 +1,9 @@
 # @utdk/protocol
 
+## 0.6.0
+
+- `ProviderManifest.oauth` describes a provider's OAuth authorization-code flow.
+
 ## 0.5.0
 
 - Auth fields may list `omitPrefixFor`: values sent without the field's `prefix`.

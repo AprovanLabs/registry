@@ -97,6 +97,19 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS audit_tenant_time ON audit_log(tenant_id, created_at);
+
+CREATE TABLE IF NOT EXISTS mcp_sources (
+  tenant_id   TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  url         TEXT NOT NULL,
+  label       TEXT,
+  tools       TEXT NOT NULL,
+  revision    TEXT NOT NULL,
+  created_by  TEXT NOT NULL,
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL,
+  PRIMARY KEY (tenant_id, name)
+);
 `;
 
 /** Nullable columns added after a table first shipped. NULL access means `all`. */

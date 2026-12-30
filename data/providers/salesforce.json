@@ -1,5 +1,12 @@
 {
   "requiredHostParams": [
     "instance"
-  ]
+  ],
+  "oauth": {
+    "hostParamFromToken": {
+      "param": "instance",
+      "field": "instance_url",
+      "suffix": ".salesforce.com"
+    }
+  }
 }
