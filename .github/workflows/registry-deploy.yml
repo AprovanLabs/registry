@@ -15,9 +15,9 @@ name: Deploy Registry Web
 #       + s3:ListBucket on the aprovan.com bucket, cloudfront:CreateInvalidation
 # Optional overrides (otherwise resolved from SSM): vars.WEB_BUCKET,
 #   vars.CLOUDFRONT_DISTRIBUTION_ID.
-# Catalog session: PUBLIC_SESSION_MODE=catalog is baked into the static build
-# by scripts/deploy-web.sh (no server, no sign-in). Self-hosted / local builds
-# leave it unset → standalone.
+# Host session: PUBLIC_SESSION_MODE=host and PUBLIC_HOST_URL are baked into the
+# static build by scripts/deploy-web.sh. The host itself is deployed separately.
+# Self-hosted / local builds leave the mode unset → standalone.
 
 on:
   push:
@@ -49,8 +49,9 @@ env:
   # Explicit overrides win over SSM discovery when set as repo vars.
   WEB_BUCKET: ${{ vars.WEB_BUCKET }}
   CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
-  # The public site is a catalog with no server behind it.
-  PUBLIC_SESSION_MODE: catalog
+  # The public site signs in and makes calls through a host.
+  PUBLIC_SESSION_MODE: host
+  PUBLIC_HOST_URL: https://registry.aprovan.com # pragma: allowlist secret
 
 jobs:
   deploy:

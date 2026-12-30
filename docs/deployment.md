@@ -51,13 +51,15 @@ settings. Before exposing a server:
 ## Public website
 
 The public site is served under `/registry/` on the shared site, in
-[catalog mode](decisions/0006-catalog-mode.md). It has no sign-in and calls no
-registry server. Try-it and the playground run allowlisted public reads from
-the visitor's browser.
+[host mode](#website-with-a-host). Sign-in, connections, and calls go to the
+`registry` subdomain of the shared site, which is deployed outside this
+repository.
+While that host is down, the site works in
+[catalog mode](decisions/0006-catalog-mode.md).
 [`scripts/deploy-web.sh`](../scripts/deploy-web.sh) builds it with
-`PUBLIC_SESSION_MODE=catalog`, syncs it to the `registry/` prefix of a shared
-S3 bucket, and invalidates `/registry/*` in CloudFront. The `pnpm publish:web`
-dry run builds in the same mode.
+`PUBLIC_SESSION_MODE=host` and its `HOST_URL` as `PUBLIC_HOST_URL`, refuses to upload any
+other build, syncs it to the `registry/` prefix of a shared S3 bucket, and
+invalidates `/registry/*` in CloudFront.
 
 The bucket and distribution come from SSM parameters published by shared
 infrastructure outside this repository. `WEB_BUCKET` and

@@ -41,11 +41,11 @@ missing from that report show as not checked yet.
   profile, so try-it offers no one-time credentials or streaming. Public reads
   of providers without a connection run from the browser. When the host is
   unreachable or its answer is invalid, the engine reports `unavailable` and
-  the site behaves as in catalog mode.
+  the site behaves as in catalog mode. The public site uses this mode.
 - **Catalog** has no server and no sign-in. Try-it and the playground run
   allowlisted public reads straight from the browser
   (`src/lib/direct-dispatch.ts`) and say that other calls need a self-hosted
-  server. The public site uses this mode.
+  server.
 
 Each mode is one implementation of the `CatalogSession` contract in
 `src/lib/session/types.ts`, chosen in `src/lib/session/use-session.ts`.
