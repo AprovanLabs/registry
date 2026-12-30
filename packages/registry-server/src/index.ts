@@ -268,3 +268,4 @@ export {
   type ResolveDeps,
   type ResolvedTarget,
 } from "./profiles/resolve.js";
+export type { ChargeHook, ChargedCall } from "./dispatch/index.js";

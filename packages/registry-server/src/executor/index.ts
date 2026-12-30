@@ -13,6 +13,7 @@
  * - Knows nothing about tenants or profiles.
  */
 
+import { withResponseCap } from "./response-cap.js";
 import { createRequire } from "node:module";
 import {
   carriedToolError,
@@ -194,7 +195,10 @@ export class ProviderExecutor {
     return this.sessions.closeAll();
   }
 
-  constructor(options: { cacheSize?: number } = {}) {
+  private readonly maxResponseBytes: number | undefined;
+
+  constructor(options: { cacheSize?: number; maxResponseBytes?: number } = {}) {
+    this.maxResponseBytes = options.maxResponseBytes;
     this.maxSize =
       options.cacheSize && options.cacheSize > 0 ? options.cacheSize : DEFAULT_CACHE_SIZE;
   }
@@ -380,7 +384,21 @@ export class ProviderExecutor {
 
     try {
       if (controller.signal.aborted) await stopped;
-      const data = await Promise.race([stopped, run()]);
+      const limit = this.maxResponseBytes;
+      const data = await Promise.race([
+        stopped,
+        withResponseCap(
+          limit,
+          () => {
+            const error = new ToolCallError(
+              toolError("invalid_argument", `${label} returned more than ${Math.floor(limit! / 1000)} KB. Ask for less, such as a smaller page.`, { status: 413 }),
+            );
+            controller.abort(error);
+            return error;
+          },
+          run,
+        ),
+      ]);
       // A stream stays linked to the caller's signal, so it can still be cancelled.
       const streaming =
         data instanceof Response ||

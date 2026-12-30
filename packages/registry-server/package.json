@@ -1,6 +1,6 @@
 {
   "name": "@aprovan/registry-server",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "type": "module",
   "description": "The Aprovan registry server \u2014 multi-tenant execution plane: profiles, credentials, provider dispatch, QuickJS sandbox, MCP surface. Embeddable library + standalone server.",
   "license": "MIT",
@@ -10,6 +10,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./connections": {
+      "types": "./dist/connections/index.d.ts",
+      "import": "./dist/connections/index.js"
+    },
+    "./connections/catalog": {
+      "types": "./dist/connections/catalog.d.ts",
+      "import": "./dist/connections/catalog.js"
     },
     "./standalone": {
       "types": "./dist/standalone.d.ts",

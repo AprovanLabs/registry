@@ -19,7 +19,7 @@ import { findLlmAlias, type InterfaceCatalog } from "../catalog/types.js";
 import { resolveToInjectable, OAuthExchangeError, type OAuthTokenCache, type OAuthTransport } from "../credentials/oauth.js";
 import { assertResourceAccess, resourceFromArgs } from "./call-context.js";
 import { toServiceError } from "./errors.js";
-import { platformPoolId, type RateLimiter } from "./limits.js";
+import { platformPoolId, RateLimitExceededError, type RateLimiter } from "./limits.js";
 import { asStreamBody } from "./stream.js";
 import { DiscoveryService } from "../http/discovery.js";
 import { assertAccess, resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
@@ -66,7 +66,23 @@ export interface DispatcherDeps {
    * second gate.
    */
   resourceGrants?: ResourceGrantStore;
+  /** The host's quota, charged once per call after grants and limits pass. */
+  charge?: ChargeHook;
 }
+
+export interface ChargedCall {
+  tenant: string;
+  caller: string;
+  provider: string;
+  namespace: string;
+  operation: string;
+}
+
+/**
+ * Counts one call. Throw to refuse it. A refusal without a status of its own
+ * becomes `rate_limited`.
+ */
+export type ChargeHook = (call: ChargedCall) => void | Promise<void>;
 
 const isOAuth = (payload: { type: string }): boolean =>
   payload.type === "oauth2_client" || payload.type === "oauth2_authcode";
@@ -300,6 +316,21 @@ export class Dispatcher {
         resolved.limits,
       );
 
+      if (this.deps.charge) {
+        try {
+          await this.deps.charge({
+            tenant: ctx.tenantId,
+            caller: ctx.principal,
+            provider: resolved.provider,
+            namespace,
+            operation,
+          });
+        } catch (err) {
+          if (err instanceof ServiceError || err instanceof RateLimitExceededError) throw err;
+          throw new ServiceError(err instanceof Error && err.message ? err.message : "Call quota reached", 429, { code: "rate_limited" });
+        }
+      }
+
       // OAuth pre-resolution: the executor only ever receives injectables.
       let credentials: InjectableCredential | undefined;
       const stored = resolved.credential;
@@ -312,7 +343,7 @@ export class Dispatcher {
             persist: (next) => this.deps.credentials.updatePayload(ctx.tenantId, stored!.id, next),
             reload: () => this.deps.credentials.getPayload(ctx.tenantId, stored!.id),
             ...(force ? { force } : {}),
-            ...(this.deps.oauthTransport ? { transport: this.deps.oauthTransport } : {}),
+            ...(this.deps.oauthTransport ? { transport: { ...this.deps.oauthTransport, tenantId: ctx.tenantId } } : {}),
           });
         } catch (err) {
           const known = err instanceof OAuthExchangeError;

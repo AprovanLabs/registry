@@ -176,7 +176,9 @@ const MAX_TOKEN_RESPONSE = 256 * 1024;
 export interface OAuthTransport {
   fetch?: OutboundFetch;
   /** The configured app for a `host`-origin credential, or undefined when it may not be used. */
-  hostClient?: (provider: string, payload: OAuth2AuthCodePayload) => Promise<OAuthClient | undefined>;
+  hostClient?: (provider: string, payload: OAuth2AuthCodePayload, tenantId?: string) => Promise<OAuthClient | undefined>;
+  /** The tenant whose credential is being resolved. */
+  tenantId?: string;
 }
 
 export interface OAuthClient {
@@ -305,7 +307,7 @@ async function clientFor(
   transport: OAuthTransport | undefined,
 ): Promise<OAuthClient> {
   if (payload.clientOrigin === "host") {
-    const client = await transport?.hostClient?.(provider, payload);
+    const client = await transport?.hostClient?.(provider, payload, transport.tenantId);
     if (!client) throw new OAuthExchangeError(`The OAuth app for ${provider} is no longer configured on this server.`);
     return client;
   }

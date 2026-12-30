@@ -117,7 +117,7 @@ export async function createRegistryServer(
 
   const telemetry = new RegistryTelemetry(options.telemetry ?? {});
   const outbound = createOutbound(options.outbound);
-  const oauthTransport = { fetch: outbound.fetch, hostClient: hostClientResolver(options.oauth?.clients ?? {}) };
+  const oauthTransport = { fetch: outbound.fetch, hostClient: hostClientResolver(options.oauth?.clients ?? {}, undefined, options.oauth?.appFor) };
   const credentials = new CredentialService(storage.credentials, storage.provisionCredential, oauthTransport);
   const hostImplementations = new HostImplementations(options.catalog, options.hostImplementations);
   const profileService = new ProfileService(
@@ -185,6 +185,7 @@ export async function createRegistryServer(
     oauthCache: createOAuthTokenCache(),
     oauthTransport,
     resourceGrants: storage.resourceGrants,
+    ...(options.limits?.charge ? { charge: options.limits.charge } : {}),
   });
   const discovery = dispatcher.discovery;
   mcpSources.useLister((ctx, namespace) => dispatcher.listMcpTools(ctx, namespace));
