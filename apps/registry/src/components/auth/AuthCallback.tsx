@@ -1,8 +1,7 @@
 /**
- * Cognito / standalone OIDC PKCE callback at `/auth/callback`.
+ * Standalone OIDC PKCE callback at `/auth/callback`.
  */
 
-import { AuthCallback as UiAuthCallback } from "@aprovan/ui/auth";
 import { XCircleIcon } from "lucide-react";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
@@ -13,35 +12,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { resolveSessionMode } from "@/lib/session";
-import { getHostedAuth } from "@/lib/session/hosted";
 import { completeStandaloneOidcSignIn } from "@/lib/session/standalone";
 import { withBasePath } from "@/lib/site";
 
 type Status = "processing" | "error";
 
 export function AuthCallback() {
-  const mode = resolveSessionMode();
-  if (mode === "hosted") {
-    return <HostedAuthCallback />;
-  }
-  return <StandaloneAuthCallback />;
-}
-
-function HostedAuthCallback() {
-  // Ensure the Cognito singleton is registered before completing the redirect.
-  getHostedAuth();
-
-  return (
-    <UiAuthCallback
-      fallbackPath={withBasePath("/account/")}
-      loading={<SigningInCard />}
-      renderError={(message) => <ErrorCard message={message} />}
-    />
-  );
-}
-
-function StandaloneAuthCallback() {
   const [status, setStatus] = React.useState<Status>("processing");
   const [message, setMessage] = React.useState("");
 

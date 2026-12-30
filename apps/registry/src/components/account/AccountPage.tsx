@@ -1,10 +1,6 @@
 import { LogOutIcon, PlusIcon } from "lucide-react";
 import * as React from "react";
-import {
-  ActivitySection,
-  ApiKeysSection,
-  WorkspaceAccessSection,
-} from "@/components/account/AdminSections";
+import { ActivitySection, ApiKeysSection } from "@/components/account/AdminSections";
 import { CredentialForm } from "@/components/account/CredentialForm";
 import { credentialName, ProfilesSection } from "@/components/account/ProfilesSection";
 import { SessionGate } from "@/components/account/SessionGate";
@@ -21,13 +17,11 @@ import {
 import { METHOD_LABELS } from "@/lib/credential-form";
 import { toToolError } from "@/lib/errors";
 import { fetchConnections, type ConnectionIndex } from "@/lib/flows";
-import { HOSTED_MCP_URL } from "@/lib/links";
-import { resolveSessionMode } from "@/lib/session";
 import type { ReadySession } from "@/lib/session/use-session";
 import { accountHref, apiHref, tryHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
-type Tab = "credentials" | "profiles" | "keys" | "activity" | "access";
+type Tab = "credentials" | "profiles" | "keys" | "activity";
 
 const TYPE_LABELS: Record<CredentialPayload["type"], string> = {
   fields: METHOD_LABELS.declared,
@@ -36,9 +30,6 @@ const TYPE_LABELS: Record<CredentialPayload["type"], string> = {
   oauth2_client: METHOD_LABELS.oauth2_client,
   oauth2_authcode: "OAuth",
 };
-
-// The product app sits beside the hosted MCP endpoint.
-const PRODUCT_APP = `${new URL(HOSTED_MCP_URL).origin}/chat/?native=credentials`;
 
 export function AccountPage() {
   return (
@@ -49,25 +40,19 @@ export function AccountPage() {
 }
 
 function Account({ session, signOut }: { session: ReadySession; signOut: () => void }) {
-  const mode = resolveSessionMode();
-  const api = React.useMemo(() => createAccountApi(session.client, mode), [session.client, mode]);
+  const api = React.useMemo(() => createAccountApi(session.client), [session.client]);
   const admin = session.identity.role === "admin" || Boolean(session.local);
 
   const tabs: Array<[Tab, string]> = [
     ["credentials", "Credentials"],
     ["profiles", "Profiles"],
-    ...(mode === "hosted"
-      ? admin
-        ? ([["access", "Access"]] as Array<[Tab, string]>)
-        : []
-      : ([["activity", "Activity"], ...(admin ? [["keys", "API keys"]] : [])] as Array<
-          [Tab, string]
-        >)),
+    ["activity", "Activity"],
+    ...(admin ? ([["keys", "API keys"]] as Array<[Tab, string]>) : []),
   ];
   const [params] = React.useState(() => new URLSearchParams(window.location.search));
   const readTab = (): Tab => {
     const wanted = new URLSearchParams(window.location.search).get("tab");
-    const mapped = mode === "standalone" && wanted === "access" ? "profiles" : wanted;
+    const mapped = wanted === "access" ? "profiles" : wanted;
     return tabs.find(([id]) => id === mapped)?.[0] ?? "credentials";
   };
   const [tab, setTab] = React.useState<Tab>(readTab);
@@ -89,7 +74,7 @@ function Account({ session, signOut }: { session: ReadySession; signOut: () => v
     const [credentials, profiles] = await Promise.all([
       api.listCredentials(),
       api.listProfiles().catch((error: unknown) => {
-        // Some hosted deployments have no profile storage.
+        // Some deployments have no profile storage.
         if ([404, 501].includes(toToolError(error).status)) return null;
         throw error;
       }),
@@ -149,11 +134,6 @@ function Account({ session, signOut }: { session: ReadySession; signOut: () => v
           )}
         </p>
         <div className="flex items-center gap-4">
-          {mode === "hosted" ? (
-            <a className="text-link" href={PRODUCT_APP}>
-              Open in workspace app
-            </a>
-          ) : null}
           {session.local ? null : (
             <button
               className="inline-flex items-center gap-1.5 hover:text-foreground"
@@ -347,9 +327,6 @@ function Account({ session, signOut }: { session: ReadySession; signOut: () => v
       ) : null}
       {tab === "keys" ? <ApiKeysSection api={api} /> : null}
       {tab === "activity" ? <ActivitySection api={api} /> : null}
-      {tab === "access" ? (
-        <WorkspaceAccessSection api={api} profiles={data?.profiles ?? []} />
-      ) : null}
     </div>
   );
 }

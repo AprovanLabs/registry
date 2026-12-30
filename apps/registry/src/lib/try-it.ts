@@ -84,18 +84,11 @@ export async function runTool(input: {
       const text = await new Response(data).text();
       data = text;
     }
-    const decision =
-      !result.meta.requestId && data && typeof data === "object"
-        ? (data as { decision?: unknown }).decision
-        : undefined;
     return {
       ok: true,
       data,
       durationMs: result.meta.requestId ? result.meta.durationMs : elapsed(),
       ...(result.meta.requestId ? { requestId: result.meta.requestId } : {}),
-      ...(decision === "queue" || decision === "ask"
-        ? { note: "Waiting for approval in your workspace" }
-        : {}),
       via: "gateway",
     };
   } catch (error) {

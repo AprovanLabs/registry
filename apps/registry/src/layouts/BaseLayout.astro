@@ -2,6 +2,7 @@
 import "@/styles/global.css";
 import { pwaInfo } from "virtual:pwa-info";
 import { HeaderSession } from "@/components/shell/HeaderSession";
+import { offersSignIn, resolveSessionMode } from "@/lib/session";
 import { withBasePath } from "@/lib/site";
 import { REPO_URL } from "@/lib/links";
 
@@ -28,10 +29,11 @@ const links: Array<[Section, string, string]> = [
   ["playground", "Playground", "/playground/"],
 ];
 const home = withBasePath("/");
+const signIn = offersSignIn();
 ---
 
 <!doctype html>
-<html lang="en">
+<html data-session-mode={resolveSessionMode()} lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -86,7 +88,7 @@ const home = withBasePath("/");
               <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
             </svg>
           </a>
-          <div class="flex min-w-0 items-center"><HeaderSession client:only="react" /></div>
+          {signIn && <div class="flex min-w-0 items-center"><HeaderSession client:only="react" /></div>}
           <button
             aria-controls="mobile-nav"
             aria-expanded="false"
@@ -114,9 +116,13 @@ const home = withBasePath("/");
               </a>
             ))
           }
-          <a class="side-link !py-2.5 !text-base !text-foreground" href={withBasePath("/account/")}>
-            Account
-          </a>
+          {
+            signIn && (
+              <a class="side-link !py-2.5 !text-base !text-foreground" href={withBasePath("/account/")}>
+                Account
+              </a>
+            )
+          }
         </div>
       </nav>
     </header>
@@ -129,7 +135,13 @@ const home = withBasePath("/");
           <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/apis/")}>APIs</a>
           <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/docs/mcp/")}>MCP</a>
           <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/protocol/")}>Protocol</a>
-          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/account/")}>Account</a>
+          {
+            signIn ? (
+              <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/account/")}>Account</a>
+            ) : (
+              <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/docs/self-hosting/")}>Self-hosting</a>
+            )
+          }
           <a class="text-muted-foreground hover:text-foreground" href={REPO_URL} rel="noreferrer">
             Source code
           </a>

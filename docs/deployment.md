@@ -5,7 +5,7 @@ Registry ships three things.
 | Output | Automatic | Manual |
 | --- | --- | --- |
 | npm packages | [`publish.yml`](../.github/workflows/publish.yml) on every push to `main` | `pnpm publish:npm` |
-| Hosted website | [`registry-deploy.yml`](../.github/workflows/registry-deploy.yml) on pushes to `main` that touch the site | `pnpm publish:web` |
+| Public website | [`registry-deploy.yml`](../.github/workflows/registry-deploy.yml) on pushes to `main` that touch the site | `pnpm publish:web` |
 | Server image | [`registry-image.yml`](../.github/workflows/registry-image.yml) on pushes to `main` that touch the server | `docker build -f docker/registry.Dockerfile .` |
 
 Each workflow can also be started by hand. Each `pnpm publish:*` command runs
@@ -48,18 +48,20 @@ settings. Before exposing a server:
 - Every API key on a standalone server has admin access, and so does a
   signed-in OIDC user unless the token carries `"role": "member"`.
 
-## Hosted website
+## Public website
 
-The hosted site is served under `/registry/` on the shared site, in hosted
-mode. It signs in with Cognito and calls the gateway at `/api/gateway`.
-[`scripts/deploy-web.sh`](../scripts/deploy-web.sh) builds it, syncs it to the
-`registry/` prefix of a shared S3 bucket, and invalidates `/registry/*` in
-CloudFront.
+The public site is served under `/registry/` on the shared site, in
+[catalog mode](decisions/0006-catalog-mode.md). It has no sign-in and calls no
+registry server. Try-it and the playground run allowlisted public reads from
+the visitor's browser.
+[`scripts/deploy-web.sh`](../scripts/deploy-web.sh) builds it with
+`PUBLIC_SESSION_MODE=catalog`, syncs it to the `registry/` prefix of a shared
+S3 bucket, and invalidates `/registry/*` in CloudFront. The `pnpm publish:web`
+dry run builds in the same mode.
 
-The bucket, distribution, and Cognito settings come from SSM parameters
-published by shared infrastructure outside this repository. `WEB_BUCKET`,
-`CLOUDFRONT_DISTRIBUTION_ID`, `PUBLIC_COGNITO_AUTHORITY`, and
-`PUBLIC_COGNITO_CLIENT_ID` override them. The workflow assumes the role in the
+The bucket and distribution come from SSM parameters published by shared
+infrastructure outside this repository. `WEB_BUCKET` and
+`CLOUDFRONT_DISTRIBUTION_ID` override them. The workflow assumes the role in the
 `AWS_DEPLOY_ROLE_ARN` repository variable and skips without it. A manual
 deploy needs the AWS CLI:
 
@@ -73,7 +75,8 @@ catalog and search JSON are cached for one minute.
 ## Self-hosted website
 
 Build the static site against your own server and allow the site's origin in
-`REGISTRY_CORS_ORIGINS`:
+`REGISTRY_CORS_ORIGINS`. The default `standalone` mode includes sign-in and
+the account page:
 
 ```sh
 PUBLIC_GATEWAY_URL=https://registry.example.com \

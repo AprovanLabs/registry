@@ -181,6 +181,7 @@ credential encryption before exposing a server to other people.
 - [GraphQL-backed operations decision](docs/decisions/0003-graphql-backed-operations.md)
 - [Grant access levels decision](docs/decisions/0004-grant-access-levels.md)
 - [OAuth connect and remote MCP servers decision](docs/decisions/0005-oauth-connect-and-mcp-sources.md)
+- [Catalog mode decision](docs/decisions/0006-catalog-mode.md)
 - [Test credentials](docs/test-credentials.md)
 - [Platform OAuth runbook](packages/registry-server/docs/platform-oauth-runbook.md)
 

@@ -74,6 +74,8 @@ export interface CredentialFreeProviderPolicy {
    */
   headers?: Record<string, string>;
   rateLimitHint?: string;
+  /** Replaces `rateLimitHint` on a site without sign-in. */
+  catalogRateLimitHint?: string;
   /** UTDK sdk paths callable with no credential. */
   operations: string[];
 }
@@ -92,6 +94,8 @@ export const CREDENTIAL_FREE_ALLOWLIST: CredentialFreeProviderPolicy[] = [
     headers: { Accept: "application/vnd.github+json" },
     rateLimitHint:
       "GitHub allows 60 unauthenticated requests per hour per IP address. Sign in and connect a GitHub credential to raise the limit, or try again later.",
+    catalogRateLimitHint:
+      "GitHub allows 60 unauthenticated requests per hour per IP address. Try again later, or connect a GitHub credential on a self-hosted server.",
     operations: [
       "users.getByUsername",
       "users.listFollowersForUser",

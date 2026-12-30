@@ -1,9 +1,9 @@
 /**
- * Gateway base URL for browser calls.
+ * Registry server base URL for browser calls in standalone mode.
  *
  * Resolution order: `PUBLIC_GATEWAY_URL` → the dev proxy to `http://localhost:4000`
- * in dev → same-origin `/api/gateway` in production builds (CloudFront proxies
- * that prefix to the workspace container).
+ * in dev → same-origin `/api/gateway` in production builds, for hosts that
+ * proxy that prefix to their server.
  */
 export function gatewayBaseUrl(): string {
   const configured = import.meta.env.PUBLIC_GATEWAY_URL as string | undefined;
@@ -26,6 +26,8 @@ export const docHref = (id: string, slug: string, anchor?: string) =>
 
 export const tryHref = (id: string, operation?: string) =>
   withBasePath(`/apis/${id}/try/`) + (operation ? `?op=${encodeURIComponent(operation)}` : "");
+
+export const selfHostingHref = () => withBasePath("/docs/self-hosting/");
 
 export const accountHref = (section?: string) =>
   withBasePath("/account/") + (section && section !== "credentials" ? `?tab=${section}` : "");

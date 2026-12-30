@@ -11,7 +11,6 @@ export type {
   SessionMode,
   SigninMethod,
   WhoamiResponse,
-  WorkspaceSummary,
 } from "./types";
 
 export {
@@ -22,22 +21,20 @@ export {
   type StandaloneOidcPending,
 } from "./oidc-pending";
 
-const PRODUCTION_CATALOG_SITE = "https://aprovan.com";
-
-function isProductionCatalogHost(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.location.hostname === "aprovan.com";
-}
-
 /**
- * Build-time session mode. Unset / unknown → `standalone` (D1).
- * Production catalog (`aprovan.com/registry`) always resolves to `hosted` so
- * Sign in never falls through to standalone `/auth/config` discovery.
+ * Build-time session mode, set only by `PUBLIC_SESSION_MODE`. Unset means
+ * `standalone`. An unknown value fails the build, so a retired or mistyped
+ * mode never ships a site that looks for a server.
  */
 export function resolveSessionMode(): SessionMode {
   const mode = import.meta.env.PUBLIC_SESSION_MODE as string | undefined;
-  if (mode === "hosted") return "hosted";
-  if (import.meta.env.PUBLIC_SITE_URL === PRODUCTION_CATALOG_SITE) return "hosted";
-  if (isProductionCatalogHost()) return "hosted";
-  return "standalone";
+  if (!mode) return "standalone";
+  if (mode === "standalone" || mode === "catalog") return mode;
+  throw new Error(`Unknown PUBLIC_SESSION_MODE "${mode}". Use "standalone" or "catalog".`);
 }
+
+/**
+ * Whether this build offers sign-in and the account pages. Static pages ask
+ * here; components in the browser follow the session state.
+ */
+export const offersSignIn = (): boolean => resolveSessionMode() !== "catalog";

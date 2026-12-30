@@ -1,10 +1,18 @@
-/** The session engine for this build's mode. Fixed at load so hooks stay stable. */
-import { useHostedSession } from "./hosted";
+/**
+ * The session engine for this build's mode. Fixed at load so hooks stay stable.
+ * Every component reads its session here, so a new engine plugs in by adding
+ * an entry to `ENGINES`.
+ */
+import { useCatalogOnlySession } from "./catalog";
 import { resolveSessionMode } from "./index";
 import { useStandaloneSession } from "./standalone";
-import type { CatalogSession, CatalogSessionState } from "./types";
+import type { CatalogSession, CatalogSessionState, SessionMode } from "./types";
 
-export const useCatalogSession: () => CatalogSession =
-  resolveSessionMode() === "hosted" ? useHostedSession : useStandaloneSession;
+const ENGINES: Record<SessionMode, () => CatalogSession> = {
+  standalone: useStandaloneSession,
+  catalog: useCatalogOnlySession,
+};
+
+export const useCatalogSession: () => CatalogSession = ENGINES[resolveSessionMode()];
 
 export type ReadySession = Extract<CatalogSessionState, { status: "ready" }>;

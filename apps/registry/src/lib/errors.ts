@@ -1,14 +1,5 @@
 /** Structured errors for every flow on the site. */
-import {
-  carriedToolError,
-  errorCodeForStatus,
-  isToolErrorResponse,
-  parseRetryAfter,
-  toolError,
-  upstreamToolError,
-  type ToolError,
-  type ToolErrorCode,
-} from "@utdk/protocol";
+import { carriedToolError, toolError, type ToolError, type ToolErrorCode } from "@utdk/protocol";
 import { AliasResolutionError, DynamicToolsAccessError } from "@utdk/remote";
 
 export function toToolError(error: unknown, fallback: ToolErrorCode = "internal"): ToolError {
@@ -90,78 +81,4 @@ export function errorHeadline(error: ToolError): string {
     upstreamSummary(error.upstream.body) ??
     first.replace(/^Request failed: /u, "The provider answered ")
   );
-}
-
-/**
- * Translates the `{ error, code? }` failures of a gateway that predates the
- * protocol into a structured error.
- */
-export function legacyToolError(status: number, body: unknown, retryAfterMs?: number): ToolError {
-  const record = isRecord(body) ? body : {};
-  const raw =
-    typeof record.error === "string"
-      ? record.error
-      : isRecord(record.error)
-        ? record.error.message
-        : record.message;
-  let message = typeof raw === "string" && raw ? raw : `Gateway request failed (${status})`;
-  if (typeof record.detail === "string" && record.detail) message += `: ${record.detail}`;
-  const retry = retryAfterMs === undefined ? {} : { retryAfterMs };
-
-  const upstream = /^Request failed: (\d{3})[^\n]*(?:\n([\s\S]*))?/u.exec(message);
-  if (upstream) {
-    let detail: unknown = upstream[2]?.trim() || undefined;
-    try {
-      if (typeof detail === "string") detail = JSON.parse(detail);
-    } catch {
-      // Keep the provider's text.
-    }
-    return { ...upstreamToolError(Number(upstream[1]), message, detail), ...retry };
-  }
-  const listed = /^(?:model listing|chat completion) failed \((\d{3})\)/u.exec(message);
-  if (listed) return { ...upstreamToolError(Number(listed[1]), message), ...retry };
-
-  let code = errorCodeForStatus(status);
-  if (
-    record.code === "credential_not_connected" ||
-    /no connected compatible provider|has no available default implementation|^No credentials? /iu.test(
-      message
-    )
-  ) {
-    code = "not_connected";
-  } else if (/is not a function on provider|^Unknown (provider|operation|tool)/u.test(message)) {
-    code = "not_found";
-  } else if (status >= 500 && /^(Missing|Required)\b.*param/iu.test(message)) {
-    code = "invalid_argument";
-  }
-  return { code, message, status, ...retry };
-}
-
-/** Wraps fetch so legacy gateway failures reach `@utdk/remote` in the protocol shape. */
-export function legacyGatewayFetch(
-  fetchImpl: typeof fetch = (input, init) => fetch(input, init)
-): typeof fetch {
-  return (async (input: RequestInfo | URL, init?: RequestInit) => {
-    const response = await fetchImpl(input, init);
-    if (response.ok) return response;
-    const text = await response.text();
-    let body: unknown;
-    try {
-      body = JSON.parse(text);
-    } catch {
-      body = undefined;
-    }
-    const error = isToolErrorResponse(body)
-      ? body.error
-      : legacyToolError(
-          response.status,
-          body,
-          parseRetryAfter(response.headers.get("retry-after"))
-        );
-    return new Response(JSON.stringify({ error }), {
-      status: response.status,
-      statusText: response.statusText,
-      headers: { "Content-Type": "application/json" },
-    });
-  }) as typeof fetch;
 }

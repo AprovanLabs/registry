@@ -1,5 +1,5 @@
 import type { CatalogSession } from "@/lib/session/types";
-import { accountHref } from "@/lib/site";
+import { accountHref, selfHostingHref } from "@/lib/site";
 
 /** The right next step when a flow needs a session. */
 export function SignInAction({
@@ -10,10 +10,7 @@ export function SignInAction({
   label?: string;
 }) {
   const { state } = session;
-  if (
-    state.status === "signin" &&
-    (state.method.kind === "cognito" || state.method.kind === "oidc-pkce")
-  ) {
+  if (state.status === "signin" && state.method.kind === "oidc-pkce") {
     return (
       <button
         className="site-btn site-btn-primary site-btn-sm"
@@ -35,10 +32,17 @@ export function SignInAction({
       </button>
     );
   }
-  if (state.status === "signin" || state.status === "select-scope") {
+  if (state.status === "signin") {
     return (
       <a className="site-btn site-btn-primary site-btn-sm" href={accountHref()}>
-        {state.status === "select-scope" ? "Choose a workspace" : label}
+        {label}
+      </a>
+    );
+  }
+  if (state.status === "unavailable") {
+    return (
+      <a className="site-btn site-btn-secondary site-btn-sm" href={selfHostingHref()}>
+        Self-hosting guide
       </a>
     );
   }
@@ -48,10 +52,10 @@ export function SignInAction({
 export function sessionMessage(session: CatalogSession): string | null {
   const { state } = session;
   switch (state.status) {
+    case "unavailable":
+      return "This call needs a self-hosted registry server.";
     case "signin":
       return "Sign in to run this call with your credentials.";
-    case "select-scope":
-      return "Choose a workspace to run this call.";
     case "error":
       return state.message || "Could not reach the registry gateway.";
     default:

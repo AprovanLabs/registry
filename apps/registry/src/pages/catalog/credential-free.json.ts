@@ -22,6 +22,7 @@ import {
   type ParameterLocation,
 } from "@/lib/credential-free";
 import { loadProviderApiBaseUrl, loadProviderOperations } from "@/lib/openapi";
+import { offersSignIn } from "@/lib/session";
 
 export const GET: APIRoute = async () => {
   const routes: CredentialFreeRoute[] = [];
@@ -38,6 +39,9 @@ export const GET: APIRoute = async () => {
       );
     }
 
+    const hint = offersSignIn()
+      ? policy.rateLimitHint
+      : (policy.catalogRateLimitHint ?? policy.rateLimitHint);
     const bySdkPath = new Map(operations.map((op) => [op.sdkPath, op]));
 
     for (const sdkPath of policy.operations) {
@@ -70,7 +74,7 @@ export const GET: APIRoute = async () => {
         })),
         bodyFields: operation.requestBodyFields.map((field) => field.name),
         ...(policy.headers ? { headers: policy.headers } : {}),
-        ...(policy.rateLimitHint ? { rateLimitHint: policy.rateLimitHint } : {}),
+        ...(hint ? { rateLimitHint: hint } : {}),
       });
     }
   }

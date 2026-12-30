@@ -1,33 +1,27 @@
 /**
- * Catalog session contract — one state machine, two engines (hosted / standalone).
+ * Catalog session contract — one state machine shared by every session engine.
  */
 
 import type { RegistryClient } from "@utdk/remote";
 
-export type SessionMode = "hosted" | "standalone";
-
-export type WorkspaceSummary = {
-  id: string;
-  name: string;
-  role: string;
-};
+export type SessionMode = "catalog" | "standalone";
 
 export type SigninMethod =
-  | { kind: "cognito" }
   | { kind: "oidc-pkce"; issuer: string; clientId: string }
   | { kind: "token" }
   | { kind: "none" };
 
 export type CatalogSessionState =
   | { status: "loading" }
+  /** This site has no server and offers no sign-in. */
+  | { status: "unavailable" }
   | { status: "signin"; method: SigninMethod; error?: string }
-  | { status: "select-scope"; workspaces: WorkspaceSummary[] }
   | {
       status: "ready";
       client: RegistryClient;
       /** True when the server runs without authentication. */
       local?: boolean;
-      scope: { kind: "workspace" | "tenant"; id: string };
+      scope: { kind: "tenant"; id: string };
       identity: { principal: string; role: string };
     }
   | { status: "error"; message: string };
@@ -35,7 +29,6 @@ export type CatalogSessionState =
 export interface CatalogSession {
   state: CatalogSessionState;
   signIn(input?: { token?: string; tenant?: string }): Promise<void>;
-  selectScope(id: string): Promise<void>;
   signOut(): void;
   retry(): void;
 }

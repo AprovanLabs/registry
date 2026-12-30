@@ -1,4 +1,4 @@
-import type { JsonSchema } from "@utdk/protocol";
+import { upstreamToolError, type JsonSchema } from "@utdk/protocol";
 import { createRegistryClient } from "@utdk/remote";
 import { describe, expect, it } from "vitest";
 import { getApis } from "@/lib/apis";
@@ -15,12 +15,12 @@ import {
   type CredentialFreeRoute,
 } from "@/lib/credential-free";
 import { buildSecret, credentialPlan } from "@/lib/credential-form";
-import { errorHeadline, legacyToolError, toToolError } from "@/lib/errors";
+import { errorHeadline, toToolError } from "@/lib/errors";
 import { getConnectionIndex, getToolFeed } from "@/lib/flow-data";
 import type { Connection, TryTool } from "@/lib/flows";
-import { gatewayClientOptions } from "@/lib/gateway-session";
 import { aliasMap, compileScript, credentialNeeds, EXAMPLES } from "@/lib/playground";
 import { callCode, fromDraft, parseArgs, schemaFields, toDraft } from "@/lib/schema-form";
+import { sessionClientOptions } from "@/lib/session/client";
 import { runTool } from "@/lib/try-it";
 import { summarizeVerification } from "@/lib/verification";
 import { verificationReport } from "@/lib/verification-report";
@@ -196,72 +196,37 @@ describe("schema form", () => {
 
 describe("credentials", () => {
   it("stores declared fields and host params on a standalone server", () => {
-    const plan = credentialPlan(basic, "standalone");
+    const plan = credentialPlan(basic);
     expect(plan.fields).toHaveLength(2);
-    expect(buildSecret("declared", plan, basic, "standalone", input)).toEqual({
+    expect(buildSecret("declared", plan, input)).toEqual({
       type: "fields",
       fields: { username: "me", password: "pw" },
       hostParams: { site: "acme-co" },
     });
-    expect(() =>
-      buildSecret("declared", plan, basic, "standalone", { ...input, host: {} })
-    ).toThrow("Enter site.");
+    expect(() => buildSecret("declared", plan, { ...input, host: {} })).toThrow("Enter site.");
   });
 
-  it("maps declared fields onto the types the hosted gateway accepts", () => {
-    const hosted = (c: Connection, values: Record<string, string>) =>
-      credentialBody(
-        {
-          provider: c.id,
-          payload: buildSecret("declared", credentialPlan(c, "hosted"), c, "hosted", {
-            values,
-            host: {},
-          }),
-        },
-        "hosted"
-      ).payload;
-    expect(hosted(basic, input.values)).toEqual({
-      type: "api_key",
-      headerName: "Authorization",
-      value: `Basic ${btoa("me:pw")}`,
+  it("sends an API key's header name", () => {
+    const payload = buildSecret("api_key", credentialPlan(undefined), {
+      values: { secret: "s" },
+      host: {},
+      header: "x-api-key",
     });
-    expect(credentialPlan(basic, "hosted").notice).toContain("site");
-    const bot = connection({ kind: "api_key", fields: [field("k", "Authorization", "Bot ")] });
-    expect(hosted(bot, { k: "s" })).toEqual({
-      type: "api_key",
-      headerName: "Authorization",
-      value: "Bot s",
-    });
-    const key = { kind: "api_key" as const, fields: [field("k", "x-api-key")] };
-    expect(hosted(connection(key), { k: "s" })).toEqual({
+    expect(credentialBody({ provider: "acme", payload }).payload).toEqual({
       type: "api_key",
       headerName: "x-api-key",
       value: "s",
     });
-    expect(hosted(connection(key, { chat: true }), { k: "s" })).toEqual({
-      type: "bearer_token",
-      token: "s",
-    });
-    const two = credentialPlan(
-      connection({ kind: "fields", fields: [field("a", "A"), field("b", "B")] }),
-      "hosted"
-    );
-    expect(two.methods).not.toContain("declared");
-    expect(two.notice).toBeTruthy();
-    expect(() =>
-      credentialBody({ provider: "x", payload: { type: "fields", fields: { a: "b" } } }, "hosted")
-    ).toThrow();
   });
 
-  it("offers at least one method for every connectable provider in both modes", async () => {
+  it("offers at least one method for every connectable provider", async () => {
     for (const c of (await getConnectionIndex()).connections) {
-      for (const mode of ["hosted", "standalone"] as const)
-        expect(credentialPlan(c, mode).methods.length).toBeGreaterThan(0);
+      expect(credentialPlan(c).methods.length).toBeGreaterThan(0);
     }
   });
 });
 
-function gateway(mode: "hosted" | "standalone", reply: (url: string) => Response) {
+function gateway(reply: (url: string) => Response) {
   const seen: Array<{ url: string; init: RequestInit }> = [];
   const fetchImpl = (async (url: string, init: RequestInit) => {
     seen.push({ url, init });
@@ -270,7 +235,7 @@ function gateway(mode: "hosted" | "standalone", reply: (url: string) => Response
   return {
     seen,
     client: createRegistryClient(
-      gatewayClientOptions(mode, { baseUrl: "http://g", token: "t", tenant: "w", fetchImpl })
+      sessionClientOptions({ baseUrl: "http://g", token: "t", tenant: "w", fetchImpl })
     ),
   };
 }
@@ -281,47 +246,37 @@ const tool: TryTool = {
   inputSchema: { type: "object" },
 };
 
-describe("gateway modes", () => {
+describe("registry server calls", () => {
   const record = { id: "c1", provider: "acme", type: "bearer_token", createdAt: "" };
 
-  it("reads both credential create responses", async () => {
+  it("reads the credential create response", async () => {
     const body = { provider: "acme", payload: { type: "bearer_token" as const, token: "x" } };
     expect(
       await createAccountApi(
-        gateway("hosted", () => Response.json(record)).client,
-        "hosted"
-      ).createCredential(body)
-    ).toEqual(record);
-    expect(
-      await createAccountApi(
-        gateway("standalone", () => Response.json({ credential: record })).client,
-        "standalone"
+        gateway(() => Response.json({ credential: record })).client
       ).createCredential(body)
     ).toEqual(record);
   });
 
-  it("sends the profile body each gateway expects", () => {
+  it("sends the profile body the server expects", () => {
     const profile = {
       name: "w",
       targetKind: "interface" as const,
       targetId: "sql",
       provider: "postgres",
     };
-    expect(profileBody(profile, "hosted")).toEqual(profile);
-    expect(profileBody(profile, "standalone")).toEqual({
+    expect(profileBody(profile)).toEqual({
       name: "w",
       provider: "postgres",
       target: { kind: "interface", interface: "sql" },
     });
   });
 
-  it("translates legacy hosted failures", async () => {
-    const { client, seen } = gateway("hosted", () =>
-      Response.json(
-        { error: 'Request failed: 404 Not Found\n{"message":"Gone fishing"}' },
-        { status: 500 }
-      )
-    );
+  it("keeps structured errors and summarizes provider failures", async () => {
+    const error = upstreamToolError(404, 'Request failed: 404 Not Found\n{"message":"Gone"}', {
+      message: "Gone fishing",
+    });
+    const { client, seen } = gateway(() => Response.json({ error }, { status: 404 }));
     const outcome = await runTool({
       client,
       routes: new Map(),
@@ -335,34 +290,16 @@ describe("gateway modes", () => {
       error: { code: "not_found", status: 404, upstream: { status: 404 } },
     });
     if (!outcome.ok) expect(errorHeadline(outcome.error)).toBe("Gone fishing");
-    const headers = [...new Headers(seen[0]!.init.headers).keys()];
-    expect(headers.some((h) => /^x-.*-authorization$/u.test(h))).toBe(true);
-    expect(headers.some((h) => /^x-.*-workspace$/u.test(h))).toBe(true);
+    expect(new Headers(seen[0]!.init.headers).get("authorization")).toBe("Bearer t");
     expect(JSON.parse(String(seen[0]!.init.body))).toEqual({ args: {}, profile: "w" });
-    expect(legacyToolError(403, { error: "x", code: "credential_not_connected" }).code).toBe(
-      "not_connected"
-    );
-    expect(legacyToolError(500, { error: "Missing required path parameter: owner" }).code).toBe(
-      "invalid_argument"
-    );
-    expect(
-      legacyToolError(500, { error: 'Operation "x" is not a function on provider "y"' }).code
-    ).toBe("not_found");
-    expect(legacyToolError(403, { error: "no", detail: "why" })).toMatchObject({
-      code: "permission_denied",
-      message: "no: why",
-    });
-    expect(legacyToolError(502, undefined).code).toBe("upstream_error");
-  });
 
-  it("keeps structured errors in hosted mode once the gateway adopts them", async () => {
-    const error = { code: "conflict", message: "m", status: 409, requestId: "r" };
-    const { client } = gateway("hosted", () => Response.json({ error }, { status: 409 }));
-    expect(toToolError(await client.request("/x").catch((e) => e))).toEqual(error);
+    const conflict = { code: "conflict", message: "m", status: 409, requestId: "r" };
+    const other = gateway(() => Response.json({ error: conflict }, { status: 409 })).client;
+    expect(toToolError(await other.request("/x").catch((e) => e))).toEqual(conflict);
   });
 
   it("calls through the standalone client and falls back to public routes only without one", async () => {
-    const { client, seen } = gateway("standalone", () =>
+    const { client, seen } = gateway(() =>
       Response.json({ data: { a: 1 }, meta: { requestId: "r1", durationMs: 5 } })
     );
     expect(await runTool({ client, routes: new Map(), namespace: "acme", tool, args: {} })).toEqual(

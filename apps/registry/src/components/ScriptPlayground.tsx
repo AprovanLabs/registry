@@ -49,7 +49,6 @@ import {
 } from "@/lib/playground";
 import { runScriptInSandbox, ScriptError, type SandboxRun } from "@/lib/sandbox";
 import { parseArgs } from "@/lib/schema-form";
-import { resolveSessionMode } from "@/lib/session";
 import { useCatalogSession } from "@/lib/session/use-session";
 import { apiHref, connectHref, withBasePath } from "@/lib/site";
 
@@ -127,6 +126,7 @@ export function ScriptPlayground() {
   const session = useCatalogSession();
   const { state } = session;
   const client = state.status === "ready" ? state.client : null;
+  const noServer = state.status === "unavailable";
 
   const [initial] = React.useState(initialScript);
   const examples = React.useMemo(
@@ -164,7 +164,7 @@ export function ScriptPlayground() {
       (list) => !stale && setServerNamespaces(list.map((n) => n.id)),
       () => undefined
     );
-    createAccountApi(client, resolveSessionMode())
+    createAccountApi(client)
       .listCredentials()
       .then(
         (list) => !stale && setConnected(new Set(list.map((c) => c.provider))),
@@ -190,7 +190,8 @@ export function ScriptPlayground() {
     const names = aliases.map((a) => `tools.${a}`).join(", ");
     if (state.status === "error")
       return `${names} runs through the registry gateway. ${state.message}`;
-    if (state.status === "select-scope") return `Choose a workspace before calling ${names}.`;
+    if (noServer)
+      return `This call to ${names} needs a self-hosted registry server. Only public reads run here.`;
     return `${names} needs a saved credential. Sign in to run this script.`;
   }
 
@@ -221,7 +222,10 @@ export function ScriptPlayground() {
     const problem = sessionProblem(needed);
     if (problem) {
       setBlocked({
-        error: toolError(state.status === "error" ? "unavailable" : "unauthenticated", problem),
+        error: toolError(
+          state.status === "error" || noServer ? "unavailable" : "unauthenticated",
+          problem
+        ),
         needsSession: true,
       });
       return;
@@ -333,8 +337,10 @@ export function ScriptPlayground() {
           </select>
         </div>
         <p className="-mt-2 text-sm leading-6 text-muted-foreground">
-          Call any API with <code>tools.&lt;alias&gt;</code>. Public reads run in your browser.
-          Everything else runs through the gateway with your saved credentials.
+          Call any API with <code>tools.&lt;alias&gt;</code>. Public reads run in your browser.{" "}
+          {noServer
+            ? "Everything else needs a self-hosted registry server."
+            : "Everything else runs through the gateway with your saved credentials."}
         </p>
         {dependencies.length ? (
           <ul aria-label="APIs used" className="flex flex-col gap-1.5">
@@ -354,7 +360,8 @@ export function ScriptPlayground() {
                 : iface
                   ? withBasePath(`/interfaces/${iface.id}/`)
                   : null;
-              const open = !credentialed.has(d.provider) || connection?.auth?.kind === "none";
+              const open =
+                !credentialed.has(d.provider) || (!noServer && connection?.auth?.kind === "none");
               return (
                 <li
                   className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
@@ -386,6 +393,8 @@ export function ScriptPlayground() {
                       )
                     ) : client ? (
                       "Via gateway"
+                    ) : noServer ? (
+                      "Needs a server"
                     ) : (
                       "Needs sign-in"
                     )}
@@ -427,7 +436,11 @@ export function ScriptPlayground() {
           />
         </label>
         {blocked ? (
-          <ErrorPanel compact error={blocked.error}>
+          <ErrorPanel
+            compact
+            error={blocked.error}
+            title={noServer && blocked.needsSession ? "Needs a self-hosted server" : undefined}
+          >
             {blocked.needsSession ? <SignInAction session={session} /> : null}
           </ErrorPanel>
         ) : null}
@@ -475,8 +488,20 @@ export function ScriptPlayground() {
             !connected.has(connection.id) &&
             (failure.error.code === "not_connected" ||
               (failure.error.code === "unauthenticated" && failure.error.upstream));
+          const needsServer =
+            noServer &&
+            failure.namespace &&
+            failure.error.code === "unauthenticated" &&
+            !failure.error.upstream;
           return (
-            <ErrorPanel context={failure.call} error={failure.error} key={i}>
+            <ErrorPanel
+              compact={Boolean(needsServer)}
+              context={failure.call}
+              error={failure.error}
+              key={i}
+              title={needsServer ? "Needs a self-hosted server" : undefined}
+            >
+              {needsServer ? <SignInAction session={session} /> : null}
               {needsCredential ? (
                 <a
                   className="site-btn site-btn-secondary site-btn-sm"

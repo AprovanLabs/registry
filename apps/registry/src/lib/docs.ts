@@ -1,6 +1,7 @@
 import { renderDoc, type DocNavSection, type RenderedMarkdown } from "@/lib/markdown";
 import { withBasePath } from "@/lib/site";
-import { HOSTED_MCP_URL, REPO_URL } from "@/lib/links";
+import { REPO_URL } from "@/lib/links";
+import { offersSignIn } from "@/lib/session";
 
 const sources = import.meta.glob<string>("../content/docs/*.md", {
   query: "?raw",
@@ -43,13 +44,25 @@ export const SITE_DOCS: SiteDoc[] = DOCS.map(([slug, section, title, summary]) =
   href: withBasePath(slug === "getting-started" ? "/docs/" : `/docs/${slug}/`),
 }));
 
-export function renderSiteDoc(slug: string): RenderedMarkdown {
+/**
+ * Keeps the text for one kind of site. A block between
+ * `<!-- account -->` (or `<!-- catalog -->`) and `<!-- end -->` lines appears
+ * only on sites with (or without) sign-in.
+ */
+export function selectDocBlocks(source: string, signIn: boolean): string {
+  const wanted = signIn ? "account" : "catalog";
+  return source.replace(
+    /^<!-- (account|catalog) -->\n([\s\S]*?)^<!-- end -->\n?/gmu,
+    (_, kind: string, body: string) => (kind === wanted ? body : "")
+  );
+}
+
+export function renderSiteDoc(slug: string, signIn = offersSignIn()): RenderedMarkdown {
   const source = sources[`../content/docs/${slug}.md`];
   if (!source) throw new Error(`Missing site doc ${slug}`);
   return renderDoc(
-    source
+    selectDocBlocks(source, signIn)
       .replace("REPO_URL", REPO_URL)
-      .replace("HOSTED_MCP", HOSTED_MCP_URL)
       .replace(/\]\((\/[^)]*)\)/g, (_, href: string) => `](${withBasePath(href)})`)
   );
 }

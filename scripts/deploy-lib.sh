@@ -14,9 +14,6 @@ set -euo pipefail
 # Deployment environment (matches core/registry CDK naming, e.g. "prd").
 ENVIRONMENT="${ENVIRONMENT:-prd}"
 
-# Region of the shared identity SSM param (regional).
-AWS_REGION="${AWS_REGION:-us-east-2}"
-
 # Region of the shared aprovan.com web bucket + CloudFront (a global us-east-1
 # stack in core). The web bucket/distribution SSM params live here.
 WEB_REGION="${WEB_REGION:-us-east-1}"
@@ -62,12 +59,4 @@ resolve() {
     die "$label not set and SSM $ssm_name ($region) is empty. Deploy core infra first or set the env var."
   printf -v "$var" '%s' "$value"
   log "$label: $value (from SSM $ssm_name)"
-}
-
-# shared_env_value <KEY> — reads one line out of the core /aprovan/<env>/env
-# SSM parameter (the shared identity bundle written by core MainStack).
-shared_env_value() {
-  local key="$1"
-  ssm_param "$AWS_REGION" "/aprovan/${ENVIRONMENT}/env" |
-    awk -F= -v k="$key" '$1==k{sub(/^[^=]*=/,""); print; exit}'
 }

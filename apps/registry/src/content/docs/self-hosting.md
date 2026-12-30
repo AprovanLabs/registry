@@ -22,7 +22,7 @@ Turn on authentication before exposing a server to other people.
 
 ## Serve the website
 
-Build this website against your server, and add the website's origin to `REGISTRY_CORS_ORIGINS`:
+Build this website against your server to get the account page and try-it for every operation. Add the website's origin to `REGISTRY_CORS_ORIGINS`:
 
 ```sh
 PUBLIC_GATEWAY_URL=https://registry.example.com pnpm -C apps/registry build

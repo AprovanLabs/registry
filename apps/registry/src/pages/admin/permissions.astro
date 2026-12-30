@@ -1,6 +1,9 @@
 ---
+import SessionRoute from "@/components/SessionRoute.astro";
 import Redirect from "@/components/Redirect.astro";
 import { withBasePath } from "@/lib/site";
 ---
 
-<Redirect label="Account" target={withBasePath("/account/?tab=access")} />
+<SessionRoute>
+  <Redirect label="Account" target={withBasePath("/account/?tab=access")} />
+</SessionRoute>

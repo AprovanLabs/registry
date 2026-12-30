@@ -8,11 +8,14 @@ export function ErrorPanel({
   error,
   context,
   compact,
+  title,
   children,
 }: {
   error: ToolError;
   context?: string;
   compact?: boolean;
+  /** Replaces the code's title and hides the code and status. */
+  title?: string;
   children?: React.ReactNode;
 }) {
   const headline = errorHeadline(error);
@@ -39,9 +42,15 @@ export function ErrorPanel({
     >
       <div className="flex flex-wrap items-center gap-2">
         <CircleAlertIcon aria-hidden="true" className="size-4 shrink-0 text-red-700" />
-        <p className="font-semibold text-red-900">{ERROR_TITLES[error.code]}</p>
-        <code className="rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-900">{error.code}</code>
-        <span className="text-xs text-red-900">HTTP {error.status}</span>
+        <p className="font-semibold text-red-900">{title ?? ERROR_TITLES[error.code]}</p>
+        {title ? null : (
+          <>
+            <code className="rounded bg-red-100 px-1.5 py-0.5 text-xs text-red-900">
+              {error.code}
+            </code>
+            <span className="text-xs text-red-900">HTTP {error.status}</span>
+          </>
+        )}
       </div>
       {context ? (
         <p className="mt-2 font-mono text-xs wrap-anywhere text-red-900">{context}</p>
