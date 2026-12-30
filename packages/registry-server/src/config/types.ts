@@ -78,13 +78,19 @@ export interface RegistryServerOptions {
   /** Host-registered natives (vfs, workflows, …). */
   nativeServices?: Record<string, CoreService>;
   telemetry?: { otlpEndpoint?: string; serviceName?: string };
-  executor?: { cacheSize?: number }; // default 20
+  executor?: {
+    cacheSize?: number; // default 20
+    /** Stops reading a provider response past this many bytes. Off when omitted. */
+    maxResponseBytes?: number;
+  };
   /** Share the host process executor (test seams, module cache). */
   executorInstance?: ProviderExecutor;
   sandbox?: { memoryLimitMb?: number; concurrency?: number }; // defaults 32 / 2
   limits?: {
     defaultRps?: number;
     defaultBurst?: number;
+    /** The host's quota, charged inside dispatch after grants and limits pass. */
+    charge?: import("../dispatch/index.js").ChargeHook;
     /**
      * Platform-origin (shared-pool) calls only — BYO never inherits these
      * (platform-oauth-apps tech-plan D5). Shipped defaults (5 rps / burst 10

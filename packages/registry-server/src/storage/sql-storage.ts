@@ -102,6 +102,15 @@ class SqlTenantStore implements TenantStore {
     };
   }
 
+  async delete(id: string): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      for (const table of ["profile_grants", "resource_grants", "profiles", "credentials", "api_keys", "audit_log", "mcp_sources"]) {
+        await tx.run(`DELETE FROM ${table} WHERE tenant_id = ?`, [id]);
+      }
+      await tx.run("DELETE FROM tenants WHERE id = ?", [id]);
+    });
+  }
+
   async list(): Promise<TenantRow[]> {
     const rows = await this.db.all<Row>(
       "SELECT id, display_name, created_at FROM tenants ORDER BY created_at",
@@ -695,6 +704,10 @@ class SqlAuditStore implements AuditStore {
         now(),
       ],
     );
+  }
+
+  async prune(before: string): Promise<number> {
+    return (await this.db.run("DELETE FROM audit_log WHERE created_at < ?", [before])).changes;
   }
 
   async query(

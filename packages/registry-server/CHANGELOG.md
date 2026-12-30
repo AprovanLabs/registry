@@ -1,5 +1,15 @@
 # @aprovan/registry-server
 
+## 0.11.0
+
+- `@aprovan/registry-server/connections` manages connections for a host that
+  signs people in itself. See `docs/connections.md`.
+- `limits.charge` lets a host charge its own quota inside dispatch.
+- `oauth.appFor` finds an OAuth app per tenant.
+- `executor.maxResponseBytes` stops reading oversized provider responses.
+- SQL storage can delete a tenant with `tenants.delete` and old audit rows
+  with `audit.prune`.
+
 ## 0.10.0
 
 - `server.oauth` and `/oauth/*` run OAuth sign-in with PKCE and single-use

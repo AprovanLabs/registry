@@ -28,6 +28,7 @@ const MAX_FLOWS_PER_TENANT = 20;
 const MAX_CONTEXT = 4096;
 const DISCOVERY_TIMEOUT_MS = 20_000;
 const DEFAULT_CLIENT_NAME = "UTDK Registry";
+const NO_APP: OAuthAppConfig = { clientId: "" };
 
 /** An OAuth app the operator of this server registered. */
 export interface OAuthAppConfig {
@@ -45,6 +46,8 @@ export interface OAuthOptions {
   redirectUri?: string;
   /** Apps by provider. A key such as `google` covers `google/gmail` and its siblings. */
   clients?: Record<string, OAuthAppConfig>;
+  /** Finds the app for one tenant and provider. Replaces `clients` when set. */
+  appFor?: (tenantId: string, provider: string) => OAuthAppConfig | undefined | Promise<OAuthAppConfig | undefined>;
   /** Name shown when registering automatically with an MCP server. */
   clientName?: string;
   /**
@@ -184,9 +187,13 @@ function appFor(clients: Record<string, OAuthAppConfig>, provider: string): OAut
 }
 
 /** Resolves configured apps for refresh, only toward the endpoints the manifest names. */
-export function hostClientResolver(clients: Record<string, OAuthAppConfig>, source: OAuthProviderSource = shippedOAuthProviders) {
-  return async (provider: string, payload: OAuth2AuthCodePayload): Promise<OAuthClient | undefined> => {
-    const app = appFor(clients, provider);
+export function hostClientResolver(
+  clients: Record<string, OAuthAppConfig>,
+  source: OAuthProviderSource = shippedOAuthProviders,
+  lookup?: OAuthOptions["appFor"],
+) {
+  return async (provider: string, payload: OAuth2AuthCodePayload, tenantId?: string): Promise<OAuthClient | undefined> => {
+    const app = lookup ? (tenantId === undefined ? undefined : await lookup(tenantId, provider)) : appFor(clients, provider);
     if (!app || app.clientId !== payload.clientId) return undefined;
     const manifest = await source.get(provider);
     if (!manifest) return undefined;
@@ -238,13 +245,18 @@ export class OAuthConnectService {
     }
   }
 
-  private describe(provider: string, manifest: OAuthProviderManifest): OAuthProviderInfo {
-    const app = appFor(this.clients, provider);
+  private async app(tenantId: string | undefined, provider: string): Promise<OAuthAppConfig | undefined> {
+    const lookup = this.deps.options.appFor;
+    if (!lookup) return appFor(this.clients, provider);
+    return tenantId === undefined ? undefined : lookup(tenantId, provider);
+  }
+
+  private describe(provider: string, manifest: OAuthProviderManifest, app = appFor(this.clients, provider)): OAuthProviderInfo {
     const readScopes = app?.readScopes ?? manifest.oauth.readScopes;
     return {
       provider,
       title: manifest.title,
-      configured: Boolean(this.redirectUri) && (app !== undefined || getPlatformOAuthSecretStore().has(provider)),
+      configured: Boolean(this.redirectUri) && ((app !== undefined && app !== NO_APP) || getPlatformOAuthSecretStore().has(provider)),
       scopes: manifest.oauth.scopes,
       defaultScopes: app?.scopes ?? manifest.oauth.defaultScopes ?? [],
       ...(readScopes ? { readScopes } : {}),
@@ -257,9 +269,9 @@ export class OAuthConnectService {
     return [...(await this.source.list())].map(([provider, manifest]) => this.describe(provider, manifest));
   }
 
-  async provider(provider: string): Promise<OAuthProviderInfo | undefined> {
+  async provider(provider: string, tenantId?: string): Promise<OAuthProviderInfo | undefined> {
     const manifest = await this.source.get(provider);
-    return manifest && this.describe(provider, manifest);
+    return manifest && this.describe(provider, manifest, (await this.app(tenantId, provider)) ?? NO_APP);
   }
 
   /** The document the host serves at `oauth.clientMetadataUrl`. */
@@ -375,7 +387,7 @@ export class OAuthConnectService {
       // The same checks a call applies, before anyone is sent away.
       placeCredential(provider!, auth, { type: "bearer_token", token: "-", hostParams: given }, { baseUrl: "-" });
 
-      const app = appFor(this.clients, provider!);
+      const app = await this.app(ctx.tenantId, provider!);
       let client: OAuthClient;
       let stored: Pick<OAuth2AuthCodePayload, "clientId" | "clientSecret" | "clientOrigin">;
       if (own) {
@@ -395,7 +407,7 @@ export class OAuthConnectService {
       pkce = oauth.pkce !== false;
       if (!client.clientSecret && !pkce) throw bad(`${provider} requires a client secret`);
 
-      const info = this.describe(provider!, manifest);
+      const info = this.describe(provider!, manifest, app ?? NO_APP);
       const chosen = scopes ?? (input.access === "read" ? info.readScopes : undefined) ?? info.defaultScopes;
       authorization = new URL(fillEndpoint(provider!, oauth.authorizationUrl, given));
       for (const [key, value] of Object.entries(oauth.authorizationParams ?? {})) authorization.searchParams.set(key, value);
@@ -457,6 +469,11 @@ export class OAuthConnectService {
     if (mine.length >= MAX_FLOWS_PER_TENANT) this.flows.delete(mine[0]!);
     if (this.flows.size >= MAX_FLOWS) this.flows.delete(this.flows.keys().next().value!);
     this.flows.set(key, flow);
+  }
+
+  /** Drops a tenant's unfinished flows. */
+  forget(tenantId: string): void {
+    for (const [k, f] of this.flows) if (f.tenantId === tenantId) this.flows.delete(k);
   }
 
   /** Completes a flow. Each state works once, whether or not this succeeds. */

@@ -188,6 +188,11 @@ export class CredentialService {
     return this.writes;
   }
 
+  /** Notes that credentials were removed outside this service. */
+  touch(): void {
+    this.writes++;
+  }
+
   /**
    * Create a credential. Authorization-code payloads exchange their one-time
    * code up front (codes expire in minutes) so the stored payload carries

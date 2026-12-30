@@ -157,6 +157,8 @@ export interface TenantStore {
   ensure(id: string, displayName?: string): Promise<TenantRow>;
   get(id: string): Promise<TenantRow | undefined>;
   list(): Promise<TenantRow[]>;
+  /** Deletes the tenant and every row it owns. Absent where unsupported. */
+  delete?(id: string): Promise<void>;
 }
 
 export interface CredentialStore {
@@ -283,6 +285,8 @@ export interface ApiKeyStore {
 export interface AuditStore {
   append(row: Omit<AuditRow, "createdAt">): Promise<void>;
   query(tenantId: string, filter?: { since?: string; limit?: number }): Promise<AuditRow[]>;
+  /** Deletes rows of every tenant older than an ISO time. Absent where unsupported. */
+  prune?(before: string): Promise<number>;
 }
 
 /** One tool of a remote MCP server, as last listed. */
