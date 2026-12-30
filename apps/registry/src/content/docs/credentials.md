@@ -5,6 +5,9 @@ A credential is the secret a provider needs. A profile decides which credential 
 <!-- account -->
 The simplest way is the **Connect** button on an API page. It opens the [Account page](/account/), where the form asks for exactly the values that API needs. On your own server you can also use HTTP:
 <!-- end -->
+<!-- host -->
+The simplest way is the **Connect** button on an API page. Sign in and save the connection there. You can review, change, and remove connections on the [Account page](/account/). On your own server you can also use HTTP:
+<!-- end -->
 <!-- catalog -->
 Credentials live on a [self-hosted registry server](/docs/self-hosting/). On your own copy of this website, the **Connect** button on an API page opens a form that asks for exactly the values that API needs. You can also use HTTP:
 <!-- end -->
@@ -54,6 +57,9 @@ A self-hosted server can run OAuth sign-in itself. Set `REGISTRY_OAUTH_REDIRECT_
 
 <!-- account -->
 The `default` profile answers every plain call. Create a named profile to use a second account, either in the **Profiles** tab of your [account](/account/?tab=profiles) or over HTTP:
+<!-- end -->
+<!-- host -->
+The `default` profile answers every plain call. To use a second account, add another connection for the same API on the [Account page](/account/) and choose it in try-it. On your own server, create a named profile over HTTP:
 <!-- end -->
 <!-- catalog -->
 The `default` profile answers every plain call. Create a named profile to use a second account, either in the **Profiles** tab on your own copy of this website or over HTTP:

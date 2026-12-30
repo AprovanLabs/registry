@@ -86,5 +86,22 @@ PUBLIC_GATEWAY_URL=https://registry.example.com \
 Serve `apps/registry/dist` from any static host. See the
 [website README](../apps/registry/README.md) for the other settings.
 
+## Website with a host
+
+In `host` mode a separate service signs visitors in, keeps their connections,
+and runs their calls. The service implements the
+[website host contract](protocol.md#website-host).
+
+```sh
+PUBLIC_SESSION_MODE=host PUBLIC_HOST_URL=https://host.example.com \
+  pnpm exec turbo build --filter=./apps/registry...
+```
+
+`PUBLIC_HOST_URL` is an https origin, or http on `localhost` or `127.0.0.1`.
+The build fails without a valid one. The host must allow the website's origin
+with credentials, and its cookie must reach cross-origin requests from the
+website, so put both on the same site. While the host is down, the website
+works as a catalog without sign-in.
+
 The earlier workspace deployment notes are in Git history:
 `git show c5fcf56c1afe:docs/deployment.md`.

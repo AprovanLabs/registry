@@ -11,7 +11,8 @@ import { verificationFor } from "@/lib/verification-report";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getApiEntries } from "@/lib/apis";
 import { getRegistryEntry } from "@/lib/registry";
-import { offersSignIn } from "@/lib/session";
+import SessionOnly from "@/components/SessionOnly.astro";
+import { offersSignIn, resolveSessionMode } from "@/lib/session";
 import { apiHref, connectHref, docHref, tryHref, withBasePath } from "@/lib/site";
 
 type Props = { id: string; view: "overview" | "doc" | "try"; slug?: string };
@@ -54,6 +55,7 @@ const isReference = active?.section === "Reference";
 const tryable = isTryable(entry);
 const signIn = offersSignIn();
 const connectable = signIn && api.authKind !== "none";
+const hosted = resolveSessionMode() === "host";
 const inlineTry = active?.slug === "quickstart" && tryable ? api.example : null;
 const feed = inlineTry ? await getToolFeed(id) : undefined;
 const inlineTool = feed?.tools.find((tool) => tool.operation === inlineTry?.operation);
@@ -85,9 +87,11 @@ const title = active
       >
         <div class="mb-8 flex flex-wrap gap-2 empty:hidden" slot="actions">
           {connectable && (
-            <a class="site-btn site-btn-secondary !h-8 !px-3 !text-xs" href={connectHref(id)}>
-              Connect {api.name}
-            </a>
+            <SessionOnly>
+              <a class="site-btn site-btn-secondary !h-8 !px-3 !text-xs" href={connectHref(id)}>
+                Connect {api.name}
+              </a>
+            </SessionOnly>
           )}
           {tryable && !inlineTry && (
             <a
@@ -104,7 +108,7 @@ const title = active
           <section aria-labelledby="try-inline" class="mt-14 border-t pt-8" slot="after">
             <h2 class="mb-1 text-xl font-semibold tracking-tight" id="try-inline">Try this call</h2>
             <p class="mb-4 text-sm text-muted-foreground">
-              {signIn && <>Runs through the registry gateway.{" "}</>}
+              <SessionOnly>{hosted ? "Runs through your connection." : "Runs through the registry gateway."}{" "}</SessionOnly>
               <a class="text-syntax-fn underline underline-offset-4" href={tryHref(id, inlineTry.operation)}>
                 Try other operations
               </a>
@@ -134,11 +138,12 @@ const title = active
               <VerificationBadge status={verificationFor(id).status} />
             </div>
             <p class="mt-2 text-sm text-muted-foreground">
-              {
-                signIn
-                  ? "Pick an operation, fill in its inputs, and run a real call with your connected credential."
-                  : "Pick an operation and fill in its inputs. Public reads run here; other calls need a self-hosted server."
-              }
+              <SessionOnly>
+                Pick an operation, fill in its inputs, and run a real call with your connected credential.
+                <Fragment slot="fallback">
+                  Pick an operation and fill in its inputs. Public reads run here; other calls need a self-hosted server.
+                </Fragment>
+              </SessionOnly>
             </p>
           </div>
         </div>

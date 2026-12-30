@@ -11,7 +11,7 @@ import { AUTH_LABELS, categoryLabel } from "@/lib/categories";
 import { getProviderImplementsIndex } from "@/lib/contracts";
 import { highlight, renderInline } from "@/lib/markdown";
 import type { RegistryEntry } from "@/lib/registry";
-import { offersSignIn } from "@/lib/session";
+import SessionOnly from "@/components/SessionOnly.astro";
 import { apiHref, connectHref, docHref, tryHref, withBasePath } from "@/lib/site";
 
 interface Props {
@@ -90,10 +90,12 @@ const heading = "mb-4 text-xl font-semibold tracking-tight";
     {
       entry.kind === "provider" && operations > 0 && (
         <div class="flex shrink-0 flex-wrap gap-2">
-          {offersSignIn() && api.authKind !== "none" && (
-            <a class="site-btn site-btn-primary" href={connectHref(id)}>
-              Connect {api.name}
-            </a>
+          {api.authKind !== "none" && (
+            <SessionOnly>
+              <a class="site-btn site-btn-primary" href={connectHref(id)}>
+                Connect {api.name}
+              </a>
+            </SessionOnly>
           )}
           {isTryable(entry) && (
             <a class="site-btn site-btn-secondary" href={tryHref(id)}>

@@ -1,6 +1,7 @@
 ---
 import SessionRoute from "@/components/SessionRoute.astro";
 import { AccountPage } from "@/components/account/AccountPage";
+import { HostForward } from "@/components/HostForward";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
@@ -11,6 +12,14 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
       <AccountPage client:only="react">
         <p class="text-sm text-muted-foreground" slot="fallback">Loading…</p>
       </AccountPage>
+    </main>
+  </BaseLayout>
+  <BaseLayout description="Opening your account." slot="host" title="Account · Registry">
+    <main class="container-site min-h-[60vh] max-w-5xl! py-8 lg:py-10">
+      <h1 class="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl">Account</h1>
+      <HostForward client:only="react">
+        <p class="text-sm text-muted-foreground" slot="fallback">Opening your account…</p>
+      </HostForward>
     </main>
   </BaseLayout>
 </SessionRoute>

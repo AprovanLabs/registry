@@ -10,7 +10,10 @@ export function SignInAction({
   label?: string;
 }) {
   const { state } = session;
-  if (state.status === "signin" && state.method.kind === "oidc-pkce") {
+  if (
+    state.status === "signin" &&
+    (state.method.kind === "oidc-pkce" || state.method.kind === "redirect")
+  ) {
     return (
       <button
         className="site-btn site-btn-primary site-btn-sm"

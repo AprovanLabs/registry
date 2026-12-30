@@ -342,3 +342,9 @@ pre {
   .site-doc .pairs td code { white-space: normal; box-decoration-break: clone; }
   .site-doc .pairs td:nth-child(2) code { padding: 0; background: none; color: var(--color-muted-foreground); }
 }
+
+/* Static content in host mode follows whether the host answered. */
+html[data-session-state="unavailable"] [data-with-session],
+html:not([data-session-state="unavailable"]) [data-without-session] {
+  display: none;
+}

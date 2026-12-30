@@ -32,8 +32,10 @@ export const selfHostingHref = () => withBasePath("/docs/self-hosting/");
 export const accountHref = (section?: string) =>
   withBasePath("/account/") + (section && section !== "credentials" ? `?tab=${section}` : "");
 
-export const connectHref = (id: string) =>
-  withBasePath(`/account/?provider=${encodeURIComponent(id)}`);
+/** In host mode `/account/` forwards to the host, keeping `provider` and `return`. */
+export const connectHref = (id: string, returnTo?: string) =>
+  withBasePath(`/account/?provider=${encodeURIComponent(id)}`) +
+  (returnTo ? `&return=${encodeURIComponent(returnTo)}` : "");
 
 /** Anchor id the docs renderer assigns to a reference operation. */
 export const operationAnchor = (operation: string) =>

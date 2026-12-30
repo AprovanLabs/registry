@@ -519,6 +519,103 @@ const gateway = createRegistryClient({
 The client sends `Bearer <token>` in `authHeader`. Both options default to the
 [standard headers](#headers).
 
+## Website host
+
+The Registry website built with `PUBLIC_SESSION_MODE=host` gets sign-in,
+connections, and tool calls from a separate service, the **host**, at the
+origin in `PUBLIC_HOST_URL`. The host owns identity, accounts, and stored
+credentials. The website keeps no token and builds no account pages.
+
+### Requests
+
+The website sends every request with `credentials: "include"`, so the host
+identifies the caller by its cookie. The host allows CORS with credentials for
+the website's origin, the methods `GET` and `POST`, and the request header
+`content-type` only. The website sends no `Authorization`, `X-Registry-Tenant`,
+or `X-Registry-Source` header. Every `POST` has a JSON body and
+`content-type: application/json`.
+
+Because the cookie travels with cross-origin requests, serve the host on the
+same site as the website, such as a subdomain of it.
+
+### Session
+
+`GET /session` always answers 200. Signed out:
+
+```json
+{ "signedIn": false, "signInUrl": "https://host.example/auth/login" }
+```
+
+Signed in:
+
+```json
+{
+  "signedIn": true,
+  "user": { "name": "ada@example.com" },
+  "signOutUrl": "https://host.example/auth/logout",
+  "accountUrl": "https://host.example/account",
+  "connectUrl": "https://host.example/account/connect",
+  "links": [{ "label": "Open Workspace", "href": "https://workspace.example/" }]
+}
+```
+
+`links` is optional. Its entries appear in the account menu after **Account**.
+
+All URLs are absolute. `signInUrl`, `signOutUrl`, `accountUrl`, and
+`connectUrl` must be on the host's origin. A link's `href` must use https, or
+http on `localhost` or `127.0.0.1`. The website asks once per page. When the
+host is unreachable, takes longer than five seconds, or sends an answer that
+breaks these rules, the website behaves as a catalog without sign-in.
+
+- **Sign in.** The browser navigates to `signInUrl` with the query parameter
+  `return`, the absolute URL of the current page.
+- **Connect.** The browser navigates to `connectUrl` with `provider`, a
+  provider id such as `github` or `google/drive`, and `return`.
+- **Sign out.** The website sends `POST signOutUrl` with the body `{}`. The
+  host answers `{ "next"?: "<url>" }`. The browser navigates to `next`, which
+  may be on another origin, such as an identity provider's, under the same
+  rule as link hrefs. Without a usable `next`, the page reloads.
+
+The host should check that `return` points at the website before following it.
+
+### Connections
+
+`GET /connections` lists the caller's connections and answers 401 when nobody
+is signed in.
+
+```json
+{
+  "connections": [
+    { "provider": "github", "namespace": "github", "name": "default", "access": "read" }
+  ]
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `provider` | Provider id, as passed to `connectUrl`. |
+| `namespace` | Namespace that calls for this connection use. It differs from `provider` when the provider is reached through a contract. |
+| `name` | Profile name. |
+| `access` | `read` or `all`, as in [profile grants](#profile-grants). |
+
+The website matches a provider by `provider`, and falls back to `namespace`
+when no connection has that provider. A call without a chosen profile uses the
+connection named `default`. When none of the matches has that name, the
+website sends the first match's `name` as `profile`.
+
+### Host calls
+
+`POST /tools/{namespace}/{operation}` uses the [call](#calls),
+[result](#results), and [error](#errors) formats above. The host accepts only
+`args` and `profile` and refuses `options`, `credential`, and `stream`. A call
+to a provider without a connection fails with 412 `not_connected`.
+
+The website sends only those two fields, except that it passes on non-empty
+call-site `options` from a playground script for the host to refuse. It does
+not run streaming tools or offer one-time credentials. Public reads of
+providers without a connection go from the browser straight to the provider.
+The website uses no other route of the host.
+
 ## Implementation status
 
 The server and client implement this document. One older surface remains:

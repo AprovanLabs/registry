@@ -191,6 +191,8 @@ export interface RoutingTransportOptions {
   routes: CredentialFreeRoutes;
   /** Everything that is not credential-free goes here. */
   gateway: Transport;
+  /** Providers whose public reads also go to the gateway, such as those connected on a host. */
+  viaGateway?: (provider: string) => boolean;
   /**
    * Returns a user-facing message when a credentialed call cannot run in the
    * current session (signed out, or no server). Runtime backstop for the
@@ -206,7 +208,11 @@ export function createRoutingTransport(options: RoutingTransportOptions): Transp
 
   return {
     async call(provider, operation, args, callOptions?: TransportCallOptions) {
-      if (!callOptions?.profile && options.routes.has(routeKey(provider, operation))) {
+      if (
+        !callOptions?.profile &&
+        !options.viaGateway?.(provider) &&
+        options.routes.has(routeKey(provider, operation))
+      ) {
         return direct.call(provider, operation, args, callOptions);
       }
       const blocked = options.credentialGuard?.(provider, operation);

@@ -27,3 +27,9 @@ Build this website against your server to get the account page and try-it for ev
 ```sh
 PUBLIC_GATEWAY_URL=https://registry.example.com pnpm -C apps/registry build
 ```
+
+If your own service handles sign-in and accounts, build the website in host mode. Your service implements the [website host contract](/protocol/#website-host):
+
+```sh
+PUBLIC_SESSION_MODE=host PUBLIC_HOST_URL=https://host.example.com pnpm -C apps/registry build
+```
