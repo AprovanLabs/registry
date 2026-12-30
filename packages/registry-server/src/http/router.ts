@@ -4,12 +4,12 @@
  *   GET  /healthz
  *   GET  /auth/config                    public auth-mode advertisement
  *   GET  /whoami                         authenticated identity projection
- *   GET  /tools                          tenant-scoped discovery
+ *   GET  /tools                          tools the caller may use
  *   GET  /tools/namespaces               namespace classification
  *   GET  /tools/search
  *   POST /tools/:namespace/:operation    ToolCallRequest
  *   CRUD /profiles (+ grants)
- *   CRUD /credentials
+ *   CRUD /credentials                    writes are admin only
  *   CRUD /api-keys                       admin mint/revoke/list
  *   ALL  /mcp                            streamable-HTTP MCP (per tenant)
  *
@@ -50,7 +50,7 @@ import type { Dispatcher, DispatchOptions } from "../dispatch/index.js";
 import type { DiscoveryService } from "./discovery.js";
 import type { ProfileService } from "../profiles/service.js";
 import type { TenantService } from "../tenancy/index.js";
-import type { ApiKeyStore, AuditStore, GrantSubjectKind } from "../storage/types.js";
+import type { ApiKeyStore, AuditStore, GrantAccess, GrantSubjectKind } from "../storage/types.js";
 
 /** Public response of GET /auth/config — no secrets. */
 export type AuthConfigResponse = {
@@ -366,6 +366,7 @@ export function buildRouter(deps: HttpDeps): Hono {
 
   interface GrantBody {
     subject?: { kind?: string; id?: string };
+    access?: GrantAccess;
   }
 
   const parseSubject = (body: GrantBody): { kind: GrantSubjectKind; id: string } => {
@@ -394,7 +395,7 @@ export function buildRouter(deps: HttpDeps): Hono {
     try {
       requireAdmin(ctx);
       const body = await c.req.json<GrantBody>();
-      const grant = await deps.profiles.grant(ctx, c.req.param("id"), parseSubject(body));
+      const grant = await deps.profiles.grant(ctx, c.req.param("id"), parseSubject(body), body.access);
       return c.json({ grant }, 201);
     } catch (err) {
       return errorResponse(c, err);
@@ -425,6 +426,7 @@ export function buildRouter(deps: HttpDeps): Hono {
   app.post("/credentials", async (c) => {
     const ctx = c.get("callCtx");
     try {
+      requireAdmin(ctx);
       const body = await c.req.json<{
         provider?: string;
         label?: string;
@@ -454,6 +456,7 @@ export function buildRouter(deps: HttpDeps): Hono {
 
   app.delete("/credentials/:id", async (c) => {
     const ctx = c.get("callCtx");
+    requireAdmin(ctx);
     const deleted = await deps.credentials.delete(ctx.tenantId, c.req.param("id"));
     deps.discovery.invalidate(ctx.tenantId);
     return deleted ? c.json({ ok: true }) : failure(c, "not_found", "No such credential");

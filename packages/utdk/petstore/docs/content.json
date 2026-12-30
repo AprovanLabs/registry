@@ -616,7 +616,7 @@
       }
     },
     "operations/loginUser": {
-      "hash": "d430926343b0da535649972a",
+      "hash": "668ce909194c4132bc82ba71",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -631,7 +631,7 @@
       }
     },
     "operations/logoutUser": {
-      "hash": "1455db6449b7e5bf177132c6",
+      "hash": "ffc79451afc33279204ae9a6",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {

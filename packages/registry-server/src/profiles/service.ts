@@ -8,6 +8,7 @@
  */
 
 import { ServiceError } from "../kernel/index.js";
+import { isGrantAccess } from "../storage/grant-access.js";
 import { UniqueConstraintError } from "../storage/sql-client.js";
 import { findInterface, type InterfaceCatalog, type InterfaceCompat } from "../catalog/types.js";
 import { compatUnavailability, type HostImplementations } from "../catalog/host.js";
@@ -18,6 +19,7 @@ import {
 import type { CredentialService } from "../credentials/service.js";
 import type { CallContext } from "../config/types.js";
 import type {
+  GrantAccess,
   GrantStore,
   GrantSubject,
   ProfileGrantRow,
@@ -236,10 +238,19 @@ export class ProfileService {
   // Grants
   // -------------------------------------------------------------------------
 
-  async grant(ctx: CallContext, profileId: string, subject: GrantSubject): Promise<ProfileGrantRow> {
+  /** Grants a profile, or changes the access of an existing grant. See `GrantStore.grant`. */
+  async grant(
+    ctx: CallContext,
+    profileId: string,
+    subject: GrantSubject,
+    access?: GrantAccess,
+  ): Promise<ProfileGrantRow> {
+    if (access !== undefined && !isGrantAccess(access)) {
+      throw new ServiceError('Grant access must be "read" or "all".', 400);
+    }
     const profile = await this.store.getById(ctx.tenantId, profileId);
     if (!profile) throw new ServiceError(`No profile with id ${profileId}`, 404);
-    return this.grantStore.grant(ctx.tenantId, profileId, subject, ctx.principal);
+    return this.grantStore.grant(ctx.tenantId, profileId, subject, ctx.principal, access);
   }
 
   async revoke(ctx: CallContext, profileId: string, subject: GrantSubject): Promise<boolean> {
@@ -259,8 +270,8 @@ export class ProfileService {
   }
 
   /** One indexed query resolving every profile granted to this caller (D12). */
-  resolveGrantedProfileIds(ctx: CallContext): Promise<Set<string>> {
-    return this.grantStore.grantedProfileIds(ctx.tenantId, ProfileService.subjectsFor(ctx));
+  resolveGrantedAccess(ctx: CallContext): Promise<Map<string, GrantAccess>> {
+    return this.grantStore.grantedAccess(ctx.tenantId, ProfileService.subjectsFor(ctx));
   }
 
   /**
@@ -269,7 +280,7 @@ export class ProfileService {
    * profiles contribute their target id.
    */
   async grantedProviderNames(ctx: CallContext): Promise<Set<string>> {
-    const ids = await this.resolveGrantedProfileIds(ctx);
+    const ids = (await this.resolveGrantedAccess(ctx)).keys();
     const providers = new Set<string>();
     for (const id of ids) {
       const row = await this.store.getById(ctx.tenantId, id);

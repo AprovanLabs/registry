@@ -36,6 +36,7 @@ export interface CallContext {
   /**
    * Subset of the principal's grant requested by this run (canonical provider
    * names). Validated at construction; a superset is 400, never a silent clamp.
+   * An empty list allows no provider.
    */
   narrowedTo?: string[];
   /**
@@ -144,7 +145,7 @@ export interface RegistryServer {
    */
   dispatcher: import("../dispatch/index.js").Dispatcher;
   resolveDeps: import("../profiles/resolve.js").ResolveDeps;
-  /** Tenant-scoped tool descriptors, shared by `GET /tools` and MCP. */
+  /** Tool descriptors the caller may use, shared by `GET /tools` and MCP. */
   discovery: import("../http/discovery.js").DiscoveryService;
   close(): Promise<void>;
 }

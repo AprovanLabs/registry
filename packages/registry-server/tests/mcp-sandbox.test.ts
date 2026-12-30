@@ -55,7 +55,6 @@ function makeServer(callerCtx: CallContext, extensions?: McpExtensions) {
   return buildMcpServer(
     {
       dispatcher: env.dispatcher,
-      resolveDeps: env.deps,
       ...(extensions ? { extensions } : {}),
     },
     callerCtx,

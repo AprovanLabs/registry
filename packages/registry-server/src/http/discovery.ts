@@ -1,12 +1,13 @@
 /**
- * Tenant-scoped tool discovery. Every source yields `@utdk/protocol`
- * `ToolDescriptor`s, and both `GET /tools` and MCP list the same set.
+ * Tool discovery. Every source yields `@utdk/protocol` `ToolDescriptor`s,
+ * and both `GET /tools` and MCP list the same set: the operations the
+ * caller's grants allow.
  * Sources, in order: native services, interfaces (the llm/agent contracts'
  * own descriptors, or the resolved implementation's `tools` export), and
  * credentialed providers (their `ProviderManifest`, or `tools` export).
  *
- * Results are cached per TENANT with a TTL; mutations to credentials or
- * profiles invalidate the tenant's entry.
+ * The tenant's full list is cached with a TTL; mutations to credentials or
+ * profiles invalidate the tenant's entry. Grants are applied on every read.
  */
 
 import { builtinContractDescriptors } from "../catalog/contracts.js";
@@ -24,11 +25,19 @@ import {
   ProtocolValidationError,
   type NamespaceInfo,
   type ToolDescriptor,
+  type ToolEffect,
   type ToolListQuery,
   type ToolListResponse,
 } from "@utdk/protocol";
 import { findLlmAlias, type InterfaceCatalog, type InterfaceDef, type LlmAlias } from "../catalog/types.js";
-import { resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
+import {
+  accessAllows,
+  callerAccess,
+  resolveProfile,
+  type NamespaceAccess,
+  type ResolveDeps,
+  type ResolvedProfile,
+} from "../profiles/resolve.js";
 import type { CallContext } from "../config/types.js";
 import type { CredentialService } from "../credentials/service.js";
 import type { NativeServiceRegistry } from "../kernel/index.js";
@@ -62,7 +71,31 @@ function exportedDescriptors(mod: ProviderModule): ToolDescriptor[] {
 
 /** Shared across tenants: a module's descriptors do not depend on the caller. */
 const moduleDescriptors = new WeakMap<ProviderModule, Promise<ToolDescriptor[]>>();
-const moduleOperations = new WeakMap<ProviderModule, Set<string>>();
+const moduleEffects = new WeakMap<ProviderModule, Map<string, ToolEffect>>();
+
+type Described = { operation: string; effect?: ToolEffect };
+
+/** Effects by operation. An operation described twice keeps the stricter effect. */
+function effectsOf(tools: readonly Described[]): Map<string, ToolEffect> {
+  const effects = new Map<string, ToolEffect>();
+  for (const tool of tools) {
+    const effect = tool.effect === "observation" ? "observation" : "action";
+    if (effects.get(tool.operation) !== "action") effects.set(tool.operation, effect);
+  }
+  return effects;
+}
+
+async function loadModuleEffects(mod: ProviderModule): Promise<Map<string, ToolEffect>> {
+  let effects = moduleEffects.get(mod);
+  if (!effects) {
+    effects = effectsOf(await loadModuleDescriptors(mod));
+    moduleEffects.set(mod, effects);
+  }
+  return effects;
+}
+
+/** Operations an LLM alias serves through its chat module. */
+const LLM_OPERATIONS: ReadonlySet<string> = new Set(["createChatCompletion", "listModels"]);
 
 function loadModuleDescriptors(mod: ProviderModule): Promise<ToolDescriptor[]> {
   let pending = moduleDescriptors.get(mod);
@@ -84,7 +117,7 @@ function loadModuleDescriptors(mod: ProviderModule): Promise<ToolDescriptor[]> {
  * An LLM alias that is also its own catalogue provider, such as `anthropic`.
  * Its namespace serves that provider's operations.
  */
-export function hasOwnProvider(alias: LlmAlias, isKnownProvider: (id: string) => boolean): boolean {
+function hasOwnProvider(alias: LlmAlias, isKnownProvider: (id: string) => boolean): boolean {
   const elsewhere = alias.module !== alias.id || alias.moduleSpecifier !== undefined;
   return elsewhere && isKnownProvider(alias.id);
 }
@@ -135,8 +168,9 @@ export class DiscoveryService {
     tenantId: string,
     kind: "interface" | "provider",
     id: string,
+    allowed?: NamespaceAccess,
   ): Promise<{ profiles: string[]; defaultProfile?: string }> {
-    const profiles = await this.deps.profiles.namesForTarget(tenantId, kind, id);
+    const profiles = allowed?.profiles ?? (await this.deps.profiles.namesForTarget(tenantId, kind, id));
     return {
       profiles,
       ...(profiles.includes("default") ? { defaultProfile: "default" } : {}),
@@ -153,8 +187,8 @@ export class DiscoveryService {
   }
 
   /**
-   * Resolve an interface for discovery purposes, admin-eyed (grant checks do
-   * not shape visibility here; dispatch enforces them). Returns undefined
+   * Resolve an interface for the tenant's shared list, ignoring grants, which
+   * `permitted` applies per caller. Returns undefined
    * when nothing can execute the interface — an advertised tool is a called
    * tool, so unresolvable/unavailable interfaces contribute nothing.
    */
@@ -163,9 +197,10 @@ export class DiscoveryService {
     def: InterfaceDef,
   ): Promise<ResolvedProfile | undefined> {
     try {
+      const { narrowedTo: _narrowed, ...whole } = ctx;
       return await resolveProfile(
         { ...this.deps.resolveDeps, authMode: "none" },
-        { ...ctx, role: "admin" },
+        { ...whole, role: "admin" },
         def.id,
       );
     } catch {
@@ -173,15 +208,57 @@ export class DiscoveryService {
     }
   }
 
-  /** Operation names a catalogue provider module declares. */
-  async moduleOperations(provider: string): Promise<Set<string>> {
-    const mod = await this.deps.executor.getModule(provider);
-    let operations = moduleOperations.get(mod);
-    if (!operations) {
-      operations = new Set((await loadModuleDescriptors(mod)).map((tool) => tool.operation));
-      moduleOperations.set(mod, operations);
+  /** Whether an alias with its own provider runs `operation` on that provider. */
+  async runsOnOwnProvider(alias: LlmAlias | undefined, operation: string): Promise<boolean> {
+    if (!alias || !hasOwnProvider(alias, this.deps.resolveDeps.isKnownProvider)) return false;
+    if (!LLM_OPERATIONS.has(operation)) return true;
+    return (await loadModuleEffects(await this.deps.executor.getModule(alias.id))).has(operation);
+  }
+
+  /**
+   * The declared effect of `operation` on whatever `resolved` would run.
+   * Undefined when nothing describes it or the module cannot load.
+   */
+  async effectOf(resolved: ResolvedProfile, operation: string): Promise<ToolEffect | undefined> {
+    try {
+      const { id, kind } = resolved.target;
+      const contract = kind === "interface" ? effectsOf(builtinContractDescriptors(id)) : undefined;
+      const host = resolved.compat?.host
+        ? this.deps.resolveDeps.hostImplementations?.get(id, resolved.compat.provider)
+        : undefined;
+      if (host?.tools) return effectsOf(host.tools).get(operation);
+      if (host?.call) return contract?.get(operation);
+      const alias = kind === "provider" ? findLlmAlias(this.deps.catalog, id) : undefined;
+      const mod =
+        host?.module ??
+        (alias && (await this.runsOnOwnProvider(alias, operation))
+          ? await this.deps.executor.getModule(alias.id)
+          : await this.deps.executor.getModule(resolved.module, resolved.moduleSpecifier));
+      const declared = await loadModuleEffects(mod);
+      if (contract && declared.size === 0) return contract.get(operation);
+      if (alias && declared.size === 0) return effectsOf(llmToolDescriptors(alias.id)).get(operation);
+      return declared.get(operation);
+    } catch {
+      return undefined;
     }
-    return operations;
+  }
+
+  /** The tools among `tools` that this caller's grants allow. */
+  async permitted(ctx: CallContext, tools: ToolDescriptor[]): Promise<ToolDescriptor[]> {
+    const lookup = await callerAccess(this.deps.resolveDeps, ctx);
+    if (!lookup) return tools;
+    const allowed = new Map<string, NamespaceAccess | undefined>();
+    for (const { namespace } of tools) {
+      if (allowed.has(namespace)) continue;
+      allowed.set(
+        namespace,
+        this.deps.natives.get(namespace) ? { access: "all", profiles: [] } : await lookup(namespace),
+      );
+    }
+    return tools.filter((tool) => {
+      const granted = allowed.get(tool.namespace);
+      return granted !== undefined && accessAllows(granted.access, tool.effect);
+    });
   }
 
   private async interfaceDescriptors(ctx: CallContext, def: InterfaceDef): Promise<ToolDescriptor[]> {
@@ -244,8 +321,13 @@ export class DiscoveryService {
     }
   }
 
-  /** Every descriptor available to the tenant. */
+  /** Every descriptor this caller may use. */
   async discover(ctx: CallContext): Promise<ToolDescriptor[]> {
+    return this.permitted(ctx, await this.tenantTools(ctx));
+  }
+
+  /** Every descriptor available to the tenant. */
+  private async tenantTools(ctx: CallContext): Promise<ToolDescriptor[]> {
     const cached = this.cache.get(ctx.tenantId);
     const now = Date.now();
     if (cached && cached.expiresAt > now) return cached.tools;
@@ -306,6 +388,7 @@ export class DiscoveryService {
     const credentials = await this.deps.credentials.list(ctx.tenantId);
     const connected = new Set(credentials.map((c) => c.provider));
     const providers = this.providerNamespaces(credentials);
+    const lookup = await callerAccess(this.deps.resolveDeps, ctx);
     const infos: NamespaceInfo[] = this.deps.natives.meta().map((meta) => ({
       id: meta.id,
       ...namespaceAliasFields(meta.id),
@@ -316,6 +399,8 @@ export class DiscoveryService {
     }));
 
     for (const def of this.deps.catalog.interfaces) {
+      const allowed = await lookup?.(def.id);
+      if (lookup && !allowed) continue;
       const compat = await Promise.all(
         def.compat.map(async (entry) => {
           const unavailable = await compatUnavailability(this.deps.resolveDeps, def.id, entry);
@@ -339,13 +424,15 @@ export class DiscoveryService {
         description: def.description,
         icon: "plug",
         compat,
-        ...(await this.profileMetadata(ctx.tenantId, "interface", def.id)),
+        ...(await this.profileMetadata(ctx.tenantId, "interface", def.id, allowed)),
       });
     }
 
     for (const provider of providers) {
+      const allowed = await lookup?.(provider);
+      if (lookup && !allowed) continue;
       const alias = findLlmAlias(this.deps.catalog, provider);
-      const profileMeta = await this.profileMetadata(ctx.tenantId, "provider", provider);
+      const profileMeta = await this.profileMetadata(ctx.tenantId, "provider", provider, allowed);
       infos.push(
         alias
           ? {

@@ -1,8 +1,8 @@
 /**
  * The registry schema — the DDL from the tech plan, verbatim. One shared
  * schema; `tenant_id` on every table; composite unique keys include it.
- * Migrations-on-boot: `CREATE TABLE IF NOT EXISTS` is the v1 migration story
- * (nuke-and-reseed posture — no live data predates this schema).
+ * Migrations-on-boot: `CREATE TABLE IF NOT EXISTS`, then the columns in
+ * `ADDED_COLUMNS` for databases created before those columns existed.
  *
  * The DDL is dialect-portable across sqlite/libsql and postgres (dsql): plain
  * TEXT/INTEGER columns, CHECK constraints, composite PKs, and
@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS profile_grants (
   subject_id   TEXT NOT NULL,
   granted_by   TEXT NOT NULL,
   created_at   TEXT NOT NULL,
+  access       TEXT,
   PRIMARY KEY (tenant_id, profile_id, subject_kind, subject_id)
 );
 CREATE INDEX IF NOT EXISTS profile_grants_subject ON profile_grants(tenant_id, subject_kind, subject_id);
@@ -97,3 +98,8 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 CREATE INDEX IF NOT EXISTS audit_tenant_time ON audit_log(tenant_id, created_at);
 `;
+
+/** Nullable columns added after a table first shipped. NULL access means `all`. */
+export const ADDED_COLUMNS: ReadonlyArray<{ table: string; column: string; type: string }> = [
+  { table: "profile_grants", column: "access", type: "TEXT" },
+];

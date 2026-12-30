@@ -1660,7 +1660,7 @@
       }
     },
     "operations/appsGetExecActiveDeployment": {
-      "hash": "3b5bd8d071f6dc094fdbcf03",
+      "hash": "75bbbc43005cb1013085530f",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -1797,7 +1797,7 @@
       }
     },
     "operations/appsGetExec": {
-      "hash": "2b116e4c31be33cf7068d361",
+      "hash": "957f12bb066f6c9e46a2480f",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {

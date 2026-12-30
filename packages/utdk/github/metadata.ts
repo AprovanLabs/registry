@@ -21375,7 +21375,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/repos/{owner}/{repo}/dependency-graph/sbom/generate-report",

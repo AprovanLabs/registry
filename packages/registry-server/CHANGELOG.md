@@ -1,5 +1,28 @@
 # @aprovan/registry-server
 
+## 0.9.0
+
+- Profile grants have an `access` level. `read` admits only `observation`
+  operations. `POST /profiles/:id/grants` accepts `access`, and
+  `ProfileService.grant` takes it as a fourth argument.
+- `GET /tools`, `/tools/search`, `/tools/namespaces`, and
+  `discovery.discover` return only what the caller may use. A namespace is
+  listed when the caller holds a grant on any of its profiles.
+- An empty `narrowedTo` allows no provider.
+- Only admins can create or delete credentials over HTTP.
+- SQL storage adds an `access` column to `profile_grants` on start. Existing
+  grants keep full access.
+
+### Migrating an embedded host
+
+1. Replace `GrantStore.grantedProfileIds` with `grantedAccess` and
+   `ProfileService.resolveGrantedProfileIds` with `resolveGrantedAccess`.
+   Custom grant stores must store `access`.
+2. Drop `resolveDeps` from `createMcpHandler` and `buildMcpServer`.
+3. Creating a credential still grants its creator full access. To limit
+   agents that act for that person, dispatch under another principal or
+   change that grant.
+
 ## 0.8.0
 
 - `GET /tools` and `/tools/search` filter by `property` and include Lean source with `lean=true`.

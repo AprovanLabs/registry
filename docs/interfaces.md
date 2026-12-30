@@ -56,14 +56,22 @@ Admins grant profiles to members with `POST /profiles/:id/grants` and
 `{ "subject": { "kind": "user", "id": "<id>" } }`. The kind is `user`, `group`,
 `app`, `workflow`, or `agent`.
 
+An optional `"access"` in the same body is `read` or `all`. `read` admits only
+operations whose effect is `observation`. A new grant without `access` gets
+`all`, and posting again with `access` changes an existing grant. A caller
+with several grants on one profile gets the widest. Creating a credential
+grants its creator `all` on the `default` profile it creates. Only admins can
+create or delete credentials.
+
 ## Resolution
 
 1. Classify the namespace as an interface or a provider. Unknown namespaces
    fail with 404.
 2. Look up the profile, using `default` when the call names none.
 3. If it exists, check the caller's grant, validate the implementation, and
-   resolve the credential. Admins, and every caller when auth is `none`, skip
-   the grant check.
+   resolve the credential. Then refuse an operation the grant's access does
+   not cover. Admins, and every caller when auth is `none`, skip the grant
+   check.
 4. If a named profile is missing, fail with 404 and list the names that exist.
 5. If `default` is missing and auth is on, fail with 403.
 6. If `default` is missing and auth is `none`, fall back. An interface takes

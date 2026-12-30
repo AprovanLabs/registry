@@ -16008,7 +16008,7 @@
       }
     },
     "operations/dependencyGraph.generateSbomReport": {
-      "hash": "2f00d23ed51a2d5ba609732d",
+      "hash": "ffaffa330cc18f7375629d5d",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {

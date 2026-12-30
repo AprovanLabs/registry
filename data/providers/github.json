@@ -6,5 +6,8 @@
       "limitParam": "per_page",
       "linkHeader": true
     }
-  }
+  },
+  "actions": [
+    "GET /repos/{owner}/{repo}/dependency-graph/sbom/generate-report"
+  ]
 }

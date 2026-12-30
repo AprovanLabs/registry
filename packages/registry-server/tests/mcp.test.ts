@@ -73,7 +73,6 @@ function makeServer(
   return buildMcpServer(
     {
       dispatcher: env.dispatcher,
-      resolveDeps: env.deps,
       ...(fixed ? { discovery: { discover: async () => fixed } } : {}),
       ...(extra ? { extensions: extra } : {}),
     },

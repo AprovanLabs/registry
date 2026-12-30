@@ -4,6 +4,7 @@
  *
  *   classify (native | interface | provider | llm-alias)
  *     → resolveProfile (grants, compat, credential — the normative algorithm)
+ *     → grant access (read-only grants admit observations only)
  *     → OAuth pre-resolution (executor only ever sees injectables)
  *     → limits (token bucket keyed tenant:profileOrProvider:principal)
  *     → execute (ProviderExecutor)
@@ -14,14 +15,14 @@
  */
 
 import { assertCallOptions, isProviderDefinition, mergeCallOptions, statusForErrorCode, toolError, type CallOptions } from "@utdk/protocol";
-import { findLlmAlias, type InterfaceCatalog, type LlmAlias } from "../catalog/types.js";
+import { findLlmAlias, type InterfaceCatalog } from "../catalog/types.js";
 import { resolveToInjectable, OAuthExchangeError, type OAuthTokenCache } from "../credentials/oauth.js";
 import { assertResourceAccess, resourceFromArgs } from "./call-context.js";
 import { toServiceError } from "./errors.js";
 import { platformPoolId, type RateLimiter } from "./limits.js";
 import { asStreamBody } from "./stream.js";
-import { DiscoveryService, hasOwnProvider } from "../http/discovery.js";
-import { resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
+import { DiscoveryService } from "../http/discovery.js";
+import { assertAccess, resolveProfile, type ResolveDeps, type ResolvedProfile } from "../profiles/resolve.js";
 import { ServiceError, type NativeServiceRegistry, type ServiceContext } from "../kernel/index.js";
 import type { CallContext, DispatchResult } from "../config/types.js";
 import type { CredentialService } from "../credentials/service.js";
@@ -66,8 +67,6 @@ export interface DispatcherDeps {
   resourceGrants?: ResourceGrantStore;
 }
 
-const LLM_OPERATIONS = new Set(["createChatCompletion", "listModels"]);
-
 const isOAuth = (payload: { type: string }): boolean =>
   payload.type === "oauth2_client" || payload.type === "oauth2_authcode";
 
@@ -75,11 +74,6 @@ export class Dispatcher {
   private discoveryService: DiscoveryService | undefined;
 
   constructor(private readonly deps: DispatcherDeps) {}
-
-  /** Whether an LLM alias is also a catalogue provider of its own. */
-  private hasOwnProvider(alias: LlmAlias): boolean {
-    return hasOwnProvider(alias, this.deps.resolveDeps.isKnownProvider);
-  }
 
   /**
    * LLM credentials are often stored as bearer tokens. On the alias's own
@@ -230,6 +224,10 @@ export class Dispatcher {
       );
       profileId = resolved.profileId;
       profileName = resolved.profileName;
+      if (resolved.access !== "all") {
+        assertAccess(resolved, namespace, operation, await this.discovery.effectOf(resolved, operation));
+        checkCancelled();
+      }
 
       // Argument shaping: top-level stream flag folds into provider args.
       // Call-site options override profile options; together they fill
@@ -328,15 +326,12 @@ export class Dispatcher {
         ...(host?.module ? { loadedModule: host.module } : {}),
         ...(resolved.baseUrl ? { baseUrl: resolved.baseUrl } : {}),
       };
-      if (alias && this.hasOwnProvider(alias)) {
-        const chat = LLM_OPERATIONS.has(operation) && !(await this.discovery.moduleOperations(alias.id)).has(operation);
-        if (!chat) {
-          // The alias's own provider: its module and its own base URL.
-          const configured = resolved.baseUrl !== alias.baseUrl ? resolved.baseUrl : undefined;
-          target = { provider: alias.id, ...(configured ? { baseUrl: configured } : {}) };
-          if (opts.credential || !resolved.credential || !isOAuth(resolved.credential.payload)) {
-            credentials = await this.ownProviderCredential(alias.id, credentials);
-          }
+      if (alias && (await this.discovery.runsOnOwnProvider(alias, operation))) {
+        // The alias's own provider: its module and its own base URL.
+        const configured = resolved.baseUrl !== alias.baseUrl ? resolved.baseUrl : undefined;
+        target = { provider: alias.id, ...(configured ? { baseUrl: configured } : {}) };
+        if (opts.credential || !resolved.credential || !isOAuth(resolved.credential.payload)) {
+          credentials = await this.ownProviderCredential(alias.id, credentials);
         }
       }
 

@@ -87,7 +87,6 @@ function makeServer(callerCtx: CallContext) {
   return buildMcpServer(
     {
       dispatcher: env.dispatcher,
-      resolveDeps: env.deps,
       extensions: createSandboxMcpExtensions({
         dispatcher: env.dispatcher,
         resolveDeps: env.deps,

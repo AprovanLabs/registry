@@ -84,11 +84,15 @@ export interface ProfileLimits {
 
 export type GrantSubjectKind = "user" | "group" | "app" | "workflow" | "agent";
 
+/** `read` allows only operations whose effect is `observation`. `all` allows every operation. */
+export type GrantAccess = "read" | "all";
+
 export interface ProfileGrantRow {
   tenantId: string;
   profileId: string;
   subjectKind: GrantSubjectKind;
   subjectId: string;
+  access: GrantAccess;
   grantedBy: string;
   createdAt: string;
 }
@@ -209,19 +213,25 @@ export interface GrantSubject {
 }
 
 export interface GrantStore {
+  /**
+   * Creates the grant or sets its access. Without `access`, a new grant gets
+   * `all` and an existing grant keeps what it has.
+   */
   grant(
     tenantId: string,
     profileId: string,
     subject: GrantSubject,
     grantedBy: string,
+    access?: GrantAccess,
   ): Promise<ProfileGrantRow>;
   revoke(tenantId: string, profileId: string, subject: GrantSubject): Promise<boolean>;
   listForProfile(tenantId: string, profileId: string): Promise<ProfileGrantRow[]>;
   /**
    * The auth-time join (tech-plan D12): every profile id granted to any of
-   * the given subjects, in ONE indexed query — no per-call N+1.
+   * the given subjects, with the widest access among them, in ONE indexed
+   * query — no per-call N+1.
    */
-  grantedProfileIds(tenantId: string, subjects: GrantSubject[]): Promise<Set<string>>;
+  grantedAccess(tenantId: string, subjects: GrantSubject[]): Promise<Map<string, GrantAccess>>;
 }
 
 export interface ResourceGrantCreateInput {

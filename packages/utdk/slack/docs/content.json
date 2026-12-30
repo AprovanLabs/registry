@@ -1652,7 +1652,7 @@
       }
     },
     "operations/appsPermissionsRequest": {
-      "hash": "e13008fec2679b358048f309",
+      "hash": "bc529be47a1cf131c2dd0eec",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -1724,7 +1724,7 @@
       }
     },
     "operations/appsPermissionsUsersRequest": {
-      "hash": "754105b204126284163bc9bf",
+      "hash": "dd009f373f0c369735c6cb82",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -1744,7 +1744,7 @@
       }
     },
     "operations/appsUninstall": {
-      "hash": "47c117a3813fa97f88539599",
+      "hash": "3dbaf59d605528e236c70c3c",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -1762,7 +1762,7 @@
       }
     },
     "operations/authRevoke": {
-      "hash": "5aa2ba99c756724aef512d25",
+      "hash": "f400029fa452103b6d2f8490",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -2406,7 +2406,7 @@
       }
     },
     "operations/dialogOpen": {
-      "hash": "e0d5596f7369e798fae223a5",
+      "hash": "4c63b59e0cbb8567a3bd60d1",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -2657,7 +2657,7 @@
       }
     },
     "operations/filesRemoteShare": {
-      "hash": "126ce8c6953fd8f4ead0816f",
+      "hash": "2e250a20e0883bacfc6ed41d",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -2761,7 +2761,7 @@
       }
     },
     "operations/oauthAccess": {
-      "hash": "17bc11fcfa185fd379d3a257",
+      "hash": "e29f1a19e5ad247e24d1dcfc",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -2780,7 +2780,7 @@
       }
     },
     "operations/oauthToken": {
-      "hash": "247cf784044bcbbcb636c52c",
+      "hash": "41f9b3caee94a39def053817",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -2799,7 +2799,7 @@
       }
     },
     "operations/oauthV2Access": {
-      "hash": "3640af044d8fc10a59ef278e",
+      "hash": "a56cc9c8bb1a14627e2dc710",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -3030,7 +3030,7 @@
       }
     },
     "operations/rtmConnect": {
-      "hash": "9d11fd980983b42e8b553764",
+      "hash": "c13464221b9e26c51ec79f72",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -3538,7 +3538,7 @@
       }
     },
     "operations/viewsOpen": {
-      "hash": "1d1b41b3081940dd9aba5108",
+      "hash": "47f8b70f182ee707edaf071b",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -3556,7 +3556,7 @@
       }
     },
     "operations/viewsPublish": {
-      "hash": "adc200a32f193b6833585fa8",
+      "hash": "a3e974347715a149f98f7151",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -3574,7 +3574,7 @@
       }
     },
     "operations/viewsPush": {
-      "hash": "c4c1676fa3e7ade33b906ebc",
+      "hash": "5cb558ad322c4ed271246a6d",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -3591,7 +3591,7 @@
       }
     },
     "operations/viewsUpdate": {
-      "hash": "fbace59487132e0929cb8308",
+      "hash": "2022aab7c0c7cfd12a6a3e17",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -3608,7 +3608,7 @@
       }
     },
     "operations/workflowsStepCompleted": {
-      "hash": "a891514e4418af43daf1840b",
+      "hash": "1279d8fe3845b77238e59c9c",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -3626,7 +3626,7 @@
       }
     },
     "operations/workflowsStepFailed": {
-      "hash": "222cc0d7053a74c55510f6d2",
+      "hash": "ace5e0479b00c9c3ae9ba09e",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -3644,7 +3644,7 @@
       }
     },
     "operations/workflowsUpdateStep": {
-      "hash": "2a7fba626727f9584f03a6b6",
+      "hash": "caf47b5d63958f70182b2f3d",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {

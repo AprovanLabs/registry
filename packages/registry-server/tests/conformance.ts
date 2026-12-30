@@ -156,7 +156,7 @@ export function runStorageConformance(
       await storage.grants.grant("t-grant", profile.id, { kind: "group", id: "analysts" }, "admin");
       await storage.grants.grant("t-grant", other.id, { kind: "user", id: "someone-else" }, "admin");
 
-      const granted = await storage.grants.grantedProfileIds("t-grant", [
+      const granted = await storage.grants.grantedAccess("t-grant", [
         { kind: "user", id: "member-1" },
         { kind: "group", id: "analysts" },
         { kind: "group", id: "eng" },
@@ -167,10 +167,31 @@ export function runStorageConformance(
       expect(
         await storage.grants.revoke("t-grant", profile.id, { kind: "group", id: "analysts" }),
       ).toBe(true);
-      const after = await storage.grants.grantedProfileIds("t-grant", [
+      const after = await storage.grants.grantedAccess("t-grant", [
         { kind: "group", id: "analysts" },
       ]);
       expect(after.size).toBe(0);
+    });
+
+    it("grants: access is stored, kept, and combined", async () => {
+      const profile = await storage.profiles.create("t-grant", {
+        name: "levels",
+        targetKind: "provider",
+        targetId: "github",
+        options: {},
+        createdBy: "admin",
+      });
+      const user = { kind: "user" as const, id: "reader" };
+      const group = { kind: "group" as const, id: "writers" };
+      expect((await storage.grants.grant("t-grant", profile.id, user, "admin", "read")).access).toBe("read");
+      expect((await storage.grants.grant("t-grant", profile.id, user, "admin")).access).toBe("read");
+      expect((await storage.grants.grant("t-grant", profile.id, group, "admin")).access).toBe("all");
+      const rows = await storage.grants.listForProfile("t-grant", profile.id);
+      expect(rows.map((row) => row.access).sort()).toEqual(["all", "read"]);
+      expect((await storage.grants.grantedAccess("t-grant", [user])).get(profile.id)).toBe("read");
+      expect((await storage.grants.grantedAccess("t-grant", [group, user])).get(profile.id)).toBe("all");
+      expect((await storage.grants.grantedAccess("t-grant", [user, group])).get(profile.id)).toBe("all");
+      expect((await storage.grants.grant("t-grant", profile.id, user, "admin", "all")).access).toBe("all");
     });
 
     it("grants: deleting a profile removes its grants", async () => {
@@ -183,7 +204,7 @@ export function runStorageConformance(
       });
       await storage.grants.grant("t-grant", profile.id, { kind: "user", id: "u" }, "admin");
       await storage.profiles.delete("t-grant", profile.id);
-      const granted = await storage.grants.grantedProfileIds("t-grant", [{ kind: "user", id: "u" }]);
+      const granted = await storage.grants.grantedAccess("t-grant", [{ kind: "user", id: "u" }]);
       expect(granted.size).toBe(0);
     });
 

@@ -12373,7 +12373,7 @@
       }
     },
     "operations/environmentsIntegrationsAuthorizeRetrieve": {
-      "hash": "d82100c5849e103003218459",
+      "hash": "0482d6274d361c7b2aecf303",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -15532,7 +15532,7 @@
       }
     },
     "operations/environmentsMcpServerInstallationsAuthorizeRetrieve": {
-      "hash": "2c76b594a309dfeafea855c5",
+      "hash": "bfe85fef36de2c2475a79088",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -37516,7 +37516,7 @@
       }
     },
     "operations/integrationsAuthorizeRetrieve": {
-      "hash": "7094137c4aa9190ed4fcd39f",
+      "hash": "2720606dda8603469187e822",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -40883,7 +40883,7 @@
       }
     },
     "operations/mcpServerInstallationsAuthorizeRetrieve": {
-      "hash": "42e1ff44a0ec96fe6b5141fa",
+      "hash": "23d49265ef4ce4c2ac26d221",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -46790,7 +46790,7 @@
       }
     },
     "operations/tasksRunsConnectionTokenRetrieve": {
-      "hash": "c01ada82acb5106d8f631c7b",
+      "hash": "23ec1f0bb2df26dba4f943d4",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -51382,7 +51382,7 @@
       }
     },
     "operations/usersStart2FaSetupRetrieve": {
-      "hash": "24cedd60fd0bb2f4dd0c2be4",
+      "hash": "b1460c658a22c1a165c47b4e",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {
@@ -51425,7 +51425,7 @@
       }
     },
     "operations/usersTwoFactorStartSetupRetrieve": {
-      "hash": "a3be79f52e50243e1157393b",
+      "hash": "010f65e84f5ba18e6cf3ea3d",
       "model": "grok-4.8-eap",
       "promptVersion": "2.68be95a5d8",
       "content": {

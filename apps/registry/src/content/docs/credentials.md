@@ -37,6 +37,8 @@ curl -X POST http://localhost:4000/credentials \
   }'
 ```
 
+Only admins can add or remove credentials. On a server without authentication, anyone can.
+
 ## Use more than one account
 
 The `default` profile answers every plain call. Create a named profile to use a second account, either in the **Profiles** tab of your [account](/account/?tab=profiles) or over HTTP:
@@ -58,6 +60,16 @@ With the `@utdk/remote` client, pass the profile as a call option:
 
 ```ts
 const user = await registry.call("github", "users.getAuthenticated", {}, { profile: "work" });
+```
+
+## Share a profile
+
+Admins give members access to a profile with a grant. Set `access` to `read` to allow only operations that read, or `all` to allow every operation:
+
+```sh
+curl -X POST http://localhost:4000/profiles/<profile id>/grants \
+  -H 'content-type: application/json' \
+  -d '{"subject":{"kind":"user","id":"<user id>"},"access":"read"}'
 ```
 
 ## Bind an interface

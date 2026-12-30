@@ -458,6 +458,11 @@ export function compileProvider(
   const tools = listSpecOperations(document, provider.name).filter(
     (tool) => !excluded.has(tool.operationId) && !excluded.has(`${tool.method} ${tool.path}`)
   );
+  for (const action of config.actions ?? []) {
+    if (!tools.some((tool) => action === tool.operationId || action === `${tool.method} ${tool.path}`)) {
+      throw new Error(`${provider.name}: actions names unknown operation "${action}"`);
+    }
+  }
 
   const server = document.servers?.[0];
   const template = (config.baseUrl ?? resolveServerTemplate(server, provider))?.replace(

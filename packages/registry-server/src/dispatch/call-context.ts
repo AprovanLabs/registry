@@ -100,15 +100,18 @@ function resourceGrantCovers(grants: ResourceGrantRow[], resource?: string): boo
 }
 
 /**
- * Validate and normalize `narrowedTo` on a CallContext. A superset of the
- * principal's grant is a 400 naming the offending entries — never a silent
- * intersection. Stamps `grantedProviders` when narrowing is active.
+ * Validate and normalize `narrowedTo` on a CallContext. An empty list allows
+ * no provider. A superset of the principal's grant is a 400 naming the
+ * offending entries — never a silent intersection. Stamps `grantedProviders` when narrowing is active.
  */
 export async function finalizeCallContext(
   deps: NarrowingDeps,
   ctx: CallContext,
 ): Promise<CallContext> {
-  if (!ctx.narrowedTo || ctx.narrowedTo.length === 0) return ctx;
+  if (ctx.narrowedTo === undefined) return ctx;
+  if (!Array.isArray(ctx.narrowedTo)) {
+    throw new ServiceError("narrowedTo must be a list of provider names.", 400);
+  }
 
   const narrowedTo = [...new Set(ctx.narrowedTo)];
   for (const provider of narrowedTo) {

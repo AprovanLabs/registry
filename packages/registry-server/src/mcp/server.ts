@@ -31,11 +31,8 @@ import {
 } from "@utdk/mcp-core";
 import type { CallOptions, ToolDescriptor } from "@utdk/protocol";
 import { toToolError } from "../dispatch/errors.js";
-import { ServiceError } from "../kernel/index.js";
-import { resolveProfile } from "../profiles/resolve.js";
 import type { CallContext, McpExtensions } from "../config/types.js";
 import type { Dispatcher } from "../dispatch/index.js";
-import type { ResolveDeps } from "../profiles/resolve.js";
 
 /** Registry MCP meta-tools: augments `call_tool` with optional `profile` and `options`. */
 export const REGISTRY_META_TOOLS = META_TOOLS.map((tool) => {
@@ -73,52 +70,24 @@ export interface McpToolSource {
 const indexes = new WeakMap<ToolDescriptor[], Map<string, ToolDescriptor>>();
 
 // ---------------------------------------------------------------------------
-// Permission filter
-// ---------------------------------------------------------------------------
-
-/**
- * Visibility follows dispatchability: a member sees a namespace's tools iff
- * profile resolution would admit them (a stored default profile they lack a
- * grant for hides the namespace; the ungoverned zero-config path shows it).
- * Admins and auth-none see everything.
- */
-async function permittedTools(
-  all: ToolDescriptor[],
-  ctx: CallContext,
-  resolveDeps: ResolveDeps,
-): Promise<ToolDescriptor[]> {
-  if (resolveDeps.authMode === "none" || ctx.role === "admin") return all;
-  const namespaces = new Set(all.map((tool) => tool.namespace));
-  const allowed = new Set<string>();
-  for (const namespace of namespaces) {
-    try {
-      await resolveProfile(resolveDeps, ctx, namespace);
-      allowed.add(namespace);
-    } catch (err) {
-      // 403 = not granted → hidden. Anything else (no credential, unknown)
-      // keeps the namespace visible; dispatch reports the real error.
-      if (!(err instanceof ServiceError && err.status === 403)) allowed.add(namespace);
-    }
-  }
-  return all.filter((tool) => allowed.has(tool.namespace));
-}
-
-// ---------------------------------------------------------------------------
 // Server factory
 // ---------------------------------------------------------------------------
 
 export interface McpDeps {
   dispatcher: Dispatcher;
-  resolveDeps: ResolveDeps;
-  /** Defaults to `dispatcher.discovery`. */
+  /** Defaults to `dispatcher.discovery`. A custom source is filtered by the caller's grants too. */
   discovery?: McpToolSource;
   extensions?: McpExtensions;
   serverName?: string;
 }
 
 export async function buildMcpServer(deps: McpDeps, ctx: CallContext): Promise<Server> {
-  const source = deps.discovery ?? deps.dispatcher.discovery;
-  const loadTools = async () => permittedTools(await source.discover(ctx), ctx, deps.resolveDeps);
+  const { discovery } = deps.dispatcher;
+  const source = deps.discovery ?? discovery;
+  const loadTools = async () => {
+    const tools = await source.discover(ctx);
+    return source === discovery ? tools : discovery.permitted(ctx, tools);
+  };
   const loadIndex = async () => {
     const tools = await loadTools();
     let index = indexes.get(tools);

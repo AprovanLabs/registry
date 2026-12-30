@@ -170,7 +170,7 @@ describe("default profile provisioning (grant-enforcement §3)", () => {
     expect(profile).toBeDefined();
     expect(profile?.credentialId).toBe(cred.id);
     expect(profile?.createdBy).toBe("user-1");
-    const granted = await env.storage.grants.grantedProfileIds("t1", [
+    const granted = await env.storage.grants.grantedAccess("t1", [
       { kind: "user", id: "user-1" },
     ]);
     expect(granted.has(profile!.id)).toBe(true);
@@ -197,7 +197,7 @@ describe("default profile provisioning (grant-enforcement §3)", () => {
       });
       const profile = await env.storage.profiles.getByName("t1", "provider", "github", "default");
       expect(profile?.credentialId).toBe(cred.id);
-      const granted = await env.storage.grants.grantedProfileIds("t1", [
+      const granted = await env.storage.grants.grantedAccess("t1", [
         { kind: "user", id: "user-1" },
       ]);
       expect(granted.has(profile!.id)).toBe(true);
@@ -219,7 +219,7 @@ describe("default profile provisioning (grant-enforcement §3)", () => {
     expect(profile?.credentialId).toBe(first.id);
     expect(profile?.credentialId).not.toBe(second.id);
     // No new grant follows a refused bind — "user-2" never connected anything usable.
-    const granted = await env.storage.grants.grantedProfileIds("t1", [
+    const granted = await env.storage.grants.grantedAccess("t1", [
       { kind: "user", id: "user-2" },
     ]);
     expect(granted.has(profile!.id)).toBe(false);
@@ -236,7 +236,7 @@ describe("default profile provisioning (grant-enforcement §3)", () => {
     });
     const profile = await env.storage.profiles.getById("t1", preexisting.id);
     expect(profile?.credentialId).toBe(cred.id);
-    const granted = await env.storage.grants.grantedProfileIds("t1", [
+    const granted = await env.storage.grants.grantedAccess("t1", [
       { kind: "user", id: "user-1" },
     ]);
     expect(granted.has(preexisting.id)).toBe(true);

@@ -1,0 +1,6 @@
+{
+  "actions": [
+    "GET /v2/apps/{app_id}/components/{component_name}/exec",
+    "GET /v2/apps/{app_id}/deployments/{deployment_id}/components/{component_name}/exec"
+  ]
+}

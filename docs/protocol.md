@@ -61,7 +61,9 @@ A `ToolDescriptor` describes one callable operation.
 | `claims` | Optional reviewed statements about behavior. See [Claims](claims.md). |
 
 For HTTP operations, `GET` and `HEAD` are observations and every other method
-is an action. An operation backed by a fixed GraphQL query is an observation. An unknown effect is treated as an action.
+is an action. An operation backed by a fixed GraphQL query is an observation.
+A reviewed correction can mark a `GET` operation that changes state as an
+action. An unknown effect is treated as an action.
 
 `outputSchema` describes the value inside `data`, as
 [ADR 0001](adr/0001-tool-response-envelope.md) requires. Streaming operations
@@ -161,6 +163,12 @@ Discovery is scoped to a tenant and lists:
   `anthropic`, `gemini`) lists that provider's manifest and dispatches its own
   operations there. It also lists `createChatCompletion` when the manifest
   lacks it. Other aliases list and run only the chat operations.
+
+A caller limited by [profile grants](#profile-grants) sees only the namespaces
+in which it holds a grant and, under `read` access, only observations. When
+the caller holds grants on several profiles of one namespace, the widest
+access decides what is listed, and each call is still checked against its own
+profile. `NamespaceInfo.profiles` names only the profiles the caller may use.
 
 Each `NamespaceInfo` has the canonical `id` and `name`, the `globalAlias`, a
 `kind` (`core`, `interface`, `provider`, `llm-alias`), a label and description,
@@ -354,6 +362,18 @@ protocol. Each resolves a call to `(namespace, operation, args, profile,
 options)` and hands it to the one gateway `Dispatcher`, which applies profile
 grants, resource grants, limits, call options, and cancellation.
 
+### Profile grants
+
+A member needs a grant on the profile a call resolves to. Each grant has an
+`access` level. `all` admits every operation. `read` admits operations whose
+`effect` is `observation` and refuses the rest, including operations with no
+descriptor, with `permission_denied`. Admins set the level with
+`POST /profiles/{id}/grants` and `{ "subject": { "kind", "id" }, "access" }`.
+
+Embedded hosts and the `run_script` tool can narrow a run to some providers
+with `narrowedTo`. An empty list allows none. Native services registered by a
+host have no profiles, so neither grants nor narrowing apply to them.
+
 ### Resource grants
 
 When the caller holds resource grants for a capability (`namespace.operation`,
@@ -364,7 +384,7 @@ options are applied. Embedded hosts may pass `resource` to `dispatch` directly.
 ### MCP
 
 The streamable-HTTP `/mcp` endpoint serves four meta-tools over the same
-descriptors discovery lists, limited to namespaces the caller may dispatch:
+descriptors discovery lists:
 
 | Meta-tool | Purpose |
 | --- | --- |

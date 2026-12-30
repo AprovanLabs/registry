@@ -1,3 +1,12 @@
 {
-  "baseUrl": "https://us.posthog.com"
+  "baseUrl": "https://us.posthog.com",
+  "actions": [
+    "GET /api/environments/{environment_id}/integrations/authorize/",
+    "GET /api/projects/{project_id}/integrations/authorize/",
+    "GET /api/environments/{environment_id}/mcp_server_installations/authorize/",
+    "GET /api/projects/{project_id}/mcp_server_installations/authorize/",
+    "GET /api/projects/{project_id}/tasks/{task_id}/runs/{id}/connection_token/",
+    "GET /api/users/{uuid}/start_2fa_setup/",
+    "GET /api/users/{uuid}/two_factor_start_setup/"
+  ]
 }

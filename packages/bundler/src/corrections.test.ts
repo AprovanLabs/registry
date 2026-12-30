@@ -46,6 +46,19 @@ function meta(paths: Record<string, unknown>, extra = {}, config: ProviderConfig
   );
 }
 
+describe("action corrections", () => {
+  it("classifies a listed GET operation as an action", () => {
+    const paths = {
+      "/revoke": { get: { operationId: "revoke", responses } },
+      "/me": { get: { operationId: "me", responses } },
+    };
+    const result = meta(paths, {}, { actions: ["GET /revoke"] });
+    expect(result.revoke!.effect).toBe("action");
+    expect(result.me!.effect).toBe("observation");
+    expect(() => meta(paths, {}, { actions: ["GET /gone"] })).toThrow(/unknown operation/u);
+  });
+});
+
 describe("request content type corrections", () => {
   it("sends a corrected body as structured properties", () => {
     const requestBody = { content: json(object({ raw: { type: "string" } }), "message/cpim") };

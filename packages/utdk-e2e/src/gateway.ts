@@ -165,7 +165,6 @@ export class Gateway {
       const mcp = await buildMcpServer(
         {
           dispatcher: this.server.dispatcher,
-          resolveDeps: this.server.resolveDeps,
           discovery: this.server.discovery,
         },
         { ...this.ctx, source: { type: "mcp" } }

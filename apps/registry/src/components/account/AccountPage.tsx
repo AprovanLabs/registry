@@ -52,7 +52,6 @@ function Account({ session, signOut }: { session: ReadySession; signOut: () => v
   const mode = resolveSessionMode();
   const api = React.useMemo(() => createAccountApi(session.client, mode), [session.client, mode]);
   const admin = session.identity.role === "admin" || Boolean(session.local);
-  const canEditCredentials = mode === "standalone" || admin;
 
   const tabs: Array<[Tab, string]> = [
     ["credentials", "Credentials"],
@@ -228,7 +227,7 @@ function Account({ session, signOut }: { session: ReadySession; signOut: () => v
               ) : null}
             </div>
           ) : null}
-          {adding !== null && canEditCredentials ? (
+          {adding !== null && admin ? (
             <CredentialForm
               admin={admin}
               api={api}
@@ -245,11 +244,11 @@ function Account({ session, signOut }: { session: ReadySession; signOut: () => v
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
-                {canEditCredentials
+                {admin
                   ? "Save a credential once and every call to that API can use it."
-                  : "Only workspace admins can add or remove credentials."}
+                  : "Only admins can add or remove credentials."}
               </p>
-              {canEditCredentials ? (
+              {admin ? (
                 <button
                   className="site-btn site-btn-primary site-btn-sm"
                   onClick={() => {
@@ -306,7 +305,7 @@ function Account({ session, signOut }: { session: ReadySession; signOut: () => v
                           Try it
                         </a>
                       ) : null}
-                      {canEditCredentials ? (
+                      {admin ? (
                         <ConfirmButton
                           disabled={action.busy}
                           label="Delete"

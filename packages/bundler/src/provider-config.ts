@@ -26,6 +26,11 @@ export type ProviderConfig = {
   operations?: Record<string, string>;
   /** operationIds or `METHOD /path` entries to leave out. */
   exclude?: string[];
+  /**
+   * operationIds or `METHOD /path` entries for GET operations that change
+   * state or hand out access to do so. They are classified as actions.
+   */
+  actions?: string[];
   /** Spec path prefix → the prefix the host serves it under, for relocated endpoints. */
   pathPrefixes?: Record<string, string>;
   /** Path parameter names whose values span several segments, such as Google resource names. */
