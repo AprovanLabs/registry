@@ -137,7 +137,45 @@ export interface ProviderManifest {
   /** Default upstream base URL; may contain `{hostParam}` placeholders. */
   baseUrl?: string;
   auth?: ProviderAuth;
+  /** How a gateway obtains an access token by sending a person to sign in. */
+  oauth?: ProviderOAuth;
   tools: ToolDescriptor[];
+}
+
+/** How a client authenticates at the token endpoint. */
+export type OAuthTokenAuth = "client_secret_post" | "client_secret_basic" | "none";
+
+/**
+ * An OAuth 2.0 authorization-code flow. The access token it yields is sent as
+ * `Authorization: Bearer …`. URLs may contain `{hostParam}` placeholders.
+ */
+export interface ProviderOAuth {
+  authorizationUrl: string;
+  tokenUrl: string;
+  /** Where refresh tokens are exchanged, when that differs from `tokenUrl`. */
+  refreshUrl?: string;
+  /** Scopes the provider declares. */
+  scopes: string[];
+  /** Scopes requested when the caller names none. */
+  defaultScopes?: string[];
+  /** Scopes requested for read-only access. Absent when none are known. */
+  readScopes?: string[];
+  /** Joins scopes in the authorization request. Default is a space. */
+  scopeSeparator?: string;
+  /** Extra query parameters of the authorization request. */
+  authorizationParams?: Record<string, string>;
+  /** Absent, the gateway tries the form body and then HTTP Basic. */
+  tokenAuth?: OAuthTokenAuth;
+  /** `json` when the token endpoint reads a JSON body. Default is a form. */
+  tokenFormat?: "json";
+  /** `false` for providers that reject PKCE. */
+  pkce?: false;
+  /**
+   * A host parameter taken from a URL in the token response, such as
+   * Salesforce's `instance_url`. The value is the part of that URL's host in
+   * front of `suffix`.
+   */
+  hostParamFromToken?: { param: string; field: string; suffix: string };
 }
 
 /**
@@ -286,6 +324,14 @@ export function assertProviderManifest(value: unknown): asserts value is Provide
     fail("namespace", "must be a non-empty string");
   if (typeof value.title !== "string" || value.title === "")
     fail("title", "must be a non-empty string");
+  if (value.oauth !== undefined) {
+    const oauth = value.oauth;
+    if (!isRecord(oauth)) fail("oauth", "must be an object");
+    for (const key of ["authorizationUrl", "tokenUrl"] as const) {
+      if (typeof oauth[key] !== "string" || oauth[key] === "") fail(`oauth.${key}`, "must be a URL");
+    }
+    if (!Array.isArray(oauth.scopes)) fail("oauth.scopes", "must be an array");
+  }
   if (!Array.isArray(value.tools)) fail("tools", "must be an array");
   const seen = new Set<string>();
   for (const tool of value.tools) {

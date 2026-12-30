@@ -26,6 +26,10 @@ import type {
   GrantAccess,
   GrantStore,
   GrantSubject,
+  McpSourceRow,
+  McpSourceStore,
+  McpSourceSummary,
+  McpSourceTool,
   ProfileGrantRow,
   ProfileLimits,
   ProfileRow,
@@ -723,6 +727,61 @@ class SqlAuditStore implements AuditStore {
   }
 }
 
+const MCP_COLS = "tenant_id, name, url, label, revision, created_by, created_at, updated_at";
+
+function toMcpSummary(row: Row): McpSourceSummary {
+  const label = optStr(row["label"]);
+  return {
+    tenantId: str(row["tenant_id"]),
+    name: str(row["name"]),
+    url: str(row["url"]),
+    ...(label !== undefined ? { label } : {}),
+    revision: str(row["revision"]),
+    createdBy: str(row["created_by"]),
+    createdAt: str(row["created_at"]),
+    updatedAt: str(row["updated_at"]),
+  };
+}
+
+class SqlMcpSourceStore implements McpSourceStore {
+  constructor(private readonly db: SqlClient) {}
+
+  async create(row: McpSourceRow): Promise<void> {
+    await this.db.run(`INSERT INTO mcp_sources (${MCP_COLS}, tools) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+      row.tenantId, row.name, row.url, row.label ?? null, row.revision, row.createdBy, row.createdAt, row.updatedAt,
+      JSON.stringify(row.tools),
+    ]);
+  }
+
+  async get(tenantId: string, name: string): Promise<McpSourceRow | undefined> {
+    const [row] = await this.db.all<Row>(`SELECT ${MCP_COLS}, tools FROM mcp_sources WHERE tenant_id = ? AND name = ?`, [tenantId, name]);
+    return row && { ...toMcpSummary(row), tools: JSON.parse(str(row["tools"])) as McpSourceTool[] };
+  }
+
+  async revision(tenantId: string, name: string): Promise<string | undefined> {
+    const [row] = await this.db.all<Row>("SELECT revision FROM mcp_sources WHERE tenant_id = ? AND name = ?", [tenantId, name]);
+    return optStr(row?.["revision"]);
+  }
+
+  async list(tenantId: string): Promise<McpSourceSummary[]> {
+    const rows = await this.db.all<Row>(`SELECT ${MCP_COLS} FROM mcp_sources WHERE tenant_id = ? ORDER BY name`, [tenantId]);
+    return rows.map(toMcpSummary);
+  }
+
+  async update(row: McpSourceRow, expected: string): Promise<boolean> {
+    const result = await this.db.run(
+      "UPDATE mcp_sources SET label = ?, tools = ?, revision = ?, updated_at = ? WHERE tenant_id = ? AND name = ? AND revision = ?",
+      [row.label ?? null, JSON.stringify(row.tools), row.revision, row.updatedAt, row.tenantId, row.name, expected],
+    );
+    return result.changes > 0;
+  }
+
+  async delete(tenantId: string, name: string): Promise<boolean> {
+    const result = await this.db.run("DELETE FROM mcp_sources WHERE tenant_id = ? AND name = ?", [tenantId, name]);
+    return result.changes > 0;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Credential provisioning (grant-enforcement tech-plan D3, §3)
 // ---------------------------------------------------------------------------
@@ -816,6 +875,7 @@ export async function createSqlStorage(db: SqlClient): Promise<RegistryStorage> 
     resourceGrants: new SqlResourceGrantStore(db),
     apiKeys: new SqlApiKeyStore(db),
     audit: new SqlAuditStore(db),
+    mcpSources: new SqlMcpSourceStore(db),
     provisionCredential: (tenantId, input) => provisionCredential(db, tenantId, input),
     close: () => db.close(),
   };

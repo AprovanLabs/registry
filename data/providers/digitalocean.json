@@ -2,5 +2,20 @@
   "actions": [
     "GET /v2/apps/{app_id}/components/{component_name}/exec",
     "GET /v2/apps/{app_id}/deployments/{deployment_id}/components/{component_name}/exec"
-  ]
+  ],
+  "oauth": {
+    "authorizationUrl": "https://cloud.digitalocean.com/v1/oauth/authorize",
+    "tokenUrl": "https://cloud.digitalocean.com/v1/oauth/token",
+    "scopes": [
+      "read",
+      "write"
+    ],
+    "defaultScopes": [
+      "read",
+      "write"
+    ],
+    "readScopes": [
+      "read"
+    ]
+  }
 }

@@ -7,6 +7,7 @@ import {
   type ToolDescriptor,
 } from "@utdk/protocol";
 import { buildClientToolMap, type ClientToolDefinition, type ToolRuntimeMetadata } from "./client-api.js";
+import { compileOAuth } from "./oauth.js";
 import { extractResponse } from "./openapi.js";
 import { detectOperationPaginationHint } from "./pagination.js";
 import {
@@ -558,6 +559,8 @@ export function compileProvider(
     operationBaseUrl,
   });
 
+  const oauth = compileOAuth(document, provider, auth, template, config.oauth);
+
   const manifest: ProviderManifest = {
     protocolVersion: 1,
     namespace: provider.name,
@@ -568,6 +571,7 @@ export function compileProvider(
     ...(document.info?.version ? { version: String(document.info.version) } : {}),
     ...(template ? { baseUrl: template } : {}),
     auth,
+    ...(oauth ? { oauth } : {}),
     tools: tools.map((tool) =>
       buildDescriptor(document, provider.name, tool, clientToolMap.get(tool.name)!, config)
     ),

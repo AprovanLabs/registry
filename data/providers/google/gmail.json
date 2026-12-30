@@ -6,5 +6,13 @@
     "gmail.users.messages.insert": "application/json",
     "gmail.users.messages.import": "application/json",
     "gmail.users.messages.send": "application/json"
+  },
+  "oauth": {
+    "defaultScopes": [
+      "https://www.googleapis.com/auth/gmail.modify"
+    ],
+    "readScopes": [
+      "https://www.googleapis.com/auth/gmail.readonly"
+    ]
   }
 }

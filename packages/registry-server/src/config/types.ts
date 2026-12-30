@@ -103,6 +103,10 @@ export interface RegistryServerOptions {
   }; // tenant-level defaults
   /** Browser origins allowed to call the HTTP surface cross-origin. Off when omitted. */
   cors?: CorsOptions;
+  /** Server-side OAuth connect. Off until `redirectUri` is set. */
+  oauth?: import("../credentials/connect.js").OAuthOptions;
+  /** Transport for OAuth and remote MCP requests. By default only public https addresses are reachable. */
+  outbound?: import("../net/outbound.js").OutboundOptions;
   /** Gate: networked multi-tenant + auth none. */
   allowInsecure?: boolean;
   /** MCP extension hook — host-attached tools/prompts/resources (product plane). */
@@ -147,6 +151,10 @@ export interface RegistryServer {
   resolveDeps: import("../profiles/resolve.js").ResolveDeps;
   /** Tool descriptors the caller may use, shared by `GET /tools` and MCP. */
   discovery: import("../http/discovery.js").DiscoveryService;
+  /** Starts and finishes OAuth sign-in. Admin only. */
+  oauth: import("../credentials/connect.js").OAuthConnectService;
+  /** Manages remote MCP servers. Admin only. Their tools run through `dispatch`. */
+  mcpSources: import("../mcp-sources/service.js").McpSources;
   close(): Promise<void>;
 }
 

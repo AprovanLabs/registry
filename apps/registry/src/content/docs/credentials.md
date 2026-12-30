@@ -39,6 +39,12 @@ curl -X POST http://localhost:4000/credentials \
 
 Only admins can add or remove credentials. On a server without authentication, anyone can.
 
+## OAuth sign-in
+
+A self-hosted server can run OAuth sign-in itself. Set `REGISTRY_OAUTH_REDIRECT_URI` to a callback URL your app serves, and add an app per provider with `REGISTRY_OAUTH_<PROVIDER>_CLIENT_ID` and `REGISTRY_OAUTH_<PROVIDER>_CLIENT_SECRET`. `GOOGLE` covers every Google API.
+
+`GET /oauth/providers` lists the providers. `POST /oauth/start` returns the URL to open, and your callback passes `state` and `code` to `POST /oauth/finish`. The server renews tokens as they expire.
+
 ## Use more than one account
 
 The `default` profile answers every plain call. Create a named profile to use a second account, either in the **Profiles** tab of your [account](/account/?tab=profiles) or over HTTP:

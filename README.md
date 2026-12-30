@@ -73,6 +73,9 @@ The server also exposes `/tools/namespaces`, `/tools/search`, `/profiles`,
 `/api-keys`, `/audit`, and a streamable-HTTP MCP endpoint at `/mcp`. `GET /tools`
 lists the tools of connected providers, and MCP exposes that same list.
 
+`/oauth` runs OAuth sign-in for providers that support it, and `/mcp-sources`
+connects remote MCP servers as `mcp/<name>` providers.
+
 The call format, result envelope, errors, and `tools.<alias>` naming are
 specified in the [UTDK protocol](docs/protocol.md).
 
@@ -177,6 +180,7 @@ credential encryption before exposing a server to other people.
 - [Repository conventions decision](docs/decisions/0002-repository-conventions.md)
 - [GraphQL-backed operations decision](docs/decisions/0003-graphql-backed-operations.md)
 - [Grant access levels decision](docs/decisions/0004-grant-access-levels.md)
+- [OAuth connect and remote MCP servers decision](docs/decisions/0005-oauth-connect-and-mcp-sources.md)
 - [Test credentials](docs/test-credentials.md)
 - [Platform OAuth runbook](packages/registry-server/docs/platform-oauth-runbook.md)
 

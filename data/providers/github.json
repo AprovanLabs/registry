@@ -9,5 +9,24 @@
   },
   "actions": [
     "GET /repos/{owner}/{repo}/dependency-graph/sbom/generate-report"
-  ]
+  ],
+  "oauth": {
+    "authorizationUrl": "https://github.com/login/oauth/authorize",
+    "tokenUrl": "https://github.com/login/oauth/access_token",
+    "scopes": [
+      "repo",
+      "public_repo",
+      "repo:status",
+      "read:org",
+      "read:user",
+      "user:email",
+      "gist",
+      "notifications",
+      "workflow"
+    ],
+    "defaultScopes": [
+      "repo",
+      "read:user"
+    ]
+  }
 }

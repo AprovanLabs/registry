@@ -1,5 +1,9 @@
 # @utdk/clients
 
+## 0.10.0
+
+- Manifests of 31 providers include their OAuth sign-in endpoints and default scopes.
+
 ## 0.9.1
 
 - GET operations that change state or hand out write access are classified as actions: Slack's revoke, uninstall, OAuth, view, and workflow methods, DigitalOcean console sessions, GitHub SBOM generation, PostHog authorization, two-factor setup, and task connection tokens, and Petstore login and logout.

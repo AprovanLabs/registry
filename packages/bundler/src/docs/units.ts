@@ -32,7 +32,8 @@ export function hashOf(value: unknown): string {
 export type UnitKey = { promptVersion: string; model: string };
 
 function header(manifest: ProviderManifest) {
-  const { tools: _tools, ...rest } = manifest;
+  // Sign-in endpoints are for gateways and stay out of the generated docs.
+  const { tools: _tools, oauth: _oauth, ...rest } = manifest;
   return rest;
 }
 

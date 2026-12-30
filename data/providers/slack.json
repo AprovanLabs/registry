@@ -17,5 +17,33 @@
     "GET /workflows.stepCompleted",
     "GET /workflows.stepFailed",
     "GET /workflows.updateStep"
-  ]
+  ],
+  "oauth": {
+    "authorizationUrl": "https://slack.com/oauth/v2/authorize",
+    "tokenUrl": "https://slack.com/api/oauth.v2.access",
+    "scopes": [
+      "channels:history",
+      "channels:read",
+      "chat:write",
+      "files:read",
+      "files:write",
+      "groups:history",
+      "groups:read",
+      "im:history",
+      "im:read",
+      "im:write",
+      "reactions:read",
+      "reactions:write",
+      "team:read",
+      "users:read",
+      "users:read.email"
+    ],
+    "readScopes": [
+      "channels:read",
+      "users:read"
+    ],
+    "scopeSeparator": ",",
+    "tokenAuth": "client_secret_basic",
+    "pkce": false
+  }
 }

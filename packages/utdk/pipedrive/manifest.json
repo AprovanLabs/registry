@@ -4,6 +4,7 @@
 "version":"1.0.0",
 "baseUrl":"https://api.pipedrive.com/v1",
 "auth":{"kind":"api_key","fields":[{"id":"apiToken","label":"api_token","in":"query","name":"api_token"}]},
+"oauth":{"authorizationUrl":"https://oauth.pipedrive.com/oauth/authorize","tokenUrl":"https://oauth.pipedrive.com/oauth/token","scopes":["base","deals:read","deals:full","mail:read","mail:full","activities:read","activities:full","contacts:read","contacts:full","products:read","products:full","deal-fields:full","product-fields:full","contact-fields:full","projects:read","projects:full","users:read","recents:read","search:read","admin","leads:read","leads:full","phone-integration","goals:read","goals:full","video-calls","messengers-integration"],"tokenAuth":"client_secret_basic"},
 "tools":[
 {"namespace":"pipedrive","operation":"getActivityFields","summary":"Get all activity fields","description":"Returns all activity fields.","effect":"observation","inputSchema":{"type":"object","properties":{}},"outputSchema":{"allOf":[{"type":"object","properties":{"success":{"type":"boolean"}}},{},{"type":"object","properties":{"data":{"type":"array"},"additional_data":{"type":"object"}}}]}},
 {"namespace":"pipedrive","operation":"getActivityTypes","summary":"Get all activity types","description":"Returns all activity types.","effect":"observation","inputSchema":{"type":"object","properties":{}},"outputSchema":{"allOf":[{"type":"object","properties":{"success":{"type":"boolean"}}},{"type":"object","properties":{"data":{"type":"array"}}}]}},

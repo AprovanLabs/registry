@@ -1,0 +1,10 @@
+{
+  "oauth": {
+    "defaultScopes": [
+      "https://www.googleapis.com/auth/spreadsheets"
+    ],
+    "readScopes": [
+      "https://www.googleapis.com/auth/spreadsheets.readonly"
+    ]
+  }
+}

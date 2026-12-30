@@ -2,5 +2,13 @@
   "requestContentTypes": {
     "drive.files.create": "application/json",
     "drive.files.update": "application/json"
+  },
+  "oauth": {
+    "defaultScopes": [
+      "https://www.googleapis.com/auth/drive"
+    ],
+    "readScopes": [
+      "https://www.googleapis.com/auth/drive.readonly"
+    ]
   }
 }

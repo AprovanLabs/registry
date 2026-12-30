@@ -41,6 +41,12 @@ The hosted endpoint supports OAuth discovery. Clients that support MCP OAuth ope
 
 Calls go through the same permission checks as every other registry call. Administrators manage access on the [Account page](/account/?tab=access).
 
+## Connect another MCP server
+
+A self-hosted server can add the tools of a remote MCP server that uses streamable HTTP. An admin connects it with `POST /mcp-sources` and `{ "name": "acme", "url": "https://…", "credential": { "type": "bearer_token", "token": "…" } }`, or with OAuth through `POST /oauth/start`. Its tools appear under `mcp/acme` and follow the same grants and limits as other providers.
+
+Every tool counts as a write until an admin marks it read-only with `PATCH /mcp-sources/acme` and `{ "readOnly": ["search"] }`.
+
 ## Troubleshooting
 
 | Problem | What to check |

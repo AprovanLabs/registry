@@ -18,5 +18,17 @@
     "update-record-put": "replaceRecord",
     "get-base-schema": "listTables",
     "get-user-id-scopes": "whoami"
+  },
+  "oauth": {
+    "defaultScopes": [
+      "data.records:read",
+      "schema.bases:read",
+      "data.records:write"
+    ],
+    "readScopes": [
+      "data.records:read",
+      "schema.bases:read"
+    ],
+    "tokenAuth": "client_secret_basic"
   }
 }

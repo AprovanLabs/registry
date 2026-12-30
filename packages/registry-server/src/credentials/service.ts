@@ -13,6 +13,7 @@ import {
   OAuthClientResolutionError,
   prepareOAuthPayloadForStorage,
   redactTenantCredentialPayload,
+  type OAuthTransport,
 } from "./oauth.js";
 import {
   credentialLevelValues,
@@ -173,7 +174,19 @@ export class CredentialService {
   constructor(
     private readonly store: CredentialStore,
     private readonly provisionCredential: ProvisionCredentialFn,
+    private readonly transport?: OAuthTransport,
   ) {}
+
+  private writes = 0;
+
+  /**
+   * Changes whenever this service writes a credential, including when a
+   * token is refreshed. Hosts that cache anything derived from payloads can
+   * compare it.
+   */
+  get revision(): number {
+    return this.writes;
+  }
 
   /**
    * Create a credential. Authorization-code payloads exchange their one-time
@@ -198,6 +211,12 @@ export class CredentialService {
     let payload = input.payload;
     try {
       if (payload.type === "oauth2_authcode" || payload.type === "oauth2_client") {
+        if (payload.clientOrigin === "host") {
+          throw new CredentialResolutionError("Credentials for configured OAuth apps come from the connect flow.");
+        }
+        if (payload.type === "oauth2_authcode" && payload.tokenAuth === "none") {
+          throw new CredentialResolutionError("Credentials for public OAuth clients come from the connect flow.");
+        }
         const { resolution, payload: stored } = prepareOAuthPayloadForStorage(
           input.provider,
           payload,
@@ -208,7 +227,7 @@ export class CredentialService {
               ...payload,
               clientId: resolution.clientId,
               clientSecret: resolution.clientSecret,
-            });
+            }, this.transport);
             const exchanged: OAuth2AuthCodePayload = {
               ...(stored as OAuth2AuthCodePayload),
               code: "",
@@ -232,8 +251,26 @@ export class CredentialService {
       throw err;
     }
 
+    return (await this.provision({ tenantId, createdBy, input, payload, level })).credential;
+  }
+
+  /** Stores tokens the connect flow already obtained. */
+  storeConnected(tenantId: string, createdBy: string, input: CredentialInput): Promise<ProvisionedCredential> {
+    const level = resolveCreateLevel(input.payload.type, input.level);
+    assertLevelCompatible(level, input.payload.type);
+    assertPayloadShape(input.payload);
+    return this.provision({ tenantId, createdBy, input, payload: input.payload, level });
+  }
+
+  private async provision({ tenantId, createdBy, input, payload, level }: {
+    tenantId: string;
+    createdBy: string;
+    input: CredentialInput;
+    payload: CredentialPayload;
+    level: CredentialLevel;
+  }): Promise<ProvisionedCredential> {
     try {
-      const { credential } = await this.provisionCredential(tenantId, {
+      const provisioned = await this.provisionCredential(tenantId, {
         provider: input.provider,
         ...(input.label !== undefined ? { label: input.label } : {}),
         type: payload.type,
@@ -241,7 +278,8 @@ export class CredentialService {
         createdBy,
         level,
       });
-      return credential;
+      this.writes++;
+      return provisioned;
     } catch (err) {
       if (err instanceof UniqueConstraintError) {
         throw new CredentialResolutionError(
@@ -260,8 +298,10 @@ export class CredentialService {
     return this.store.get(tenantId, id);
   }
 
-  delete(tenantId: string, id: string): Promise<boolean> {
-    return this.store.delete(tenantId, id);
+  async delete(tenantId: string, id: string): Promise<boolean> {
+    const deleted = await this.store.delete(tenantId, id);
+    this.writes++;
+    return deleted;
   }
 
   async getPayload(tenantId: string, id: string): Promise<CredentialPayload | undefined> {
@@ -365,5 +405,6 @@ export class CredentialService {
       id,
       await getCredentialCipher().encrypt(JSON.stringify(payload)),
     );
+    this.writes++;
   }
 }

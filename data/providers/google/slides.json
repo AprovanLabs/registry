@@ -1,0 +1,10 @@
+{
+  "oauth": {
+    "defaultScopes": [
+      "https://www.googleapis.com/auth/presentations"
+    ],
+    "readScopes": [
+      "https://www.googleapis.com/auth/presentations.readonly"
+    ]
+  }
+}

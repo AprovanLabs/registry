@@ -1,0 +1,5 @@
+{
+  "oauth": {
+    "tokenAuth": "client_secret_basic"
+  }
+}

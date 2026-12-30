@@ -1,5 +1,18 @@
 # @aprovan/registry-server
 
+## 0.10.0
+
+- `server.oauth` and `/oauth/*` run OAuth sign-in with PKCE and single-use
+  state. Configure apps with `oauth.clients` or `REGISTRY_OAUTH_*`.
+- `server.mcpSources` and `/mcp-sources` connect remote MCP servers as
+  `mcp/<name>` providers, with a token or with OAuth. Their tools are actions
+  until an admin marks them read-only.
+- Concurrent calls share one token refresh. A 401 from a provider triggers one
+  renewal and retry. A rejected or missing refresh token now fails with
+  `not_connected` (412).
+- OAuth token requests reach public https addresses only.
+- `CredentialService.revision` changes on every credential write.
+
 ## 0.9.1
 
 - Tool search matches plurals and synonyms and ranks everyday operations first.
