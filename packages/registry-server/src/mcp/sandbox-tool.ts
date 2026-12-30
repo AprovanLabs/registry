@@ -69,7 +69,7 @@ const SANDBOX_TOOL_SCHEMA: McpExtensionTool = {
         type: "array",
         items: { type: "string" },
         description:
-          "Optional subset of this caller's granted providers to run under for this call only.",
+          "Optional subset of this caller's granted providers to run under for this call only. An empty list allows none.",
       },
       timeoutMs: {
         type: "number",

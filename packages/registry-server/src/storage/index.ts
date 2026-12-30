@@ -16,6 +16,7 @@ import { isRegistryStorage, type RegistryStorage } from "./types.js";
 
 export * from "./types.js";
 export { SCHEMA_DDL } from "./schema.js";
+export { isGrantAccess } from "./grant-access.js";
 export { createSqlStorage } from "./sql-storage.js";
 export {
   createDynamoStorage,

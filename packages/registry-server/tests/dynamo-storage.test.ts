@@ -135,11 +135,22 @@ describe("createDynamoStorage profiles", () => {
     });
     expect(created.name).toBe("default");
     await storage.grants.grant("ws-1", created.id, { kind: "group", id: "g1" }, "admin");
-    const granted = await storage.grants.grantedProfileIds("ws-1", [
+    const granted = await storage.grants.grantedAccess("ws-1", [
       { kind: "group", id: "g1" },
     ]);
     expect(granted.has(created.id)).toBe(true);
     expect(await storage.profiles.delete("ws-1", created.id)).toBe(true);
     expect(await storage.profiles.list("ws-1")).toHaveLength(0);
+  });
+
+  it("stores grant access and keeps it on a repeated grant", async () => {
+    const storage = store();
+    const group = { kind: "group" as const, id: "g1" };
+    await storage.grants.grant("ws-1", "p1", group, "admin", "read");
+    expect((await storage.grants.grant("ws-1", "p1", group, "admin")).access).toBe("read");
+    expect((await storage.grants.listForProfile("ws-1", "p1"))[0]?.access).toBe("read");
+    expect((await storage.grants.grantedAccess("ws-1", [group])).get("p1")).toBe("read");
+    await storage.grants.grant("ws-1", "p1", group, "admin", "all");
+    expect((await storage.grants.grantedAccess("ws-1", [group])).get("p1")).toBe("all");
   });
 });

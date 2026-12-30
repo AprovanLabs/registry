@@ -1,5 +1,9 @@
 # @utdk/clients
 
+## 0.9.1
+
+- GET operations that change state or hand out write access are classified as actions: Slack's revoke, uninstall, OAuth, view, and workflow methods, DigitalOcean console sessions, GitHub SBOM generation, PostHog authorization, two-factor setup, and task connection tokens, and Petstore login and logout.
+
 ## 0.9.0
 
 - `google/gmail` send, insert, import, and draft operations and `google/drive` `driveFilesCreate` and `driveFilesUpdate` send JSON and take their fields directly as arguments. `gmailUsersDraftsUpdate` takes the draft ID in the path as `pathId`.

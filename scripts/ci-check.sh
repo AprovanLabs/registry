@@ -73,6 +73,7 @@ run_package() {
     packages/mcp-core \
     packages/remote \
     packages/registry-server
+  bash scripts/publish.sh npm --check-command
 }
 
 commit="$(git rev-parse HEAD)"

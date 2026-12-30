@@ -93,7 +93,8 @@ and writes, beside each provider:
 Providers can carry reviewed corrections in `data/providers/<provider>.json`.
 See [`src/provider-config.ts`](src/provider-config.ts) for the fields: base URL,
 host parameter defaults, default headers, auth, grouping, renames, exclusions,
-and pagination, plus `requestContentTypes` for mislabeled request bodies and
+and pagination, plus `actions` for GET operations that change state or hand
+out access to do so, `requestContentTypes` for mislabeled request bodies and
 `operationHostParams`. Operation names follow the spec's operation IDs unless
 `grouping` is set to `resource`.
 

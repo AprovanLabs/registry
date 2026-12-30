@@ -6,7 +6,7 @@
  * 1. classify the namespace (native handled by dispatch before this runs)
  * 2. name = profileName ?? "default"
  * 3. look up the stored profile row
- * 4. row present → authorize (grants; admin passes; auth-none passes),
+ * 4. row present → authorize (grants and access; admin passes; auth-none passes),
  *    validate compat, resolve the pinned credential LOUDLY
  * 5. row absent + default name + authMode "none" → ungoverned-mode fallback
  *    (first available credentialless compat entry, else first available one
@@ -16,7 +16,7 @@
  *    ever.
  */
 
-import { parseStringMap, type HostParams } from "@utdk/protocol";
+import { parseStringMap, type HostParams, type ToolEffect } from "@utdk/protocol";
 import { ServiceError } from "../kernel/index.js";
 import { compatUnavailability, type HostImplementations } from "../catalog/host.js";
 import {
@@ -39,7 +39,7 @@ import {
 import { ProfileService } from "./service.js";
 import { resolveProviderVersion, type GetProviderVersioning } from "./versioning.js";
 import type { CallContext } from "../config/types.js";
-import type { ProfileLimits, ProfileStore } from "../storage/types.js";
+import type { GrantAccess, ProfileLimits, ProfileRow, ProfileStore } from "../storage/types.js";
 
 export interface ResolveDeps {
   catalog: InterfaceCatalog;
@@ -91,6 +91,8 @@ export interface ResolvedProfile {
   defaultsFor: string[];
   /** True when the compat entry needs no credential (dispatch short-circuits). */
   credentialless?: boolean;
+  /** What the caller's grants allow on this profile. */
+  access: GrantAccess;
 }
 
 const targetLabel = (target: ResolvedTarget): string => target.id;
@@ -105,9 +107,35 @@ function executingProviderForRow(target: ResolvedTarget, row: { provider?: strin
   return target.kind === "interface" ? (row.provider ?? "") : target.id;
 }
 
+/** Whether this caller's access comes from profile grants. */
+function grantsApply(authMode: ResolveDeps["authMode"], ctx: CallContext): boolean {
+  return authMode !== "none" && ctx.role !== "admin";
+}
+
+/** Whether `access` covers an operation. Only a declared `observation` counts as a read. */
+export function accessAllows(access: GrantAccess, effect: ToolEffect | undefined): boolean {
+  return access === "all" || effect === "observation";
+}
+
+/** Refuses an operation the caller's grant does not cover. */
+export function assertAccess(
+  resolved: ResolvedProfile,
+  namespace: string,
+  operation: string,
+  effect: ToolEffect | undefined,
+): void {
+  if (accessAllows(resolved.access, effect)) return;
+  throw new ServiceError(
+    `${namespace}.${operation} needs full access, and this caller has read-only access to ` +
+      `profile "${resolved.profileName}" (${targetLabel(resolved.target)}).`,
+    403,
+  );
+}
+
 /**
  * Grant + run-scoped narrowing — one gate (grant-enforcement §4).
  * Narrowing applies even when grants are skipped (admin / auth-none).
+ * `held` is the caller's grants when the caller already loaded them.
  */
 async function authorizeCaller(
   deps: ResolveDeps,
@@ -115,27 +143,25 @@ async function authorizeCaller(
   row: { id: string; provider?: string },
   target: ResolvedTarget,
   profileName: string,
-): Promise<void> {
+  held?: Map<string, GrantAccess>,
+): Promise<GrantAccess> {
   const executingProvider = executingProviderForRow(target, row);
+  let access: GrantAccess = "all";
 
-  if (deps.authMode !== "none" && ctx.role !== "admin") {
-    const granted = await deps.profileService.resolveGrantedProfileIds(ctx);
-    if (!granted.has(row.id)) {
+  if (grantsApply(deps.authMode, ctx)) {
+    const granted = (held ?? (await deps.profileService.resolveGrantedAccess(ctx))).get(row.id);
+    if (granted === undefined) {
       throw new ServiceError(
         `Profile "${profileName}" (${targetLabel(target)}) is not granted to this caller. ` +
           `Ask a workspace admin to grant it.`,
         403,
       );
     }
+    access = granted;
   }
 
-  if (ctx.narrowedTo && !ctx.narrowedTo.includes(executingProvider)) {
-    throw new ServiceError(
-      `Provider "${executingProvider}" is outside this run's narrowed scope ` +
-        `[${ctx.narrowedTo.join(", ")}].`,
-      403,
-    );
-  }
+  assertWithinNarrowedTo(ctx, executingProvider);
+  return access;
 }
 
 function assertWithinNarrowedTo(ctx: CallContext, executingProvider: string): void {
@@ -166,13 +192,8 @@ function splitOptions(
   };
 }
 
-export async function resolveProfile(
-  deps: ResolveDeps,
-  ctx: CallContext,
-  namespace: string,
-  profileName?: string,
-): Promise<ResolvedProfile> {
-  // Step 1 — classify. (Native services never reach here; dispatch stops first.)
+/** Step 1 — classify. (Native services never reach here; dispatch stops first.) */
+function classify(deps: ResolveDeps, namespace: string): ResolvedTarget {
   if (namespace.includes(":")) {
     throw new ServiceError(
       `Unknown tool namespace "${namespace}": instance-namespace colon syntax is gone — ` +
@@ -183,18 +204,82 @@ export async function resolveProfile(
   }
   const interfaceDef = findInterface(deps.catalog, namespace);
   const llmAlias = interfaceDef ? undefined : findLlmAlias(deps.catalog, namespace);
-  let target: ResolvedTarget;
-  if (interfaceDef) {
-    target = { kind: "interface", id: namespace };
-  } else if (llmAlias || deps.isKnownProvider(namespace)) {
-    target = { kind: "provider", id: namespace };
-  } else {
-    throw new ServiceError(
-      `Unknown tool namespace "${namespace}": not a registered native service, a cataloged ` +
-        `interface, an LLM alias, or a provider in the UTDK catalogue.`,
-      404,
-    );
+  if (interfaceDef) return { kind: "interface", id: namespace };
+  if (llmAlias || deps.isKnownProvider(namespace)) return { kind: "provider", id: namespace };
+  throw new ServiceError(
+    `Unknown tool namespace "${namespace}": not a registered native service, a cataloged ` +
+      `interface, an LLM alias, or a provider in the UTDK catalogue.`,
+    404,
+  );
+}
+
+/** What one caller may reach in a namespace. */
+export interface NamespaceAccess {
+  /** The widest access among the profiles below. */
+  access: GrantAccess;
+  /** Names of the stored profiles the caller may use. */
+  profiles: string[];
+}
+
+/**
+ * Projects the grant check onto discovery. Returns undefined when nothing
+ * limits the caller. Otherwise the returned lookup gives the caller's access
+ * in a namespace, or undefined when dispatch would refuse every profile.
+ * Namespaces dispatch cannot classify stay visible, as dispatch reports them.
+ */
+export async function callerAccess(
+  deps: ResolveDeps,
+  ctx: CallContext,
+): Promise<((namespace: string) => Promise<NamespaceAccess | undefined>) | undefined> {
+  const governed = grantsApply(deps.authMode, ctx);
+  if (!governed && !ctx.narrowedTo) return undefined;
+  const held = governed ? await deps.profileService.resolveGrantedAccess(ctx) : undefined;
+  const byTarget = new Map<string, ProfileRow[]>();
+  for (const row of await deps.profiles.list(ctx.tenantId)) {
+    const key = `${row.targetKind}:${row.targetId}`;
+    byTarget.set(key, [...(byTarget.get(key) ?? []), row]);
   }
+  return async (namespace) => {
+    let target: ResolvedTarget;
+    try {
+      target = classify(deps, namespace);
+    } catch {
+      return { access: "all", profiles: [] };
+    }
+    const rows = byTarget.get(`${target.kind}:${target.id}`) ?? [];
+    const profiles: string[] = [];
+    let access: GrantAccess | undefined;
+    for (const row of rows) {
+      try {
+        const granted = await authorizeCaller(deps, ctx, row, target, row.name, held);
+        profiles.push(row.name);
+        if (access !== "all") access = granted;
+      } catch (err) {
+        if (!(err instanceof ServiceError && err.status === 403)) throw err;
+      }
+    }
+    if (!held && !rows.some((row) => row.name === "default")) {
+      // Without grants, a missing default profile falls back. Ask resolution.
+      try {
+        await resolveProfile(deps, ctx, namespace);
+        access = "all";
+      } catch (err) {
+        if (!(err instanceof ServiceError && err.status === 403)) access = "all";
+      }
+    }
+    return access && { access, profiles: profiles.sort() };
+  };
+}
+
+export async function resolveProfile(
+  deps: ResolveDeps,
+  ctx: CallContext,
+  namespace: string,
+  profileName?: string,
+): Promise<ResolvedProfile> {
+  const target = classify(deps, namespace);
+  const interfaceDef = findInterface(deps.catalog, namespace);
+  const llmAlias = interfaceDef ? undefined : findLlmAlias(deps.catalog, namespace);
 
   // Step 2 — the default name is the only implicit one.
   const name = profileName ?? "default";
@@ -213,7 +298,7 @@ export async function resolveProfile(
   // Step 4 — stored profile.
   if (row) {
     // 4a. AUTHORIZE + run narrowing — one gate.
-    await authorizeCaller(deps, ctx, row, target, name);
+    const access = await authorizeCaller(deps, ctx, row, target, name);
 
     // 4b. Interface target: find the executing compat entry.
     let compat: InterfaceCompat | undefined;
@@ -319,6 +404,7 @@ export async function resolveProfile(
       ...(target.kind === "interface" ? { timeoutMs: interfaceDef!.timeoutMs } : {}),
       defaultsFor: target.kind === "interface" ? interfaceDef!.defaultsFor : [],
       ...(compat?.credentialless ? { credentialless: true } : {}),
+      access,
     };
   }
 
@@ -399,6 +485,7 @@ export async function resolveProfile(
       timeoutMs: def.timeoutMs,
       defaultsFor: def.defaultsFor,
       ...(compat.credentialless ? { credentialless: true } : {}),
+      access: "all",
     };
   }
 
@@ -435,5 +522,6 @@ export async function resolveProfile(
     ...(credential ? { credential } : {}),
     options,
     defaultsFor: [],
+    access: "all",
   };
 }

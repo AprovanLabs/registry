@@ -113,7 +113,7 @@ const remoteCaller: Caller = async (operation, args, options) => {
 
 const mcpCaller: Caller = async (operation, args, options) => {
   const mcp = await buildMcpServer(
-    { dispatcher: server.dispatcher, resolveDeps: server.resolveDeps },
+    { dispatcher: server.dispatcher },
     { ...local, source: { type: "mcp" } },
   );
   const handlers = (mcp as unknown as {

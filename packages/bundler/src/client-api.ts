@@ -845,7 +845,10 @@ export function buildClientToolMap(
             ...runtimeMetadata,
             accessPath,
             description: operationDescription || undefined,
-            effect: graphql?.effect ?? effectFromHttpMethod(tool.method),
+            effect:
+              config.actions?.includes(tool.operationId) || config.actions?.includes(key)
+                ? "action"
+                : (graphql?.effect ?? effectFromHttpMethod(tool.method)),
             method: tool.method,
             parameterDescriptions: Object.keys(parameterDescriptions).length > 0 ? parameterDescriptions : undefined,
             routeTemplate: routeTemplateFor(options.basePath ?? "", rewritePrefix(tool.path, config.pathPrefixes), runtimeMetadata.pathParameterKeys),

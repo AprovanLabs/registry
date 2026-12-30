@@ -10,7 +10,8 @@ import {
   isCredentialLevel,
   type CredentialLevel,
 } from "../credentials/types.js";
-import { SCHEMA_DDL } from "./schema.js";
+import { addGrant, storedAccess } from "./grant-access.js";
+import { ADDED_COLUMNS, SCHEMA_DDL } from "./schema.js";
 import { UniqueConstraintError, type SqlClient } from "./sql-client.js";
 import type {
   ApiKeyRow,
@@ -22,6 +23,7 @@ import type {
   CredentialRowWithPayload,
   CredentialStore,
   CredentialType,
+  GrantAccess,
   GrantStore,
   GrantSubject,
   ProfileGrantRow,
@@ -404,12 +406,16 @@ class SqlProfileStore implements ProfileStore {
 
 // ---------------------------------------------------------------------------
 
+const GRANT_COLS = "tenant_id, profile_id, subject_kind, subject_id, access, granted_by, created_at";
+const GRANT_KEY = "tenant_id = ? AND profile_id = ? AND subject_kind = ? AND subject_id = ?";
+
 function toGrantRow(row: Row): ProfileGrantRow {
   return {
     tenantId: str(row["tenant_id"]),
     profileId: str(row["profile_id"]),
     subjectKind: str(row["subject_kind"]) as ProfileGrantRow["subjectKind"],
     subjectId: str(row["subject_id"]),
+    access: storedAccess(row["access"]),
     grantedBy: str(row["granted_by"]),
     createdAt: str(row["created_at"]),
   };
@@ -423,57 +429,56 @@ class SqlGrantStore implements GrantStore {
     profileId: string,
     subject: GrantSubject,
     grantedBy: string,
+    access?: GrantAccess,
   ): Promise<ProfileGrantRow> {
-    const ts = now();
-    try {
-      await this.db.run(
-        `INSERT INTO profile_grants (tenant_id, profile_id, subject_kind, subject_id, granted_by, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-        [tenantId, profileId, subject.kind, subject.id, grantedBy, ts],
-      );
-    } catch (err) {
-      if (!(err instanceof UniqueConstraintError)) throw err; // re-grant is idempotent
-    }
-    return {
-      tenantId,
-      profileId,
-      subjectKind: subject.kind,
-      subjectId: subject.id,
-      grantedBy,
-      createdAt: ts,
-    };
+    const key = [tenantId, profileId, subject.kind, subject.id];
+    // ON CONFLICT keeps an enclosing postgres transaction usable.
+    await this.db.run(
+      `INSERT INTO profile_grants (${GRANT_COLS}) VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT (tenant_id, profile_id, subject_kind, subject_id) ${
+         access === undefined
+           ? "DO NOTHING"
+           : "DO UPDATE SET access = excluded.access, granted_by = excluded.granted_by"
+       }`,
+      [...key, access ?? "all", grantedBy, now()],
+    );
+    const rows = await this.db.all<Row>(`SELECT ${GRANT_COLS} FROM profile_grants WHERE ${GRANT_KEY}`, key);
+    if (!rows[0]) throw new Error("The grant was revoked while it was being written");
+    return toGrantRow(rows[0]);
   }
 
   async revoke(tenantId: string, profileId: string, subject: GrantSubject): Promise<boolean> {
-    const result = await this.db.run(
-      `DELETE FROM profile_grants
-       WHERE tenant_id = ? AND profile_id = ? AND subject_kind = ? AND subject_id = ?`,
-      [tenantId, profileId, subject.kind, subject.id],
-    );
+    const result = await this.db.run(`DELETE FROM profile_grants WHERE ${GRANT_KEY}`, [
+      tenantId,
+      profileId,
+      subject.kind,
+      subject.id,
+    ]);
     return result.changes > 0;
   }
 
   async listForProfile(tenantId: string, profileId: string): Promise<ProfileGrantRow[]> {
     const rows = await this.db.all<Row>(
-      `SELECT tenant_id, profile_id, subject_kind, subject_id, granted_by, created_at
-       FROM profile_grants WHERE tenant_id = ? AND profile_id = ? ORDER BY created_at`,
+      `SELECT ${GRANT_COLS} FROM profile_grants WHERE tenant_id = ? AND profile_id = ? ORDER BY created_at`,
       [tenantId, profileId],
     );
     return rows.map(toGrantRow);
   }
 
-  async grantedProfileIds(tenantId: string, subjects: GrantSubject[]): Promise<Set<string>> {
-    if (subjects.length === 0) return new Set();
+  async grantedAccess(tenantId: string, subjects: GrantSubject[]): Promise<Map<string, GrantAccess>> {
+    const grants = new Map<string, GrantAccess>();
+    if (subjects.length === 0) return grants;
     // ONE indexed query over every subject the caller carries (D12): user id,
     // each group id, and the actor identity — no N+1 membership reads.
     const clause = subjects.map(() => "(subject_kind = ? AND subject_id = ?)").join(" OR ");
     const params: unknown[] = [tenantId];
     for (const subject of subjects) params.push(subject.kind, subject.id);
     const rows = await this.db.all<Row>(
-      `SELECT DISTINCT profile_id FROM profile_grants WHERE tenant_id = ? AND (${clause})`,
+      `SELECT profile_id, access FROM profile_grants WHERE tenant_id = ? AND (${clause})`,
       params,
     );
-    return new Set(rows.map((row) => str(row["profile_id"])));
+    for (const row of rows) addGrant(grants, str(row["profile_id"]), storedAccess(row["access"]));
+    return grants;
   }
 }
 
@@ -788,6 +793,21 @@ async function provisionCredential(
 /** Build the full facade over one SQL client, creating the schema on boot. */
 export async function createSqlStorage(db: SqlClient): Promise<RegistryStorage> {
   await db.exec(SCHEMA_DDL);
+  for (const { table, column, type } of ADDED_COLUMNS) {
+    const probe = () => db.all(`SELECT ${column} FROM ${table} WHERE 1 = 0`);
+    try {
+      await probe();
+    } catch {
+      try {
+        await db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+      } catch (err) {
+        // Another instance may have added it first.
+        await probe().catch(() => {
+          throw err;
+        });
+      }
+    }
+  }
   return {
     tenants: new SqlTenantStore(db),
     credentials: new SqlCredentialStore(db),

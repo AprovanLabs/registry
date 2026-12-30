@@ -130,6 +130,8 @@ interface SpecOp {
   operationId?: string;
   /** Fixed GraphQL document, for an `x-graphql` operation. */
   graphql?: string;
+  /** Reviewed as an action whatever its method. */
+  action?: boolean;
   method: string;
   path: string;
   params: Map<string, any>;
@@ -260,8 +262,9 @@ function checkRequest(
 
   if (sent.method !== spec.method.toUpperCase())
     out.push(`method ${sent.method}, spec says ${spec.method}`);
-  const effect =
-    spec.graphql === undefined
+  const effect = spec.action
+    ? "action"
+    : spec.graphql === undefined
       ? effectFromHttpMethod(spec.method)
       : /^\s*(query\b|\{)/u.test(spec.graphql)
         ? "observation"
@@ -469,6 +472,7 @@ async function checkGenerated(
   const config = existsSync(configFile)
     ? readJson<{
         exclude?: string[];
+        actions?: string[];
         pathPrefixes?: Record<string, string>;
         requestContentTypes?: Record<string, string>;
       }>(configFile)
@@ -477,7 +481,9 @@ async function checkGenerated(
     ? []
     : specOperations(readJson(provider.specPath), new Set(config.exclude ?? []));
   for (const op of spec) {
-    const corrected =
+    op.action = config.actions?.some(
+      (entry) => entry === op.operationId || entry === `${op.method} ${op.path}`
+    );    const corrected =
       config.requestContentTypes?.[op.operationId ?? ""] ??
       config.requestContentTypes?.[`${op.method} ${op.path}`];
     if (corrected && op.mediaTypes.length) op.mediaTypes = [corrected];

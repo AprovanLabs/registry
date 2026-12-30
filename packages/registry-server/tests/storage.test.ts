@@ -62,7 +62,7 @@ describe("tenant isolation", () => {
       ).toBeUndefined();
       expect(await storage.profiles.namesForTarget("tenant-b", "provider", "github")).toEqual([]);
       expect(
-        (await storage.grants.grantedProfileIds("tenant-b", [{ kind: "user", id: "alice" }])).size,
+        (await storage.grants.grantedAccess("tenant-b", [{ kind: "user", id: "alice" }])).size,
       ).toBe(0);
       expect(await storage.audit.query("tenant-b")).toEqual([]);
 

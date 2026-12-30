@@ -1561,7 +1561,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/apps.permissions.request",
@@ -1661,7 +1661,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/apps.permissions.users.request",
@@ -1689,7 +1689,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/apps.uninstall",
@@ -1715,7 +1715,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/auth.revoke",
@@ -2750,7 +2750,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [
       "token"
     ],
@@ -3135,7 +3135,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/files.remote.share",
@@ -3296,7 +3296,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/oauth.access",
@@ -3326,7 +3326,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/oauth.token",
@@ -3356,7 +3356,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/oauth.v2.access",
@@ -3703,7 +3703,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [],
     "method": "GET",
     "routeTemplate": "/api/rtm.connect",
@@ -4469,7 +4469,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [
       "token"
     ],
@@ -4496,7 +4496,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [
       "token"
     ],
@@ -4525,7 +4525,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [
       "token"
     ],
@@ -4552,7 +4552,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [
       "token"
     ],
@@ -4583,7 +4583,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [
       "token"
     ],
@@ -4610,7 +4610,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [
       "token"
     ],
@@ -4637,7 +4637,7 @@ export const toolMetadata = {
     "bodyAllowsAdditionalProperties": false,
     "bodyKind": "none",
     "bodyPropertyKeys": [],
-    "effect": "observation",
+    "effect": "action",
     "headerParameterKeys": [
       "token"
     ],

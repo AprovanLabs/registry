@@ -2,6 +2,7 @@
 # Publishes a Registry target from an agent, a local machine, or CI.
 # Without --yes this reports what would be published and changes nothing.
 # Usage: bash scripts/publish.sh <web|npm> [--yes] [--skip-verify]
+#        bash scripts/publish.sh npm --check-command
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -13,8 +14,10 @@ shift || true
 
 CONFIRM=0
 SKIP_VERIFY=0
+CHECK_COMMAND=0
 for arg in "$@"; do
   case "$arg" in
+    --check-command) CHECK_COMMAND=1 ;;
     --yes) CONFIRM=1 ;;
     --skip-verify) SKIP_VERIFY=1 ;;
     --) ;;
@@ -30,7 +33,7 @@ if [[ "$CONFIRM" == 1 ]]; then
   [[ -z "$(git status --porcelain)" ]] || { echo "Commit or stash changes before publishing." >&2; exit 1; }
 fi
 
-if [[ "$SKIP_VERIFY" == 0 ]]; then
+if [[ "$SKIP_VERIFY" == 0 && "$CHECK_COMMAND" == 0 ]]; then
   bash scripts/ci-check.sh all
 fi
 
@@ -82,7 +85,26 @@ published() {
   exit 1
 }
 
+# pnpm 9 passes `--dir` on to npm, which rejects it, so run inside the directory.
+publish_one() {
+  local dir="$1"
+  shift
+  (cd "$dir" && pnpm publish --no-git-checks --access public --ignore-scripts "$@")
+}
+
+# Exercise the real publish command without publishing, so a broken
+# invocation fails before a release.
+check_publish() {
+  local out
+  out="$(publish_one "$1" --dry-run 2>&1)" || { echo "$out" >&2; exit 1; }
+}
+
 publish_npm() {
+  if [[ "$CHECK_COMMAND" == 1 ]]; then
+    check_publish "${PACKAGES[0]}"
+    echo "The npm publish command works."
+    return 0
+  fi
   local pending=() dir id
   for dir in "${PACKAGES[@]}"; do
     id="$(field "$dir" name)@$(field "$dir" version)"
@@ -99,7 +121,10 @@ publish_npm() {
     [[ "$CONFIRM" == 1 ]] || dry_run_done
     return 0
   fi
-  [[ "$CONFIRM" == 1 ]] || dry_run_done
+  if [[ "$CONFIRM" == 0 ]]; then
+    check_publish "${pending[0]}"
+    dry_run_done
+  fi
 
   local failed=""
   for dir in "${pending[@]}"; do
@@ -110,7 +135,7 @@ publish_npm() {
     fi
     if node scripts/check-package.mjs "$dir"; then
       echo "Publishing $id"
-      pnpm --dir "$dir" publish --no-git-checks --access public --ignore-scripts || failed="$failed $id"
+      publish_one "$dir" || failed="$failed $id"
     else
       failed="$failed $id"
     fi

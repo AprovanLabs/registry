@@ -68,7 +68,7 @@ async function listAll(registry: RegistryServer): Promise<ToolDescriptor[]> {
 async function mcpCaller(registry: RegistryServer) {
   // Same shape an embedding host uses: no explicit discovery dependency.
   const mcp = await buildMcpServer(
-    { dispatcher: registry.dispatcher, resolveDeps: registry.resolveDeps },
+    { dispatcher: registry.dispatcher },
     adminCtx({ tenantId: DEFAULT_TENANT_ID, source: { type: "mcp" } }),
   );
   const handlers = (mcp as unknown as {

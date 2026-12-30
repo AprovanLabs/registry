@@ -1,0 +1,21 @@
+{
+  "actions": [
+    "GET /apps.permissions.request",
+    "GET /apps.permissions.users.request",
+    "GET /apps.uninstall",
+    "GET /auth.revoke",
+    "GET /dialog.open",
+    "GET /files.remote.share",
+    "GET /oauth.access",
+    "GET /oauth.token",
+    "GET /oauth.v2.access",
+    "GET /rtm.connect",
+    "GET /views.open",
+    "GET /views.publish",
+    "GET /views.push",
+    "GET /views.update",
+    "GET /workflows.stepCompleted",
+    "GET /workflows.stepFailed",
+    "GET /workflows.updateStep"
+  ]
+}

@@ -163,7 +163,6 @@ export async function createRegistryServer(
   const discovery = dispatcher.discovery;
   const mcpHandler = createMcpHandler({
     dispatcher,
-    resolveDeps,
     discovery,
     // The sandbox tool (grant-enforcement §5) and the schema-lookup tool
     // (graphql-schema-surface §3) are both registered through the same

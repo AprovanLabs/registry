@@ -5,11 +5,13 @@
  */
 
 import { randomBytes } from "node:crypto";
+import { addGrant, storedAccess } from "./grant-access.js";
 import type {
   ApiKeyStore,
   AuditStore,
   CredentialProvisionInput,
   CredentialStore,
+  GrantAccess,
   GrantStore,
   GrantSubject,
   ProfileGrantRow,
@@ -394,6 +396,18 @@ class DynamoProfileStore implements ProfileStore {
   }
 }
 
+function toGrantRow(item: Record<string, unknown>): ProfileGrantRow {
+  return {
+    tenantId: String(item["tenantId"]),
+    profileId: String(item["profileId"]),
+    subjectKind: item["subjectKind"] as ProfileGrantRow["subjectKind"],
+    subjectId: String(item["subjectId"]),
+    access: storedAccess(item["access"]),
+    grantedBy: String(item["grantedBy"]),
+    createdAt: String(item["createdAt"]),
+  };
+}
+
 class DynamoGrantStore implements GrantStore {
   constructor(
     private readonly tableName: string,
@@ -406,28 +420,24 @@ class DynamoGrantStore implements GrantStore {
     profileId: string,
     subject: GrantSubject,
     grantedBy: string,
+    access?: GrantAccess,
   ): Promise<ProfileGrantRow> {
-    const ts = now();
+    const { GetCommand, PutCommand } = this.commands;
+    const Key = { PK: pk(tenantId), SK: grantSk(profileId, subject) };
+    const existing = (await this.send(new GetCommand({ TableName: this.tableName, Key }))).Item;
+    if (existing && access === undefined) return toGrantRow(existing);
     const item = {
-      PK: pk(tenantId),
-      SK: grantSk(profileId, subject),
+      ...Key,
       tenantId,
       profileId,
       subjectKind: subject.kind,
       subjectId: subject.id,
+      access: access ?? "all",
       grantedBy,
-      createdAt: ts,
+      createdAt: existing ? String(existing["createdAt"]) : now(),
     };
-    const { PutCommand } = this.commands;
     await this.send(new PutCommand({ TableName: this.tableName, Item: item }));
-    return {
-      tenantId,
-      profileId,
-      subjectKind: subject.kind,
-      subjectId: subject.id,
-      grantedBy,
-      createdAt: ts,
-    };
+    return toGrantRow(item);
   }
 
   async revoke(tenantId: string, profileId: string, subject: GrantSubject): Promise<boolean> {
@@ -453,18 +463,12 @@ class DynamoGrantStore implements GrantStore {
         },
       }),
     );
-    return (result.Items ?? []).map((item) => ({
-      tenantId: String(item["tenantId"]),
-      profileId: String(item["profileId"]),
-      subjectKind: item["subjectKind"] as ProfileGrantRow["subjectKind"],
-      subjectId: String(item["subjectId"]),
-      grantedBy: String(item["grantedBy"]),
-      createdAt: String(item["createdAt"]),
-    }));
+    return (result.Items ?? []).map(toGrantRow);
   }
 
-  async grantedProfileIds(tenantId: string, subjects: GrantSubject[]): Promise<Set<string>> {
-    if (subjects.length === 0) return new Set();
+  async grantedAccess(tenantId: string, subjects: GrantSubject[]): Promise<Map<string, GrantAccess>> {
+    const grants = new Map<string, GrantAccess>();
+    if (subjects.length === 0) return grants;
     const { QueryCommand } = this.commands;
     const result = await this.send(
       new QueryCommand({
@@ -477,13 +481,14 @@ class DynamoGrantStore implements GrantStore {
       }),
     );
     const subjectKeys = new Set(subjects.map((s) => `${s.kind}#${s.id}`));
-    const ids = new Set<string>();
     for (const item of result.Items ?? []) {
       const kind = String(item["subjectKind"]);
       const id = String(item["subjectId"]);
-      if (subjectKeys.has(`${kind}#${id}`)) ids.add(String(item["profileId"]));
+      if (subjectKeys.has(`${kind}#${id}`)) {
+        addGrant(grants, String(item["profileId"]), storedAccess(item["access"]));
+      }
     }
-    return ids;
+    return grants;
   }
 }
 
@@ -704,6 +709,13 @@ async function provisionDefaultProfile(
       return {}; // pinned already — never repoint (task 3.3); no grant either
     }
     const updatedItem = { ...item, credentialId, updatedAt: ts };
+    const held = await send(
+      new GetCommand({
+        TableName: tableName,
+        Key: { PK: pk(tenantId), SK: grantSk(existingProfileId, subject) },
+      }),
+    );
+    const access = held.Item ? storedAccess(held.Item["access"]) : "all";
     const grantItem = {
       PK: pk(tenantId),
       SK: grantSk(existingProfileId, subject),
@@ -711,6 +723,7 @@ async function provisionDefaultProfile(
       profileId: existingProfileId,
       subjectKind: subject.kind,
       subjectId: subject.id,
+      access,
       grantedBy: createdBy,
       createdAt: ts,
     };
@@ -729,6 +742,7 @@ async function provisionDefaultProfile(
         profileId: existingProfileId,
         subjectKind: subject.kind,
         subjectId: subject.id,
+        access,
         grantedBy: createdBy,
         createdAt: ts,
       },
@@ -756,6 +770,7 @@ async function provisionDefaultProfile(
     profileId,
     subjectKind: subject.kind,
     subjectId: subject.id,
+    access: "all",
     grantedBy: createdBy,
     createdAt: ts,
   };
@@ -787,6 +802,7 @@ async function provisionDefaultProfile(
       profileId,
       subjectKind: subject.kind,
       subjectId: subject.id,
+      access: "all",
       grantedBy: createdBy,
       createdAt: ts,
     },

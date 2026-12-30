@@ -315,7 +315,7 @@ describe("profiles are the allow-listing unit", () => {
       provider: "postgres",
     });
     await env.profiles.grant(adminCtx(), profile.id, { kind: "group", id: "analysts" });
-    const grantedSpy = vi.spyOn(env.storage.grants, "grantedProfileIds");
+    const grantedSpy = vi.spyOn(env.storage.grants, "grantedAccess");
     const resolved = await resolveProfile(
       env.deps,
       ctx({ groupIds: ["eng", "analysts"] }),
@@ -469,10 +469,11 @@ describe("resolveProfile return paths", () => {
     // call it before its return, and the helper itself must still gate on
     // authMode/role.
     expect(step4Body).toMatch(/authorizeCaller\(/);
-    const authorizeFnStart = source.indexOf("async function authorizeCaller");
-    const authorizeFnBody = source.slice(authorizeFnStart, fnStart);
-    expect(authorizeFnBody).toMatch(/authMode !== "none"/);
-    expect(authorizeFnBody).toMatch(/ctx\.role !== "admin"/);
+    const authorizeFnBody = source.slice(source.indexOf("async function authorizeCaller"), fnStart);
+    expect(authorizeFnBody).toMatch(/grantsApply\(deps\.authMode, ctx\)/);
+    const gateBody = source.slice(source.indexOf("function grantsApply"), fnStart);
+    expect(gateBody).toMatch(/authMode !== "none"/);
+    expect(gateBody).toMatch(/ctx\.role !== "admin"/);
 
     const governedGate = fnBody.slice(
       fnBody.indexOf("// Governed tenants must have a granted default profile"),

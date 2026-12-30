@@ -414,7 +414,7 @@ describe("schema_lookup — composition with the sandbox tool (grant-enforcement
     );
 
     const server = await buildMcpServer(
-      { dispatcher: env.dispatcher, resolveDeps: env.deps, extensions },
+      { dispatcher: env.dispatcher, extensions },
       adminCtx({ source: { type: "mcp" } }),
     );
 
@@ -436,7 +436,7 @@ describe("schema_lookup — composition with the sandbox tool (grant-enforcement
     env = await makeDispatchEnv({ authMode: "none" });
     const extensions = withSandboxTool({ dispatcher: env.dispatcher, resolveDeps: env.deps }, withSchemaLookupTool({}, undefined));
     const server = await buildMcpServer(
-      { dispatcher: env.dispatcher, resolveDeps: env.deps, extensions },
+      { dispatcher: env.dispatcher, extensions },
       ctx({ source: { type: "mcp" } }),
     );
 
