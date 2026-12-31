@@ -17,6 +17,9 @@ export default async function report({ username }) {
 <!-- account -->
 3. Choose **Connect** and save the credential. You can manage saved credentials and profiles on the [Account page](/account/).
 <!-- end -->
+<!-- host -->
+3. Choose **Connect**, sign in, and save the connection. You can manage your connections on the [Account page](/account/).
+<!-- end -->
 <!-- catalog -->
 3. Start a [registry server](#run-your-own-server) and [save the credential](/docs/credentials/) on it.
 <!-- end -->

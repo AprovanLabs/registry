@@ -28,7 +28,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { ErrorPanel } from "@/components/ErrorPanel";
 import { SignInAction } from "@/components/SignInAction";
 import { Button } from "@/components/ui/button";
-import { createAccountApi } from "@/lib/account";
+import { loadAllAccess, sessionConnectHref } from "@/lib/access";
 import { routeKey } from "@/lib/credential-free";
 import {
   createRoutingTransport,
@@ -50,7 +50,7 @@ import {
 import { runScriptInSandbox, ScriptError, type SandboxRun } from "@/lib/sandbox";
 import { parseArgs } from "@/lib/schema-form";
 import { useCatalogSession } from "@/lib/session/use-session";
-import { apiHref, connectHref, withBasePath } from "@/lib/site";
+import { apiHref, withBasePath } from "@/lib/site";
 
 const EMPTY: ConnectionIndex = { connections: [], interfaces: [] };
 type Failure = { call?: string; namespace?: string; error: ToolError };
@@ -125,7 +125,9 @@ function initialScript() {
 export function ScriptPlayground() {
   const session = useCatalogSession();
   const { state } = session;
-  const client = state.status === "ready" ? state.client : null;
+  const ready = state.status === "ready" ? state : null;
+  const client = ready?.client ?? null;
+  const hosted = Boolean(ready?.host);
   const noServer = state.status === "unavailable";
 
   const [initial] = React.useState(initialScript);
@@ -144,6 +146,7 @@ export function ScriptPlayground() {
   const [index, setIndex] = React.useState<ConnectionIndex>(EMPTY);
   const [serverNamespaces, setServerNamespaces] = React.useState<string[]>([]);
   const [connected, setConnected] = React.useState<Set<string> | null>(null);
+  const access = React.useMemo(() => (ready ? loadAllAccess(ready) : null), [ready]);
   const [routes, setRoutes] = React.useState<CredentialFreeRoutes>(new Map());
   const sandboxRef = React.useRef<SandboxRun | null>(null);
   const [routesPromise] = React.useState(() => fetchCredentialFreeRoutes());
@@ -158,22 +161,17 @@ export function ScriptPlayground() {
   }, [routesPromise, indexPromise]);
 
   React.useEffect(() => {
-    if (!client) return;
+    if (!access) return;
     let stale = false;
-    client.namespaces().then(
-      (list) => !stale && setServerNamespaces(list.map((n) => n.id)),
-      () => undefined
-    );
-    createAccountApi(client)
-      .listCredentials()
-      .then(
-        (list) => !stale && setConnected(new Set(list.map((c) => c.provider))),
-        () => undefined
-      );
+    void access.then((loaded) => {
+      if (stale) return;
+      setServerNamespaces(loaded.namespaces);
+      setConnected(loaded.connected);
+    });
     return () => {
       stale = true;
     };
-  }, [client]);
+  }, [access]);
 
   const aliases = React.useMemo(() => aliasMap(index, serverNamespaces), [index, serverNamespaces]);
   const detected = React.useMemo(() => {
@@ -198,8 +196,12 @@ export function ScriptPlayground() {
   const lookup = (id: string) => index.connections.find((c) => c.id === id);
 
   const start = async () => {
-    const [activeRoutes, loaded] = await Promise.all([routesPromise, indexPromise]);
-    const canonical = aliasMap(loaded, serverNamespaces);
+    const [activeRoutes, loaded, saved] = await Promise.all([
+      routesPromise,
+      indexPromise,
+      hosted ? access : null,
+    ]);
+    const canonical = aliasMap(loaded, saved?.namespaces ?? serverNamespaces);
     setFailures([]);
     setRun(INITIAL_RUN);
     let compiled;
@@ -251,6 +253,7 @@ export function ScriptPlayground() {
       createRoutingTransport({
         routes: activeRoutes,
         gateway: gatewayTransport,
+        ...(saved ? { viaGateway: (provider: string) => Boolean(saved.connected?.has(provider)) } : {}),
         credentialGuard: (provider) => sessionProblem([provider]),
       }),
       { retry: { attempts: 3 } },
@@ -337,10 +340,14 @@ export function ScriptPlayground() {
           </select>
         </div>
         <p className="-mt-2 text-sm leading-6 text-muted-foreground">
-          Call any API with <code>tools.&lt;alias&gt;</code>. Public reads run in your browser.{" "}
-          {noServer
-            ? "Everything else needs a self-hosted registry server."
-            : "Everything else runs through the gateway with your saved credentials."}
+          Call any API with <code>tools.&lt;alias&gt;</code>.{" "}
+          {hosted
+            ? "Calls run through your connections. Public reads of APIs you haven't connected run in your browser."
+            : `Public reads run in your browser. ${
+                noServer
+                  ? "Everything else needs a self-hosted registry server."
+                  : "Everything else runs through the gateway with your saved credentials."
+              }`}
         </p>
         {dependencies.length ? (
           <ul aria-label="APIs used" className="flex flex-col gap-1.5">
@@ -361,7 +368,9 @@ export function ScriptPlayground() {
                   ? withBasePath(`/interfaces/${iface.id}/`)
                   : null;
               const open =
-                !credentialed.has(d.provider) || (!noServer && connection?.auth?.kind === "none");
+                !(hosted && connected?.has(d.provider)) &&
+                (!credentialed.has(d.provider) ||
+                  (!noServer && connection?.auth?.kind === "none"));
               return (
                 <li
                   className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
@@ -383,16 +392,18 @@ export function ScriptPlayground() {
                       "Public"
                     ) : !known && index !== EMPTY ? (
                       "Unknown API"
+                    ) : iface && hosted && connected?.has(iface.id) ? (
+                      "Connected"
                     ) : connection && connected ? (
                       connected.has(connection.id) ? (
                         "Connected"
                       ) : (
-                        <a className="text-link" href={connectHref(connection.id)}>
+                        <a className="text-link" href={sessionConnectHref(state, connection.id)}>
                           Connect
                         </a>
                       )
                     ) : client ? (
-                      "Via gateway"
+                      hosted ? "Via host" : "Via gateway"
                     ) : noServer ? (
                       "Needs a server"
                     ) : (
@@ -505,7 +516,7 @@ export function ScriptPlayground() {
               {needsCredential ? (
                 <a
                   className="site-btn site-btn-secondary site-btn-sm"
-                  href={connectHref(connection.id)}
+                  href={sessionConnectHref(state, connection.id)}
                 >
                   Connect {connection.name}
                 </a>

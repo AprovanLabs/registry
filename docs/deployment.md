@@ -51,13 +51,15 @@ settings. Before exposing a server:
 ## Public website
 
 The public site is served under `/registry/` on the shared site, in
-[catalog mode](decisions/0006-catalog-mode.md). It has no sign-in and calls no
-registry server. Try-it and the playground run allowlisted public reads from
-the visitor's browser.
+[host mode](#website-with-a-host). Sign-in, connections, and calls go to the
+`registry` subdomain of the shared site, which is deployed outside this
+repository.
+While that host is down, the site works in
+[catalog mode](decisions/0006-catalog-mode.md).
 [`scripts/deploy-web.sh`](../scripts/deploy-web.sh) builds it with
-`PUBLIC_SESSION_MODE=catalog`, syncs it to the `registry/` prefix of a shared
-S3 bucket, and invalidates `/registry/*` in CloudFront. The `pnpm publish:web`
-dry run builds in the same mode.
+`PUBLIC_SESSION_MODE=host` and its `HOST_URL` as `PUBLIC_HOST_URL`, refuses to upload any
+other build, syncs it to the `registry/` prefix of a shared S3 bucket, and
+invalidates `/registry/*` in CloudFront.
 
 The bucket and distribution come from SSM parameters published by shared
 infrastructure outside this repository. `WEB_BUCKET` and
@@ -85,6 +87,23 @@ PUBLIC_GATEWAY_URL=https://registry.example.com \
 
 Serve `apps/registry/dist` from any static host. See the
 [website README](../apps/registry/README.md) for the other settings.
+
+## Website with a host
+
+In `host` mode a separate service signs visitors in, keeps their connections,
+and runs their calls. The service implements the
+[website host contract](protocol.md#website-host).
+
+```sh
+PUBLIC_SESSION_MODE=host PUBLIC_HOST_URL=https://host.example.com \
+  pnpm exec turbo build --filter=./apps/registry...
+```
+
+`PUBLIC_HOST_URL` is an https origin, or http on `localhost` or `127.0.0.1`.
+The build fails without a valid one. The host must allow the website's origin
+with credentials, and its cookie must reach cross-origin requests from the
+website, so put both on the same site. While the host is down, the website
+works as a catalog without sign-in.
 
 The earlier workspace deployment notes are in Git history:
 `git show c5fcf56c1afe:docs/deployment.md`.

@@ -9,7 +9,13 @@ import { ErrorPanel } from "@/components/ErrorPanel";
 import { ArgsEditor, useArgsEditor } from "@/components/SchemaForm";
 import { sessionMessage, SignInAction } from "@/components/SignInAction";
 import { ToneBadge } from "@/components/VerificationBadge";
-import { createAccountApi, type AccountApi } from "@/lib/account";
+import {
+  loadProviderAccess,
+  sessionConnectHref,
+  tryClient,
+  UNKNOWN_ACCESS,
+  type ProviderAccess,
+} from "@/lib/access";
 import { buildSecret, credentialPlan } from "@/lib/credential-form";
 import {
   fetchCredentialFreeRoutes,
@@ -20,9 +26,9 @@ import type { Connection, TryTool } from "@/lib/flows";
 import { highlight } from "@/lib/markdown";
 import { handOffToPlayground } from "@/lib/handoff";
 import { callCode, schemaFields } from "@/lib/schema-form";
+import { NO_STREAMING } from "@/lib/session/host";
 import type { CatalogSession } from "@/lib/session/types";
-import { useCatalogSession } from "@/lib/session/use-session";
-import { connectHref } from "@/lib/site";
+import { useCatalogSession, type ReadySession } from "@/lib/session/use-session";
 import { hasPublicRoute, runTool, type RunMode, type TryOutcome } from "@/lib/try-it";
 import { OPERATION_VERIFICATION } from "@/lib/verification";
 
@@ -31,60 +37,44 @@ const MAX_OUTPUT = 60_000;
 
 export type TryContext = {
   session: CatalogSession;
-  api: AccountApi | null;
+  ready: ReadySession | null;
   routes: CredentialFreeRoutes;
   routesLoaded: boolean;
-  connected: boolean | null;
-  profiles: string[];
+  access: ProviderAccess;
+  accessLoaded: boolean;
 };
 
 /** Session, saved access, and public routes for one provider. Loaded once per page. */
 export function useTryContext(connection: Connection): TryContext {
   const session = useCatalogSession();
-  const client = session.state.status === "ready" ? session.state.client : null;
-  const api = React.useMemo(() => (client ? createAccountApi(client) : null), [client]);
+  const ready = session.state.status === "ready" ? session.state : null;
   const [loadedRoutes, setRoutes] = React.useState<CredentialFreeRoutes | null>(null);
-  const [saved, setSaved] = React.useState<{ connected: boolean | null; profiles: string[] }>({
-    connected: null,
-    profiles: [],
-  });
+  const [saved, setSaved] = React.useState<{ of: ReadySession; access: ProviderAccess } | null>(
+    null
+  );
 
   React.useEffect(() => {
     void fetchCredentialFreeRoutes().then(setRoutes);
   }, []);
   React.useEffect(() => {
-    if (!api) return;
+    if (!ready) return;
     let stale = false;
-    void Promise.all([api.listCredentials(), api.listProfiles().catch(() => [])]).then(
-      ([credentials, profiles]) => {
-        if (stale) return;
-        const mine = profiles.filter(
-          (p) => p.targetKind === "provider" && p.targetId === connection.id
-        );
-        setSaved({
-          connected:
-            credentials.some((c) => c.provider === connection.id) ||
-            mine.some((p) => p.credentialId),
-          profiles: mine.map((p) => p.name).filter((name) => name !== "default"),
-        });
-      },
-      () => !stale && setSaved({ connected: null, profiles: [] })
-    );
+    void loadProviderAccess(ready, connection.id).then((access) => {
+      if (!stale) setSaved({ of: ready, access });
+    });
     return () => {
       stale = true;
     };
-  }, [api, connection.id]);
+  }, [ready, connection.id]);
+  const access = saved && saved.of === ready ? saved.access : null;
   return {
     session,
-    api,
+    ready,
     routes: loadedRoutes ?? NO_ROUTES,
     routesLoaded: loadedRoutes !== null,
-    ...saved,
+    access: access ?? UNKNOWN_ACCESS,
+    accessLoaded: access !== null,
   };
-}
-
-function connectAndReturn(id: string): string {
-  return `${connectHref(id)}&return=${encodeURIComponent(window.location.pathname + window.location.search)}`;
 }
 
 export function TryItConsole({
@@ -98,12 +88,15 @@ export function TryItConsole({
   tool: TryTool;
   inline?: boolean;
 }) {
-  const { session, api, routes, routesLoaded, connected, profiles } = context;
+  const { session, ready, routes, routesLoaded, access: saved, accessLoaded } = context;
+  const { connected, profiles, primary } = saved;
+  const host = ready?.host;
   const fields = React.useMemo(() => schemaFields(tool.inputSchema), [tool]);
   const editor = useArgsEditor(fields, tool.example ?? {});
   const plan = React.useMemo(() => credentialPlan(connection), [connection]);
   const keyless = connection.auth?.kind === "none";
   const oneOff =
+    !host &&
     !keyless &&
     (plan.methods[0] === "declared" ||
       plan.methods[0] === "bearer_token" ||
@@ -123,12 +116,22 @@ export function TryItConsole({
 
   const isPublic = hasPublicRoute(routes, connection.id, tool.operation);
   const noServer = session.state.status === "unavailable";
-  const loading = session.state.status === "loading" || (noServer && !routesLoaded);
-  const canRun = Boolean(api) || (!loading && isPublic);
+  const loading =
+    session.state.status === "loading" ||
+    (noServer && !routesLoaded) ||
+    (Boolean(host) && !(routesLoaded && accessLoaded));
+  const client = tryClient(ready, saved, isPublic);
+  const noStreaming = Boolean(host) && Boolean(tool.streaming);
+  const canRun = !loading && !noStreaming && (Boolean(client) || isPublic);
   const profile = access && access !== ONE_OFF ? access : undefined;
-  const code = callCode(connection.alias, tool.operation, editor.args, profile);
+  const readOnly = tool.effect === "action" && Boolean(saved.readOnly?.(profile));
+  const code = callCode(connection.alias, tool.operation, editor.args, profile ?? primary);
   const verification = tool.verification ? OPERATION_VERIFICATION[tool.verification] : null;
-  const connect = connectAndReturn(connection.id);
+  const connect = sessionConnectHref(
+    session.state,
+    connection.id,
+    window.location.pathname + window.location.search
+  );
   const reveal = (
     <a className="site-btn site-btn-secondary site-btn-sm" href={connect}>
       Connect {connection.name}
@@ -155,7 +158,7 @@ export function TryItConsole({
     setRunning(true);
     setOutcome(null);
     const result = await runTool({
-      client: api?.client ?? null,
+      client,
       routes,
       namespace: connection.id,
       tool,
@@ -191,8 +194,9 @@ export function TryItConsole({
   const suggestConnect =
     outcome &&
     !outcome.ok &&
-    api &&
-    !keyless &&
+    client &&
+    // A host may want a connection even for an API that needs no key.
+    (!keyless || host) &&
     (outcome.error.code === "not_connected" ||
       (outcome.error.code === "unauthenticated" &&
         Boolean(outcome.error.upstream) &&
@@ -257,21 +261,36 @@ export function TryItConsole({
           className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3 text-sm"
           data-testid="access"
         >
-          {api ? (
+          {noStreaming ? (
+            <p>{NO_STREAMING}</p>
+          ) : ready && !loading ? (
             <>
               <div className="flex flex-wrap items-center gap-3">
                 <p className="min-w-0 flex-1 basis-56">
-                  {keyless
+                  {keyless && !(host && connected)
                     ? "This API needs no credential."
                     : connected === null
-                      ? `Runs with your saved ${connection.name} credential.`
+                      ? host && isPublic
+                        ? "Could not check your connections. This read runs from your browser."
+                        : `Runs with your saved ${connection.name} credential.`
                       : connected
-                        ? `${connection.name} is connected.`
+                        ? readOnly
+                          ? `${connection.name} is connected with read-only access. Change its access in your account to run writes.`
+                          : `${connection.name} is connected.`
                         : isPublic
-                          ? "No credential saved. This read runs as a public request."
-                          : `No ${connection.name} credential saved yet.`}
+                          ? host
+                            ? `${connection.name} isn't connected. This read runs from your browser.`
+                            : "No credential saved. This read runs as a public request."
+                          : host
+                            ? `${connection.name} isn't connected yet.`
+                            : `No ${connection.name} credential saved yet.`}
                 </p>
                 {connected === false && !keyless ? reveal : null}
+                {host && readOnly ? (
+                  <a className="site-btn site-btn-secondary site-btn-sm" href={host.accountUrl}>
+                    Open account
+                  </a>
+                ) : null}
                 {profiles.length || oneOff ? (
                   <label className="flex min-w-0 items-center gap-2">
                     <span className="text-muted-foreground">Use</span>
@@ -281,7 +300,7 @@ export function TryItConsole({
                       onChange={(e) => setAccess(e.target.value)}
                       value={access}
                     >
-                      <option value="">Default</option>
+                      <option value="">{primary ? `Profile: ${primary}` : "Default"}</option>
                       {profiles.map((name) => (
                         <option key={name} value={name}>
                           Profile: {name}
@@ -380,7 +399,7 @@ export function TryItConsole({
                 >
                   <PlayIcon aria-hidden="true" className="size-4" /> Run
                 </button>
-                {api && tool.pagination && tool.effect === "observation" && !tool.streaming ? (
+                {client && !loading && tool.pagination && tool.effect === "observation" && !tool.streaming ? (
                   <button
                     className="site-btn site-btn-secondary site-btn-sm"
                     onClick={() => submit("pages")}

@@ -4,12 +4,14 @@
  * an entry to `ENGINES`.
  */
 import { useCatalogOnlySession } from "./catalog";
+import { useHostSession } from "./host";
 import { resolveSessionMode } from "./index";
 import { useStandaloneSession } from "./standalone";
 import type { CatalogSession, CatalogSessionState, SessionMode } from "./types";
 
 const ENGINES: Record<SessionMode, () => CatalogSession> = {
   standalone: useStandaloneSession,
+  host: useHostSession,
   catalog: useCatalogOnlySession,
 };
 

@@ -1,8 +1,30 @@
 ---
-/** A page that needs sign-in. Without sign-in, old links go to the catalog. */
+/**
+ * A page that needs sign-in. In host mode it leads to the host through
+ * `/account/`. Without sign-in, old links go to the catalog.
+ */
 import Redirect from "@/components/Redirect.astro";
-import { offersSignIn } from "@/lib/session";
-import { withBasePath } from "@/lib/site";
+import { resolveSessionMode } from "@/lib/session";
+import { accountHref, withBasePath } from "@/lib/site";
+
+interface Props {
+  /** Keep the query when forwarding to the host. Off by default, so old OAuth codes stay behind. */
+  keepQuery?: boolean;
+}
+const { keepQuery = false } = Astro.props;
+const mode = resolveSessionMode();
 ---
 
-{offersSignIn() ? <slot /> : <Redirect dropQuery label="APIs" target={withBasePath("/apis/")} />}
+{
+  mode === "standalone" ? (
+    <slot />
+  ) : mode === "host" ? (
+    Astro.slots.has("host") ? (
+      <slot name="host" />
+    ) : (
+      <Redirect dropQuery={!keepQuery} label="Account" target={accountHref()} />
+    )
+  ) : (
+    <Redirect dropQuery label="APIs" target={withBasePath("/apis/")} />
+  )
+}

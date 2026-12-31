@@ -22,23 +22,27 @@ resolve CLOUDFRONT_DISTRIBUTION_ID "$WEB_REGION" \
   "/aprovan/${ENVIRONMENT}/web/distribution-id" "distribution id"
 
 DIST_DIR="$REPO_ROOT/apps/registry/dist"
+# The service that signs visitors in and runs their calls.
+HOST_URL="https://registry.aprovan.com" # pragma: allowlist secret
 
 if [[ "${SKIP_BUILD:-}" != "1" ]]; then
-  log "Building @aprovan/registry-web (base /registry, catalog mode)"
+  log "Building @aprovan/registry-web (base /registry, host mode)"
   (
     cd "$REPO_ROOT"
     PUBLIC_SITE_URL="https://aprovan.com" \
     PUBLIC_BASE_PATH="/registry" \
-    PUBLIC_SESSION_MODE="catalog" \
+    PUBLIC_SESSION_MODE="host" \
+    PUBLIC_HOST_URL="$HOST_URL" \
       pnpm exec turbo build --filter=@aprovan/registry-web
   )
 fi
 
 [[ -f "$DIST_DIR/index.html" ]] ||
   die "$DIST_DIR/index.html missing — build did not produce output."
-# A standalone build would send every visitor's browser looking for a server.
-grep -q 'data-session-mode="catalog"' "$DIST_DIR/index.html" ||
-  die "$DIST_DIR is not a catalog build. Rebuild without SKIP_BUILD."
+# Any other build would send visitors' browsers to the wrong server, or to none.
+{ grep -q 'data-session-mode="host"' "$DIST_DIR/index.html" &&
+  grep -qF "data-host-url=\"$HOST_URL\"" "$DIST_DIR/index.html"; } ||
+  die "$DIST_DIR is not a host build for $HOST_URL. Rebuild without SKIP_BUILD."
 
 log "Syncing $DIST_DIR → s3://$WEB_BUCKET/registry/"
 # Fingerprinted assets: long-cache. Catalog JSON + HTML: always revalidate so a

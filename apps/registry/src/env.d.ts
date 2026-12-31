@@ -4,8 +4,10 @@
 
 interface ImportMetaEnv {
   readonly PUBLIC_GATEWAY_URL?: string;
-  /** `catalog` | `standalone` (default `standalone`). */
-  readonly PUBLIC_SESSION_MODE?: "catalog" | "standalone";
+  /** `catalog` | `host` | `standalone` (default `standalone`). */
+  readonly PUBLIC_SESSION_MODE?: "catalog" | "host" | "standalone";
+  /** Origin of the host that serves sign-in and calls in `host` mode. */
+  readonly PUBLIC_HOST_URL?: string;
   readonly PUBLIC_SITE_URL?: string;
   readonly PUBLIC_BASE_PATH?: string;
 }

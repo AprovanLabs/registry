@@ -1,7 +1,7 @@
 import { renderDoc, type DocNavSection, type RenderedMarkdown } from "@/lib/markdown";
 import { withBasePath } from "@/lib/site";
 import { REPO_URL } from "@/lib/links";
-import { offersSignIn } from "@/lib/session";
+import { resolveSessionMode, type SessionMode } from "@/lib/session";
 
 const sources = import.meta.glob<string>("../content/docs/*.md", {
   query: "?raw",
@@ -44,24 +44,30 @@ export const SITE_DOCS: SiteDoc[] = DOCS.map(([slug, section, title, summary]) =
   href: withBasePath(slug === "getting-started" ? "/docs/" : `/docs/${slug}/`),
 }));
 
+const BLOCKS: Record<SessionMode, string> = {
+  standalone: "account",
+  host: "host",
+  catalog: "catalog",
+};
+
 /**
- * Keeps the text for one kind of site. A block between
- * `<!-- account -->` (or `<!-- catalog -->`) and `<!-- end -->` lines appears
- * only on sites with (or without) sign-in.
+ * Keeps the text for one kind of site. A block between `<!-- account -->`,
+ * `<!-- host -->`, or `<!-- catalog -->` and an `<!-- end -->` line appears
+ * only in standalone, host, or catalog mode.
  */
-export function selectDocBlocks(source: string, signIn: boolean): string {
-  const wanted = signIn ? "account" : "catalog";
+export function selectDocBlocks(source: string, mode: SessionMode): string {
+  const wanted = BLOCKS[mode];
   return source.replace(
-    /^<!-- (account|catalog) -->\n([\s\S]*?)^<!-- end -->\n?/gmu,
+    /^<!-- (account|host|catalog) -->\n([\s\S]*?)^<!-- end -->\n?/gmu,
     (_, kind: string, body: string) => (kind === wanted ? body : "")
   );
 }
 
-export function renderSiteDoc(slug: string, signIn = offersSignIn()): RenderedMarkdown {
+export function renderSiteDoc(slug: string, mode = resolveSessionMode()): RenderedMarkdown {
   const source = sources[`../content/docs/${slug}.md`];
   if (!source) throw new Error(`Missing site doc ${slug}`);
   return renderDoc(
-    selectDocBlocks(source, signIn)
+    selectDocBlocks(source, mode)
       .replace("REPO_URL", REPO_URL)
       .replace(/\]\((\/[^)]*)\)/g, (_, href: string) => `](${withBasePath(href)})`)
   );

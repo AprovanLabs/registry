@@ -2,12 +2,16 @@
  * Session mode resolution and shared session helpers for the catalog.
  */
 
+import { parseHostOrigin } from "./host-url";
 import type { SessionMode } from "./types";
 
 export type {
   AuthConfigResponse,
   CatalogSession,
   CatalogSessionState,
+  HostConnection,
+  HostedSession,
+  SessionLink,
   SessionMode,
   SigninMethod,
   WhoamiResponse,
@@ -30,11 +34,24 @@ export function resolveSessionMode(): SessionMode {
   const mode = import.meta.env.PUBLIC_SESSION_MODE as string | undefined;
   if (!mode) return "standalone";
   if (mode === "standalone" || mode === "catalog") return mode;
-  throw new Error(`Unknown PUBLIC_SESSION_MODE "${mode}". Use "standalone" or "catalog".`);
+  if (mode === "host") {
+    hostOrigin();
+    return mode;
+  }
+  throw new Error(
+    `Unknown PUBLIC_SESSION_MODE "${mode}". Use "standalone", "host", or "catalog".`
+  );
 }
 
+/** Origin of the host in `host` mode. A missing or invalid `PUBLIC_HOST_URL` fails the build. */
+export const hostOrigin = (): string =>
+  parseHostOrigin(import.meta.env.PUBLIC_HOST_URL as string | undefined);
+
 /**
- * Whether this build offers sign-in and the account pages. Static pages ask
+ * Whether this build offers sign-in and account links. Static pages ask
  * here; components in the browser follow the session state.
  */
 export const offersSignIn = (): boolean => resolveSessionMode() !== "catalog";
+
+/** Whether this build includes the site's own account and sign-in pages. */
+export const buildsAccountPages = (): boolean => resolveSessionMode() === "standalone";

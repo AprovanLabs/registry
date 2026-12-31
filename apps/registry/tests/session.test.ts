@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSiteDoc, selectDocBlocks, SITE_DOCS } from "@/lib/docs";
-import { offersSignIn, resolveSessionMode } from "@/lib/session";
+import { offersSignIn, resolveSessionMode, type SessionMode } from "@/lib/session";
 import { clearSession, loadSession, saveSession } from "@/lib/session/client";
 
 afterEach(() => {
@@ -62,15 +62,19 @@ describe("session mode", () => {
 describe("site docs", () => {
   it("keeps only the blocks for the site's mode", () => {
     const source = "a\n<!-- account -->\nb\n<!-- end -->\n<!-- catalog -->\nc\n<!-- end -->\nd\n";
-    expect(selectDocBlocks(source, true)).toBe("a\nb\nd\n");
-    expect(selectDocBlocks(source, false)).toBe("a\nc\nd\n");
+    expect(selectDocBlocks(source, "standalone")).toBe("a\nb\nd\n");
+    expect(selectDocBlocks(source, "catalog")).toBe("a\nc\nd\n");
   });
 
   it("links to the account page only when the site offers it", () => {
-    const render = (signIn: boolean) =>
-      SITE_DOCS.map((doc) => renderSiteDoc(doc.slug, signIn).html).join("\n");
-    expect(render(true)).toContain('href="/account/"');
-    const catalog = render(false);
+    const render = (mode: SessionMode) =>
+      SITE_DOCS.map((doc) => renderSiteDoc(doc.slug, mode).html).join("\n");
+    expect(render("standalone")).toContain('href="/account/"');
+    const host = render("host");
+    expect(host).toContain('href="/account/"');
+    expect(host).not.toContain("<!--");
+    expect(host).not.toContain("?tab=");
+    const catalog = render("catalog");
     expect(catalog).not.toContain("/account/");
     expect(catalog).not.toContain("<!--");
     expect(catalog).not.toContain("/api/mcp");

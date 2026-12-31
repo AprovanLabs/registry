@@ -1,0 +1,29 @@
+---
+/**
+ * Static content that depends on sign-in. A host build includes both
+ * versions, and CSS shows the `fallback` slot when the host is unavailable.
+ */
+import { offersSignIn, resolveSessionMode } from "@/lib/session";
+
+const mode = resolveSessionMode();
+const fallback = Astro.slots.has("fallback");
+---
+
+{
+  mode === "host" ? (
+    <>
+      <span class="contents" data-with-session>
+        <slot />
+      </span>
+      {fallback && (
+        <span class="contents" data-without-session>
+          <slot name="fallback" />
+        </span>
+      )}
+    </>
+  ) : offersSignIn() ? (
+    <slot />
+  ) : (
+    fallback && <slot name="fallback" />
+  )
+}

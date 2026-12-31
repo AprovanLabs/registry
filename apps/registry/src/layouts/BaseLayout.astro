@@ -1,9 +1,10 @@
 ---
 import "@/styles/global.css";
 import { pwaInfo } from "virtual:pwa-info";
-import { HeaderSession } from "@/components/shell/HeaderSession";
-import { offersSignIn, resolveSessionMode } from "@/lib/session";
-import { withBasePath } from "@/lib/site";
+import SessionOnly from "@/components/SessionOnly.astro";
+import { HeaderSession, MobileSession } from "@/components/shell/HeaderSession";
+import { hostOrigin, offersSignIn, resolveSessionMode } from "@/lib/session";
+import { accountHref, selfHostingHref, withBasePath } from "@/lib/site";
 import { REPO_URL } from "@/lib/links";
 
 type Section = "start" | "guides" | "apis" | "interfaces" | "protocol" | "playground";
@@ -30,10 +31,12 @@ const links: Array<[Section, string, string]> = [
 ];
 const home = withBasePath("/");
 const signIn = offersSignIn();
+const mode = resolveSessionMode();
+const host = mode === "host" ? hostOrigin() : undefined;
 ---
 
 <!doctype html>
-<html data-session-mode={resolveSessionMode()} lang="en">
+<html data-host-url={host} data-session-mode={mode} lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
@@ -117,10 +120,14 @@ const signIn = offersSignIn();
             ))
           }
           {
-            signIn && (
-              <a class="side-link !py-2.5 !text-base !text-foreground" href={withBasePath("/account/")}>
-                Account
-              </a>
+            host ? (
+              <MobileSession client:only="react" />
+            ) : (
+              signIn && (
+                <a class="side-link !py-2.5 !text-base !text-foreground" href={accountHref()}>
+                  Account
+                </a>
+              )
             )
           }
         </div>
@@ -135,13 +142,10 @@ const signIn = offersSignIn();
           <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/apis/")}>APIs</a>
           <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/docs/mcp/")}>MCP</a>
           <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/protocol/")}>Protocol</a>
-          {
-            signIn ? (
-              <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/account/")}>Account</a>
-            ) : (
-              <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/docs/self-hosting/")}>Self-hosting</a>
-            )
-          }
+          <SessionOnly>
+            <a class="text-muted-foreground hover:text-foreground" href={accountHref()}>Account</a>
+            <a class="text-muted-foreground hover:text-foreground" href={selfHostingHref()} slot="fallback">Self-hosting</a>
+          </SessionOnly>
           <a class="text-muted-foreground hover:text-foreground" href={REPO_URL} rel="noreferrer">
             Source code
           </a>
@@ -152,6 +156,10 @@ const signIn = offersSignIn();
       import { registerSW } from "virtual:pwa-register";
 
       registerSW({ immediate: true });
+
+      if (document.documentElement.dataset.sessionMode === "host") {
+        void import("@/lib/session/host-page").then((page) => page.followHostSession());
+      }
 
       const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
       const menu = document.getElementById("mobile-nav");
