@@ -256,7 +256,7 @@ export interface AgentToolDescriptor {
  * and time without the driver knowing either bound.
  */
 export interface AgentCallback {
-  /** Tools API root, e.g. `https://…/api/gateway/tools`. */
+  /** Tools API root, e.g. `https://…/tools`. */
   url: string;
   token: string;
   expiresAt?: string;
