@@ -2,13 +2,14 @@
  * Registry server base URL for browser calls in standalone mode.
  *
  * Resolution order: `PUBLIC_GATEWAY_URL` → the dev proxy to `http://localhost:4000`
- * in dev → same-origin `/api/gateway` in production builds, for hosts that
- * proxy that prefix to their server.
+ * in dev → the site's own origin in production builds, for hosts that serve
+ * the site and the server together.
  */
 export function gatewayBaseUrl(): string {
   const configured = import.meta.env.PUBLIC_GATEWAY_URL as string | undefined;
   if (configured) return configured.replace(/\/$/, "");
-  return import.meta.env.DEV ? "/__gateway" : "/api/gateway";
+  if (import.meta.env.DEV) return "/__gateway";
+  return typeof window === "undefined" ? "" : window.location.origin;
 }
 
 export function withBasePath(pathname: string): string {

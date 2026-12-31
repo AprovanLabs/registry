@@ -21,22 +21,14 @@ const base =
 // installed app opens at /registry/ (not "/") under the prod build.
 const manifestScope = base.endsWith("/") ? base : `${base}/`;
 
-// Same-origin (aprovan.com) paths this app must never let the service
-// worker touch: gateway calls, SSE hook streams, and other apps' live
-// pages. The SW's own scope already keeps it from *controlling*
-// navigations to these paths, but pages inside our scope can still issue
-// fetch()/EventSource calls to them — those pass through the active SW's
-// fetch handler regardless of scope, so we deny them explicitly too.
+// Same-origin API paths this app must never let the service worker touch.
+// Pages inside our scope can issue fetch()/EventSource calls to them, and
+// those pass through the active SW's fetch handler regardless of scope.
 //
 // NOTE: workbox-build serializes every `runtimeCaching[].urlPattern`
 // callback below via Function#toString() straight into the standalone
-// sw.js it emits — the function body ships with no access to this
-// module's scope. So these patterns can't be shared as a closed-over
-// constant; each callback re-states the three prefixes as literal
-// regexes. `navigateFallbackDenylist` is the one exception: workbox-build
-// serializes each RegExp's own `.toString()` directly, so referencing
-// this array there is fine.
-const NETWORK_ONLY_PATTERNS = [/^\/api\//, /^\/apps\//, /^\/hooks\//];
+// sw.js it emits, so each callback re-states the prefix as a literal regex.
+const NETWORK_ONLY_PATTERNS = [/^\/api\//];
 
 export default defineConfig({
   site,
@@ -108,10 +100,7 @@ export default defineConfig({
             // navigations to these prefixes, but a controlled page under
             // our scope can still fetch()/EventSource them — this route
             // guarantees those calls pass straight through untouched.
-            urlPattern: ({ url }) =>
-              /^\/api\//.test(url.pathname) ||
-              /^\/apps\//.test(url.pathname) ||
-              /^\/hooks\//.test(url.pathname),
+            urlPattern: ({ url }) => /^\/api\//.test(url.pathname),
             handler: "NetworkOnly",
           },
           {
@@ -123,9 +112,7 @@ export default defineConfig({
             urlPattern: ({ request, sameOrigin, url }) =>
               sameOrigin &&
               request.mode === "navigate" &&
-              !/^\/api\//.test(url.pathname) &&
-              !/^\/apps\//.test(url.pathname) &&
-              !/^\/hooks\//.test(url.pathname),
+              !/^\/api\//.test(url.pathname),
             handler: "NetworkFirst",
             options: {
               cacheName: "registry-pages",

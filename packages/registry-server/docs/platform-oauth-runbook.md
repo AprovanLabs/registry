@@ -179,9 +179,8 @@ the provider requires them and documents the pattern).
 | Embedding host using server-side OAuth connect | The path of `REGISTRY_OAUTH_REDIRECT_URI` or `oauth.redirectUri` | `https://host.example.com/oauth/callback` |
 | Local dev (registry) | `/account/oauth-callback` | `http://localhost:4321/account/oauth-callback` |
 
-The public catalog at `/registry/` runs in catalog mode and connects no
-providers. Its old `/registry/account/oauth-callback` URL, and the `/chat/`
-and `/workspace/` callbacks of the retired workspace app, are no longer used.
+The public catalog at `/registry/` runs in host mode, so its host owns the
+callback. The old `/registry/account/oauth-callback` URL is no longer used.
 
 **Rules:**
 
