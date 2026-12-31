@@ -193,7 +193,7 @@ export interface RoutingTransportOptions {
   gateway: Transport;
   /**
    * Returns a user-facing message when a credentialed call cannot run in the
-   * current session (signed out, no workspace). Runtime backstop for the
+   * current session (signed out, or no server). Runtime backstop for the
    * pre-run check in the playground, which only sees statically resolvable
    * calls.
    */

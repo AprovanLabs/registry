@@ -71,9 +71,7 @@ export function ProfilesSection({
       {action.error ? <ErrorPanel error={action.error} /> : null}
       {!sorted.length && editing !== "new" ? (
         <EmptyState title="No profiles yet">
-          {api.mode === "standalone"
-            ? "Connecting an API creates its default profile."
-            : "Create one to choose a credential or bind an interface."}
+          Connecting an API creates its default profile.
         </EmptyState>
       ) : null}
       <ul className="flex flex-col gap-3">
@@ -128,16 +126,14 @@ export function ProfilesSection({
                       ) : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-1">
-                      {api.mode === "standalone" ? (
-                        <Button
-                          aria-expanded={sharing === profile.id}
-                          aria-label={`Access to ${title}`}
-                          onClick={() => setSharing(sharing === profile.id ? null : profile.id)}
-                          variant="ghost"
-                        >
-                          Access
-                        </Button>
-                      ) : null}
+                      <Button
+                        aria-expanded={sharing === profile.id}
+                        aria-label={`Access to ${title}`}
+                        onClick={() => setSharing(sharing === profile.id ? null : profile.id)}
+                        variant="ghost"
+                      >
+                        Access
+                      </Button>
                       {admin && profile.targetKind !== "path" ? (
                         <Button
                           aria-label={`Edit ${title}`}
@@ -299,7 +295,7 @@ function ProfileForm({
   const targetId = target.trim();
   const provider = profileProvider({ targetKind: kind, targetId, provider: impl.trim() });
   const choice = index.interfaces.find((i) => i.id === targetId);
-  const choices = (choice?.providers ?? []).filter((p) => api.mode === "hosted" || !p.host);
+  const choices = (choice?.providers ?? []).filter((p) => !p.host);
   const targets: Array<[string, string]> =
     kind === "interface"
       ? index.interfaces.map((i) => [i.id, `${i.label} (${i.id})`])

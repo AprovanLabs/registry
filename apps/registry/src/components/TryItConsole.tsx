@@ -20,7 +20,6 @@ import type { Connection, TryTool } from "@/lib/flows";
 import { highlight } from "@/lib/markdown";
 import { handOffToPlayground } from "@/lib/handoff";
 import { callCode, schemaFields } from "@/lib/schema-form";
-import { resolveSessionMode } from "@/lib/session";
 import type { CatalogSession } from "@/lib/session/types";
 import { useCatalogSession } from "@/lib/session/use-session";
 import { connectHref } from "@/lib/site";
@@ -34,6 +33,7 @@ export type TryContext = {
   session: CatalogSession;
   api: AccountApi | null;
   routes: CredentialFreeRoutes;
+  routesLoaded: boolean;
   connected: boolean | null;
   profiles: string[];
 };
@@ -42,11 +42,8 @@ export type TryContext = {
 export function useTryContext(connection: Connection): TryContext {
   const session = useCatalogSession();
   const client = session.state.status === "ready" ? session.state.client : null;
-  const api = React.useMemo(
-    () => (client ? createAccountApi(client, resolveSessionMode()) : null),
-    [client]
-  );
-  const [routes, setRoutes] = React.useState<CredentialFreeRoutes>(NO_ROUTES);
+  const api = React.useMemo(() => (client ? createAccountApi(client) : null), [client]);
+  const [loadedRoutes, setRoutes] = React.useState<CredentialFreeRoutes | null>(null);
   const [saved, setSaved] = React.useState<{ connected: boolean | null; profiles: string[] }>({
     connected: null,
     profiles: [],
@@ -77,7 +74,13 @@ export function useTryContext(connection: Connection): TryContext {
       stale = true;
     };
   }, [api, connection.id]);
-  return { session, api, routes, ...saved };
+  return {
+    session,
+    api,
+    routes: loadedRoutes ?? NO_ROUTES,
+    routesLoaded: loadedRoutes !== null,
+    ...saved,
+  };
 }
 
 function connectAndReturn(id: string): string {
@@ -95,11 +98,10 @@ export function TryItConsole({
   tool: TryTool;
   inline?: boolean;
 }) {
-  const { session, api, routes, connected, profiles } = context;
-  const mode = resolveSessionMode();
+  const { session, api, routes, routesLoaded, connected, profiles } = context;
   const fields = React.useMemo(() => schemaFields(tool.inputSchema), [tool]);
   const editor = useArgsEditor(fields, tool.example ?? {});
-  const plan = React.useMemo(() => credentialPlan(connection, mode), [connection, mode]);
+  const plan = React.useMemo(() => credentialPlan(connection), [connection]);
   const keyless = connection.auth?.kind === "none";
   const oneOff =
     !keyless &&
@@ -120,7 +122,8 @@ export function TryItConsole({
   React.useEffect(() => () => controller.current?.abort(), []);
 
   const isPublic = hasPublicRoute(routes, connection.id, tool.operation);
-  const loading = session.state.status === "loading";
+  const noServer = session.state.status === "unavailable";
+  const loading = session.state.status === "loading" || (noServer && !routesLoaded);
   const canRun = Boolean(api) || (!loading && isPublic);
   const profile = access && access !== ONE_OFF ? access : undefined;
   const code = callCode(connection.alias, tool.operation, editor.args, profile);
@@ -136,7 +139,7 @@ export function TryItConsole({
     setSecretError(null);
     if (access !== ONE_OFF || !oneOff) return profile ? { profile } : {};
     try {
-      return { credential: buildSecret(oneOff, plan, connection, mode, secret) };
+      return { credential: buildSecret(oneOff, plan, secret) };
     } catch (error) {
       setSecretError(error instanceof Error ? error.message : String(error));
       return null;
@@ -292,7 +295,7 @@ export function TryItConsole({
               {access === ONE_OFF && oneOff ? (
                 <div className="flex flex-col gap-2 border-t pt-3">
                   <p className="text-xs text-muted-foreground">
-                    {plan.notice ?? "Used for this call only and never saved."}
+                    Used for this call only and never saved.
                   </p>
                   <SecretFields
                     connection={connection}
@@ -310,7 +313,9 @@ export function TryItConsole({
               ) : null}
             </>
           ) : loading ? (
-            <p className="text-muted-foreground">Checking your session…</p>
+            <p className="text-muted-foreground">
+              {noServer ? "Checking this call…" : "Checking your session…"}
+            </p>
           ) : (
             <div className="flex flex-wrap items-center gap-3">
               <p className="min-w-0 flex-1 basis-56 wrap-anywhere">
@@ -318,7 +323,7 @@ export function TryItConsole({
                   ? "This public read runs from your browser without an account."
                   : needsMessage}
               </p>
-              <SignInAction session={session} />
+              {noServer && isPublic ? null : <SignInAction session={session} />}
             </div>
           )}
         </div>

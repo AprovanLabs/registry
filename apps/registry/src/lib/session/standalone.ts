@@ -19,7 +19,7 @@ import {
   loadSession,
   createSessionClient,
   saveSession,
-} from "@/lib/gateway-session";
+} from "./client";
 import { gatewayBaseUrl, withBasePath } from "@/lib/site";
 import {
   clearStandaloneOidcPending,
@@ -171,7 +171,7 @@ export function useStandaloneSession(): CatalogSession {
         await activate(
           authConfig,
           stored?.token,
-          stored?.workspaceId,
+          stored?.tenantId,
         );
       } catch (err) {
         if (!cancelled) {
@@ -227,17 +227,6 @@ export function useStandaloneSession(): CatalogSession {
     [activate, config],
   );
 
-  const selectScope = React.useCallback(
-    async (id: string) => {
-      const stored = loadSession();
-      const token = stored?.token;
-      const authConfig = config ?? (await fetchAuthConfig());
-      setState({ status: "loading" });
-      await activate(authConfig, token, id);
-    },
-    [activate, config],
-  );
-
   const signOut = React.useCallback(() => {
     clearSession();
     clearStandaloneOidcPending();
@@ -252,5 +241,5 @@ export function useStandaloneSession(): CatalogSession {
     setRetryKey((k) => k + 1);
   }, []);
 
-  return { state, signIn, selectScope, signOut, retry };
+  return { state, signIn, signOut, retry };
 }

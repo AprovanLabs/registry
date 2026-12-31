@@ -173,15 +173,15 @@ the flow and POSTs the `oauth2_authcode` payload to `/credentials`.
 Register **exact** callback URLs in the provider console (no wildcards unless
 the provider requires them and documents the pattern).
 
-| Surface | `oauthRedirectPath` | Production callback URL |
+| Surface | `oauthRedirectPath` | Example callback URL |
 | --- | --- | --- |
-| Registry catalog (`@aprovan/registry-web`) | `/registry/account/oauth-callback` | `https://aprovan.com/registry/account/oauth-callback` |
-| Workspace chat (`@aprovan/patchwork-web`) | `/chat/account/oauth-callback` | `https://aprovan.com/chat/account/oauth-callback` |
+| Self-hosted catalog (`@aprovan/registry-web`, standalone mode) | `<base path>/account/oauth-callback` | `https://catalog.example.com/account/oauth-callback` |
+| Embedding host using server-side OAuth connect | The path of `REGISTRY_OAUTH_REDIRECT_URI` or `oauth.redirectUri` | `https://host.example.com/oauth/callback` |
 | Local dev (registry) | `/account/oauth-callback` | `http://localhost:4321/account/oauth-callback` |
-| Local dev (chat) | `/workspace/account/oauth-callback` | `http://localhost:5173/workspace/account/oauth-callback` |
 
-The workspace chat now uses `/workspace/account/oauth-callback` in
-production as well. Its `/chat/` callback is the older path.
+The public catalog at `/registry/` runs in catalog mode and connects no
+providers. Its old `/registry/account/oauth-callback` URL, and the `/chat/`
+and `/workspace/` callbacks of the retired workspace app, are no longer used.
 
 **Rules:**
 

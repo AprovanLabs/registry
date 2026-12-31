@@ -1,10 +1,6 @@
-/**
- * Credential, profile, and admin requests over `@utdk/remote`. This is the one
- * place that knows how the hosted gateway's management routes differ.
- */
+/** Credential, profile, and admin requests over `@utdk/remote`. */
 import type { CallCredential, HostParams } from "@utdk/protocol";
 import type { RegistryClient } from "@utdk/remote";
-import type { SessionMode } from "@/lib/session/types";
 
 export type OAuthPayload = {
   hostParams?: HostParams;
@@ -73,8 +69,8 @@ export type AuditRecord = {
 
 const seg = encodeURIComponent;
 
-/** The body `POST /credentials` expects in each mode. */
-export function credentialBody({ provider, label, payload }: CredentialInput, mode: SessionMode) {
+/** The body `POST /credentials` expects. */
+export function credentialBody({ provider, label, payload }: CredentialInput) {
   let wire: Record<string, unknown>;
   if (payload.type === "api_key") {
     const { name, ...rest } = payload;
@@ -82,17 +78,11 @@ export function credentialBody({ provider, label, payload }: CredentialInput, mo
   } else {
     wire = { ...payload };
   }
-  if (mode === "hosted") {
-    if (payload.type === "fields")
-      throw new Error("The hosted gateway does not accept multi-field credentials.");
-    delete wire.hostParams;
-  }
   return { provider, ...(label ? { label } : {}), payload: wire };
 }
 
-/** The body `POST /profiles` expects: flat in hosted mode, nested otherwise. */
-export function profileBody(input: ProfileInput, mode: SessionMode) {
-  if (mode === "hosted") return input;
+/** The body `POST /profiles` expects. */
+export function profileBody(input: ProfileInput) {
   const { targetKind, targetId, ...rest } = input;
   return {
     ...rest,
@@ -103,23 +93,19 @@ export function profileBody(input: ProfileInput, mode: SessionMode) {
   };
 }
 
-export function createAccountApi(client: RegistryClient, mode: SessionMode) {
+export function createAccountApi(client: RegistryClient) {
   const send = (method: "DELETE" | "PATCH" | "POST", path: string, body?: unknown) =>
     client.request(path, { method, ...(body === undefined ? {} : { body }) });
   return {
     client,
-    mode,
     listCredentials: async () =>
       (await client.request<{ credentials: CredentialRecord[] }>("/credentials")).credentials,
     async createCredential(input: CredentialInput): Promise<CredentialRecord> {
-      const body = await client.request<CredentialRecord | { credential: CredentialRecord }>(
-        "/credentials",
-        {
-          method: "POST",
-          body: credentialBody(input, mode),
-        }
-      );
-      return "credential" in body ? body.credential : body;
+      const body = await client.request<{ credential: CredentialRecord }>("/credentials", {
+        method: "POST",
+        body: credentialBody(input),
+      });
+      return body.credential;
     },
     deleteCredential: async (id: string) => void (await send("DELETE", `/credentials/${seg(id)}`)),
 
@@ -129,7 +115,7 @@ export function createAccountApi(client: RegistryClient, mode: SessionMode) {
       (
         await client.request<{ profile: ProfileRecord }>("/profiles", {
           method: "POST",
-          body: profileBody(input, mode),
+          body: profileBody(input),
         })
       ).profile,
     updateProfile: async (id: string, patch: ProfilePatch) =>
@@ -238,7 +224,7 @@ export function safeReturn(value: string | null | undefined): string | null {
 /** Saves a credential and points a default profile whose credential is gone at it. */
 export async function saveCredential(api: AccountApi, input: CredentialInput, canRelink: boolean) {
   const created = await api.createCredential(input);
-  if (canRelink && api.mode === "standalone") {
+  if (canRelink) {
     try {
       const [profiles, credentials] = await Promise.all([
         api.listProfiles(),

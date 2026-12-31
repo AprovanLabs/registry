@@ -46,9 +46,9 @@ dry_run_done() {
 
 publish_web() {
   if [[ "$CONFIRM" == 0 ]]; then
-    # The deploy needs Cognito config from AWS, so a dry run builds with the
-    # production URL layout only and leaves AWS alone.
+    # Same mode and URL layout as scripts/deploy-web.sh, without touching AWS.
     PUBLIC_BASE_PATH="/registry" \
+    PUBLIC_SESSION_MODE="catalog" \
       pnpm exec turbo build --filter='./apps/registry'
     [[ -f apps/registry/dist/index.html ]] || { echo "The web build produced no index.html." >&2; exit 1; }
     echo "Would deploy apps/registry/dist at $(git rev-parse --short HEAD) with scripts/deploy-web.sh"

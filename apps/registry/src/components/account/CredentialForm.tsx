@@ -128,7 +128,7 @@ function Fields({
   provider: string;
   onChange: () => void;
 }) {
-  const plan = React.useMemo(() => credentialPlan(connection, api.mode), [connection, api.mode]);
+  const plan = React.useMemo(() => credentialPlan(connection), [connection]);
   const [method, setMethod] = React.useState<CredentialMethod>(plan.methods[0] ?? "bearer_token");
   const [label, setLabel] = React.useState("");
   const [secret, setSecret] = React.useState(() => emptySecret(connection));
@@ -214,7 +214,7 @@ function Fields({
         );
         return;
       }
-      const payload = buildSecret(method, plan, connection, api.mode, secret);
+      const payload = buildSecret(method, plan, secret);
       onSaved(await saveCredential(api, { provider, ...named, payload }, admin));
     });
   }
@@ -242,12 +242,6 @@ function Fields({
           Change API
         </button>
       </div>
-
-      {plan.notice ? (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-950">
-          {plan.notice}
-        </p>
-      ) : null}
 
       {plan.methods.length > 1 ? (
         <Field label="Credential type">

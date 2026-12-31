@@ -1,0 +1,11 @@
+---
+/** Bare `/admin/` and `/auth/` links on a site without sign-in. */
+import SessionRoute from "@/components/SessionRoute.astro";
+import { offersSignIn } from "@/lib/session";
+
+export function getStaticPaths() {
+  return offersSignIn() ? [] : ["admin", "auth"].map((section) => ({ params: { section } }));
+}
+---
+
+<SessionRoute />

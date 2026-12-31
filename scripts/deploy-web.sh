@@ -13,8 +13,6 @@
 # Config (all optional — resolved from SSM/core infra when unset):
 #   WEB_BUCKET                  target S3 bucket (SSM /aprovan/<env>/web/bucket)
 #   CLOUDFRONT_DISTRIBUTION_ID  aprovan.com distribution (SSM .../web/distribution-id)
-#   PUBLIC_COGNITO_AUTHORITY    Cognito issuer (SSM /aprovan/<env>/env COGNITO_AUTHORITY)
-#   PUBLIC_COGNITO_CLIENT_ID    Cognito app client (SSM /aprovan/<env>/env COGNITO_CLIENT_ID)
 #   SKIP_BUILD=1                reuse an existing apps/registry/dist
 
 source "$(dirname "${BASH_SOURCE[0]}")/deploy-lib.sh"
@@ -23,30 +21,24 @@ resolve WEB_BUCKET "$WEB_REGION" "/aprovan/${ENVIRONMENT}/web/bucket" "web bucke
 resolve CLOUDFRONT_DISTRIBUTION_ID "$WEB_REGION" \
   "/aprovan/${ENVIRONMENT}/web/distribution-id" "distribution id"
 
-# Cognito PKCE values are baked into the static build (PUBLIC_* → import.meta.env).
-: "${PUBLIC_COGNITO_AUTHORITY:=$(shared_env_value COGNITO_AUTHORITY)}"
-: "${PUBLIC_COGNITO_CLIENT_ID:=$(shared_env_value COGNITO_CLIENT_ID)}"
-[[ -n "$PUBLIC_COGNITO_AUTHORITY" && -n "$PUBLIC_COGNITO_CLIENT_ID" ]] ||
-  die "PUBLIC_COGNITO_AUTHORITY / PUBLIC_COGNITO_CLIENT_ID unresolved (checked env + SSM /aprovan/${ENVIRONMENT}/env)."
-
 DIST_DIR="$REPO_ROOT/apps/registry/dist"
 
 if [[ "${SKIP_BUILD:-}" != "1" ]]; then
-  log "Building @aprovan/registry-web (base /registry)"
+  log "Building @aprovan/registry-web (base /registry, catalog mode)"
   (
     cd "$REPO_ROOT"
     PUBLIC_SITE_URL="https://aprovan.com" \
     PUBLIC_BASE_PATH="/registry" \
-    PUBLIC_GATEWAY_URL="/api/gateway" \
-    PUBLIC_SESSION_MODE="hosted" \
-    PUBLIC_COGNITO_AUTHORITY="$PUBLIC_COGNITO_AUTHORITY" \
-    PUBLIC_COGNITO_CLIENT_ID="$PUBLIC_COGNITO_CLIENT_ID" \
+    PUBLIC_SESSION_MODE="catalog" \
       pnpm exec turbo build --filter=@aprovan/registry-web
   )
 fi
 
 [[ -f "$DIST_DIR/index.html" ]] ||
   die "$DIST_DIR/index.html missing — build did not produce output."
+# A standalone build would send every visitor's browser looking for a server.
+grep -q 'data-session-mode="catalog"' "$DIST_DIR/index.html" ||
+  die "$DIST_DIR is not a catalog build. Rebuild without SKIP_BUILD."
 
 log "Syncing $DIST_DIR → s3://$WEB_BUCKET/registry/"
 # Fingerprinted assets: long-cache. Catalog JSON + HTML: always revalidate so a

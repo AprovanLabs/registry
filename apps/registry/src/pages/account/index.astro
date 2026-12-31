@@ -1,13 +1,16 @@
 ---
+import SessionRoute from "@/components/SessionRoute.astro";
 import { AccountPage } from "@/components/account/AccountPage";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
-<BaseLayout description="Manage your API credentials, profiles, and access." title="Account · Registry">
-  <main class="container-site min-h-[60vh] max-w-5xl! py-8 lg:py-10">
-    <h1 class="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl">Account</h1>
-    <AccountPage client:only="react">
-      <p class="text-sm text-muted-foreground" slot="fallback">Loading…</p>
-    </AccountPage>
-  </main>
-</BaseLayout>
+<SessionRoute>
+  <BaseLayout description="Manage your API credentials, profiles, and access." title="Account · Registry">
+    <main class="container-site min-h-[60vh] max-w-5xl! py-8 lg:py-10">
+      <h1 class="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl">Account</h1>
+      <AccountPage client:only="react">
+        <p class="text-sm text-muted-foreground" slot="fallback">Loading…</p>
+      </AccountPage>
+    </main>
+  </BaseLayout>
+</SessionRoute>

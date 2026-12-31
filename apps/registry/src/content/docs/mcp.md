@@ -2,10 +2,7 @@ The Model Context Protocol (MCP) lets AI assistants discover and call tools. Reg
 
 ## Endpoint
 
-| Where | URL |
-| --- | --- |
-| Hosted registry | `HOSTED_MCP` |
-| Your own server | `http://localhost:4000/mcp` |
+A [self-hosted registry server](/docs/self-hosting/) serves MCP at `/mcp`, for example `http://localhost:4000/mcp`.
 
 Add the URL as a remote MCP server in your client. The server exposes the tools of the providers you have connected.
 
@@ -26,7 +23,7 @@ Add the URL as a remote MCP server in your client. The server exposes the tools 
 { "name": "search_tools", "arguments": { "query": "create pull request", "provider": "github" } }
 ```
 
-Use the `tool_name` that `search_tools` returns. On a registry server it combines the provider and the operation:
+Use the `tool_name` that `search_tools` returns. It combines the provider and the operation:
 
 ```json
 {
@@ -37,9 +34,9 @@ Use the `tool_name` that `search_tools` returns. On a registry server it combine
 
 ## Authentication
 
-The hosted endpoint supports OAuth discovery. Clients that support MCP OAuth open a sign-in page automatically. Other clients send a token in the `Authorization` header.
+When your server has authentication on, clients send an API key or bearer token in the `Authorization` header: `Authorization: Bearer <token>`.
 
-Calls go through the same permission checks as every other registry call. Administrators manage access on the [Account page](/account/?tab=access).
+Calls go through the same permission checks as every other registry call. Administrators manage access with [profile grants](/docs/credentials/#share-a-profile).
 
 ## Connect another MCP server
 
@@ -51,6 +48,6 @@ Every tool counts as a write until an admin marks it read-only with `PATCH /mcp-
 
 | Problem | What to check |
 | --- | --- |
-| 401 | The token is missing or expired. Sign in again from your client. |
+| 401 | The token is missing, revoked, or expired. Check the `Authorization` header your client sends. |
 | 403 | You don't have access to that tool. Ask an administrator for a grant. |
 | No tools listed | Connect a credential for the provider you want to use. |

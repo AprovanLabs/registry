@@ -1,7 +1,7 @@
 /**
- * Unified session gate over CatalogSession (hosted or standalone).
+ * Unified session gate over CatalogSession.
  *
- * Owns non-ready UI (loading, sign-in, scope picker, unreachable/retry) and
+ * Owns non-ready UI (loading, sign-in, unreachable/retry) and
  * renders children with a ready session.
  */
 
@@ -34,7 +34,7 @@ function SessionGateView({
   children,
   session,
 }: SessionGateProps & { session: CatalogSession }) {
-  const { state, signIn, selectScope, signOut, retry } = session;
+  const { state, signIn, signOut, retry } = session;
   const [tokenDraft, setTokenDraft] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
@@ -98,38 +98,6 @@ function SessionGateView({
     );
   }
 
-  if (state.status === "select-scope") {
-    return (
-      <div className="mx-auto flex max-w-lg flex-col gap-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Select a workspace</CardTitle>
-            <CardDescription>Choose the workspace to {caption}.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2">
-            {state.workspaces.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No workspaces available.</p>
-            ) : (
-              state.workspaces.map((workspace) => (
-                <Button
-                  key={workspace.id}
-                  onClick={() => void selectScope(workspace.id)}
-                  type="button"
-                  variant="outline"
-                >
-                  <span className="font-medium">{workspace.name}</span>
-                  <span className="ml-2 font-mono text-xs text-muted-foreground">
-                    {workspace.role}
-                  </span>
-                </Button>
-              ))
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
   if (state.status === "ready") return <>{children(state, signOut)}</>;
 
   return null;
@@ -156,21 +124,13 @@ function SignInCard({
 }) {
   const showToken =
     method.kind === "token" || method.kind === "oidc-pkce";
-  const showPkce = method.kind === "oidc-pkce" || method.kind === "cognito";
+  const showPkce = method.kind === "oidc-pkce";
 
-  const title =
-    method.kind === "cognito"
-      ? "Sign in required"
-      : method.kind === "oidc-pkce"
-        ? "Sign in"
-        : "Enter credential";
+  const title = showPkce ? "Sign in" : "Enter credential";
 
-  const description =
-    method.kind === "cognito"
-      ? `Sign in to ${caption}.`
-      : method.kind === "oidc-pkce"
-        ? `Sign in with your identity provider to ${caption}, or paste a bearer token.`
-        : `Paste an API key or bearer token to ${caption}.`;
+  const description = showPkce
+    ? `Sign in with your identity provider to ${caption}, or paste a bearer token.`
+    : `Paste an API key or bearer token to ${caption}.`;
 
   return (
     <Card className="mx-auto max-w-lg">
@@ -184,7 +144,7 @@ function SignInCard({
         {showPkce ? (
           <Button disabled={busy} onClick={onPkce} type="button">
             <LogInIcon />
-            {method.kind === "cognito" ? "Sign in" : "Sign in with OIDC"}
+            Sign in with OIDC
           </Button>
         ) : null}
 

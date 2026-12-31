@@ -1,7 +1,6 @@
-/** Decides which credential inputs a provider needs and how they are stored in each mode. */
+/** Decides which credential inputs a provider needs and how they are stored. */
 import type { AuthField, CallCredential, HostParams } from "@utdk/protocol";
 import type { Connection } from "@/lib/flows";
-import type { SessionMode } from "@/lib/session/types";
 
 export type CredentialMethod =
   | "declared"
@@ -24,8 +23,6 @@ export type CredentialPlan = {
   methods: CredentialMethod[];
   fields: AuthField[];
   hostParams: HostInput[];
-  /** Why the declared credentials cannot be stored in this mode. */
-  notice: string | null;
   oauth: { authUrl: string; tokenUrl: string; scopes: string[] };
 };
 
@@ -40,31 +37,7 @@ const nonEmpty = (values: Record<string, string>, keys: string[]) =>
     keys.flatMap((key) => (values[key]?.trim() ? [[key, values[key]!.trim()]] : []))
   );
 
-function base64(text: string): string {
-  let binary = "";
-  for (const byte of new TextEncoder().encode(text)) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
-/** How a gateway without multi-field support can carry a provider's declared fields. */
-function legacyShape(connection: Connection): "bearer" | "header" | "basic" | null {
-  const auth = connection.auth;
-  if (!auth || auth.kind === "none" || !auth.fields.length) return null;
-  if (connection.chat) return "bearer";
-  if (auth.kind === "basic") return auth.fields.length >= 2 ? "basic" : null;
-  const required = auth.fields.filter((f) => !f.optional);
-  const field = required[0];
-  if (required.length !== 1 || !field || field.in !== "header") return null;
-  const prefixed = field.prefix ?? "";
-  if (field.name.toLowerCase() === "authorization" && prefixed.toLowerCase() === "bearer ")
-    return "bearer";
-  return "header";
-}
-
-export function credentialPlan(
-  connection: Connection | undefined,
-  mode: SessionMode
-): CredentialPlan {
+export function credentialPlan(connection: Connection | undefined): CredentialPlan {
   const legacy = connection?.legacyAuth;
   const oauth = {
     authUrl: legacy?.oauth?.authUrl ?? "",
@@ -76,7 +49,6 @@ export function credentialPlan(
       methods: ["bearer_token", "api_key", "oauth2_client", "oauth2_authcode"],
       fields: [],
       hostParams: [],
-      notice: null,
       oauth,
     };
   }
@@ -84,57 +56,25 @@ export function credentialPlan(
     (m): m is "oauth2_client" | "oauth2_authcode" =>
       m === "oauth2_client" || m === "oauth2_authcode"
   );
-  const fallback: CredentialMethod[] = legacy.declared
-    ? [...legacy.methods]
-    : ["bearer_token", "api_key", "oauth2_client", "oauth2_authcode"];
-  // Prefer a pasted token over configuring an OAuth app.
-  fallback.sort((a, b) => Number(a.startsWith("oauth")) - Number(b.startsWith("oauth")));
   const auth = connection.auth;
   if (!auth || auth.kind === "none" || !auth.fields.length) {
-    return { methods: fallback, fields: [], hostParams: [], notice: null, oauth };
+    const fallback: CredentialMethod[] = legacy.declared
+      ? [...legacy.methods]
+      : ["bearer_token", "api_key", "oauth2_client", "oauth2_authcode"];
+    // Prefer a pasted token over configuring an OAuth app.
+    fallback.sort((a, b) => Number(a.startsWith("oauth")) - Number(b.startsWith("oauth")));
+    return { methods: fallback, fields: [], hostParams: [], oauth };
   }
 
-  if (mode === "standalone") {
-    const required = new Set(auth.requiredHostParams ?? []);
-    return {
-      methods: ["declared", ...oauthMethods],
-      fields: auth.fields,
-      hostParams: (auth.hostParams ?? []).map((id) => ({
-        id,
-        required: required.has(id),
-        ...(connection.hostDefaults[id] ? { placeholder: connection.hostDefaults[id] } : {}),
-      })),
-      notice: null,
-      oauth,
-    };
-  }
-
-  const shape = legacyShape(connection);
-  const needsHost = (auth.requiredHostParams ?? []).length > 0;
-  const hostNotice = needsHost
-    ? `${connection.name} needs an account-specific address (${auth.requiredHostParams!.join(", ")}). The hosted gateway can't store that on a credential yet.`
-    : null;
-  if (!shape) {
-    const what =
-      auth.fields.filter((f) => !f.optional).length > 1
-        ? "several keys at once"
-        : "a key outside a request header";
-    return {
-      methods: fallback,
-      fields: [],
-      hostParams: [],
-      notice: `${connection.name} sends ${what}. The hosted gateway stores only one token or header key, so calls may fail until it supports this.`,
-      oauth,
-    };
-  }
+  const required = new Set(auth.requiredHostParams ?? []);
   return {
     methods: ["declared", ...oauthMethods],
-    fields:
-      shape === "basic"
-        ? auth.fields.slice(0, 2)
-        : auth.fields.filter((f) => !f.optional).slice(0, 1),
-    hostParams: [],
-    notice: hostNotice,
+    fields: auth.fields,
+    hostParams: (auth.hostParams ?? []).map((id) => ({
+      id,
+      required: required.has(id),
+      ...(connection.hostDefaults[id] ? { placeholder: connection.hostDefaults[id] } : {}),
+    })),
     oauth,
   };
 }
@@ -173,8 +113,6 @@ export function hostValues(
 export function buildSecret(
   method: "declared" | "bearer_token" | "api_key",
   plan: CredentialPlan,
-  connection: Connection | undefined,
-  mode: SessionMode,
   input: SecretInput
 ): CallCredential {
   const host = hostValues(plan, input.host);
@@ -193,26 +131,7 @@ export function buildSecret(
   const missing = plan.fields.find((f) => !f.optional && !fields[f.id]);
   if (missing) throw new Error(`Enter ${fieldLabel(plan, missing)}.`);
   if (!Object.keys(fields).length) throw new Error("Enter at least one value.");
-  if (mode === "standalone" || !connection) return { type: "fields", fields, ...host };
-
-  const shape = legacyShape(connection);
-  const [first, second] = plan.fields;
-  if (shape === "basic" && first && second) {
-    return {
-      type: "api_key",
-      name: "Authorization",
-      value: `Basic ${base64(`${fields[first.id]}:${fields[second.id] ?? ""}`)}`,
-    };
-  }
-  if (!first || !shape) throw new Error("This credential type is not supported here.");
-  const secret = fields[first.id]!;
-  if (shape === "bearer") return { type: "bearer_token", token: secret };
-  const prefix = first.prefix ?? "";
-  return {
-    type: "api_key",
-    name: first.name,
-    value: prefix && !secret.startsWith(prefix) ? prefix + secret : secret,
-  };
+  return { type: "fields", fields, ...host };
 }
 
 export function fieldLabel(plan: CredentialPlan, field: AuthField): string {

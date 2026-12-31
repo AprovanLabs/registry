@@ -2,8 +2,10 @@
 interface Props {
   target: string;
   label: string;
+  /** Leave the query and hash behind, such as an old OAuth code. */
+  dropQuery?: boolean;
 }
-const { target, label } = Astro.props;
+const { target, label, dropQuery = false } = Astro.props;
 const canonical = Astro.site ? new URL(target, Astro.site).href : target;
 ---
 
@@ -19,9 +21,11 @@ const canonical = Astro.site ? new URL(target, Astro.site).href : target;
   </head>
   <body>
     <p>This page has moved to <a href={target}>{label}</a>.</p>
-    <script is:inline define:vars={{ target }}>
+    <script is:inline define:vars={{ target, dropQuery }}>
       const query = window.location.search.slice(1);
-      window.location.replace(target + (query ? (target.includes("?") ? "&" : "?") + query : "") + window.location.hash);
+      window.location.replace(
+        dropQuery ? target : target + (query ? (target.includes("?") ? "&" : "?") + query : "") + window.location.hash
+      );
     </script>
   </body>
 </html>

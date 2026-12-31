@@ -1,11 +1,10 @@
-/** OAuth redirect handler for catalog credential flows in both session modes. */
+/** OAuth redirect handler for catalog credential flows. */
 import { toolError, type ToolError } from "@utdk/protocol";
 import * as React from "react";
 import { SessionGate } from "@/components/account/SessionGate";
 import { ErrorPanel } from "@/components/ErrorPanel";
 import { createAccountApi, safeReturn, saveCredential, takePendingOAuth } from "@/lib/account";
 import { toToolError } from "@/lib/errors";
-import { resolveSessionMode } from "@/lib/session";
 import type { ReadySession } from "@/lib/session/use-session";
 import { accountHref } from "@/lib/site";
 
@@ -42,7 +41,7 @@ async function complete(
   }
   const { provider, label, state: _state, returnTo, ...oauth } = pending;
   await saveCredential(
-    createAccountApi(session.client, resolveSessionMode()),
+    createAccountApi(session.client),
     { provider, ...(label ? { label } : {}), payload: { type: "oauth2_authcode", code, ...oauth } },
     session.identity.role === "admin"
   );

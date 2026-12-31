@@ -25,7 +25,7 @@ export type Connection = {
   hint: string | null;
   /** Whether a try-it feed exists for this connection. */
   tryable: boolean;
-  /** True when the hosted gateway runs it through an OpenAI-compatible module. */
+  /** True for an OpenAI-compatible chat provider. Kept for readers of the feed. */
   chat: boolean;
 };
 

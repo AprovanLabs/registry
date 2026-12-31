@@ -1,13 +1,16 @@
 ---
+import SessionRoute from "@/components/SessionRoute.astro";
 import { OAuthCallbackHost } from "@/components/account/OAuthCallbackHost";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 ---
 
-<BaseLayout
-  description="Complete OAuth authorization for a provider credential."
-  title="OAuth callback · Registry"
->
-  <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-    <OAuthCallbackHost client:only="react" />
-  </main>
-</BaseLayout>
+<SessionRoute>
+  <BaseLayout
+    description="Complete OAuth authorization for a provider credential."
+    title="OAuth callback · Registry"
+  >
+    <main class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <OAuthCallbackHost client:only="react" />
+    </main>
+  </BaseLayout>
+</SessionRoute>

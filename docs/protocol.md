@@ -502,24 +502,22 @@ for await (const chunk of registry.stream("openai", "createChatCompletion", { me
 
 #### Calling a host gateway
 
-A workspace gateway that embeds registry-server accepts the same call body and returns the same
-success envelope under `/api/gateway`. Point the client at that URL and name
-the headers the host reads. For the product gateway these are the `authHeader`
-and `tenantHeader` values used in `apps/registry/src/lib/gateway-session.ts`.
+A host that embeds registry-server can serve the same routes under its own
+base URL and read the caller's token and tenant from its own headers. Point
+the client at that URL and name the headers the host reads:
 
 ```ts
 const gateway = createRegistryClient({
-  baseUrl: "https://host.example/api/gateway",
+  baseUrl: "https://host.example/registry-api",
   token: () => getAccessToken(),
-  tenant: workspaceId,
+  tenant: tenantId,
   authHeader: hostAuthHeader,
-  tenantHeader: hostWorkspaceHeader,
+  tenantHeader: hostTenantHeader,
 });
 ```
 
-Until it adopts this protocol, its failures arrive as `{ "error": "<message>" }` and are classified by HTTP
-status. Discovery there does not yet return descriptors, so pass
-`effect: "observation"` on a call to allow retries.
+The client sends `Bearer <token>` in `authHeader`. Both options default to the
+[standard headers](#headers).
 
 ## Implementation status
 
