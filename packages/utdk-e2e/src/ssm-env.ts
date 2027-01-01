@@ -1,7 +1,7 @@
 /**
  * Fetch credential/fixture values from AWS SSM Parameter Store.
  *
- * One SecureString per variable at `/aprovan/test/utdk-creds/<ENV_VAR_NAME>`
+ * One SecureString per variable at `/aprovan/tst/registry/utdk/<ENV_VAR_NAME>`
  * (see tech-plan.md D1/D2 in the `utdk-e2e-bench` change) — the name is exactly
  * the `.env.example` key, no translation table. This module knows nothing
  * about the provider matrix or dotenv format; it just resolves names to
@@ -13,12 +13,12 @@ import { GetParametersCommand, SSMClient } from "@aws-sdk/client-ssm";
 /** AWS's hard cap on names per `GetParameters` call. */
 const MAX_NAMES_PER_CALL = 10;
 
-const DEFAULT_PREFIX = "/aprovan/test/utdk-creds/";
+const DEFAULT_PREFIX = "/aprovan/tst/registry/utdk/";
 
 export interface SsmEnvOptions {
   /** Defaults to `new SSMClient({})` — the default SDK credential chain. */
   client?: SSMClient;
-  /** Defaults to `/aprovan/test/utdk-creds/`. */
+  /** Defaults to `/aprovan/tst/registry/utdk/`. */
   parameterPrefix?: string;
 }
 

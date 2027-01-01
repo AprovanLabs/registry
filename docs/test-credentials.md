@@ -19,7 +19,7 @@ There are **two distinct credential surfaces**. Do not conflate them:
 ## 1. Storage contract (utdk-e2e)
 
 - **Where:** AWS SSM Parameter Store, path
-  `/aprovan/test/utdk-creds/<ENV_VAR_NAME>`, type `SecureString`,
+  `/aprovan/tst/registry/utdk/<ENV_VAR_NAME>`, type `SecureString`,
   default `alias/aws/ssm` key (no custom KMS grant needed — but see §4
   spot-check).
 - **One parameter per env var.** Multi-var providers (e.g. Jira) get one
@@ -29,7 +29,7 @@ There are **two distinct credential surfaces**. Do not conflate them:
   ```bash
   aws ssm put-parameter \
     --region us-east-2 \
-    --name /aprovan/test/utdk-creds/GITHUB_TOKEN \
+    --name /aprovan/tst/registry/utdk/GITHUB_TOKEN \
     --type SecureString \
     --value '<token>'
   ```
@@ -37,7 +37,9 @@ There are **two distinct credential surfaces**. Do not conflate them:
 - **Partial population is a valid state.** A provider with blank
   variables is SKIPPED, never failed. Populate incrementally; self-serve providers
   first (§2 priority order).
-- The workflow's read role is already configured:
+- The path follows Aprovan's convention `/aprovan/<env>/<app>/<name>`.
+- The workflow's read role is already configured. Only workflows on `main`
+  can assume it, and it can read this prefix but not write to it:
   `vars.AWS_DEPLOY_ROLE_ARN` =
   `arn:aws:iam::748469276309:role/aprovan-prd-use2-registry-deploy`
   (verified 2026-08-04).
@@ -60,7 +62,7 @@ Rules for every credential created:
 
 ### Priority 1 — self-serve, free, single token (fastest coverage)
 
-| Provider | SSM parameter(s) (`/aprovan/test/utdk-creds/…`) | Create at | Notes |
+| Provider | SSM parameter(s) (`/aprovan/tst/registry/utdk/…`) | Create at | Notes |
 |---|---|---|---|
 | GitHub | `GITHUB_TOKEN` | https://github.com/settings/tokens | Fine-grained PAT with read-only access |
 | Anthropic | `ANTHROPIC_API_KEY` | https://platform.claude.com/settings/keys | Read-only checks only |
@@ -142,7 +144,7 @@ Under a role that has only
 
 ```bash
 aws ssm get-parameter --region us-east-2 \
-  --name /aprovan/test/utdk-creds/GITHUB_TOKEN --with-decryption \
+  --name /aprovan/tst/registry/utdk/GITHUB_TOKEN --with-decryption \
   --query Parameter.Value --output text
 ```
 
