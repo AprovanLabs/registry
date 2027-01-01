@@ -25,6 +25,11 @@
       "import": "./dist/conformance.js",
       "default": "./dist/conformance.js"
     },
+    "./remote": {
+      "types": "./dist/remote.d.ts",
+      "import": "./dist/remote.js",
+      "default": "./dist/remote.js"
+    },
     "./openai": {
       "types": "./dist/openai.d.ts",
       "import": "./dist/openai.js",
