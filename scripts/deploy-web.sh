@@ -22,7 +22,8 @@ resolve CLOUDFRONT_DISTRIBUTION_ID "$WEB_REGION" \
   "/aprovan/${ENVIRONMENT}/web/distribution-id" "distribution id"
 
 DIST_DIR="$REPO_ROOT/apps/registry/dist"
-# The service that signs visitors in and runs their calls.
+# The service that signs visitors in and runs their calls. It admits only
+# invited accounts; drop PUBLIC_HOST_INVITE_ONLY below when that changes.
 HOST_URL="https://registry.aprovan.com" # pragma: allowlist secret
 
 if [[ "${SKIP_BUILD:-}" != "1" ]]; then
@@ -33,6 +34,7 @@ if [[ "${SKIP_BUILD:-}" != "1" ]]; then
     PUBLIC_BASE_PATH="/registry" \
     PUBLIC_SESSION_MODE="host" \
     PUBLIC_HOST_URL="$HOST_URL" \
+    PUBLIC_HOST_INVITE_ONLY="1" \
       pnpm exec turbo build --filter=@aprovan/registry-web
   )
 fi

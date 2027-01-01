@@ -51,6 +51,7 @@ env:
   CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
   # The public site signs in and makes calls through a host.
   PUBLIC_SESSION_MODE: host
+  PUBLIC_HOST_INVITE_ONLY: "1"
   PUBLIC_HOST_URL: https://registry.aprovan.com # pragma: allowlist secret
 
 jobs:

@@ -12,7 +12,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getApiEntries } from "@/lib/apis";
 import { getRegistryEntry } from "@/lib/registry";
 import SessionOnly from "@/components/SessionOnly.astro";
-import { offersSignIn, resolveSessionMode } from "@/lib/session";
+import { isInviteOnly, offersSignIn, resolveSessionMode } from "@/lib/session";
 import { apiHref, connectHref, docHref, tryHref, withBasePath } from "@/lib/site";
 
 type Props = { id: string; view: "overview" | "doc" | "try"; slug?: string };
@@ -106,10 +106,10 @@ const title = active
         {active.claims && <ClaimPanel claims={active.claims} slot="panel" />}
         {inlineTry && feed && inlineTool && (
           <section aria-labelledby="try-inline" class="mt-14 border-t pt-8" slot="after">
-            <h2 class="mb-1 text-xl font-semibold tracking-tight" id="try-inline">Try this call</h2>
+            <h2 class="mb-1 section-title" id="try-inline">Try this call</h2>
             <p class="mb-4 text-sm text-muted-foreground">
               <SessionOnly>{hosted ? "Runs through your connection." : "Runs through the registry gateway."}{" "}</SessionOnly>
-              <a class="text-syntax-fn underline underline-offset-4" href={tryHref(id, inlineTry.operation)}>
+              <a class="text-link underline decoration-syntax-fn/40" href={tryHref(id, inlineTry.operation)}>
                 Try other operations
               </a>
             </p>
@@ -134,12 +134,12 @@ const title = active
           <Logo large name={api.name} seed={id} />
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-3">
-              <h1 class="text-3xl font-semibold tracking-tight wrap-break-word">Try {api.name}</h1>
+              <h1 class="page-title sm:text-3xl">Try {api.name}</h1>
               <VerificationBadge status={verificationFor(id).status} />
             </div>
             <p class="mt-2 text-sm text-muted-foreground">
               <SessionOnly>
-                Pick an operation, fill in its inputs, and run a real call with your connected credential.
+                Pick an operation, fill in its inputs, and run a real call with your connected credential.{isInviteOnly() && <span data-signed-out> Hosted Registry is invite-only.</span>}
                 <Fragment slot="fallback">
                   Pick an operation and fill in its inputs. Public reads run here; other calls need a self-hosted server.
                 </Fragment>

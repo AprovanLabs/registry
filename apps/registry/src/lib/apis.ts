@@ -68,14 +68,3 @@ export function operationIndex(entries: RegistryEntry[]): OperationIndex {
       };
     });
 }
-
-export const FEATURED = [
-  "github",
-  "figma",
-  "stripe",
-  "slack",
-  "openai",
-  "google/calendar",
-  "notion",
-  "hubspot",
-];

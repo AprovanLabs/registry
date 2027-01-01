@@ -3,11 +3,11 @@ import "@/styles/global.css";
 import { pwaInfo } from "virtual:pwa-info";
 import SessionOnly from "@/components/SessionOnly.astro";
 import { HeaderSession, MobileSession } from "@/components/shell/HeaderSession";
-import { hostOrigin, offersSignIn, resolveSessionMode } from "@/lib/session";
+import { hostOrigin, isInviteOnly, offersSignIn, resolveSessionMode } from "@/lib/session";
 import { accountHref, selfHostingHref, withBasePath } from "@/lib/site";
-import { REPO_URL } from "@/lib/links";
+import { REPO_URL, SITE_DESCRIPTION } from "@/lib/links";
 
-type Section = "start" | "guides" | "apis" | "interfaces" | "protocol" | "playground";
+type Section = "apis" | "playground" | "interfaces" | "docs";
 
 interface Props {
   title: string;
@@ -15,24 +15,26 @@ interface Props {
   section?: Section;
 }
 
-const {
-  title,
-  description = "Call any API from one TypeScript interface, with credentials kept on the server.",
-  section,
-} = Astro.props;
+const { title, description = SITE_DESCRIPTION, section } = Astro.props;
 
 const links: Array<[Section, string, string]> = [
-  ["start", "Get started", "/docs/"],
-  ["guides", "Guides", "/guides/"],
   ["apis", "APIs", "/apis/"],
-  ["interfaces", "Interfaces", "/interfaces/"],
-  ["protocol", "Protocol", "/protocol/"],
   ["playground", "Playground", "/playground/"],
+  ["interfaces", "Interfaces", "/interfaces/"],
+  ["docs", "Docs", "/docs/"],
+];
+const footer: Array<[string, Array<[string, string]>]> = [
+  ["Explore", [["APIs", "/apis/"], ["Playground", "/playground/"], ["Interfaces", "/interfaces/"]]],
+  ["Learn", [["Get started", "/docs/"], ["Guides", "/guides/"], ["MCP", "/docs/mcp/"]]],
+  ["Build", [["Self-hosting", "/docs/self-hosting/"], ["Protocol", "/protocol/"]]],
 ];
 const home = withBasePath("/");
+const logo = withBasePath("/icon-192.png");
 const signIn = offersSignIn();
+const inviteOnly = isInviteOnly();
 const mode = resolveSessionMode();
 const host = mode === "host" ? hostOrigin() : undefined;
+const summary = description.slice(0, 200);
 ---
 
 <!doctype html>
@@ -40,9 +42,12 @@ const host = mode === "host" ? hostOrigin() : undefined;
   <head>
     <meta charset="UTF-8" />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <meta content={description.slice(0, 200)} name="description" />
+    <meta content={summary} name="description" />
+    <meta content={title} property="og:title" />
+    <meta content={summary} property="og:description" />
+    <meta content="website" property="og:type" />
     <title>{title}</title>
-    <link href={withBasePath("/icon-192.png")} rel="icon" type="image/png" />
+    <link href={logo} rel="icon" type="image/png" />
     {pwaInfo && <Fragment set:html={pwaInfo.webManifest.linkTag} />}
     <meta content="#ffffff" name="theme-color" />
     <meta content="yes" name="apple-mobile-web-app-capable" />
@@ -57,19 +62,21 @@ const host = mode === "host" ? hostOrigin() : undefined;
     >
       Skip to content
     </a>
-    <header class="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div class="container-site flex h-16 items-center gap-4">
-        <a class="flex shrink-0 items-center gap-2 font-semibold tracking-tight" href={home}>
-          <img alt="" class="size-7 rounded-md" height="28" src={withBasePath("/icon-192.png")} width="28" />
+    <header class="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
+      <div class="container-site flex h-15 items-center gap-3 sm:gap-6">
+        <a aria-label="Aprovan Registry home" class="flex shrink-0 items-center gap-2 text-[15px] font-semibold tracking-[-0.02em]" href={home}>
+          <img alt="" class="size-7 rounded-[7px]" height="28" src={logo} width="28" />
+          <span class="max-[400px]:hidden">Aprovan</span>
+          <span aria-hidden="true" class="font-normal text-foreground/25 max-[400px]:hidden">/</span>
           <span>Registry</span>
         </a>
-        <nav aria-label="Main" class="hidden min-w-0 flex-1 items-center gap-0.5 lg:flex">
+        <nav aria-label="Main" class="hidden min-w-0 flex-1 items-center gap-0.5 md:flex">
           {
             links.map(([id, label, href]) => (
               <a
                 aria-current={section === id ? "page" : undefined}
                 class:list={[
-                  "rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap transition-colors",
+                  "rounded-md px-3 py-1.5 text-sm whitespace-nowrap transition-colors",
                   section === id
                     ? "bg-muted font-medium text-foreground"
                     : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -84,29 +91,35 @@ const host = mode === "host" ? hostOrigin() : undefined;
         <div class="ml-auto flex min-w-0 items-center gap-2">
           <a
             aria-label="Search APIs"
-            class="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            class="inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-lg text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:w-52 lg:justify-start lg:border lg:bg-surface lg:px-2.5"
+            data-search-link
             href={withBasePath("/apis/#search")}
           >
-            <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <svg aria-hidden="true" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
             </svg>
+            <span class="hidden flex-1 lg:block">Search APIs</span>
+            <kbd aria-hidden="true" class="kbd max-lg:hidden">/</kbd>
           </a>
           {signIn && <div class="flex min-w-0 items-center"><HeaderSession client:only="react" /></div>}
           <button
             aria-controls="mobile-nav"
             aria-expanded="false"
             aria-label="Menu"
-            class="inline-flex size-9 items-center justify-center rounded-md border lg:hidden"
+            class="group inline-flex size-9 shrink-0 items-center justify-center rounded-lg border md:hidden"
             data-menu-toggle
             type="button"
           >
-            <svg aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M4 7h16M4 12h16M4 17h16"></path>
+            <svg aria-hidden="true" class="size-5 group-aria-expanded:hidden" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.75" viewBox="0 0 24 24">
+              <path d="M4 8h16M4 16h16"></path>
+            </svg>
+            <svg aria-hidden="true" class="hidden size-5 group-aria-expanded:block" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.75" viewBox="0 0 24 24">
+              <path d="M6 6l12 12M18 6 6 18"></path>
             </svg>
           </button>
         </div>
       </div>
-      <nav aria-label="Mobile" class="border-t bg-background lg:hidden" hidden id="mobile-nav">
+      <nav aria-label="Mobile" class="border-t bg-background md:hidden" hidden id="mobile-nav">
         <div class="container-site grid grid-cols-2 gap-1 py-3">
           {
             links.map(([id, label, href]) => (
@@ -130,26 +143,56 @@ const host = mode === "host" ? hostOrigin() : undefined;
               )
             )
           }
+          {
+            inviteOnly && (
+              <SessionOnly>
+                <p class="col-span-2 px-2.5 pt-1 text-sm text-muted-foreground" data-signed-out>
+                  Hosted Registry is invite-only.{" "}
+                  <a class="text-link" href={selfHostingHref()}>Run your own</a>
+                </p>
+              </SessionOnly>
+            )
+          }
         </div>
       </nav>
     </header>
-    <div class="min-w-0 flex-1" id="content" tabindex="-1"><slot /></div>
-    <footer class="mt-16 border-t">
-      <div class="container-site flex flex-col gap-6 py-10 text-sm sm:flex-row sm:justify-between">
-        <p class="max-w-xs text-muted-foreground">Registry. Every API through one TypeScript interface.</p>
-        <nav aria-label="Footer" class="grid grid-cols-2 gap-x-12 gap-y-2 sm:grid-cols-3">
-          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/docs/")}>Get started</a>
-          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/apis/")}>APIs</a>
-          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/docs/mcp/")}>MCP</a>
-          <a class="text-muted-foreground hover:text-foreground" href={withBasePath("/protocol/")}>Protocol</a>
-          <SessionOnly>
-            <a class="text-muted-foreground hover:text-foreground" href={accountHref()}>Account</a>
-            <a class="text-muted-foreground hover:text-foreground" href={selfHostingHref()} slot="fallback">Self-hosting</a>
-          </SessionOnly>
-          <a class="text-muted-foreground hover:text-foreground" href={REPO_URL} rel="noreferrer">
-            Source code
+    <div class="min-w-0 flex-1 outline-none" id="content" tabindex="-1"><slot /></div>
+    <footer class="mt-20 border-t bg-surface">
+      <div class="container-site grid gap-10 py-12 text-sm md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
+        <div class="max-w-xs">
+          <a class="flex items-center gap-2 font-semibold tracking-[-0.02em]" href={home}>
+            <img alt="" class="size-6 rounded-md" height="24" loading="lazy" src={logo} width="24" />
+            Aprovan Registry
           </a>
+          <p class="mt-3 leading-6 text-muted-foreground">One way for your code and AI agents to call the APIs you use.</p>
+        </div>
+        <nav aria-label="Footer" class="grid grid-cols-2 gap-x-16 gap-y-8 sm:grid-cols-3">
+          {
+            footer.map(([heading, items]) => (
+              <div>
+                <p class="mb-3 font-medium">{heading}</p>
+                <ul class="space-y-2.5 text-muted-foreground [&_a]:transition-colors [&_a:hover]:text-foreground">
+                  {items.map(([label, href]) => (
+                    <li><a href={withBasePath(href)}>{label}</a></li>
+                  ))}
+                  {heading === "Build" && (
+                    <li><a href={REPO_URL} rel="noreferrer">Source code</a></li>
+                  )}
+                  {heading === "Explore" && (
+                    <SessionOnly>
+                      <li><a href={accountHref()}>Account</a></li>
+                    </SessionOnly>
+                  )}
+                </ul>
+              </div>
+            ))
+          }
         </nav>
+      </div>
+      <div class="container-site">
+        <p class="border-t py-5 text-xs text-muted-foreground">
+          © Aprovan Labs. Source code under the MIT license. Provider clients keep their vendors' licenses.
+        </p>
       </div>
     </footer>
     <script>
@@ -175,12 +218,28 @@ const host = mode === "host" ? hostOrigin() : undefined;
             toggle.focus();
           }
         });
+        document.addEventListener("click", (event) => {
+          if (!menu.hidden && !(event.target as Element).closest("header")) set(false);
+        });
       }
 
-      for (const pre of document.querySelectorAll<HTMLPreElement>(".site-doc pre, pre.code-block")) {
+      // "/" focuses the page's own search field, or opens the catalog's.
+      document.addEventListener("keydown", (event) => {
+        const target = event.target as HTMLElement;
+        const command = event.key === "k" && (event.metaKey || event.ctrlKey);
+        const slash = event.key === "/" && !event.metaKey && !event.ctrlKey && !event.altKey;
+        if (!command && !slash) return;
+        if (slash && (target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(target.tagName))) return;
+        event.preventDefault();
+        const field = document.querySelector<HTMLInputElement>("[data-search]");
+        if (field) field.focus();
+        else document.querySelector<HTMLAnchorElement>("[data-search-link]")?.click();
+      });
+
+      for (const pre of document.querySelectorAll<HTMLPreElement>(".site-doc pre, pre.code-block:not([data-static])")) {
         const text = pre.textContent ?? "";
         const wrapper = document.createElement("div");
-        wrapper.className = pre.closest(".site-doc") ? "copy-host relative mt-4" : "copy-host relative";
+        wrapper.className = pre.closest(".site-doc") ? "copy-host relative mt-4" : "copy-host relative min-w-0";
         pre.replaceWith(wrapper);
         pre.style.marginTop = "0";
         wrapper.append(pre);

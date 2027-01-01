@@ -6,12 +6,13 @@ interface Props {
   name: string;
   seed: string;
   large?: boolean;
+  small?: boolean;
 }
 
-const { name, seed, large = false } = Astro.props;
+const { name, seed, large = false, small = false } = Astro.props;
 const icon = brandIcon(seed);
 const { initials, style } = monogram(name, seed);
-const size = large ? "!size-14 !rounded-2xl" : "";
+const size = large ? "!size-14 !rounded-2xl" : small ? "!size-6 !rounded-md !text-[10px]" : "";
 ---
 
 {

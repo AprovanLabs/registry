@@ -109,15 +109,33 @@ export type DocNavSection = {
 const escapeHtml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Light build-time highlighting for short example calls. */
+const TOKENS =
+  /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|((?<![:\w])\/\/[^\n]*)|\b(const|let|await|async|import|from|export|default|function|return|for|try|catch|if)\b|\b(tools(?:\.\w+)+)|\b(true|false|null|\d+(?:\.\d+)?)\b/g;
+
+/** Light build-time highlighting for short examples in TypeScript or JSON. */
 export function highlight(code: string): string {
-  return escapeHtml(code).replace(
-    /("(?:\\.|[^"\\])*")|\b(const|await|import|from|return)\b|(tools(?:\.\w+)+)/g,
-    (_, string?: string, keyword?: string, call?: string) =>
-      string
-        ? `<span class="s">${string}</span>`
-        : keyword
-          ? `<span class="k">${keyword}</span>`
-          : `<span class="f">${call}</span>`
+  let out = "";
+  let last = 0;
+  for (const match of code.matchAll(TOKENS)) {
+    const [token, string, comment, keyword, call] = match;
+    const kind = string ? "s" : comment ? "c" : keyword ? "k" : call ? "f" : "n";
+    out += `${escapeHtml(code.slice(last, match.index))}<span class="${kind}">${escapeHtml(token)}</span>`;
+    last = match.index + token.length;
+  }
+  return out + escapeHtml(code.slice(last));
+}
+
+const unescapeHtml = (html: string) =>
+  html.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+const HIGHLIGHTED = /<pre tabindex="0"><code class="language-(ts|typescript|js|javascript|json)">([\s\S]*?)<\/code><\/pre>/g;
+
+/** Highlights the TypeScript and JSON blocks of a rendered page. */
+export function highlightDoc(doc: RenderedMarkdown): RenderedMarkdown {
+  const html = doc.html.replace(HIGHLIGHTED, (block, language: string, body: string) =>
+    body.includes("<")
+      ? block
+      : `<pre tabindex="0"><code class="language-${language}">${highlight(unescapeHtml(body))}</code></pre>`
   );
+  return { ...doc, html };
 }

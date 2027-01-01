@@ -1,159 +1,411 @@
 ---
-import ApiCard from "@/components/ApiCard.astro";
+import {
+  ArrowRight,
+  Bot,
+  Check,
+  Cloud,
+  Code,
+  Gauge,
+  KeyRound,
+  Layers,
+  Lightbulb,
+  Lock,
+  Play,
+  Plus,
+  ScrollText,
+  Search,
+  Server,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo";
+import { AccessDemo } from "@/components/home/AccessDemo";
+import { CallDemo } from "@/components/home/CallDemo";
+import { CodeTabs } from "@/components/home/CodeTabs";
+import Logo from "@/components/Logo.astro";
+import SessionOnly from "@/components/SessionOnly.astro";
+import { VerificationBadge } from "@/components/VerificationBadge";
 import BaseLayout from "@/layouts/BaseLayout.astro";
-import { FEATURED, getApis } from "@/lib/apis";
-import { CATEGORIES } from "@/lib/categories";
-import { highlight } from "@/lib/markdown";
-import { getRegistryEntry } from "@/lib/registry";
-import { docHref, withBasePath } from "@/lib/site";
+import { getHome } from "@/lib/home";
+import { REPO_URL } from "@/lib/links";
+import { renderInline } from "@/lib/markdown";
+import { isInviteOnly, resolveSessionMode } from "@/lib/session";
+import { accountHref, apiHref, selfHostingHref, withBasePath } from "@/lib/site";
 
-const apis = await getApis();
-const operations = apis.reduce((sum, api) => sum + api.operations, 0);
-const featured = FEATURED.flatMap((id) => apis.filter((api) => api.id === id));
-const categories = CATEGORIES.map((category) => ({
-  ...category,
-  count: apis.filter((api) => api.category === category.id).length,
-})).filter((category) => category.count > 0);
+const home = await getHome();
+const mode = resolveSessionMode();
+const hosted = mode === "host";
+const inviteOnly = isInviteOnly();
+const number = (n: number) => n.toLocaleString("en-US");
+const list = (items: string[]) => new Intl.ListFormat("en").format(items);
+const to = withBasePath;
 
-const examples = (await Promise.all(["figma", "google/calendar", "openrouteservice"].map(getRegistryEntry))).flatMap(
-  (entry) => (entry?.api.example ? [{ id: entry.providerPath, name: entry.api.name, ...entry.api.example }] : [])
-);
-const sample = examples
-  .map((example) => {
-    const name = example.id.split("/").at(-1)!.replace(/-./g, (m) => m[1]!.toUpperCase());
-    return example.code.replace(/^const result = /, `const ${name} = `);
-  })
-  .join("\n\n");
+const live = home.statuses.find((s) => s.status === "live-verified")?.count ?? 0;
+const bar: Record<string, string> = {
+  good: "bg-emerald-500",
+  ok: "bg-sky-400",
+  neutral: "bg-zinc-300",
+  bad: "bg-red-500",
+};
 
-const links = examples.map(
-  (example) =>
-    `<a class="text-syntax-fn underline underline-offset-4" href="${docHref(example.id, "quickstart")}">${example.name}</a>`
-);
-const caption = `Real calls from the ${new Intl.ListFormat("en").format(links)} quickstarts.`;
+const samples = [
+  { label: "TypeScript", note: "From your own Node.js code.", code: home.transports.typescript, href: to("/docs/#make-a-call"), action: "Make a call" },
+  { label: "MCP", note: "Agents search for a tool, then call it.", code: home.transports.mcp, href: to("/docs/mcp/"), action: "MCP guide" },
+  { label: "HTTP", note: "A plain POST from any language.", code: home.transports.http, href: to("/protocol/#calls"), action: "Call format" },
+];
+const ways = [
+  { icon: Code, tone: "tone-blue", title: "In your code", body: "One TypeScript client covers every API, with shared error handling, timeouts, and retries." },
+  { icon: Bot, tone: "tone-violet", title: "In your AI agent", body: "Over MCP, an agent finds the operation it needs and sees only what it's allowed to use." },
+  { icon: Terminal, tone: "tone-teal", title: "Over HTTP", body: "Each call is a POST with the API, the operation, and its arguments." },
+];
 
-const paths = [
-  {
-    title: "Browse APIs",
-    body: `Search ${apis.length} APIs by name, category, or the operation you need.`,
-    href: "/apis/",
-    action: "Browse APIs",
-  },
-  {
-    title: "Read the docs",
-    body: "Connect a credential and make your first call in a few minutes.",
-    href: "/docs/",
-    action: "Get started",
-  },
-  {
-    title: "Try the playground",
-    body: "Run a sample script in your browser. No account or key needed.",
-    href: "/playground/",
-    action: "Open playground",
-  },
+const benefits = [
+  { icon: KeyRound, tone: "tone-amber", title: "Keep keys out of prompts and code", body: "Callers name an operation. The server adds the token, API key, or OAuth credential that service expects." },
+  { icon: ScrollText, tone: "tone-teal", title: "See what ran", body: "Each call through the server leaves an audit record, including the ones it refused." },
+  { icon: Gauge, tone: "tone-rose", title: "Cap how fast calls go", body: "Rate limits apply in that same place, however the call arrives." },
+];
+
+const docker = "docker run -p 127.0.0.1:4000:4000 \\\n  -v registry-data:/data \\\n  ghcr.io/aprovanlabs/registry:latest";
+
+const questions: Array<[string, string]> = [
+  [
+    "Who is Registry for?",
+    "Developers building apps, scripts, or AI agents that use several services. You connect each service once and call them all the same way, so you don't wire up a separate client and login for each one.",
+  ],
+  [
+    "Can I try it without an account?",
+    `Yes. Anyone can browse the catalog and read the docs. The <a href="${to("/playground/")}">playground</a> and the GitHub try-it console run a set of public GitHub reads straight from your browser. Other calls need ${hosted ? "an account or " : ""}a registry server.`,
+  ],
+  ...(inviteOnly
+    ? [["How do I get access to hosted Registry?", `Hosted Registry is invite-only for now. If you have an invite, sign in. Otherwise you can <a href="${selfHostingHref()}">run your own server</a> today.`] as [string, string]]
+    : []),
+  [
+    "Where do my API keys go?",
+    "They're stored on the registry server, which adds them to each request. Your code and agents only name the operation. On your own server, turn on encryption and authentication before you share it.",
+  ],
+  [
+    "What does read-only access allow?",
+    "Only operations marked as reads. For most APIs those are HTTP GET requests, so many searches sent as POST, and every chat completion, need full access.",
+  ],
+  [
+    "Does every API work?",
+    `Most clients are generated from each provider's own API description, and each API page shows how far it has been checked. ${live ? `${live} of ${home.apis} APIs have had calls succeed against the live service. ` : ""}${home.statuses.some((s) => s.tone === "bad" || s.status === "unchecked") ? `<a href="#evidence">See the breakdown</a> for the rest.` : "The rest have passed offline checks of their requests."}`,
+  ],
+  [
+    "Is it open source?",
+    `Yes. The source is on <a href="${REPO_URL}" rel="noreferrer">GitHub</a> under the MIT license. Generated clients keep the license of the API description they came from.`,
+  ],
 ];
 ---
 
-<BaseLayout title="Registry · Every API, one TypeScript interface">
+<BaseLayout title="Aprovan Registry · One way to call the APIs you use">
   <main>
-    <section class="border-b bg-gradient-to-b from-muted/60 to-background">
-      <div class="container-site grid gap-10 py-12 sm:py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
+    <section class="relative isolate overflow-hidden">
+      <div aria-hidden="true" class="backdrop-grid absolute inset-0 -z-10"></div>
+      <div aria-hidden="true" class="absolute -top-40 right-0 -z-10 size-[36rem] rounded-full bg-brand/8 blur-3xl max-lg:hidden"></div>
+      <div class="container-site grid items-center gap-12 pt-12 pb-16 sm:pt-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:gap-14 lg:pt-16 lg:pb-20">
         <div class="min-w-0">
-          <h1 class="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-            Call any API with one line of TypeScript
+          <a class="group inline-flex items-center gap-2 rounded-full border bg-background py-1 pr-3 pl-2.5 text-[13px] text-muted-foreground shadow-card transition-colors hover:text-foreground" href={to("/apis/")}>
+            <span aria-hidden="true" class="size-1.5 rounded-full bg-brand"></span>
+            {home.apis} APIs · {number(home.operations)} operations
+            <ArrowRight aria-hidden="true" className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          </a>
+          <h1 class="mt-6 text-[2.6rem] leading-[1.05] font-semibold tracking-[-0.045em] text-balance sm:text-6xl lg:text-[4rem]">
+            One way to call the APIs you use
           </h1>
-          <p class="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
-            Registry gives every API the same <code class="rounded bg-muted px-1.5 py-0.5 text-[0.9em] text-foreground">tools.name.operation(args)</code> call and keeps your keys on the server.
+          <p class="mt-6 max-w-xl text-lg leading-8 text-pretty text-muted-foreground">
+            Registry connects your code and AI agents to services like GitHub, Stripe, and Slack. Connect each one once. Your keys stay on the server, and you control what every caller can do.
           </p>
-          <form action={withBasePath("/apis/")} class="mt-8 flex max-w-xl gap-2" method="get" role="search">
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a class="site-btn site-btn-primary site-btn-lg max-sm:flex-1" href={to("/playground/")}>
+              <Play aria-hidden="true" className="size-4" /> Try it live
+            </a>
+            <a class="site-btn site-btn-secondary site-btn-lg max-sm:flex-1" href={to("/docs/")}>Get started</a>
+          </div>
+          <p class="mt-4 text-[13px] leading-5 text-muted-foreground">
+            The playground needs no account.{" "}
+            {inviteOnly && (
+              <SessionOnly>
+                <span data-signed-out>Hosted Registry is <a class="underline underline-offset-4 hover:text-foreground" href="#access">invite-only</a>.</span>
+              </SessionOnly>
+            )}
+          </p>
+          <form action={to("/apis/")} class="relative mt-10 max-w-md" method="get" role="search">
             <label class="sr-only" for="home-search">Search APIs and operations</label>
-            <input
-              class="h-11 min-w-0 flex-1 rounded-lg border border-foreground/15 bg-background px-3.5 text-sm outline-none focus-visible:border-syntax-fn focus-visible:ring-2 focus-visible:ring-syntax-fn/30"
-              id="home-search"
-              name="q"
-              placeholder="Search GitHub, invoices, email…"
-              type="search"
-            />
-            <button class="site-btn site-btn-primary !h-11" type="submit">Search</button>
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-muted-foreground" />
+            <input autocomplete="off" class="search-field" data-search id="home-search" name="q" placeholder="Find an API, like GitHub or Stripe" type="search" />
           </form>
         </div>
-        {
-          sample && (
-            <div class="hidden min-w-0 sm:block">
-              <pre class="code-block" tabindex="0"><code set:html={highlight(sample)} /></pre>
-              <p class="mt-3 text-sm text-muted-foreground" set:html={caption} />
-            </div>
-          )
-        }
+        {home.calls.length > 0 && <CallDemo client:load examples={home.calls} />}
       </div>
     </section>
 
-    <section aria-labelledby="start-heading" class="container-site py-12">
-      <h2 class="sr-only" id="start-heading">Where to start</h2>
-      <div class="grid gap-4 md:grid-cols-3">
-        {
-          paths.map((path) => (
-            <a class="card-link !gap-3 !p-6" href={withBasePath(path.href)}>
-              <h3 class="text-lg font-semibold tracking-tight">{path.title}</h3>
-              <span class="text-sm leading-6 text-muted-foreground">{path.body}</span>
-              <span class="mt-auto pt-2 text-sm font-medium text-syntax-fn">{path.action} →</span>
+    <section aria-label="Some of the APIs in Registry" class="border-y bg-surface">
+      <ul class="container-site grid grid-cols-6 justify-items-center gap-y-4 py-7 sm:grid-cols-8 lg:grid-cols-16">
+        {home.wellKnown.slice(0, 16).map((api, i) => (
+          <li class:list={[i >= 12 && "max-sm:hidden"]}>
+            <a class="block rounded-[10px] transition-transform hover:-translate-y-0.5 hover:scale-110" href={apiHref(api.id)} title={api.name}>
+              <Logo name={api.name} seed={api.id} />
+              <span class="sr-only">{api.name}</span>
             </a>
-          ))
-        }
-      </div>
-    </section>
-
-    <section aria-labelledby="popular-heading" class="container-site pb-12">
-      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-semibold tracking-tight" id="popular-heading">Popular APIs</h2>
-          <p class="mt-1 text-sm text-muted-foreground">
-            {operations.toLocaleString("en-US")} operations across {apis.length} APIs.
-          </p>
-        </div>
-        <a class="text-sm font-medium text-syntax-fn hover:underline" href={withBasePath("/apis/")}>View all APIs →</a>
-      </div>
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {featured.map((api) => <ApiCard api={api} />)}
-      </div>
-      <ul class="mt-6 flex flex-wrap gap-2" aria-label="Categories">
-        {
-          categories.map((category) => (
-            <li>
-              <a
-                class="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm hover:bg-muted"
-                href={withBasePath(`/apis/?category=${category.id}`)}
-              >
-                {category.label}
-                <span class="text-xs text-muted-foreground">{category.count}</span>
-              </a>
-            </li>
-          ))
-        }
+          </li>
+        ))}
       </ul>
     </section>
 
-    <section aria-labelledby="how-heading" class="container-site pb-4">
-      <h2 class="text-2xl font-semibold tracking-tight" id="how-heading">How it works</h2>
-      <ol class="mt-5 grid gap-6 sm:grid-cols-3">
-        <li>
-          <h3 class="font-medium">1. Connect a key once</h3>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Save an API key or sign in with OAuth. The registry stores it for you.
+    <section aria-labelledby="why" class="container-site py-16 sm:py-24">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Why Registry</p>
+        <h2 class="display-title mt-2" id="why">Hand agents the tools, and keep the keys</h2>
+        <p class="page-lede">Every service has its own way to authenticate and its own client. Registry puts one server in front of them, so you set up access in one place.</p>
+      </div>
+      <div class="mt-12 grid gap-4 lg:grid-cols-5">
+        <article class="panel flex flex-col overflow-hidden rounded-2xl lg:col-span-3">
+          <div class="p-6 sm:p-8">
+            <span class="icon-tile tone-blue"><ShieldCheck aria-hidden="true" /></span>
+            <h3 class="section-title mt-5">Decide what each caller can do</h3>
+            <p class="mt-2 max-w-lg text-[15px] leading-7 text-muted-foreground">Give a person, script, or agent read-only or full access to each connection. Code, HTTP, and MCP all pass through the same check.</p>
+          </div>
+          {home.access && (
+            <div class="flex flex-1 flex-col justify-center border-t bg-surface p-4 sm:p-8">
+              <AccessDemo client:visible {...home.access} />
+              <p class="mt-4 text-center text-[13px] text-muted-foreground">Switch the access level to see what changes.</p>
+            </div>
+          )}
+        </article>
+        <div class="grid gap-4 lg:col-span-2">
+          {benefits.map(({ icon: Icon, tone, title, body }) => (
+            <article class="panel flex gap-4 rounded-2xl p-6">
+              <span class:list={["icon-tile", tone]}><Icon aria-hidden="true" /></span>
+              <div>
+                <h3 class="font-semibold tracking-[-0.01em]">{title}</h3>
+                <p class="mt-1.5 text-[15px] leading-6 text-muted-foreground">{body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="ways" class="border-y bg-surface">
+      <div class="container-site grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div>
+          <p class="eyebrow">How you use it</p>
+          <h2 class="display-title mt-2" id="ways">The same call from code, agents, or a terminal</h2>
+          <ul class="mt-8 space-y-6">
+            {ways.map(({ icon: Icon, tone, title, body }) => (
+              <li class="flex gap-4">
+                <span class:list={["icon-tile", tone]}><Icon aria-hidden="true" /></span>
+                <div>
+                  <h3 class="font-medium">{title}</h3>
+                  <p class="mt-1 text-[15px] leading-6 text-muted-foreground">{body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="min-w-0">
+          <CodeTabs client:visible label="Ways to call" samples={samples} />
+          <p class="mt-4 text-[13px] leading-5 text-muted-foreground">
+            Examples for a <a class="underline underline-offset-4 hover:text-foreground" href={selfHostingHref()}>self-hosted server</a>.
+            {hosted && " Hosted accounts call APIs from this site and, where offered, over MCP."}
           </p>
-        </li>
-        <li>
-          <h3 class="font-medium">2. Call operations</h3>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Use TypeScript, plain HTTP, or an AI assistant over MCP.
-          </p>
-        </li>
-        <li>
-          <h3 class="font-medium">3. Stay in control</h3>
-          <p class="mt-1 text-sm leading-6 text-muted-foreground">
-            Each call is authorized and audited before it reaches the provider.
-          </p>
-        </li>
-      </ol>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="catalog" class="container-site py-16 sm:py-24">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="eyebrow">Catalog</p>
+          <h2 class="display-title mt-2" id="catalog">Find the service you need</h2>
+          <p class="page-lede">Each API has a quickstart, setup steps for its credentials, and a reference for every operation.</p>
+        </div>
+        <a class="site-btn site-btn-secondary" href={to("/apis/")}>Browse all {home.apis} APIs <ArrowRight aria-hidden="true" className="size-4" /></a>
+      </div>
+      <ul class="mt-10 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {home.categories.map((category) => (
+          <li>
+            <a class="card-link gap-4 p-4 sm:gap-5 sm:p-5" href={to(`/apis/?category=${category.id}`)}>
+              <span class="flex gap-1 sm:gap-1.5 max-sm:[&>*:nth-child(n+4)]:hidden">
+                {category.sample.map((api) => <Logo name={api.name} seed={api.id} />)}
+              </span>
+              <span class="mt-auto flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                <span class="font-medium tracking-[-0.01em]">{category.label}</span>
+                <span class="shrink-0 text-[13px] text-muted-foreground tabular-nums">{category.count} APIs</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {home.interfaces.length > 0 && (
+      <section aria-labelledby="interfaces" class="border-y bg-surface">
+        <div class="container-site grid items-center gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <p class="eyebrow">Interfaces</p>
+            <h2 class="display-title mt-2" id="interfaces">Change providers without changing your calls</h2>
+            <p class="page-lede">An interface is one set of operations that several providers share. Your code calls the interface, and a setting on your server picks the provider behind it.</p>
+            <a class="more-link mt-6" href={to("/interfaces/")}>See all interfaces <ArrowRight aria-hidden="true" /></a>
+          </div>
+          <ul class="space-y-3">
+            {home.interfaces.slice(0, 3).map((item) => (
+              <li>
+                <a class="card-link gap-4 p-5" href={to(`/interfaces/${item.id}/`)}>
+                  <span class="flex items-center gap-3">
+                    <span class="icon-tile tone-violet"><Layers aria-hidden="true" /></span>
+                    <span class="min-w-0">
+                      <span class="block font-medium">{item.label}</span>
+                      <code class="block truncate text-xs text-syntax-fn">tools.{item.id}.{item.operation}</code>
+                    </span>
+                  </span>
+                  <span class="flex flex-wrap gap-2">
+                    {item.providers.map((provider) => (
+                      <span class="inline-flex items-center gap-2 rounded-lg border bg-surface py-1 pr-2.5 pl-1 text-[13px]">
+                        <BrandLogo icon={provider.icon} id={provider.id} name={provider.name} small />
+                        {provider.name}
+                      </span>
+                    ))}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <section aria-labelledby="evidence" class="container-site py-16 sm:py-24">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Evidence</p>
+        <h2 class="display-title mt-2" id="evidence">Know how far each API has been checked</h2>
+        <p class="page-lede">Every API page says what was tested. A few operations also carry reviewed notes on how they behave, with the evidence behind each one.</p>
+      </div>
+      <div class="mt-12 grid gap-4 lg:grid-cols-2">
+        <div class="panel rounded-2xl p-6 sm:p-8">
+          <h3 class="section-title">Checks across {home.apis} APIs</h3>
+          <div aria-hidden="true" class="mt-6 flex h-2.5 gap-0.5 overflow-hidden rounded-full">
+            {home.statuses.map((row) => <span class={bar[row.tone]} style={`flex-grow:${row.count}`}></span>)}
+          </div>
+          <ul class="mt-4 divide-y">
+            {home.statuses.map((row) => (
+              <li>
+                <a class="group flex items-start justify-between gap-4 py-4" href={to(`/apis/?status=${row.status}`)}>
+                  <span>
+                    <VerificationBadge status={row.status} />
+                    <span class="mt-2 block text-sm leading-6 text-muted-foreground group-hover:text-foreground">{row.explanation}</span>
+                  </span>
+                  <span class="text-2xl font-semibold tracking-tight tabular-nums">{row.count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {home.claim && (
+          <div class="panel flex flex-col rounded-2xl p-6 sm:p-8">
+            <div class="flex items-center gap-2.5 text-sm">
+              <Logo name={home.claim.name} seed={home.claim.id} small />
+              <span class="font-medium">{home.claim.name}</span>
+              <code class="truncate text-xs text-muted-foreground">{home.claim.claim.operation}</code>
+            </div>
+            <h3 class="section-title mt-5 flex items-center gap-2">
+              <Lightbulb aria-hidden="true" className="size-[18px] text-syntax-fn" /> {home.claim.claim.summary}
+            </h3>
+            <p class="mt-2 text-[15px] leading-7 text-muted-foreground [&_code]:text-[0.9em] [&_code]:text-foreground" set:html={renderInline(home.claim.text)} />
+            <ul class="mt-5 space-y-3 rounded-xl bg-surface p-4 text-sm leading-6">
+              {home.claim.cited && (
+                <li class="flex gap-2.5"><Check aria-hidden="true" className="mt-1 size-4 text-emerald-600" /> Documented by {home.claim.cited.vendor}</li>
+              )}
+              {home.claim.claim.tests?.map((test) => (
+                <li class="flex gap-2.5">
+                  <Check aria-hidden="true" className="mt-1 size-4 text-emerald-600" />
+                  <span>Observed on {test.environment}<span class="block text-muted-foreground">{test.cases - test.violations} of {test.cases} test cases held.</span></span>
+                </li>
+              ))}
+              {home.claim.claim.tests?.[0] && !home.claim.claim.tests.some((test) => test.kind === "live") && (
+                <li class="flex gap-2.5 text-muted-foreground"><span aria-hidden="true" class="w-4 text-center">○</span>{home.claim.claim.tests[0].kind === "local" ? "Not tested on a hosted deployment" : "Not tested on the hosted service"}</li>
+              )}
+            </ul>
+            <div class="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
+              <span class="text-[13px] text-muted-foreground">{home.claimCount} reviewed notes so far, for {list(home.claimOwners)}.</span>
+              <a class="more-link" href={home.claim.href}>Open this note <ArrowRight aria-hidden="true" /></a>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+
+    <section aria-labelledby="access-title" class="scroll-mt-15 border-y bg-surface" id="access">
+      <div class="container-site py-16 sm:py-24">
+        <div class="max-w-2xl">
+          <p class="eyebrow">Get access</p>
+          <h2 class="display-title mt-2" id="access-title">Start using Registry</h2>
+        </div>
+        <div class="mt-10 grid gap-4 md:grid-cols-2">
+          <SessionOnly>
+            <article class="panel flex flex-col rounded-2xl p-6 sm:p-8">
+              <div class="flex items-center justify-between gap-3">
+                <span class="icon-tile tone-blue"><Cloud aria-hidden="true" /></span>
+                {inviteOnly && <span class="site-pill" data-signed-out><Lock aria-hidden="true" className="size-3" /> Invite only</span>}
+              </div>
+              <h3 class="section-title mt-5">{hosted ? "Hosted Registry" : "This server"}</h3>
+              <p class="mt-2 text-[15px] leading-7 text-muted-foreground">
+                {hosted
+                  ? "Sign in, connect your services, and call them from the catalog and playground. Nothing to install."
+                  : "This site is connected to a registry server. Save a credential and start calling APIs."}
+                {inviteOnly && <span data-signed-out> Access is invite-only for now.</span>}
+              </p>
+              <ul class="mt-5 space-y-2.5 text-sm">
+                {["Save credentials for the services you use", "Run real calls in the try-it console", "Use your connections in playground scripts"].map((item) => (
+                  <li class="flex items-center gap-2.5"><Check aria-hidden="true" className="size-4 text-emerald-600" />{item}</li>
+                ))}
+              </ul>
+              <div class="mt-auto pt-6">
+                <a class="site-btn site-btn-primary" href={accountHref()}>{hosted ? <><span data-signed-out>Sign in</span><span data-signed-in>Open your account</span></> : "Open your account"}</a>
+              </div>
+            </article>
+            <Fragment slot="fallback">
+              <article class="panel flex flex-col rounded-2xl p-6 sm:p-8">
+                <span class="icon-tile tone-blue"><Play aria-hidden="true" /></span>
+                <h3 class="section-title mt-5">Try it in your browser</h3>
+                <p class="mt-2 text-[15px] leading-7 text-muted-foreground">Run and edit a sample script against public GitHub data. You don't need an account or a key.</p>
+                <div class="mt-auto pt-6"><a class="site-btn site-btn-primary" href={to("/playground/")}>Open the playground</a></div>
+              </article>
+            </Fragment>
+          </SessionOnly>
+          <article class="panel flex flex-col rounded-2xl p-6 sm:p-8">
+            <div class="flex items-center justify-between gap-3">
+              <span class="icon-tile tone-neutral"><Server aria-hidden="true" /></span>
+              <span class="site-pill">Open source</span>
+            </div>
+            <h3 class="section-title mt-5">Run your own</h3>
+            <p class="mt-2 mb-5 text-[15px] leading-7 text-muted-foreground">One server with SQLite storage. Call it from TypeScript, plain HTTP, or an MCP client.</p>
+            <pre class="code-block text-xs" tabindex="0"><code>{docker}</code></pre>
+            <div class="mt-auto pt-6"><a class="site-btn site-btn-secondary" href={selfHostingHref()}>Self-hosting guide</a></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="faq" class="container-site grid gap-10 pt-16 sm:pt-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">
+      <div>
+        <h2 class="display-title" id="faq">Questions</h2>
+        <p class="mt-4 text-[15px] leading-7 text-muted-foreground">
+          Something else? Ask in <a class="text-link" href={`${REPO_URL}/discussions`} rel="noreferrer">GitHub Discussions</a>.
+        </p>
+      </div>
+      <div class="divide-y border-y">
+        {questions.map(([question, answer]) => (
+          <details class="group">
+            <summary class="flex list-none items-center justify-between gap-4 py-5 font-medium [&::-webkit-details-marker]:hidden">
+              {question}
+              <Plus aria-hidden="true" className="size-4 text-muted-foreground transition-transform group-open:rotate-45" />
+            </summary>
+            <p class="max-w-2xl pb-5 text-[15px] leading-7 text-muted-foreground [&_a]:font-medium [&_a]:text-syntax-fn [&_a]:underline-offset-4 hover:[&_a]:underline" set:html={answer} />
+          </details>
+        ))}
+      </div>
     </section>
   </main>
 </BaseLayout>

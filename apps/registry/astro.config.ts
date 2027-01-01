@@ -42,7 +42,7 @@ export default defineConfig({
         name: "Registry",
         short_name: "Registry",
         description:
-          "Call any API from one TypeScript interface, with credentials kept on the server.",
+          "One way for your code and AI agents to call the APIs you use, with keys kept on the server.",
         start_url: manifestScope,
         scope: manifestScope,
         display: "standalone",

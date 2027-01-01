@@ -26,7 +26,7 @@ import { PlayIcon, SquareIcon } from "lucide-react";
 import * as React from "react";
 import { BrandLogo } from "@/components/BrandLogo";
 import { ErrorPanel } from "@/components/ErrorPanel";
-import { SignInAction } from "@/components/SignInAction";
+import { inviteNote, SignInAction } from "@/components/SignInAction";
 import { Button } from "@/components/ui/button";
 import { loadAllAccess, sessionConnectHref } from "@/lib/access";
 import { routeKey } from "@/lib/credential-free";
@@ -190,7 +190,7 @@ export function ScriptPlayground() {
       return `${names} runs through the registry gateway. ${state.message}`;
     if (noServer)
       return `This call to ${names} needs a self-hosted registry server. Only public reads run here.`;
-    return `${names} needs a saved credential. Sign in to run this script.`;
+    return `${names} needs a saved credential. Sign in to run this script.${inviteNote()}`;
   }
 
   const lookup = (id: string) => index.connections.find((c) => c.id === id);
@@ -317,14 +317,14 @@ export function ScriptPlayground() {
 
   return (
     <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
-      <section aria-labelledby="script-title" className="panel flex flex-col gap-4 p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold" id="script-title">
+      <section aria-labelledby="script-title" className="panel flex flex-col">
+        <div className="panel-head max-sm:flex-nowrap max-sm:gap-2">
+          <h2 className="sr-only" id="script-title">
             Script
           </h2>
           <select
             aria-label="Example script"
-            className="field w-auto! max-w-full"
+            className="field w-auto! max-w-full max-sm:flex-1"
             onChange={(e) => {
               const next = examples.find((x) => x.label === e.target.value);
               if (!next) return;
@@ -338,194 +338,198 @@ export function ScriptPlayground() {
               <option key={x.label}>{x.label}</option>
             ))}
           </select>
-        </div>
-        <p className="-mt-2 text-sm leading-6 text-muted-foreground">
-          Call any API with <code>tools.&lt;alias&gt;</code>.{" "}
-          {hosted
-            ? "Calls run through your connections. Public reads of APIs you haven't connected run in your browser."
-            : `Public reads run in your browser. ${
-                noServer
-                  ? "Everything else needs a self-hosted registry server."
-                  : "Everything else runs through the gateway with your saved credentials."
-              }`}
-        </p>
-        {dependencies.length ? (
-          <ul aria-label="APIs used" className="flex flex-col gap-1.5">
-            {dependencies.map((d) => {
-              const connection = lookup(d.provider);
-              const iface = index.interfaces.find((i) => i.id === d.provider);
-              const name =
-                connection?.name ?? iface?.label ?? HOST_LABELS.get(d.provider) ?? d.provider;
-              const known = Boolean(
-                connection ||
-                iface ||
-                HOST_LABELS.has(d.provider) ||
-                serverNamespaces.includes(d.provider)
-              );
-              const href = connection?.page
-                ? apiHref(connection.page)
-                : iface
-                  ? withBasePath(`/interfaces/${iface.id}/`)
-                  : null;
-              const open =
-                !(hosted && connected?.has(d.provider)) &&
-                (!credentialed.has(d.provider) ||
-                  (!noServer && connection?.auth?.kind === "none"));
-              return (
-                <li
-                  className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
-                  key={d.identifier}
-                >
-                  <BrandLogo icon={connection?.icon ?? null} id={d.provider} name={name} small />
-                  {href ? (
-                    <a className="font-medium hover:underline" href={href}>
-                      {name}
-                    </a>
-                  ) : (
-                    <span className="font-medium">{name}</span>
-                  )}
-                  <code className="text-xs wrap-anywhere text-muted-foreground">
-                    tools.{d.identifier}
-                  </code>
-                  <span className="ml-auto text-xs text-muted-foreground">
-                    {open ? (
-                      "Public"
-                    ) : !known && index !== EMPTY ? (
-                      "Unknown API"
-                    ) : iface && hosted && connected?.has(iface.id) ? (
-                      "Connected"
-                    ) : connection && connected ? (
-                      connected.has(connection.id) ? (
-                        "Connected"
-                      ) : (
-                        <a className="text-link" href={sessionConnectHref(state, connection.id)}>
-                          Connect
-                        </a>
-                      )
-                    ) : client ? (
-                      hosted ? "Via host" : "Via gateway"
-                    ) : noServer ? (
-                      "Needs a server"
-                    ) : (
-                      "Needs sign-in"
-                    )}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        ) : null}
-        <div
-          className="min-w-0 [&_.cm-editor]:max-h-[28rem] [&_.cm-scroller]:overflow-auto"
-          ref={editorHostRef}
-        >
-          <React.Suspense
-            fallback={<CodeEditor ariaLabel="Script source" onChange={setSource} value={source} />}
-          >
-            <TsScriptEditor
-              ariaLabel="Script source"
-              className="w-full overflow-hidden rounded-lg border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
-              extraFiles={EDITOR_GLOBALS}
-              onChange={setSource}
-              value={source}
-            />
-          </React.Suspense>
-        </div>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium">
-            Inputs{" "}
-            <span className="font-normal text-muted-foreground">
-              (JSON passed to the default export)
-            </span>
-          </span>
-          <textarea
-            className="field"
-            onChange={(e) => setInputsJson(e.target.value)}
-            rows={2}
-            spellCheck={false}
-            value={inputsJson}
-          />
-        </label>
-        {blocked ? (
-          <ErrorPanel
-            compact
-            error={blocked.error}
-            title={noServer && blocked.needsSession ? "Needs a self-hosted server" : undefined}
-          >
-            {blocked.needsSession ? <SignInAction session={session} /> : null}
-          </ErrorPanel>
-        ) : null}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            className="site-btn site-btn-primary site-btn-sm"
-            disabled={run.running || state.status === "loading"}
-            onClick={() => void start()}
-            type="button"
-          >
-            <PlayIcon aria-hidden="true" className="size-4" />
-            {run.running ? "Running…" : "Run script"}
-          </button>
-          {run.running ? (
-            <Button
-              onClick={() => sandboxRef.current?.dispose()}
-              size="lg"
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              className="site-btn site-btn-primary site-btn-sm"
+              disabled={run.running || state.status === "loading"}
+              onClick={() => void start()}
               type="button"
-              variant="outline"
             >
-              <SquareIcon className="size-3" /> Stop
-            </Button>
+              <PlayIcon aria-hidden="true" className="size-4" />
+              {run.running ? "Running…" : "Run script"}
+            </button>
+            {run.running ? (
+              <Button
+                onClick={() => sandboxRef.current?.dispose()}
+                size="lg"
+                type="button"
+                variant="outline"
+              >
+                <SquareIcon className="size-3" /> Stop
+              </Button>
+            ) : null}
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-5">
+          <p className="text-sm leading-6 text-muted-foreground">
+            Call APIs with <code className="text-[13px] text-foreground">tools.&lt;name&gt;</code>.{" "}
+            {hosted
+              ? "Calls run through your connections. Public reads of APIs you haven't connected run in your browser."
+              : `Public reads run in your browser. ${
+                  noServer
+                    ? "Everything else needs a self-hosted registry server."
+                    : "Everything else runs on the server with your saved credentials."
+                }`}
+          </p>
+          {dependencies.length ? (
+            <ul aria-label="APIs used" className="flex flex-col gap-1.5">
+              {dependencies.map((d) => {
+                const connection = lookup(d.provider);
+                const iface = index.interfaces.find((i) => i.id === d.provider);
+                const name =
+                  connection?.name ?? iface?.label ?? HOST_LABELS.get(d.provider) ?? d.provider;
+                const known = Boolean(
+                  connection ||
+                  iface ||
+                  HOST_LABELS.has(d.provider) ||
+                  serverNamespaces.includes(d.provider)
+                );
+                const href = connection?.page
+                  ? apiHref(connection.page)
+                  : iface
+                    ? withBasePath(`/interfaces/${iface.id}/`)
+                    : null;
+                const open =
+                  !(hosted && connected?.has(d.provider)) &&
+                  (!credentialed.has(d.provider) ||
+                    (!noServer && connection?.auth?.kind === "none"));
+                return (
+                  <li
+                    className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
+                    key={d.identifier}
+                  >
+                    <BrandLogo icon={connection?.icon ?? null} id={d.provider} name={name} small />
+                    {href ? (
+                      <a className="font-medium hover:underline" href={href}>
+                        {name}
+                      </a>
+                    ) : (
+                      <span className="font-medium">{name}</span>
+                    )}
+                    <code className="text-xs wrap-anywhere text-muted-foreground">
+                      tools.{d.identifier}
+                    </code>
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {open ? (
+                        "Public"
+                      ) : !known && index !== EMPTY ? (
+                        "Unknown API"
+                      ) : iface && hosted && connected?.has(iface.id) ? (
+                        "Connected"
+                      ) : connection && connected ? (
+                        connected.has(connection.id) ? (
+                          "Connected"
+                        ) : (
+                          <a className="text-link" href={sessionConnectHref(state, connection.id)}>
+                            Connect
+                          </a>
+                        )
+                      ) : client ? (
+                        hosted ? "Via host" : "Via gateway"
+                      ) : noServer ? (
+                        "Needs a server"
+                      ) : (
+                        "Needs sign-in"
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
+          <div
+            className="min-w-0 [&_.cm-editor]:max-h-[28rem] [&_.cm-scroller]:overflow-auto"
+            ref={editorHostRef}
+          >
+            <React.Suspense
+              fallback={<CodeEditor ariaLabel="Script source" onChange={setSource} value={source} />}
+            >
+              <TsScriptEditor
+                ariaLabel="Script source"
+                className="w-full overflow-hidden rounded-lg border border-input focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
+                extraFiles={EDITOR_GLOBALS}
+                onChange={setSource}
+                value={source}
+              />
+            </React.Suspense>
+          </div>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-sm font-medium">
+              Inputs{" "}
+              <span className="font-normal text-muted-foreground">
+                (JSON passed to the default export)
+              </span>
+            </span>
+            <textarea
+              className="field"
+              onChange={(e) => setInputsJson(e.target.value)}
+              rows={2}
+              spellCheck={false}
+              value={inputsJson}
+            />
+          </label>
+          {blocked ? (
+            <ErrorPanel
+              compact
+              error={blocked.error}
+              title={noServer && blocked.needsSession ? "Needs a self-hosted server" : undefined}
+            >
+              {blocked.needsSession ? <SignInAction session={session} /> : null}
+            </ErrorPanel>
           ) : null}
         </div>
       </section>
 
-      <section aria-labelledby="run-title" className="panel flex flex-col gap-4 p-4 sm:p-5">
-        <div>
-          <h2 className="flex items-center gap-2 font-semibold" id="run-title">
+      <section aria-labelledby="run-title" className="panel flex flex-col">
+        <div className="panel-head">
+          <h2 className="flex items-center gap-2 text-sm font-medium" id="run-title">
             Output
             {run.running ? (
               <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-syntax-fn" />
             ) : null}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Each call's timing, your logs, and the returned value.
+          <p className="text-[13px] text-muted-foreground">
+            Each call's timing, your logs, and the result.
           </p>
         </div>
-        {failures.map((failure, i) => {
-          const connection = failure.namespace ? lookup(failure.namespace) : undefined;
-          const needsCredential =
-            connection &&
-            client &&
-            connected &&
-            !connected.has(connection.id) &&
-            (failure.error.code === "not_connected" ||
-              (failure.error.code === "unauthenticated" && failure.error.upstream));
-          const needsServer =
-            noServer &&
-            failure.namespace &&
-            failure.error.code === "unauthenticated" &&
-            !failure.error.upstream;
-          return (
-            <ErrorPanel
-              compact={Boolean(needsServer)}
-              context={failure.call}
-              error={failure.error}
-              key={i}
-              title={needsServer ? "Needs a self-hosted server" : undefined}
-            >
-              {needsServer ? <SignInAction session={session} /> : null}
-              {needsCredential ? (
-                <a
-                  className="site-btn site-btn-secondary site-btn-sm"
-                  href={sessionConnectHref(state, connection.id)}
-                >
-                  Connect {connection.name}
-                </a>
-              ) : null}
-            </ErrorPanel>
-          );
-        })}
-        <div className="min-w-0">
-          <RunView model={runViewFromRuntimeEvents(run)} />
+        <div className="flex min-h-40 min-w-0 flex-col gap-4 p-4 sm:p-5">
+          {failures.map((failure, i) => {
+            const connection = failure.namespace ? lookup(failure.namespace) : undefined;
+            const needsCredential =
+              connection &&
+              client &&
+              connected &&
+              !connected.has(connection.id) &&
+              (failure.error.code === "not_connected" ||
+                (failure.error.code === "unauthenticated" && failure.error.upstream));
+            const needsServer =
+              noServer &&
+              failure.namespace &&
+              failure.error.code === "unauthenticated" &&
+              !failure.error.upstream;
+            return (
+              <ErrorPanel
+                compact={Boolean(needsServer)}
+                context={failure.call}
+                error={failure.error}
+                key={i}
+                title={needsServer ? "Needs a self-hosted server" : undefined}
+              >
+                {needsServer ? <SignInAction session={session} /> : null}
+                {needsCredential ? (
+                  <a
+                    className="site-btn site-btn-secondary site-btn-sm"
+                    href={sessionConnectHref(state, connection.id)}
+                  >
+                    Connect {connection.name}
+                  </a>
+                ) : null}
+              </ErrorPanel>
+            );
+          })}
+          <div className="min-w-0">
+            <RunView model={runViewFromRuntimeEvents(run)} />
+          </div>
         </div>
       </section>
     </div>

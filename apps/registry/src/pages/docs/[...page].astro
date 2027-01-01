@@ -17,7 +17,7 @@ const { html, headings } = renderSiteDoc(slug);
 
 <BaseLayout
   description={doc.summary}
-  section={doc.section === "Get started" ? "start" : "guides"}
+  section="docs"
   title={`${doc.title} · Registry`}
 >
   <DocLayout headings={headings} sections={siteNav(slug)} title={doc.title}>

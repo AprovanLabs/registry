@@ -212,7 +212,7 @@ export function TryItConsole({
         submit("once");
       }}
     >
-      <header className="flex flex-col gap-2 border-b p-4 sm:p-5">
+      <header className="flex flex-col gap-2 rounded-t-xl border-b bg-surface p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <ToneBadge tone={tool.effect === "action" ? "neutral" : "ok"}>
             {tool.effect === "action" ? "Write" : "Read"}
@@ -258,7 +258,7 @@ export function TryItConsole({
         ) : null}
 
         <div
-          className="flex flex-col gap-3 rounded-lg bg-muted/50 p-3 text-sm"
+          className="flex flex-col gap-3 rounded-lg border bg-surface p-3 text-sm"
           data-testid="access"
         >
           {noStreaming ? (

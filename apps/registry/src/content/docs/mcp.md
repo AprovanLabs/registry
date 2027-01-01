@@ -2,6 +2,10 @@ The Model Context Protocol (MCP) lets AI assistants discover and call tools. Reg
 
 ## Endpoint
 
+<!-- host -->
+If the service you sign in to offers MCP access, your [Account page](/account/) shows its address and how to connect. The rest of this page describes a self-hosted server.
+
+<!-- end -->
 A [self-hosted registry server](/docs/self-hosting/) serves MCP at `/mcp`, for example `http://localhost:4000/mcp`.
 
 Add the URL as a remote MCP server in your client. The server exposes the tools of the providers you have connected.

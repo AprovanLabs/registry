@@ -55,3 +55,10 @@ export const offersSignIn = (): boolean => resolveSessionMode() !== "catalog";
 
 /** Whether this build includes the site's own account and sign-in pages. */
 export const buildsAccountPages = (): boolean => resolveSessionMode() === "standalone";
+
+/**
+ * Whether the host admits only invited accounts, set by
+ * `PUBLIC_HOST_INVITE_ONLY=1`. The site then says so wherever it offers sign-in.
+ */
+export const isInviteOnly = (): boolean =>
+  resolveSessionMode() === "host" && import.meta.env.PUBLIC_HOST_INVITE_ONLY === "1";
