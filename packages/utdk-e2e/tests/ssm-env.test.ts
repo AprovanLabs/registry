@@ -21,7 +21,7 @@ describe("fetchFromSsm", () => {
   it("resolves values for parameters SSM has, using the default prefix", async () => {
     ssmMock.on(GetParametersCommand).resolves({
       Parameters: [
-        { Name: "/aprovan/test/utdk-creds/GITHUB_TOKEN", Value: "ghp_abc123" },
+        { Name: "/aprovan/tst/registry/utdk/GITHUB_TOKEN", Value: "ghp_abc123" },
       ],
     });
 
@@ -60,8 +60,8 @@ describe("fetchFromSsm", () => {
 
   it("omits missing parameters from the result rather than throwing", async () => {
     ssmMock.on(GetParametersCommand).resolves({
-      Parameters: [{ Name: "/aprovan/test/utdk-creds/GITHUB_TOKEN", Value: "ghp_abc123" }],
-      InvalidParameters: ["/aprovan/test/utdk-creds/MERCURY_API_TOKEN"],
+      Parameters: [{ Name: "/aprovan/tst/registry/utdk/GITHUB_TOKEN", Value: "ghp_abc123" }],
+      InvalidParameters: ["/aprovan/tst/registry/utdk/MERCURY_API_TOKEN"],
     });
 
     const result = await fetchFromSsm(["GITHUB_TOKEN", "MERCURY_API_TOKEN"], {

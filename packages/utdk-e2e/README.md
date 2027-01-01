@@ -41,7 +41,7 @@ pnpm --filter @utdk/e2e env:scaffold --from-ssm
 (`UTDK_E2E_ENV_FILE`, `.env` here, or `.env.e2e` at the repo root), only that
 file is read. Otherwise the declared variables come from the process
 environment. `--from-ssm` reads SecureStrings from
-`/aprovan/test/utdk-creds/<VARIABLE>`.
+`/aprovan/tst/registry/utdk/<VARIABLE>`.
 
 Providers without credentials are skipped. GitHub still runs public reads
 without one, and keyless public APIs such as `crossref` always run. Secret values and response contents are never logged or recorded.

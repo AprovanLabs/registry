@@ -9,7 +9,7 @@ name: UTDK E2E Nightly
 # Required repository configuration:
 #   vars.AWS_DEPLOY_ROLE_ARN — OIDC role allowed to read the test credentials.
 #
-# Credentials read: `/aprovan/test/utdk-creds/<ENV_VAR_NAME>` (SecureString,
+# Credentials read: `/aprovan/tst/registry/utdk/<ENV_VAR_NAME>` (SecureString,
 # one per provider credential or fixture listed in packages/utdk-e2e/.env.example).
 # Providers without credentials are skipped.
 
