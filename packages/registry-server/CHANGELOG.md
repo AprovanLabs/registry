@@ -2,6 +2,9 @@
 
 ## 0.11.0
 
+- `openConnections` accepts `hostImplementations` and extra `interfaces`, and
+  `bind` connects them.
+- The default catalog includes the `rules` contract.
 - `@aprovan/registry-server/connections` manages connections for a host that
   signs people in itself. See `docs/connections.md`.
 - `limits.charge` lets a host charge its own quota inside dispatch.

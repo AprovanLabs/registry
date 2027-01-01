@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- `xai` is a chat provider.
 - Every operation declares an `outputSchema`, or a stream.
 - `@utdk/llm/conformance` exports `llmConformance`, the cases every implementation must pass.
 - `@utdk/llm/adapter` and `createOpenAiCompatClient` run any OpenAI-compatible API.

@@ -59,3 +59,40 @@ Set `CREDENTIALS_CIPHER_SECRET`. The API refuses to open without encryption.
   call history.
 - `@aprovan/registry-server/connections/catalog` lists providers and reads
   OAuth settings without loading Registry.
+
+## Implementations the host runs
+
+By default the catalog leaves out entries marked `host`. Pass
+`hostImplementations`, in the shape `createRegistryServer` takes, to keep
+those entries, and `interfaces` to add entries of your own.
+
+```ts
+const registry = await openConnections({
+  dir,
+  host,
+  interfaces: [{ id: "notes", label: "Notes", compat: [{ provider: "local" }] }],
+  hostImplementations: [
+    { interface: "keyvalue", provider: "aprovan", call: (ctx, op, args) => kv(ctx.workspaceId, op, args) },
+    { interface: "notes", provider: "local", tools: noteTools, call: notes },
+  ],
+});
+await registry.tenant("main").bind({ interface: "keyvalue", provider: "aprovan" });
+```
+
+- `bind` creates the connection, with `all` access unless told otherwise.
+  Binding the same provider and name again keeps the connection and its
+  grants and applies only the fields given. Another provider under that name
+  fails with 409.
+- `bind` is for the host's own code. `advanced`, `maxConnections`, and
+  `editableLimits` don't apply to it, so never forward a person's input.
+  `add` refuses host entries.
+- Calls to a bound connection pass the same grants, limits, quota, and
+  redaction as any other.
+- One implementation serves every tenant. Scope its state by
+  `ctx.workspaceId`. `ctx.userId` is the caller.
+- An extra entry needs no credential unless `credentialless: false`, in which
+  case `bind` takes a `token`. A new interface needs `tools`. `llm` takes no
+  extra entries.
+- `uses` narrows by provider. `aprovan` implements several interfaces, so
+  narrowing to one of them admits the others. Use per-caller grants, or extra
+  entries with distinct provider ids, to keep them apart.

@@ -42,6 +42,7 @@ jobs:
             --filter @utdk/vfs \
             --filter @utdk/stt \
             --filter @utdk/telemetry \
+            --filter @utdk/rules \
             --filter @utdk/clients \
             --filter @utdk/remote \
             build
