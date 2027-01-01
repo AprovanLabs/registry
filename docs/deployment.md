@@ -65,7 +65,9 @@ invalidates `/registry/*` in CloudFront.
 The bucket and distribution come from SSM parameters published by shared
 infrastructure outside this repository. `WEB_BUCKET` and
 `CLOUDFRONT_DISTRIBUTION_ID` override them. The workflow assumes the role in the
-`AWS_DEPLOY_ROLE_ARN` repository variable and skips without it. A manual
+`AWS_DEPLOY_ROLE_ARN` repository variable and skips without it. Only
+workflows on `main` can assume that role, and it reaches only `registry/` in
+the bucket. A manual
 deploy needs the AWS CLI:
 
 ```sh
