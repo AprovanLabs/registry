@@ -18,6 +18,13 @@
       "host": true
     },
     {
+      "provider": "avian",
+      "label": "Avian",
+      "module": "avian",
+      "credentialless": true,
+      "host": true
+    },
+    {
       "provider": "openai",
       "label": "OpenAI Responses",
       "module": "openai-agent",

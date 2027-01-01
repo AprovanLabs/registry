@@ -9,7 +9,7 @@ in the [protocol](protocol.md#contracts), and the code is in
 ## Interfaces
 
 Each interface is a contract package in [`packages/contracts`](../packages/contracts):
-`agent`, `events`, `keyvalue`, `llm`, `sandbox`, `sql`, `stt`, `telemetry`,
+`agent`, `events`, `keyvalue`, `llm`, `rules`, `sandbox`, `sql`, `stt`, `telemetry`,
 `vcs`, and `vfs`. A contract package holds:
 
 - the argument and result types and the tool descriptors;
@@ -22,7 +22,8 @@ A `compat` entry names a `provider` (also the key for its credential) and the
 `module` that runs it. It may add `defaults` and a `baseUrl`. An entry marked
 `"host": true` runs only when an embedding host supplies it through
 `hostImplementations`. An embedding host can also supply its own catalog
-through `options.catalog`.
+through `options.catalog`. The connections API takes `hostImplementations`
+too; see [connections](../packages/registry-server/docs/connections.md).
 
 ## Profiles
 

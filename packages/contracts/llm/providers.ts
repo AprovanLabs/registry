@@ -47,6 +47,13 @@ const CHAT_PROVIDERS: ChatProvider[] = [
     defaultModel: "openrouter/auto",
   },
   {
+    id: "xai",
+    label: "xAI",
+    module: LLM_ADAPTER_MODULE, moduleSpecifier: LLM_ADAPTER_SPECIFIER,
+    baseUrl: "https://api.x.ai/v1",
+    defaultModel: "grok-4.7",
+  },
+  {
     id: "apple",
     label: "Apple on-device",
     module: LLM_ADAPTER_MODULE, moduleSpecifier: LLM_ADAPTER_SPECIFIER,

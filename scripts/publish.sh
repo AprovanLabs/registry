@@ -63,7 +63,7 @@ PACKAGES=(
   packages/contracts/sql packages/contracts/llm packages/contracts/sandbox
   packages/contracts/vcs packages/contracts/agent packages/contracts/keyvalue
   packages/contracts/events packages/contracts/vfs packages/contracts/stt
-  packages/contracts/telemetry
+  packages/contracts/telemetry packages/contracts/rules
   packages/mcp-core
   packages/utdk
   packages/remote

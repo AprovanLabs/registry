@@ -11,6 +11,7 @@ import { keyvalueConformance } from "@utdk/keyvalue/conformance";
 import { llmConformance } from "@utdk/llm/conformance";
 import { toolCallPath, type ToolErrorResponse, type ToolListResponse } from "@utdk/protocol";
 import { assertContractDescriptors, registerConformance, type ConformanceCase, type ConformanceFactory } from "@utdk/protocol/conformance";
+import { rulesConformance } from "@utdk/rules/conformance";
 import { sandboxConformance } from "@utdk/sandbox/conformance";
 import { sqlConformance } from "@utdk/sql/conformance";
 import { sttConformance } from "@utdk/stt/conformance";
@@ -81,6 +82,8 @@ const SUITES: Record<string, Suite> = {
     fixtures: () => ({ vendor: () => serve(llmVendor), options: (v) => ({ baseUrl: `${v.url}/v1` }) }),
     cases: (factory) => llmConformance(factory),
   },
+  // Only hosts implement rules. contract-bindings and the package cover it.
+  rules: { fixtures: table({}), cases: (factory) => rulesConformance(factory) },
   sandbox: {
     fixtures: table({
       "fly/sprites": { vendor: () => serve(spritesVendor()), options: baseUrl },

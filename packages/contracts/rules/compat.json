@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "interface": {
+    "id": "rules",
+    "label": "Rules",
+    "description": "Runs a pure JavaScript function over JSON arguments in an isolated, metered engine. The same program and arguments give the same result. An embedding host supplies the engine.",
+    "timeoutMs": 30000,
+    "defaultsFor": []
+  },
+  "compat": [
+    {
+      "provider": "aprovan",
+      "label": "Aprovan rules sandbox",
+      "module": "aprovan",
+      "moduleSpecifier": "@aprovan/rules-sandbox",
+      "credentialless": true,
+      "host": true
+    }
+  ]
+}

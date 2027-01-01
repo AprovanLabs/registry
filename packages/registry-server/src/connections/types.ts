@@ -1,5 +1,6 @@
 /** The shapes of the connections API. */
 import type { ResponsePagination, ToolDescriptor } from "@utdk/protocol";
+import type { HostCallBinding, HostImplementation } from "../catalog/host.js";
 import type { McpExtensions, TelemetrySource } from "../config/types.js";
 import type { OAuthAppConfig } from "../credentials/connect.js";
 import type { ChargedCall, ChargeHook } from "../dispatch/index.js";
@@ -7,7 +8,7 @@ import type { OutboundOptions } from "../net/outbound.js";
 import type { GrantAccess, ProfileLimits } from "../storage/types.js";
 
 export type Access = GrantAccess;
-export type { ChargedCall, ChargeHook, OAuthAppConfig, ProfileLimits };
+export type { ChargedCall, ChargeHook, HostCallBinding, HostImplementation, OAuthAppConfig, ProfileLimits };
 type Args = Record<string, unknown>;
 
 export interface Connection {
@@ -162,6 +163,38 @@ export interface OpenOptions {
   maxResponseBytes?: number;
   /** Sends calls for a provider elsewhere. For tests. */
   baseUrls?: Record<string, string>;
+  /**
+   * Implementations this host runs itself. Each keeps its `host` catalog
+   * entry available, and `bind` connects it. One implementation serves every
+   * tenant, so it scopes its state by `ctx.workspaceId`.
+   */
+  hostImplementations?: readonly HostImplementation[];
+  /** More catalog entries for `hostImplementations` to fill. */
+  interfaces?: readonly HostInterface[];
+}
+
+/** Catalog entries a host adds. An existing `id` gains entries and keeps its other settings. */
+export interface HostInterface {
+  id: string;
+  label?: string;
+  description?: string;
+  /** Default 60000. */
+  timeoutMs?: number;
+  defaultsFor?: string[];
+  compat: readonly { provider: string; label?: string; defaults?: Args; /** Default true. */ credentialless?: boolean }[];
+}
+
+export interface BindInput {
+  interface: string;
+  provider: string;
+  /** Default `default`. */
+  name?: string;
+  /** Default `all`. */
+  access?: Access;
+  options?: Args;
+  limits?: ProfileLimits;
+  /** Needed when the entry takes a credential. */
+  token?: string;
 }
 
 /** Who makes a call. Callers are always members and reach only what they were granted. */
@@ -237,6 +270,12 @@ export interface TenantConnections {
   catalog(): Promise<Connectable[]>;
   list(): Promise<Connection[]>;
   add(input: AddInput): Promise<Connection>;
+  /**
+   * Connects a host implementation, or updates that connection in place.
+   * For the host's own use: the policy's `advanced`, `maxConnections`, and
+   * `editableLimits` don't apply.
+   */
+  bind(input: BindInput): Promise<Connection>;
   update(id: string, change: { access?: Access; limits?: ProfileLimits }): Promise<Connection | undefined>;
   remove(id: string): Promise<void>;
   calls(id: string): Promise<ConnectionCall[]>;

@@ -2,6 +2,7 @@
 
 ## 0.4.0
 
+- `avian` is a host entry in `compat.json`.
 - Every operation declares an `outputSchema`, or a stream.
 - `@utdk/agent/conformance` exports `agentConformance`, the cases every implementation must pass.
 - Implementations that run in an embedding host declare `"host": true` in `compat.json`.

@@ -8,6 +8,7 @@ import { llmToolDescriptors } from "@utdk/llm";
 import { isProviderDefinition, type ProviderAuth, type ToolDescriptor } from "@utdk/protocol";
 import { builtinContractDescriptors } from "../catalog/contracts.js";
 import { defaultCatalog } from "../catalog/default.js";
+import { HostImplementations } from "../catalog/host.js";
 import { findInterface, findLlmAlias, type InterfaceCatalog } from "../catalog/types.js";
 import type { CallContext, DispatchResult } from "../config/types.js";
 import { getCredentialCipher } from "../credentials/cipher.js";
@@ -24,10 +25,12 @@ import type { GrantAccess, ProfileLimits, ProfileRow } from "../storage/types.js
 import { appOf, catalog as known, declared, type Declared } from "./catalog.js";
 import { bad, ConnectionError, missing } from "./errors.js";
 import { ADAPTERS, fromManifest, titleOf, words } from "./forms.js";
+import { checkHosted, extendCatalog, hostedTools } from "./hosted.js";
 import { answerMcp } from "./mcp.js";
 import {
   STRICT_POLICY,
   type AddInput,
+  type BindInput,
   type Caller,
   type CallResult,
   type Connectable,
@@ -220,12 +223,18 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
   const group = { kind: "group", id: host.group ?? "connections" } as const;
   const appFor = async (tenant: string, provider: string): Promise<OAuthAppConfig | undefined> => host.oauthApp?.(tenant, provider);
 
-  // Only what a stored credential reaches. Nothing local to this host.
-  const full = defaultCatalog();
+  // What a stored credential reaches, and what this host implements itself.
+  const listed = new Set(getRegistryProviders());
+  const implementations = o.hostImplementations ?? [];
+  const full = o.interfaces?.length ? extendCatalog(defaultCatalog(), o.interfaces, new Set([...listed, ...known().providers])) : defaultCatalog();
+  const hosted = new HostImplementations(full, implementations);
+  checkHosted(full, implementations);
   const usable = (e: { host?: boolean; credentialless?: boolean; availabilityProbe?: unknown; unavailable?: unknown }): boolean =>
     !e.host && !e.credentialless && !e.availabilityProbe && !e.unavailable;
   const catalog: InterfaceCatalog = {
-    interfaces: full.interfaces.map((i) => ({ ...i, compat: i.compat.filter(usable) })).filter((i) => i.compat.length),
+    interfaces: full.interfaces
+      .map((i) => ({ ...i, compat: i.compat.filter((c) => usable(c) || (c.host && !c.unavailable && hosted.get(i.id, c.provider))) }))
+      .filter((i) => i.compat.length),
     llmAliases: full.llmAliases.filter(usable),
   };
   const server = await createRegistryServer({
@@ -239,6 +248,7 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
       },
     },
     catalog,
+    ...(implementations.length ? { hostImplementations: implementations } : {}),
     executor: { cacheSize: CACHED, ...(o.maxResponseBytes ? { maxResponseBytes: o.maxResponseBytes } : {}) },
     ...(host.charge ? { limits: { charge: (call) => host.charge!(call) } } : {}),
     oauth: {
@@ -253,11 +263,10 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
   const sources = server.mcpSources;
   const { credentials, profileService: profiles } = deps;
 
-  const listed = new Set(getRegistryProviders());
   const providers = [...new Set([...known().providers, ...catalog.llmAliases.map((a) => a.id)])];
   const providerSet = new Set(providers);
   const namespaces = [...catalog.interfaces.map((i) => i.id), ...providers];
-  const viaOf = (provider: string): string | undefined => catalog.interfaces.find((i) => i.compat.some((c) => c.provider === provider))?.id;
+  const viaOf = (provider: string): string | undefined => catalog.interfaces.find((i) => i.compat.some((c) => !c.host && c.provider === provider))?.id;
 
   // ---- What can be connected ----
   const describe = async (id: string): Promise<Offer | undefined> => {
@@ -330,7 +339,9 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
     let tools: ToolDescriptor[];
     if (def) {
       const compat = def.compat.find((c) => c.provider === via);
-      tools = ns !== "llm" && compat ? await moduleTools(await server.executor.getModule(compat.module, compat.moduleSpecifier)) : [];
+      const own = compat?.host ? hosted.get(ns, compat.provider) : undefined;
+      if (own) tools = hostedTools(own);
+      else tools = ns !== "llm" && compat ? await moduleTools(await server.executor.getModule(compat.module, compat.moduleSpecifier)) : [];
       if (!tools.length) tools = builtinContractDescriptors(ns);
     } else {
       const alias = findLlmAlias(catalog, ns);
@@ -416,7 +427,7 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
     const isConnected = async (ns: string): Promise<boolean> => (await connections()).some((c) => c.namespace === ns);
     const room = async (): Promise<void> => {
       const max = policy().maxConnections;
-      if (Number.isFinite(max) && (await connections()).length >= max)
+      if (Number.isFinite(max) && (await connections()).filter((c) => !hosted.get(c.namespace, c.provider)).length >= max)
         throw new ConnectionError(409, "conflict", `You can keep up to ${max} connections. Disconnect one first.`);
     };
 
@@ -457,7 +468,8 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
       let via: string | undefined;
       if (isMcpNamespace(ns)) key = `${TENANT}\0${ns}`;
       else if (findInterface(catalog, ns)) {
-        via = (await profiles.list(HOST, { targetKind: "interface", targetId: ns }))[0]?.provider;
+        const bound = await profiles.list(HOST, { targetKind: "interface", targetId: ns });
+        via = ((implementations.length ? bound.find((r) => r.name === "default") : undefined) ?? bound[0])?.provider;
         key = `${ns}\0${via ?? ""}`;
       }
       let found = described.get(key);
@@ -701,6 +713,7 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
       // Hand-written adapters run through the interface they implement.
       const via = text(a.interface) || (mod && !def ? viaOf(provider) : "");
       if (via && !findInterface(catalog, via)) throw bad(`No interface ${via}`);
+      if (via && hosted.get(via, provider)) throw bad(`${provider} can't be connected to ${via} here`);
       const kind = via ? "interface" : "provider";
       const target = via || provider;
       const taken = await server.stores.profiles.getByName(TENANT, kind, target, name);
@@ -744,6 +757,60 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
       }
     };
 
+    const bind = async (given: BindInput): Promise<Connection> => {
+      const a = obj(given);
+      const via = text(a.interface);
+      const provider = text(a.provider);
+      const compat = findInterface(catalog, via)?.compat.find((c) => c.provider === provider && c.host);
+      if (!compat) throw bad(`This host has no ${provider} implementation of ${via}`);
+      const name = text(a.name, 40) || "default";
+      if (!/^[\w-]+$/u.test(name)) throw bad("A connection name uses letters, digits, - and _");
+      if (a.options !== undefined && !isObj(a.options)) throw bad("options must be an object");
+      const access = a.access === undefined ? undefined : accessOf(a.access);
+      const limits = a.limits === undefined ? undefined : limitsOf(a.limits, usual());
+      const payload = !compat.credentialless && a.token !== undefined ? payloadOf({ token: a.token }) : undefined;
+
+      const had = await server.stores.profiles.getByName(TENANT, "interface", via, name);
+      const held = had && (await accessFor(had.id));
+      if (had && held && had.provider !== provider)
+        throw new ConnectionError(409, "conflict", `${via} already has a connection named ${name}. Give this one another name.`);
+      const kept = had && held ? had : undefined;
+      if (!compat.credentialless && !payload && !kept?.credentialId) throw bad("A token is required");
+      if (had && !kept) await profiles.delete(HOST, had.id);
+
+      let credentialId: string | undefined;
+      try {
+        if (payload) {
+          credentialId = (await credentials.create(TENANT, HOST.principal, { provider, payload })).id;
+          // Creating a credential also creates a `default` provider profile.
+          const auto = await server.stores.profiles.getByName(TENANT, "provider", provider, "default");
+          if (auto?.credentialId === credentialId) await profiles.delete(HOST, auto.id);
+        }
+        if (kept) {
+          const next = await profiles.update(HOST, kept.id, {
+            ...(a.options !== undefined ? { options: a.options } : {}),
+            ...(limits ? { limits } : {}),
+            ...(credentialId ? { credentialId } : {}),
+          });
+          if (credentialId && kept.credentialId) await credentials.delete(TENANT, kept.credentialId).catch(() => undefined);
+          if (access) await profiles.grant(HOST, next.id, group, access);
+          return (await show(next))!;
+        }
+        const made = await profiles.create(HOST, {
+          name,
+          target: { kind: "interface", interface: via },
+          provider,
+          ...(credentialId ? { credentialId } : {}),
+          options: a.options ?? {},
+          limits: limits ?? usual(),
+        });
+        return await share(made, access ?? "all");
+      } catch (e) {
+        if (credentialId) await credentials.delete(TENANT, credentialId);
+        throw e;
+      }
+    };
+
     /** Finishes connecting an MCP server that Registry just stored. */
     const adopt = async (source: McpSource, profile: ProfileRow, access: GrantAccess): Promise<Connection> => {
       try {
@@ -780,6 +847,7 @@ export async function openConnections(o: OpenOptions): Promise<Connections> {
       catalog: guard(async () => Promise.all([...(await offered()).values()].map(current))),
       list: guard(connections),
       add: serial(add),
+      bind: serial(bind),
       update: serial(async (id, change) => {
         const a = obj(change);
         let r = await row(id);

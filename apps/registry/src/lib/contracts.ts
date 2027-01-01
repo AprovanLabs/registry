@@ -23,6 +23,7 @@ import { agentToolDescriptors } from "@utdk/agent";
 import { eventsToolDescriptors } from "@utdk/events";
 import { keyvalueToolDescriptors } from "@utdk/keyvalue";
 import { llmToolDescriptors } from "@utdk/llm";
+import { rulesToolDescriptors } from "@utdk/rules";
 import { sandboxToolDescriptors } from "@utdk/sandbox";
 import { sqlToolDescriptors } from "@utdk/sql";
 import { sttToolDescriptors } from "@utdk/stt";
@@ -101,6 +102,7 @@ const TOOL_DESCRIPTOR_FACTORIES: Record<string, () => ToolDescriptor[]> = {
   keyvalue: () => keyvalueToolDescriptors("keyvalue"),
   events: () => eventsToolDescriptors("events"),
   vfs: () => vfsToolDescriptors("vfs"),
+  rules: () => rulesToolDescriptors("rules"),
   telemetry: () => telemetryToolDescriptors("telemetry"),
 };
 
@@ -114,6 +116,7 @@ const SUMMARIES: Record<string, string> = {
   events: "Publish events to a channel and read them back.",
   vfs: "Read, write, and list files by path.",
   telemetry: "Export logs, metrics, and traces.",
+  rules: "Run pure functions that always give the same result.",
   stt: "Turn streaming audio into text.",
 };
 
@@ -273,7 +276,7 @@ async function buildContracts(): Promise<ContractInfo[]> {
     });
   }
 
-  const order = ["llm", "sql", "sandbox", "vcs", "agent", "keyvalue", "events", "vfs", "telemetry", "stt"];
+  const order = ["llm", "sql", "sandbox", "vcs", "agent", "keyvalue", "events", "vfs", "telemetry", "stt", "rules"];
   contracts.sort((left, right) => {
     const l = order.indexOf(left.id);
     const r = order.indexOf(right.id);

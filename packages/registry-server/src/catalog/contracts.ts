@@ -9,6 +9,7 @@ import { eventsToolDescriptors } from "@utdk/events";
 import { keyvalueToolDescriptors } from "@utdk/keyvalue";
 import { llmToolDescriptors } from "@utdk/llm";
 import type { ToolDescriptor } from "@utdk/protocol";
+import { rulesToolDescriptors } from "@utdk/rules";
 import { NO_CAPABILITIES, sandboxToolDescriptors } from "@utdk/sandbox";
 import { sqlToolDescriptors } from "@utdk/sql";
 import { sttToolDescriptors } from "@utdk/stt";
@@ -21,6 +22,7 @@ const CONTRACT_DESCRIPTOR_FACTORIES: Record<string, () => ToolDescriptor[]> = {
   events: () => eventsToolDescriptors("events"),
   keyvalue: () => keyvalueToolDescriptors("keyvalue"),
   llm: () => llmToolDescriptors("llm", { interfaceNamespace: true }),
+  rules: () => rulesToolDescriptors("rules"),
   sandbox: () => sandboxToolDescriptors("sandbox", { label: "the bound sandbox host", capabilities: NO_CAPABILITIES }),
   sql: () => sqlToolDescriptors("sql", { placeholder: "backend-specific", params: "positional", connectionOptions: [] }),
   stt: () => sttToolDescriptors("stt", { interfaceNamespace: true }),

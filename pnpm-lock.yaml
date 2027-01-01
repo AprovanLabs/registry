@@ -107,6 +107,9 @@ importers:
       '@utdk/remote':
         specifier: workspace:*
         version: link:../../packages/remote
+      '@utdk/rules':
+        specifier: workspace:*
+        version: link:../../packages/contracts/rules
       '@utdk/sandbox':
         specifier: workspace:*
         version: link:../../packages/contracts/sandbox
@@ -260,6 +263,16 @@ importers:
         version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
 
   packages/contracts/llm:
+    dependencies:
+      '@utdk/protocol':
+        specifier: workspace:*
+        version: link:../../protocol
+    devDependencies:
+      vitest:
+        specifier: 2.1.5
+        version: 2.1.5(@types/node@25.6.2)(lightningcss@1.32.0)(msw@2.14.5(@types/node@25.6.2)(typescript@5.9.3))(terser@5.49.0)
+
+  packages/contracts/rules:
     dependencies:
       '@utdk/protocol':
         specifier: workspace:*
@@ -423,6 +436,9 @@ importers:
       '@utdk/protocol':
         specifier: workspace:*
         version: link:../protocol
+      '@utdk/rules':
+        specifier: workspace:*
+        version: link:../contracts/rules
       '@utdk/sandbox':
         specifier: workspace:*
         version: link:../contracts/sandbox
@@ -581,6 +597,10 @@ importers:
 
   packages/utdk/attio: {}
 
+  packages/utdk/aws: {}
+
+  packages/utdk/aws/dynamodb: {}
+
   packages/utdk/bitbucket: {}
 
   packages/utdk/brevo: {}
@@ -598,9 +618,6 @@ importers:
   packages/utdk/clickup: {}
 
   packages/utdk/clinicaltrials: {}
-  packages/utdk/aws: {}
-
-  packages/utdk/aws/dynamodb: {}
 
   packages/utdk/cloudflare: {}
 
@@ -737,12 +754,10 @@ importers:
 
   packages/utdk/posthog: {}
 
-  packages/utdk/postman-explore: {}
   packages/utdk/render: {}
 
   packages/utdk/replicate: {}
 
-  packages/utdk/producthunt: {}
   packages/utdk/resend: {}
 
   packages/utdk/retell: {}
