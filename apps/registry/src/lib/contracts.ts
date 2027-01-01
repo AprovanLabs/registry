@@ -52,6 +52,8 @@ export type ContractInfo = {
   packageName: string;
   version: string | null;
   label: string;
+  /** One plain sentence for people browsing. */
+  summary: string | null;
   description: string | null;
   npmUrl: string;
   /** Operation surface from the contract's tool-descriptor factory. */
@@ -100,6 +102,19 @@ const TOOL_DESCRIPTOR_FACTORIES: Record<string, () => ToolDescriptor[]> = {
   events: () => eventsToolDescriptors("events"),
   vfs: () => vfsToolDescriptors("vfs"),
   telemetry: () => telemetryToolDescriptors("telemetry"),
+};
+
+const SUMMARIES: Record<string, string> = {
+  llm: "Chat with language models and list the ones available.",
+  sql: "Run SQL queries against relational databases.",
+  sandbox: "Run commands and manage files in an isolated environment.",
+  vcs: "Read repositories and work with pull requests.",
+  agent: "Start, check, and cancel agent runs.",
+  keyvalue: "Store and look up JSON values by key.",
+  events: "Publish events to a channel and read them back.",
+  vfs: "Read, write, and list files by path.",
+  telemetry: "Export logs, metrics, and traces.",
+  stt: "Turn streaming audio into text.",
 };
 
 function findWorkspaceRoot(startDirectory: string): string {
@@ -247,6 +262,7 @@ async function buildContracts(): Promise<ContractInfo[]> {
       packageName,
       version: manifest.version ?? null,
       label,
+      summary: SUMMARIES[id] ?? document?.interface.description ?? null,
       description: document?.interface.description ?? manifest.description ?? null,
       npmUrl: `https://www.npmjs.com/package/${packageName}`,
       operations: factory ? toOperations(factory()) : [],

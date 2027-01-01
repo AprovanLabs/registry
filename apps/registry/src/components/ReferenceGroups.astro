@@ -16,7 +16,7 @@ const visible = 12;
     <label class="sr-only" for="reference-search">Search operations in this API</label>
     <input
       autocomplete="off"
-      class="h-10 w-full rounded-lg border border-foreground/15 bg-background px-3 text-sm outline-none focus-visible:border-syntax-fn focus-visible:ring-2 focus-visible:ring-syntax-fn/30"
+      class="field h-10! px-3"
       data-reference-search
       id="reference-search"
       placeholder="Find an operation"
@@ -27,7 +27,7 @@ const visible = 12;
   <div class="grid gap-2 sm:grid-cols-2" data-reference-groups>
     {
       groups.slice(0, visible).map((group) => (
-        <details class="group/ref min-w-0 rounded-xl border open:sm:col-span-2" data-group={group.slug.slice("reference/".length)}>
+        <details class="group/ref panel transition-colors hover:border-foreground/20 open:sm:col-span-2" data-group={group.slug.slice("reference/".length)}>
           <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
             <span class="min-w-0 truncate font-medium" data-title>{group.title}</span>
             <span class="flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
@@ -40,7 +40,7 @@ const visible = 12;
             <ul class="grid gap-x-6 gap-y-1.5 sm:grid-cols-2" data-operations>
               <li class="text-muted-foreground">Loading operations…</li>
             </ul>
-            <a data-page class="mt-3 inline-block font-medium text-syntax-fn hover:underline" href={docHref(id, group.slug)}>
+            <a data-page class="mt-3 inline-block text-link" href={docHref(id, group.slug)}>
               Open {group.title} reference →
             </a>
           </div>

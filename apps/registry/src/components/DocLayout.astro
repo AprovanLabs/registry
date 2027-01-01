@@ -26,7 +26,7 @@ const showOutline = headings.length > 1;
     panel && "xl:grid-cols-[240px_minmax(0,1fr)_200px] xl:data-[claim-open]:grid-cols-[200px_minmax(0,1fr)_400px] xl:data-[claim-open]:gap-8",
   ]}
 >
-  <div class="min-w-0 rounded-xl border lg:sticky lg:top-24 lg:self-start lg:rounded-none lg:border-0">
+  <div class="min-w-0 rounded-xl border lg:sticky lg:top-22 lg:self-start lg:rounded-none lg:border-0">
     <button
       aria-controls="doc-nav"
       aria-expanded="false"
@@ -61,12 +61,12 @@ const showOutline = headings.length > 1;
   <main class="min-w-0 lg:max-w-3xl">
     {
       eyebrow && (
-        <a class="text-sm font-medium text-syntax-fn hover:underline" href={eyebrow.href}>
+        <a class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground" href={eyebrow.href}>
           {eyebrow.label}
         </a>
       )
     }
-    <h1 class="mt-1 mb-6 text-3xl font-semibold tracking-tight text-balance wrap-break-word sm:text-4xl">{title}</h1>
+    <h1 class="mt-1 mb-6 page-title">{title}</h1>
     <slot name="actions" />
     <div class:list={["site-doc", reference && "site-doc-reference"]}>
       <slot />
@@ -122,6 +122,25 @@ const showOutline = headings.length > 1;
 </div>
 
 <script>
+  const outline = [...document.querySelectorAll<HTMLAnchorElement>("[data-doc-outline] a")];
+  const targets = outline.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+  if (outline.length) {
+    let queued = false;
+    const mark = () => {
+      queued = false;
+      let current = 0;
+      targets.forEach((target, i) => {
+        if (target && target.getBoundingClientRect().top < 140) current = i;
+      });
+      outline.forEach((link, i) => link.setAttribute("aria-current", String(i === current)));
+    };
+    addEventListener("scroll", () => {
+      if (!queued) requestAnimationFrame(mark);
+      queued = true;
+    }, { passive: true });
+    mark();
+  }
+
   const toggle = document.querySelector<HTMLButtonElement>("[data-doc-toggle]");
   const nav = document.getElementById("doc-nav");
   toggle?.addEventListener("click", () => {

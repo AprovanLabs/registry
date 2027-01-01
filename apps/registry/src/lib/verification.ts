@@ -56,10 +56,10 @@ export const OPERATION_VERIFICATION: Record<OperationStatus, { label: string; to
 };
 
 export const TONE_CLASS: Record<Tone, string> = {
-  good: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  ok: "border-sky-200 bg-sky-50 text-sky-800",
-  neutral: "border-border bg-muted/60 text-muted-foreground",
-  bad: "border-red-200 bg-red-50 text-red-800",
+  good: "border-emerald-600/15 bg-emerald-50 text-emerald-800",
+  ok: "border-sky-600/15 bg-sky-50 text-sky-800",
+  neutral: "border-transparent bg-muted text-muted-foreground",
+  bad: "border-red-600/15 bg-red-50 text-red-800",
 };
 
 export type VerificationRow = { label: string; result: string; tone: Tone; detail?: string };

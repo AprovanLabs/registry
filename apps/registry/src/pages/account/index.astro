@@ -8,7 +8,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
 <SessionRoute>
   <BaseLayout description="Manage your API credentials, profiles, and access." title="Account · Registry">
     <main class="container-site min-h-[60vh] max-w-5xl! py-8 lg:py-10">
-      <h1 class="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl">Account</h1>
+      <h1 class="mb-3 page-title">Account</h1>
       <AccountPage client:only="react">
         <p class="text-sm text-muted-foreground" slot="fallback">Loading…</p>
       </AccountPage>
@@ -16,7 +16,7 @@ import BaseLayout from "@/layouts/BaseLayout.astro";
   </BaseLayout>
   <BaseLayout description="Opening your account." slot="host" title="Account · Registry">
     <main class="container-site min-h-[60vh] max-w-5xl! py-8 lg:py-10">
-      <h1 class="mb-3 text-3xl font-semibold tracking-tight sm:text-4xl">Account</h1>
+      <h1 class="mb-3 page-title">Account</h1>
       <HostForward client:only="react">
         <p class="text-sm text-muted-foreground" slot="fallback">Opening your account…</p>
       </HostForward>

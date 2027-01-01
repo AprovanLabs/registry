@@ -57,7 +57,8 @@ repository.
 While that host is down, the site works in
 [catalog mode](decisions/0006-catalog-mode.md).
 [`scripts/deploy-web.sh`](../scripts/deploy-web.sh) builds it with
-`PUBLIC_SESSION_MODE=host` and its `HOST_URL` as `PUBLIC_HOST_URL`, refuses to upload any
+`PUBLIC_SESSION_MODE=host`, its `HOST_URL` as `PUBLIC_HOST_URL`, and
+`PUBLIC_HOST_INVITE_ONLY=1` because that host admits only invited accounts. It refuses to upload any
 other build, syncs it to the `registry/` prefix of a shared S3 bucket, and
 invalidates `/registry/*` in CloudFront.
 
@@ -100,7 +101,8 @@ PUBLIC_SESSION_MODE=host PUBLIC_HOST_URL=https://host.example.com \
 ```
 
 `PUBLIC_HOST_URL` is an https origin, or http on `localhost` or `127.0.0.1`.
-The build fails without a valid one. The host must allow the website's origin
+The build fails without a valid one. Add `PUBLIC_HOST_INVITE_ONLY=1` when the
+host admits only invited accounts, and the site tells visitors so. The host must allow the website's origin
 with credentials, and its cookie must reach cross-origin requests from the
 website, so put both on the same site. While the host is down, the website
 works as a catalog without sign-in.

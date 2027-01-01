@@ -96,6 +96,10 @@ curl -X POST http://localhost:4000/profiles/<profile id>/grants \
 
 ## Bind an interface
 
+<!-- host -->
+These steps are for a [self-hosted server](/docs/self-hosting/).
+
+<!-- end -->
 Interfaces such as `sql` and `llm` have several possible providers. A profile chooses one:
 
 ```sh

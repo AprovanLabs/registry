@@ -25,7 +25,7 @@ it("adds an accessible details control only to claims with more than text", () =
   expect(html).not.toContain("See ");
   expect(html).not.toContain("claim: ");
   expect(citation(claims![0]!)).toEqual({ vendor: "Acme", title: "Acme guide", href: source });
-  expect(highlightLean('def x := "if"')).toBe('<span class="text-violet-300">def</span> x := "if"');
+  expect(highlightLean('def x := "if"')).toBe('<span class="text-violet-700">def</span> x := "if"');
 });
 
 it("lays out Lean without changing its tokens", () => {

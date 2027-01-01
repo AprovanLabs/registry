@@ -1,4 +1,5 @@
 ---
+import Logo from "@/components/Logo.astro";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import { getContracts } from "@/lib/contracts";
 import { withBasePath } from "@/lib/site";
@@ -7,32 +8,41 @@ const contracts = await getContracts();
 ---
 
 <BaseLayout
-  description="Shared interfaces for SQL, LLMs, storage, and more, each backed by several providers."
+  description="Shared interfaces for SQL, LLMs, storage, and more, each backed by one or more providers."
   section="interfaces"
   title="Interfaces · Registry"
 >
-  <main class="container-site py-10">
-    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Interfaces</h1>
-    <p class="mt-2 max-w-2xl leading-7 text-muted-foreground">
-      An interface is one set of operations that several providers share. Write against{" "}
-      <code class="rounded bg-muted px-1.5 py-0.5 text-sm text-foreground">tools.sql.query</code> and choose the
-      database that runs it with a <a class="text-syntax-fn underline underline-offset-4" href={withBasePath("/docs/credentials/#bind-an-interface")}>profile</a>.
+  <main class="container-site py-10 lg:py-14">
+    <h1 class="page-title">Interfaces</h1>
+    <p class="page-lede">
+      An interface is one set of operations that different providers share. Write against{" "}
+      <code class="rounded-md bg-muted px-1.5 py-0.5 text-sm text-foreground">tools.sql.query</code> and choose the
+      database that runs it with a <a class="text-link underline decoration-syntax-fn/40" href={withBasePath("/docs/credentials/#bind-an-interface")}>profile</a> on your server.
     </p>
-    <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {
-        contracts.map((contract) => (
-          <a class="card-link !p-5" href={withBasePath(`/interfaces/${contract.id}/`)}>
-            <span class="flex items-baseline justify-between gap-3">
-              <span class="font-semibold">{contract.label}</span>
-              <code class="text-xs text-muted-foreground">tools.{contract.id}</code>
-            </span>
-            <span class="line-clamp-3 text-sm leading-6 text-muted-foreground">{contract.description}</span>
-            <span class="mt-auto pt-2 text-xs text-muted-foreground">
-              {contract.operations.length} {contract.operations.length === 1 ? "operation" : "operations"} ·{" "}
-              {contract.availableCount} {contract.availableCount === 1 ? "provider" : "providers"}
-            </span>
-          </a>
-        ))
+        contracts.map((contract) => {
+          const providers = contract.compat.filter((entry) => entry.available);
+          const shown = providers.filter((entry) => entry.providerPath).slice(0, 5);
+          return (
+            <a class="card-link p-5" href={withBasePath(`/interfaces/${contract.id}/`)}>
+              <span class="flex items-baseline justify-between gap-3">
+                <span class="font-semibold tracking-[-0.01em]">{contract.label}</span>
+                <code class="text-xs text-syntax-fn">tools.{contract.id}</code>
+              </span>
+              <span class="line-clamp-2 text-sm leading-6 text-muted-foreground">{contract.summary}</span>
+              <span class="mt-auto flex items-center justify-between gap-3 pt-3">
+                <span class="flex gap-1">
+                  {shown.map((entry) => <Logo name={entry.label || entry.provider} seed={entry.providerPath ?? entry.provider} small />)}
+                </span>
+                <span class="text-xs text-muted-foreground">
+                  {contract.operations.length} {contract.operations.length === 1 ? "operation" : "operations"} ·{" "}
+                  {contract.availableCount} {contract.availableCount === 1 ? "provider" : "providers"}
+                </span>
+              </span>
+            </a>
+          );
+        })
       }
     </div>
   </main>

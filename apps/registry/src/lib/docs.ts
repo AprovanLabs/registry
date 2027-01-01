@@ -1,7 +1,7 @@
-import { renderDoc, type DocNavSection, type RenderedMarkdown } from "@/lib/markdown";
+import { highlightDoc, renderDoc, type DocNavSection, type RenderedMarkdown } from "@/lib/markdown";
 import { withBasePath } from "@/lib/site";
 import { REPO_URL } from "@/lib/links";
-import { resolveSessionMode, type SessionMode } from "@/lib/session";
+import { isInviteOnly, resolveSessionMode, type SessionMode } from "@/lib/session";
 
 const sources = import.meta.glob<string>("../content/docs/*.md", {
   query: "?raw",
@@ -18,7 +18,12 @@ export type SiteDoc = {
 };
 
 const DOCS: Array<[slug: string, section: string, title: string, summary: string]> = [
-  ["getting-started", "Get started", "Get started", "Make your first call with the registry."],
+  [
+    "getting-started",
+    "Start here",
+    "Get started",
+    "What Registry is and how to make your first call.",
+  ],
   [
     "credentials",
     "Guides",
@@ -53,38 +58,49 @@ const BLOCKS: Record<SessionMode, string> = {
 /**
  * Keeps the text for one kind of site. A block between `<!-- account -->`,
  * `<!-- host -->`, or `<!-- catalog -->` and an `<!-- end -->` line appears
- * only in standalone, host, or catalog mode.
+ * only in standalone, host, or catalog mode. An `<!-- invite -->` block
+ * appears only in host mode when the host is invite-only.
  */
-export function selectDocBlocks(source: string, mode: SessionMode): string {
-  const wanted = BLOCKS[mode];
+export function selectDocBlocks(source: string, mode: SessionMode, inviteOnly = false): string {
+  const wanted = new Set([BLOCKS[mode], ...(mode === "host" && inviteOnly ? ["invite"] : [])]);
   return source.replace(
-    /^<!-- (account|host|catalog) -->\n([\s\S]*?)^<!-- end -->\n?/gmu,
-    (_, kind: string, body: string) => (kind === wanted ? body : "")
+    /^<!-- (account|host|catalog|invite) -->\n([\s\S]*?)^<!-- end -->\n?/gmu,
+    (_, kind: string, body: string) => (wanted.has(kind) ? body : "")
   );
 }
 
-export function renderSiteDoc(slug: string, mode = resolveSessionMode()): RenderedMarkdown {
+export function renderSiteDoc(
+  slug: string,
+  mode = resolveSessionMode(),
+  inviteOnly = isInviteOnly()
+): RenderedMarkdown {
   const source = sources[`../content/docs/${slug}.md`];
   if (!source) throw new Error(`Missing site doc ${slug}`);
-  return renderDoc(
-    selectDocBlocks(source, mode)
-      .replace("REPO_URL", REPO_URL)
-      .replace(/\]\((\/[^)]*)\)/g, (_, href: string) => `](${withBasePath(href)})`)
+  return highlightDoc(
+    renderDoc(
+      selectDocBlocks(source, mode, inviteOnly)
+        .replaceAll("REPO_URL", REPO_URL)
+        .replace(/\]\((\/[^)]*)\)/g, (_, href: string) => `](${withBasePath(href)})`)
+    )
   );
 }
 
 export function siteNav(current: string): DocNavSection[] {
-  const sections = [...new Set(SITE_DOCS.map((doc) => doc.section))].map((section) => ({
-    title: section,
-    links: SITE_DOCS.filter((doc) => doc.section === section).map((doc) => ({
-      label: doc.title,
-      href: doc.href,
-      current: doc.slug === current,
-    })),
-  }));
+  const sections: DocNavSection[] = [...new Set(SITE_DOCS.map((doc) => doc.section))].map(
+    (section) => ({
+      title: section,
+      links: SITE_DOCS.filter((doc) => doc.section === section).map((doc) => ({
+        label: doc.title,
+        href: doc.href,
+        current: doc.slug === current,
+      })),
+    })
+  );
   sections.push({
     title: "Reference",
     links: [
+      { label: "API guides", href: withBasePath("/guides/") },
+      { label: "Interfaces", href: withBasePath("/interfaces/") },
       { label: "Protocol", href: withBasePath("/protocol/"), current: current === "protocol" },
     ],
   });

@@ -101,6 +101,6 @@ export function highlightLean(source: string): string {
     .replace(
       /("[^"\n]*")|(\/-[\s\S]*?-\/)|\b(?:def|structure|where|theorem|if|then|else|some|none|true|false|match|with)\b/g,
       (token, text, comment) =>
-        text ? token : `<span class="${comment ? "text-zinc-400" : "text-violet-300"}">${token}</span>`
+        text ? token : `<span class="${comment ? "text-syntax-comment" : "text-violet-700"}">${token}</span>`
   );
 }

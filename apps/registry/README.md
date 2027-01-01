@@ -8,6 +8,7 @@ catalog JSON under `/catalog/`.
 
 | Route | Content |
 | --- | --- |
+| `/` | Home page. `src/lib/home.ts` picks its examples from the catalog |
 | `/docs/` | Site guides from `src/content/docs/` |
 | `/apis/` | Categorized, searchable API list |
 | `/apis/<provider>/` | API overview |
@@ -55,7 +56,8 @@ Components follow the session state. Static pages ask `offersSignIn()` in
 static content that depends on sign-in in `SessionOnly.astro`.
 In `src/content/docs/`, text between `<!-- account -->`, `<!-- host -->`, or
 `<!-- catalog -->` and an `<!-- end -->` line appears only in standalone,
-host, or catalog mode.
+host, or catalog mode. An `<!-- invite -->` block appears only in host builds
+with `PUBLIC_HOST_INVITE_ONLY=1`.
 
 ## Brand icons
 
@@ -89,6 +91,7 @@ server at `http://localhost:4000` unless `PUBLIC_GATEWAY_URL` is set.
 | --- | --- |
 | `PUBLIC_SESSION_MODE` | `standalone` (default) talks to a registry server; `host` uses a website host; `catalog` has no server or sign-in. Other values fail the build |
 | `PUBLIC_HOST_URL` | Required in host mode. An https origin, or http on `localhost` or `127.0.0.1` |
+| `PUBLIC_HOST_INVITE_ONLY` | `1` in host mode tells visitors that the host admits only invited accounts |
 | `PUBLIC_GATEWAY_URL` | Base URL for tool and credential calls in standalone mode |
 | `PUBLIC_SITE_URL`, `PUBLIC_BASE_PATH` | Site origin and base path |
 

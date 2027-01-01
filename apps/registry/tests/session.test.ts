@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderSiteDoc, selectDocBlocks, SITE_DOCS } from "@/lib/docs";
-import { offersSignIn, resolveSessionMode, type SessionMode } from "@/lib/session";
+import { isInviteOnly, offersSignIn, resolveSessionMode, type SessionMode } from "@/lib/session";
 import { clearSession, loadSession, saveSession } from "@/lib/session/client";
 
 afterEach(() => {
@@ -28,6 +28,17 @@ describe("session mode", () => {
     expect(offersSignIn()).toBe(false);
     vi.stubEnv("PUBLIC_SESSION_MODE", "hosted");
     expect(() => resolveSessionMode()).toThrow(/Unknown PUBLIC_SESSION_MODE/u);
+  });
+
+  it("is invite-only only in host builds that say so", () => {
+    vi.stubEnv("PUBLIC_HOST_INVITE_ONLY", "1");
+    vi.stubEnv("PUBLIC_SESSION_MODE", "standalone");
+    expect(isInviteOnly()).toBe(false);
+    vi.stubEnv("PUBLIC_SESSION_MODE", "host");
+    vi.stubEnv("PUBLIC_HOST_URL", "https://host.example.com");
+    expect(isInviteOnly()).toBe(true);
+    vi.stubEnv("PUBLIC_HOST_INVITE_ONLY", "");
+    expect(isInviteOnly()).toBe(false);
   });
 
   it("ignores a stored session and makes no requests in catalog mode", async () => {
@@ -64,6 +75,13 @@ describe("site docs", () => {
     const source = "a\n<!-- account -->\nb\n<!-- end -->\n<!-- catalog -->\nc\n<!-- end -->\nd\n";
     expect(selectDocBlocks(source, "standalone")).toBe("a\nb\nd\n");
     expect(selectDocBlocks(source, "catalog")).toBe("a\nc\nd\n");
+  });
+
+  it("mentions invites only in invite-only host builds", () => {
+    expect(renderSiteDoc("getting-started", "host", true).html).toContain("invite-only");
+    expect(renderSiteDoc("getting-started", "host", true).html).not.toContain("<!--");
+    expect(renderSiteDoc("getting-started", "host", false).html).not.toContain("invite-only");
+    expect(renderSiteDoc("getting-started", "catalog", true).html).not.toContain("invite-only");
   });
 
   it("links to the account page only when the site offers it", () => {

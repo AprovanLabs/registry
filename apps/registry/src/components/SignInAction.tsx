@@ -1,3 +1,4 @@
+import { isInviteOnly } from "@/lib/session";
 import type { CatalogSession } from "@/lib/session/types";
 import { accountHref, selfHostingHref } from "@/lib/site";
 
@@ -52,13 +53,16 @@ export function SignInAction({
   return null;
 }
 
+/** Appended wherever a signed-out visitor is asked to sign in. */
+export const inviteNote = () => (isInviteOnly() ? " Hosted Registry is invite-only for now." : "");
+
 export function sessionMessage(session: CatalogSession): string | null {
   const { state } = session;
   switch (state.status) {
     case "unavailable":
       return "This call needs a self-hosted registry server.";
     case "signin":
-      return "Sign in to run this call with your credentials.";
+      return `Sign in to run this call with your credentials.${inviteNote()}`;
     case "error":
       return state.message || "Could not reach the registry gateway.";
     default:
