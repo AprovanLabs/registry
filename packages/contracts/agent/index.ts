@@ -66,6 +66,10 @@ export const MAX_OUTPUT_BYTES = 1_000_000;
 export const MAX_INLINE_FILES = 64;
 export const MAX_INLINE_FILE_BYTES = 256_000;
 
+/** Caps on the MCP servers lent to one run and on its idempotency key. */
+export const MAX_MCP_SERVERS = 8;
+export const MAX_IDEMPOTENCY_KEY_CHARS = 200;
+
 // ---------------------------------------------------------------------------
 // Errors
 // ---------------------------------------------------------------------------
@@ -139,6 +143,12 @@ export interface AgentCapabilities {
   setupCommand: boolean;
   /** Effort levels this runtime can actually distinguish. */
   effortLevels: AgentEffort[];
+  /** `run` accepts `background`. Needs `resumable`. Absent means false. */
+  background?: boolean;
+  /** `run` accepts `idempotencyKey`. Absent means false. */
+  idempotent?: boolean;
+  /** `run` accepts `mcp`. Absent means false. */
+  mcp?: boolean;
 }
 
 export const NO_AGENT_CAPABILITIES: AgentCapabilities = {
@@ -263,6 +273,21 @@ export interface AgentCallback {
 }
 
 /**
+ * An MCP server lent to one run. The token is scoped to that run and should
+ * expire with it. A runtime never repeats the token in a run, an error, or a
+ * log.
+ */
+export interface AgentMcpServer {
+  /** Names the server within the run: lowercase letters, digits, `-`, `_`. */
+  name: string;
+  /** Streamable HTTP endpoint. */
+  url: string;
+  /** Sent as `Authorization: Bearer …`. */
+  token?: string;
+  expiresAt?: string;
+}
+
+/**
  * Bounds on one run. Which side can actually *enforce* each of these differs,
  * and pretending otherwise is how a budget becomes a suggestion:
  *
@@ -325,6 +350,18 @@ export interface AgentRunArgs {
   /** Continue a previous run's context, where the runtime keeps one. */
   session?: string;
   stream?: boolean;
+  /**
+   * Return as soon as the run is accepted, and follow it with `get`. Needs
+   * `capabilities.background`.
+   */
+  background?: boolean;
+  /**
+   * Repeating a key returns the run it started, in its current state, and
+   * starts nothing. The first request wins. Needs `capabilities.idempotent`.
+   */
+  idempotencyKey?: string;
+  /** MCP servers this run may use. Needs `capabilities.mcp`. */
+  mcp?: AgentMcpServer[];
   /** Opaque labels echoed back on the run, for correlation. */
   metadata?: Record<string, string>;
   /**
@@ -567,6 +604,44 @@ export function validateRunArgs(args: AgentRunArgs): void {
       }
     }
   }
+  if (args.background !== undefined && typeof args.background !== "boolean") {
+    throw new AgentError("background must be true or false", 400);
+  }
+  const key = args.idempotencyKey;
+  if (key !== undefined && (typeof key !== "string" || !key.trim() || key.length > MAX_IDEMPOTENCY_KEY_CHARS)) {
+    throw new AgentError(`idempotencyKey must be 1 to ${MAX_IDEMPOTENCY_KEY_CHARS} characters`, 400);
+  }
+  if (args.mcp !== undefined) validateMcp(args.mcp);
+}
+
+const MCP_NAME = /^[a-z0-9][a-z0-9_-]{0,39}$/u;
+
+function validateMcp(servers: AgentMcpServer[]): void {
+  if (!Array.isArray(servers)) throw new AgentError("mcp must be a list of { name, url, token? }", 400);
+  if (servers.length > MAX_MCP_SERVERS) throw new AgentError(`mcp takes at most ${MAX_MCP_SERVERS} servers`, 400);
+  const names = new Set<string>();
+  for (const server of servers) {
+    if (!server || typeof server.name !== "string" || !MCP_NAME.test(server.name)) {
+      throw new AgentError("each mcp server needs a name of lowercase letters, digits, - and _", 400);
+    }
+    if (names.has(server.name)) throw new AgentError(`mcp server ${server.name} is listed twice`, 400);
+    names.add(server.name);
+    let url: URL | undefined;
+    try {
+      if (typeof server.url === "string") url = new URL(server.url);
+    } catch {
+      // Reported below.
+    }
+    if (!url || (url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password) {
+      throw new AgentError(`mcp server ${server.name} needs an http or https url without credentials`, 400);
+    }
+    if (server.token !== undefined && (typeof server.token !== "string" || !/^[\x21-\x7e]+$/u.test(server.token))) {
+      throw new AgentError(`mcp server ${server.name} has an unusable token`, 400);
+    }
+    if (server.expiresAt !== undefined && typeof server.expiresAt !== "string") {
+      throw new AgentError(`mcp server ${server.name} has an unusable expiresAt`, 400);
+    }
+  }
 }
 
 /**
@@ -600,6 +675,15 @@ export function assertRunSupported(
   }
   if (args.stream && !capabilities.streaming) {
     throw new AgentError(`${provider} does not stream`, 501);
+  }
+  if (args.background && !capabilities.background) {
+    throw new AgentError(`${provider} does not run in the background`, 501);
+  }
+  if (args.idempotencyKey !== undefined && !capabilities.idempotent) {
+    throw new AgentError(`${provider} does not support idempotencyKey`, 501);
+  }
+  if (args.mcp?.length && !capabilities.mcp) {
+    throw new AgentError(`${provider} cannot be given MCP servers`, 501);
   }
   if (args.tools?.length && capabilities.toolTransport === "none") {
     throw new AgentError(`${provider} has no tool loop — it cannot be given tools`, 501);
@@ -799,6 +883,38 @@ export function agentToolDescriptors(
           setup: { type: "string", description: "Command run before the loop (filesystem runtimes)" },
           env: { type: "object" },
           session: { type: "string", description: "Continue a previous run's context" },
+          // Only where supported: hosts fill a declared idempotency key on their own.
+          ...(capabilities?.background
+            ? { background: { type: "boolean", description: "Return once the run is accepted; follow it with get" } }
+            : {}),
+          ...(capabilities?.idempotent
+            ? {
+                idempotencyKey: {
+                  type: "string",
+                  maxLength: MAX_IDEMPOTENCY_KEY_CHARS,
+                  description: "Repeating a key returns the run it started",
+                },
+              }
+            : {}),
+          ...(capabilities?.mcp
+            ? {
+                mcp: {
+                  type: "array",
+                  maxItems: MAX_MCP_SERVERS,
+                  description: "MCP servers lent to this run",
+                  items: {
+                    type: "object",
+                    properties: {
+                      name: { type: "string" },
+                      url: { type: "string" },
+                      token: { type: "string" },
+                      expiresAt: { type: "string" },
+                    },
+                    required: ["name", "url"],
+                  },
+                },
+              }
+            : {}),
           metadata: { type: "object", description: "Opaque labels echoed back on the run" },
           providerOptions: { type: "object", description: "Vendor-specific settings, untranslated" },
         },

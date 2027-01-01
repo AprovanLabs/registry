@@ -8,6 +8,8 @@
 - Implementations that run in an embedding host declare `"host": true` in `compat.json`.
 - `@utdk/agent/openai` implements the contract over the OpenAI Responses API.
 - The planned-only `harness` entry is removed.
+- `run` takes `background`, `idempotencyKey`, and `mcp` on runtimes that declare the `background`, `idempotent`, and `mcp` capabilities. Conformance covers each.
+- `@utdk/agent/remote` adds `createRemoteAgentClient` and `createAgentHandler`.
 
 ## 0.3.0
 

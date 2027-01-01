@@ -205,6 +205,39 @@ profile binds the namespace to one of them.
   final transcript. Sessions live in the server process that opened them.
 - Adapter binding options, such as an S3 `bucket`, come only from the profile.
 
+### Agent runs
+
+`agent.run` takes three optional fields. A runtime declares support in its
+capabilities and refuses a field it lacks with 501. Only a runtime that
+supports a field lists it in its input schema.
+
+| Field | Capability | Meaning |
+| --- | --- | --- |
+| `background` | `background` | Return once the run is accepted. Follow it with `get`. |
+| `idempotencyKey` | `idempotent` | 1 to 200 characters. Repeating it for the same caller returns the existing run and starts nothing. |
+| `mcp` | `mcp` | Up to 8 `{ name, url, token?, expiresAt? }` servers lent to this run. The token is sent as a bearer token and never appears in a run or an error. |
+
+### Remote agents
+
+`@utdk/agent/remote` carries the agent contract over HTTP.
+`createRemoteAgentClient` is the client and `createAgentHandler` serves any
+driver. The serving host authenticates requests.
+
+| Request | Body | Response |
+| --- | --- | --- |
+| `GET /capabilities` | | `AgentCapabilities` |
+| `POST /runs` | `AgentRunArgs` | `AgentRun` |
+| `GET /runs/:id` | | `AgentRun`, or 404 |
+| `POST /runs/:id/cancel` | `{}` | `{ cancelled }` |
+| `POST /runs/:id/results` | `{ results }` | `AgentRun` |
+| `GET /runs/:id/files?path=` | | `AgentFileEntry[]` |
+| `GET /runs/:id/file?path=` | | `AgentFileBody` |
+| `PUT /runs/:id/file` | `{ path, content, encoding? }` | `AgentFileEntry` |
+
+Bodies are JSON. A failure has a 4xx or 5xx status and
+`{ "error": { "message": "…" } }`. Run ids are percent-encoded in paths. The
+client follows no redirects.
+
 ## Calls
 
 ```http
